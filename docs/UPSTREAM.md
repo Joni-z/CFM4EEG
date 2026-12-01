@@ -8,6 +8,11 @@ exact commits and original entry files. Restore a pinned checkout with
 The fetcher refuses to overwrite a different revision. Released weights are
 separate inputs; training does not silently download them.
 
+[upstream/README.md](../upstream/README.md) links each pinned repository and
+shows which code produced the baseline rows in the ledger. Most of those rows,
+including the strongest-baseline means used in comparisons, come from the
+August–September 2026 campaign adapters rather than the native entries below.
+
 | Baseline | Entry under `scripts/rebuild/` | Author code and explicit adaptation |
 |---|---|---|
 | BIOT / FFCL | `native_biot_entry.py` | Original supervised model, optimizer and Lightning trainer; shared arrays exposed through native loaders, seed 0 and native CHB preparation branch |

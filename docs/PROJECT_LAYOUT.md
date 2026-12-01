@@ -6,7 +6,7 @@ Develop in the `main` branch of [Joni-z/CFM4EEG](https://github.com/Joni-z/CFM4E
 |---|---|
 | EEG models, tokenizers and representation probes | [Python package](../paclock_bench/) · [model guide](MODEL.md) · [PAC probes](PAC_PROBE.md) |
 | Clinical preprocessing and configurations | [preprocessing](../preprocessing/) · [dataset definitions](../configs/datasets/) · [protocols](DATA.md) |
-| Baseline reproduction | [author sources](../upstream/sources.json) · [training guide](UPSTREAM.md) · [environment definitions](../environments/) |
+| Baseline reproduction | [reference repositories](../upstream/README.md) · [training guide](UPSTREAM.md) · [environment definitions](../environments/) |
 | Experiments | [ledger and workbook](../experiments/README.md) · [results by question](../experiments/audits/README.md) · [archived weight references](../experiments/checkpoints.csv) |
 | Manuscripts | [PAC](../papers/pac/README.md) · [demodulation](../papers/demodulation/README.md) |
 | Talks | [Editable decks and Google Slides](../presentations/README.md) |
@@ -19,6 +19,7 @@ Earlier versions live at fixed Git revisions. Open one of the links below to rea
 
 | Study | Source |
 |---|---|
+| Baseline campaign (August–September 2026) | [Adapter code](https://github.com/Joni-z/CFM4EEG/tree/8f0022413dfe548321289fbb02a4906f58087bca/paclock_bench/models) · [which ledger rows it produced](../upstream/README.md#which-code-produced-the-baseline-rows-in-the-ledger) |
 | PAC control experiments | [Archived model code](https://github.com/Joni-z/CFM4EEG/tree/5d47754bba1cd36106cfa17853128a67d9fddbc8/paclock_bench/models) · [configurations](https://github.com/Joni-z/CFM4EEG/tree/5d47754bba1cd36106cfa17853128a67d9fddbc8/configs) |
 | Two-axis CfFT | [Archived model code](https://github.com/Joni-z/CFM4EEG/tree/1fe7ecb81ee26cf7ec092488e441a2293e55ee22/paclock_bench/models) · [configurations](https://github.com/Joni-z/CFM4EEG/tree/1fe7ecb81ee26cf7ec092488e441a2293e55ee22/configs) |
 | Geometric fusion on TUEV | [Fusion module](https://github.com/Joni-z/CFM4EEG/blob/8ec35d20375bcc8f8959fa97e0341355f65461b9/paclock_bench/models/paclock/frontend/geometric_fusion.py) · [control recipes](https://github.com/Joni-z/CFM4EEG/tree/8ec35d20375bcc8f8959fa97e0341355f65461b9/configs/geometric) · [original seed-0 test result](../experiments/originals/tuev/geometric-fusion/seed0/result.json) |

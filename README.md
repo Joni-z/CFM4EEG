@@ -18,7 +18,7 @@ The original CfFT computes local phase–amplitude moments from learned bands. T
 
 ## Run the code
 
-The [model guide](docs/MODEL.md#training) describes the CfFT trainer. The [baseline guide](docs/UPSTREAM.md#execution) lists each author's entrypoint, the [pinned sources](upstream/sources.json) and the required [environments](environments/README.md). Set `PACLOCK_PROC` to the parent of `processed/` and `CFM_REBUILD_ROOT` to the run-output directory. The [audit guide](docs/AUDIT.md) explains data acceptance, configuration review and checkpoint checks.
+The [model guide](docs/MODEL.md#training) describes the CfFT trainer. The [baseline guide](docs/UPSTREAM.md#execution) lists each author's entrypoint, the [reference repositories](upstream/README.md) and the required [environments](environments/README.md). Set `PACLOCK_PROC` to the parent of `processed/` and `CFM_REBUILD_ROOT` to the run-output directory. The [audit guide](docs/AUDIT.md) explains data acceptance, configuration review and checkpoint checks.
 
 ```bash
 python -m pytest -q
