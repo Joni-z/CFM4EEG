@@ -56,7 +56,7 @@ or rerunning preprocessing.
 - [Full CHB-MIT remote/local checksum comparison](macmini/chbmit-backup-verified.json)
 
 The complete protected-file inventory and execution log remain locally at
-`/Users/mr.z/CFM4EEG/.local/workspace/maintenance/storage-cleanup-20261110/`.
+`/Users/mr.z/Projects/CFM4EEG/.local/workspace/maintenance/storage-cleanup-20261110/`.
 
 ## 145 checkpoint archive (2026-11-21)
 

@@ -18,7 +18,7 @@
 
 ## Canonical project location
 
-- The active Mac mini project and Git checkout is `/Users/mr.z/CFM4EEG`.
+- The active Mac mini project and Git checkout is `/Users/mr.z/Projects/CFM4EEG`.
   Do not create new CFM4EEG/PACLock sibling workspaces in the home directory.
 - Reuse `.local/workspace/maintenance/` for local task evidence and
   `.local/legacy/` for the historical archive. Preserve recorded source paths

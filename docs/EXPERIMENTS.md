@@ -6,7 +6,7 @@ The canonical ledger is now versioned in this repository:
 - **[Download the complete workbook](../experiments/Experiment-Records.xlsx)** for filtering across datasets, model versions, protocols and seeds.
 - [Full run records](../experiments/runs.csv), [model versions](../experiments/models.csv), [operator/readout studies](../experiments/studies.csv), [checkpoint locations](../experiments/checkpoints.csv), and [records requiring review](../experiments/conflicts.csv).
 
-The Mac mini copy is `/Users/mr.z/CFM4EEG/experiments/`. The workbook and dataset pages come from the same CSV records; they are not independently maintained result tables. `record_id` identifies an entry, `source_ref` links its original record, and `model_version` / `recipe_id` identify the architecture and training recipe. Historical source paths remain as recorded even when their local copies have moved.
+The Mac mini copy is `/Users/mr.z/Projects/CFM4EEG/experiments/`. The workbook and dataset pages come from the same CSV records; they are not independently maintained result tables. `record_id` identifies an entry, `source_ref` links its original record, and `model_version` / `recipe_id` identify the architecture and training recipe. Historical source paths remain as recorded even when their local copies have moved.
 
 Check `protocol`, `setting`, `data_binding` and `metric_convention` before comparing scores. CHB-MIT enriched and natural-grid results are separate. Average precision is not trapezoidal PR-AUC. Running records have no test scores. A completed record is not an automatic numerical certification, and historical checkpoint locations do not imply current online availability.
 
@@ -15,7 +15,7 @@ The index combines archived and collected metadata. Rebuilding it does not conta
 After collecting new metadata on the Mac mini:
 
 ```bash
-cd /Users/mr.z/CFM4EEG
+cd /Users/mr.z/Projects/CFM4EEG
 python3 scripts/experiments/build_ledger.py
 .local/workspace/venv/bin/python scripts/experiments/render_workbook.py
 python3 scripts/experiments/publish_records.py

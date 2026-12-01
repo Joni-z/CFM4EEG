@@ -1,6 +1,6 @@
 # Repository guide
 
-Develop in the `main` branch of [Joni-z/CFM4EEG](https://github.com/Joni-z/CFM4EEG). On the Mac mini, the checkout is `/Users/mr.z/CFM4EEG`.
+Develop in the `main` branch of [Joni-z/CFM4EEG](https://github.com/Joni-z/CFM4EEG). On the Mac mini, the checkout is `/Users/mr.z/Projects/CFM4EEG`.
 
 | Content | Location |
 |---|---|

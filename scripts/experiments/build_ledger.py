@@ -422,7 +422,7 @@ def main():
             for index, d in enumerate(csv.DictReader(f, delimiter='\t'), 2):
                 if not d:
                     continue
-                trials.append(dict(record_id=digest([str(path),index,d])[:20], evidence_type='synthetic_or_readout_trial',
+                trials.append(dict(record_id=digest([path.relative_to(PROJECT).as_posix(),index,d])[:20], evidence_type='synthetic_or_readout_trial',
                                    study=path.relative_to(MAINT).parts[0],
                                    experiment=d.get('experiment') or d.get('variant') or d.get('run') or '',
                                    reported_status=d.get('status') or d.get('decision') or '',
