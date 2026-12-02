@@ -521,7 +521,8 @@ $0.699\pm0.014$. Bold: highest value per dataset. --: no comparable record.}
 CfFT has the highest value on TUEV, TUSZ, IIIC and ISRUC, and TFM-Tokenizer has
 the highest on CHB-MIT (Table~\ref{tab:main}). Test windows and class counts agree
 within every column, and input conditioning, checkpoint selection and temporal
-context follow each model's recipe. Three differences matter for reading the table.
+context follow each model's recipe. The best single REVE seed on TUEV reaches 0.719, above
+our selected run. Three differences matter for reading the table.
 On TUSZ, CfFT selected its checkpoint on 20,000 validation windows and FFCL on all
 156,395. On ISRUC, CBraMod reads sequences of 20 epochs and CfFT single epochs.
 CHB-MIT uses a test set enriched with seizure windows, so its AUC-PR does not
@@ -617,8 +618,8 @@ construction exceeds identity by 0.0682 in $\kappa$ at seed 0
 (0.6846 against 0.6164) and by 0.0143 at seed 2. On CHB-MIT, identity
 exceeds measured construction in AUC-PR by 0.0599 at seed 0 (0.6645
 against 0.6047) and by 0.0266 at seed 2 (0.6504 against 0.6238). Measured
-rotation is therefore beneficial in the TUEV pairs and not in the CHB-MIT
-pairs. Appendix~\ref{app:controls} reports all arms.
+rotation scored higher on TUEV $\kappa$ and lower on enriched CHB-MIT AUC-PR in
+these pairs. Appendix~\ref{app:controls} reports all arms.
 
 A fixed-checkpoint diagnostic addresses reliance after training.
 Reassigning measured relation tensors between test windows reduces
@@ -654,8 +655,8 @@ the same host recipe. The three-seed paired differences favor measured
 construction on TUEV by $0.2012\pm0.0074$ $\kappa$ and IIIC by
 $0.1175\pm0.0300$, but favor identity on CHB-MIT by
 $0.1645\pm0.0657$ AUC-PR. Each task has a consistent sign across its
-three seeds. Explicit guidance is consequently useful in some host--task
-combinations and harmful in another. Appendix~\ref{app:hosts} reports
+three seeds. The measured construction scored higher in some host--task
+combinations and lower in another. Appendix~\ref{app:hosts} reports
 the per-seed values and training endpoints.
 
 CBraMod replacements give a smaller positive change on TUEV and a
@@ -1076,7 +1077,7 @@ Stabilization reduces no/weak-modulation error by 26.7\%, whereas mixed,
 nonlinear, and some low-SNR conditions worsen
 (Table~\ref{tab:operator-stabilization}). A further 768-record randomized
 carrier check tests recovery beyond a fixed coherent carrier and
-also finds cases where stabilization increases bias. These findings
+also finds cases where stabilization increases the mean curve error. These findings
 motivate retaining both output views rather than imposing shrinkage.
 
 \subsection{Calibration, coverage, and failure conditions}
@@ -1115,7 +1116,7 @@ $[2,16,1000]$ and $[2,16,2000]$ arrays. A short CUDA check on an
 RTX~6000 Ada uses $B=1,C=16$ at the same two lengths. Maximum
 CPU--CUDA stabilized-feature discrepancies are
 $4.10\times10^{-7}$ and $5.29\times10^{-7}$; peak allocated tensor
-memory is approximately 112 and 240\,MB. The real EEG inputs are
+memory is approximately 112 and 240\,MiB. The real EEG inputs are
 training windows used without labels. These checks establish execution
 and numerical agreement, not clinical PAC accuracy or downstream gains.
 Shared-device timing is not used to claim a throughput advantage.
@@ -1462,8 +1463,9 @@ training round. They are not additional seeds of the
 Table~\ref{tab:tuev} benchmark run.
 The CHB-MIT component runs use the seizure-enriched test protocol with
 17,386 windows, which is distinct from the main baseline protocol.
-In particular, the current 23-channel CHB-MIT and earlier 16-channel
-records must not be silently combined into a single ranking.
+The natural-grid CHB-MIT test (17,224 windows, 114 positive) and the
+seizure-enriched test (17,386 windows, 276 positive) both use 16 channels; records
+from the two must not be combined into a single ranking.
 
 \paragraph{Metrics.}
 For multiclass prediction, balanced accuracy is mean class recall,
@@ -1595,11 +1597,11 @@ TUEV & Measured & 0.596107 & 0.582874 & 0.652658 & $0.6105\pm0.0371$\\
 \midrule
 IIIC & Measured & 0.399553 & 0.366539 & 0.389959 & $0.3854\pm0.0170$\\
  & Identity & 0.278632 & 0.280583 & 0.244281 & $0.2678\pm0.0204$\\
- & Difference & +0.120921 & +0.085956 & +0.145678 & $+0.1175\pm0.0300$\\
+ & Difference & +0.120920 & +0.085956 & +0.145678 & $+0.1175\pm0.0300$\\
 \midrule
 CHB-MIT & Measured & 0.473792 & 0.453602 & 0.465113 & $0.4642\pm0.0101$\\
  & Identity & 0.685205 & 0.646232 & 0.554469 & $0.6286\pm0.0671$\\
- & Difference & $-0.211413$ & $-0.192630$ & $-0.089356$ & $-0.1645\pm0.0657$\\
+ & Difference & $-0.211414$ & $-0.192630$ & $-0.089356$ & $-0.1645\pm0.0657$\\
 \bottomrule
 \end{tabular}
 \end{table*}
@@ -1703,11 +1705,13 @@ evidence of physiological significance.
 \section{Reproducibility and study scope}
 \label{app:remaining}
 The study separates a validated standalone PAC measurement component
-from the reference tokenizer used for downstream evaluation. The measurements do not establish PAC's predictive
-superiority to AAC/PPC, and the reported construction does not establish
-superiority to supplying PAC as matched input features. Tokenizer integration
-of the physical-grid operator, calibration on relevant clinical nulls,
-and additional benchmark comparisons would extend the present evidence. The
+from the reference tokenizer used for downstream evaluation. A matched TUEV run
+favors PAC over AAC (Table~\ref{tab:aac}); the other comparisons mix training
+hardware and reverse on IIIC, so they do not establish a general PAC advantage, and
+PPC and PAC supplied as matched input features remain untested. Completed runs of
+the physical-grid variant (TUEV $\kappa$ 0.704, seed 0) are recorded separately.
+Calibration on relevant clinical nulls and additional benchmark comparisons would
+extend the present evidence. The
 component and host experiments retain their
 own scope rather than filling those gaps.
 
@@ -1771,9 +1775,11 @@ should be distinguished. We lengthen only the relation-estimation window
 of the two-axis model, from 50 to 200 samples, and keep 50-sample tokens.
 On TUEV this is 0.25 to 1\,s, and $\kappa$ changes from 0.7134 to 0.7062
 at seed 2. Across the seven datasets with a matched pair, the primary
-metric rises in three and falls in four (Table~\ref{tab:windows}). The
-largest increase, on TUEP, comes with a default-threshold balanced accuracy
-of 0.500. Longer context is thus not a consistent improvement in this
+metric rises in three and falls in four (Table~\ref{tab:windows}). On TUEP,
+AUROC rises from 0.761 to 0.815 while default-threshold balanced accuracy falls from
+0.589 to 0.500. The seven datasets use different metrics, and six have no bound
+protocol identifier, so the pairs support a direction per dataset and no ranking of
+effect sizes. Longer context is thus not a consistent improvement in this
 configuration.
 
 Filter overlap is another possible source of apparent coupling
@@ -1782,8 +1788,10 @@ ordered nominal band centers but has overlapping low-frequency
 responses. Its strongest relative weight enrichments are not the pairs
 with the largest response overlap. Appendix~\ref{app:filters} gives
 the finite-response curves and the exact definition of enrichment.
-This excludes a simple explanation for those particular large weights;
-it does not certify every measured pair as physiological coupling.
+The ten largest
+relative enrichments occur at pairs with little measured filter overlap in this
+checkpoint. This is descriptive and does not rule out leakage, harmonic structure or
+shared transients.
 
 
 \end{document}
