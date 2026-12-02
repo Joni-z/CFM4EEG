@@ -8,4 +8,6 @@ It starts from the [CVPR draft](../pac/README.md), which is kept as it was, and 
 
 Yellow boxes (`\openpoint`) mark open decisions. The first one matters most: the method section describes the CFC-operator tokenizer, while the results come from the original local-moment tokenizer. Remove every box before submission.
 
+The clinical table is generated: [main-table.csv](evidence/main-table.csv) (87 cells with record IDs, all recomputed from the ledger), [comparability notes](evidence/comparability.md), `evidence/build_main_table.py` and `evidence/make_tex_table.py`. [Logic-chain audit](evidence/logic-chain-audit-20261202.md) by an independent reviewer, 2026-12-02.
+
 Number sources: [two-axis runs](../pac/evidence/two-axis-numbers.csv), [token readout](../../experiments/audits/pac-token-readout-twoaxis-20261113.json), [local moment](../../experiments/audits/pac-measurement/analysis-report.md), [power, PAC and AAC](../../experiments/audits/pac-power-increment-20261123.md), [AAC control and strongest baselines](../../experiments/audits/cfft-aac-control-20261123.md), [Erase](../../experiments/audits/cfc-erase-20261122.md), [Closure](../../experiments/audits/cfc-pac-closure-20261122.md).

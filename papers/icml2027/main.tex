@@ -47,7 +47,7 @@ between bands stays implicit. We ask whether encoding cross-frequency coupling
 explicitly improves how a model represents and uses it. CfFT measures
 phase--amplitude coupling (PAC) in the input and uses its strength and direction
 to rotate the waveform and envelope features of each band, followed by a compact
-two-axis Transformer. On TUEV, PAC is more linearly readable from CfFT tokens
+two-axis Transformer. On TUEV test windows, PAC is more linearly readable from CfFT tokens
 than from the same tokenizer without the rotation ($R^2$ 0.44 against 0.15 for
 $\delta$--$\beta$). CfFT reaches a Cohen's $\kappa$ of 0.713 on TUEV, against
 0.685 for the strongest baseline. The benefit of the rotation depends on the
@@ -445,6 +445,13 @@ Own phase & 0.058 & 0.000 & 0.149 & 0.601\\
 \end{tabular*}
 \end{table}
 
+\openpoint{\textbf{The same probes have validation $R^2$ of 0 (clipped) for
+$\delta$--$\beta$ and $\theta$--$\gamma$ in all four tokenizers, and 0.01--0.09 for
+$\alpha$--$\gamma$.} The test values above are positive, so the result does not yet
+hold across splits. Compute unclipped $R^2$ per split, with the target
+distributions and a sensitivity check for repeated signals, before relying on this
+table.}
+
 \openpoint{The comparison with other models' tokens and encoder layers exists for
 TUEV, but the CfFT row of the encoder table uses another checkpoint
 (\(\kappa\) 0.693) than Table~\ref{tab:readout}, and every CfFT CHB-MIT readout
@@ -500,37 +507,30 @@ when individual seed results are available for that aggregation.
 \label{sec:use}
 \subsection{Clinical prediction}
 \label{sec:main-results}
-\begin{table}[t]
+\begin{table*}[t]
 \centering\TableStyle
-\caption{\textbf{CfFT, its AAC control and the strongest baseline.} $\kappa$ for
-TUEV, IIIC and ISRUC; trapezoidal AUC-PR for TUSZ and CHB-MIT. Baselines are
-three-seed means of the recipe with the highest mean. CfFT values are single
-runs; the TUEV run has the highest validation $\kappa$ of three seeds, and
-CHB-MIT lists both recorded seeds (0 and 2). PAC $-$ AAC compares runs of the
-same configuration and seed. On TUEV it uses a PAC retraining on the same GPU
-type as the AAC run (0.674 against 0.642), not the 0.713 run; on CHB-MIT it uses
-seed 0. On the other datasets the PAC runs come from earlier hardware.}
+\caption{\textbf{Clinical results.} Baselines: mean $\pm$ sample SD of three seeds of
+the recorded recipe; for each model the initialization with the higher test mean is
+shown ($^\dagger$ released weights), which favors the baselines. CfFT, trained from
+scratch: one run on TUEV, TUSZ, IIIC and ISRUC, mean of two seeds on CHB-MIT. The TUEV
+run has the highest validation $\kappa$ of three seeds, whose test mean is
+$0.699\pm0.014$. Bold: highest value per dataset. --: no comparable record.}
 \label{tab:main}
-\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrlr@{}}
-\toprule
-Dataset & CfFT & Strongest baseline & PAC $-$ AAC\\
-\midrule
-TUEV & \textbf{0.713} & REVE 0.685 & $+0.032$\\
-TUSZ & \textbf{0.658} & FFCL 0.545 & $+0.015$\\
-IIIC & \textbf{0.467} & REVE 0.436 & $-0.019$\\
-ISRUC & \textbf{0.768} & CBraMod 0.754 & $+0.023$\\
-CHB-MIT & 0.605 / 0.624 & \textbf{TFM-Tokenizer 0.627} & $+0.028$\\
-\bottomrule
-\end{tabular*}
-\end{table}
-CfFT exceeds the strongest baseline on TUEV, TUSZ, IIIC and ISRUC and does not
-on CHB-MIT (Table~\ref{tab:main}).
+\input{evidence/main-table}
+\end{table*}
+CfFT has the highest value on TUEV, TUSZ, IIIC and ISRUC, and TFM-Tokenizer has
+the highest on CHB-MIT (Table~\ref{tab:main}). Test windows and class counts agree
+within every column, and input conditioning, checkpoint selection and temporal
+context follow each model's recipe. Three differences matter for reading the table.
+On TUSZ, CfFT selected its checkpoint on 20,000 validation windows and FFCL on all
+156,395. On ISRUC, CBraMod reads sequences of 20 epochs and CfFT single epochs.
+CHB-MIT uses a test set enriched with seizure windows, so its AUC-PR does not
+estimate performance at natural prevalence.
 
-\openpoint{Replace Table~\ref{tab:main} by the full baseline table. Protocols are
-verified for TUEV and CHB-MIT only; the TUSZ gap needs its own check. The
-October benchmark block of the CVPR draft ($\kappa$ 0.693 against CBraMod 0.677)
-stays in Appendix~\ref{app:tuev-block} until then. Note also that CBraMod's
-tokenizer inside our two-axis encoder reaches $\kappa$ 0.738 on TUEV.}
+\openpoint{CBraMod's tokenizer inside our two-axis encoder reaches $\kappa$ 0.738 on
+TUEV (seed 0), above every CfFT run. Verify that its data and trainer match, then
+report it here. The October benchmark block of the CVPR draft ($\kappa$ 0.693
+against CBraMod 0.677) is in Appendix~\ref{app:tuev-block}; keep one of the two.}
 
 \subsection{Does PAC add information, and would AAC do?}
 \label{sec:aac}
@@ -541,7 +541,26 @@ AAC summaries raises it to 0.453. Matched Gaussian features add nothing
 narrows to 0.456 against 0.449. At the model level, we replaced the PAC moment
 in CfFT by an envelope correlation, with the same parameters and
 initialization. PAC is higher on four of five datasets and lower on IIIC
-(Table~\ref{tab:main}).
+(Table~\ref{tab:aac}).
+
+\begin{table}[t]
+\centering\TableStyle
+\caption{\textbf{PAC against AAC inside CfFT}, same configuration and seed. The TUEV
+pair was trained on the same GPU type; its PAC run is a retraining, not the run in
+Table~\ref{tab:main}. The other PAC runs come from earlier hardware.}
+\label{tab:aac}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+Dataset & PAC & AAC & Difference\\
+\midrule
+TUEV $\kappa$ & \textbf{0.674} & 0.642 & $+0.032$\\
+TUSZ AUC-PR & \textbf{0.658} & 0.643 & $+0.015$\\
+IIIC $\kappa$ & 0.467 & \textbf{0.485} & $-0.019$\\
+ISRUC $\kappa$ & \textbf{0.768} & 0.745 & $+0.023$\\
+CHB-MIT AUC-PR & \textbf{0.605} & 0.577 & $+0.028$\\
+\bottomrule
+\end{tabular*}
+\end{table}
 
 \subsection{Tokenizer and training controls}
 \label{sec:training-controls}
@@ -617,7 +636,8 @@ the CfFT tokenizer, erasing readable PAC leaves $\kappa$ unchanged (0.693 to
 0.692). At encoder layer 4 it drops to 0.463, but an eraser fitted to shuffled
 PAC targets drops it to 0.471, while rank-matched random erasers leave it at
 0.696. The eraser therefore finds directions that matter to the classifier; the
-test does not attribute them to PAC. Eighteen PAC summaries alone reach
+test does not attribute them to PAC: the excess drop of the PAC eraser over the
+shuffled one is 0.008 on test and $-0.008$ on validation. Eighteen PAC summaries alone reach
 $\kappa=0.344$ on the same test windows, 49.6\% of the distance between random
 features and the full CfFT.
 
@@ -646,7 +666,9 @@ plug-and-play improvement.
 
 \section{Limitations}
 \label{sec:limits}
-The rotation helps on TUEV and not on CHB-MIT, and the erasure test does not
+The TUEV test set has 29,421 annotation rows but 3,243 distinct signals, so
+window-level intervals overstate precision. The rotation helps on TUEV and not on
+CHB-MIT, and the erasure test does not
 isolate PAC from other directions the classifier uses. The local moment sees
 0.25\,s, less than one cycle of the slowest bands, and separates coupling from
 independent envelope fluctuations weakly. PAC was not compared with supplying the
