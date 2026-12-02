@@ -10,7 +10,13 @@
 | Which checkpoint reports the main CfFT model on TUEV? | [Main checkpoint and reproduction](tuev-main-checkpoint-20261123.md) | The two-axis measured seed-2 checkpoint (κ 0.7134), its two sibling seeds, a re-evaluation with current code and a training-code equivalence check. |
 | Does PAC add to band power, and more than AAC? | [Feature-level increments](pac-power-increment-20261123.md) | Power, PAC and AAC summaries from raw EEG, alone and combined, with dimension-matched Gaussian controls and the Closure classifier. |
 | Does CfFT need PAC specifically, or would AAC do? | [AAC-guided CfFT](cfft-aac-control-20261123.md) | The same model with the PAC moment replaced by an envelope correlation; same parameters, initialization and recipe. TUEV pairs two Torch runs; TUSZ, IIIC, ISRUC and CHB-MIT pair a Torch AAC run with the existing PAC record, and each row also lists the strongest baseline. |
-| What do waveform and envelope contribute? | [Matched content controls](../../docs/DEMODULATION_CONTROLS.md) · [manuscript evidence](../../papers/demodulation/evidence/README.md) | Change the token content while holding the reader fixed. |
 | Which CHB-MIT test windows were used? | [Protocol and score audit](../../docs/CHBMIT_SCORE_AUDIT.md) | Legacy seizure-enriched windows and the natural test grid have separate comparisons. |
 
 The TUEV main-model result is the seed-2 checkpoint above. The TUEV tokenizer-ablation table uses seed 2. The CfFT TUEV erasure and Closure comparison uses seed 0. Follow the checkpoint and cohort in each report when combining results.
+
+## Three-axis rows and links in these records
+
+The audit files are kept exactly as recorded before the repository split, so some contain three-axis material:
+
+- In [Erase](cfc-erase-20261122.md), [Closure](cfc-pac-closure-20261122.md) and the [checkpoint comparison](cfc-stage-comparison-20261116.md), the **CfFT CHB-MIT rows** use the three-axis checkpoint `66dbc591…` (`chbmit-quad_range_20260916`, seed 0) on the natural-grid windows. They are not results of this line's two-axis model. The same checkpoint supplies the CfFT CHB-MIT rows in `cfc-released-40-20261115.*`, `cfc-tokenizer-pac-20261116.csv`, `pac-guidance-readout-20261110.json`, `real-eeg-pac-20261110.json` and `real-eeg-pac-chbmit-20261110.json`. The TUEV CfFT rows are two-axis.
+- `demod-cfc-readout-20261116.*`, linked from the checkpoint comparison, and `papers/demodulation/evidence/baseline-results.json`, linked from the AAC control, moved to the demodulation repository. Versions before the split: [readout](https://github.com/Joni-z/CFM4EEG/blob/1f1cc1d/experiments/audits/demod-cfc-readout-20261116.csv) · [baseline evidence](https://github.com/Joni-z/CFM4EEG/blob/1f1cc1d/papers/demodulation/evidence/baseline-results.json).

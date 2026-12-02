@@ -3,8 +3,10 @@
 - Use `Zhizhe` as both Git author and committer. Do not add co-author trailers.
 - On a day with changes, review the diff, run the relevant checks, and commit
   completed work before ending the session. Do not create empty daily commits.
-- Push completed, reviewed commits to `origin/main` before ending the session
-  so GitHub reflects the current code and documentation.
+- This repository has no `origin` yet. When the user provides one, push
+  completed, reviewed commits to `origin/main` before ending the session. The
+  `archive` remote is the repository before the split (Joni-z/CFM4EEG). Never
+  push there: it would delete the other line's files.
 - Keep `main` as the active development branch. Remove completed or superseded
   branches after checking their contents and preserving any unique history in
   an external Git bundle. Keep raw EEG, checkpoint files, runtimes and old
@@ -16,19 +18,32 @@
 - On 145, do not terminate any job. Do not submit or modify jobs on GPUs 0–3;
   use only GPUs 4–7 with sufficient free memory, preserving existing workloads.
 
+## Scope
+
+- This repository holds the CFM operator line: PAC/AAC/CFC operators, CfFT,
+  readout, Erase, Closure, `papers/pac` and `presentations/pac.pptx`.
+- Every model of this line uses the two-axis encoder. Three-axis runs belong to
+  the `demodulation` repository. Do not use three-axis numbers as results here;
+  the ones the manuscript still cites are listed in `papers/pac/evidence/`.
+
 ## Canonical project location
 
-- The active Mac mini project and Git checkout is `/Users/mr.z/Projects/CFM4EEG`.
-  Do not create new CFM4EEG/PACLock sibling workspaces in the home directory.
-- Reuse `.local/workspace/maintenance/` for local task evidence and
-  `.local/legacy/` for the historical archive. Preserve recorded source paths
-  in frozen documents; consult `.local/workspace/maintenance/project-consolidation-20261108/move-map.json`
+- On the Mac mini this checkout is `/Users/mr.z/Projects/CFM4EEG/cfm-operator`,
+  next to `/Users/mr.z/Projects/CFM4EEG/demodulation`. Do not create other
+  CFM4EEG/PACLock workspaces.
+- `.local` links to `/Users/mr.z/Projects/CFM4EEG/.local`, shared by both
+  repositories. Put new results in `.local/workspace/maintenance/op-*`; the other
+  line uses `dm-*`. Preserve recorded source paths in frozen documents; consult
+  `.local/workspace/maintenance/project-consolidation-20261108/move-map.json`
   when locating moved local files.
-- The shared experiment index is `experiments/runs.csv`; its workbook and
-  GitHub pages are derived views. Update the existing ledger rather than
-  starting a second result spreadsheet. Before comparing results, check
-  protocol, initialization, recipe and metric definitions.
-- After importing completed results, rebuild with the three scripts documented
-  in `experiments/README.md`, verify record preservation, and commit/push the
-  result metadata so the user can read it on GitHub. Never upload raw EEG,
-  checkpoint binaries, environments or credentials to Git.
+- The ledger is `experiments/runs.csv`; its workbook, dataset pages and
+  `two-axis.md` are derived views. It publishes this line's records and the
+  shared baselines, as assigned in `experiments/ownership/`. Before comparing
+  results, check protocol, initialization, recipe and metric definitions.
+- After importing completed results, rebuild with the four scripts documented
+  in `docs/EXPERIMENTS.md`, verify record preservation, and commit the result
+  metadata. Never upload raw EEG, checkpoint binaries, environments or
+  credentials to Git.
+- The 1,384 shared baseline rows are frozen at `1f1cc1d`. Before adding or
+  correcting a baseline, or changing code both repositories carry (such as
+  `paclock_bench`), tell the Demodulation coordinator.

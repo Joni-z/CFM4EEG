@@ -79,8 +79,8 @@ The unchanged attention interface receives an unused zero tensor; it does not
 guide attention. Grid size and encoder parameters match; total parameters are
 1.715M versus 1.620M, so this is not a parameter-matched frontend comparison.
 
-[TUEV](../configs/model/tuev-wave-patch-threeaxis.yaml) and
-[CHB-MIT](../configs/model/chbmit-wave-patch-threeaxis.yaml) use the historical
+[TUEV](https://github.com/Joni-z/CFM4EEG/blob/1f1cc1d/configs/model/tuev-wave-patch-threeaxis.yaml) and
+[CHB-MIT](https://github.com/Joni-z/CFM4EEG/blob/1f1cc1d/configs/model/chbmit-wave-patch-threeaxis.yaml) use the historical
 seed-2 training recipes and accepted data, on 145 GPUs 0 and 2. The first launch
 failed before any update because the encoder cannot accept a null coupling
 argument. The corrected launch passed CPU forward/backward/AdamW checks and
@@ -194,11 +194,11 @@ The [combined comparison](../experiments/audits/cfc-stage-comparison-20261116.md
 places both completed Demod-WE datasets alongside the four earlier models.
 
 
-The [Demod-WE readout](../experiments/audits/demod-cfc-readout-20261116.csv)
+The [Demod-WE readout](https://github.com/Joni-z/CFM4EEG/blob/1f1cc1d/experiments/audits/demod-cfc-readout-20261116.csv)
 uses the demodulation manuscript's fixed seed-2 W+E checkpoints: 16 bands,
 width 128, six three-axis blocks, and no PAC rotation. It reuses the preceding
 comparison's accepted data, five CFC targets and global-mean ridge protocol,
-reporting both tokenizer and encoder endpoints. The [audit](../experiments/audits/demod-cfc-readout-20261116.json)
+reporting both tokenizer and encoder endpoints. The [audit](https://github.com/Joni-z/CFM4EEG/blob/1f1cc1d/experiments/audits/demod-cfc-readout-20261116.json)
 pins the paper records, checkpoint hashes, execution and private HF backups.
 The CHB-MIT readout uses the accepted natural-grid cohort; this is a frozen
 representation evaluation and does not replace the manuscript's clinical rows.

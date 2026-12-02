@@ -91,7 +91,7 @@ a claim that these models lead the corrected natural-grid benchmark.
 - [Numerical replay and label-map checks](../experiments/audits/chbmit-protocol/numeric-replay.json)
 - [Fresh review and input hashes](../experiments/audits/chbmit-protocol/fresh-review.json)
 - [Current corrected-control artifact status](../experiments/audits/chbmit-protocol/natural-original-control-status.json)
-- [Existing content-control records](DEMODULATION_CONTROLS.md)
+- [Existing content-control records](https://github.com/Joni-z/CFM4EEG/blob/1f1cc1d/docs/DEMODULATION_CONTROLS.md)
 - [All CHB-MIT experiment records](../experiments/datasets/chbmit.md)
 
 The semantic review used a fresh native reviewer context, requested as

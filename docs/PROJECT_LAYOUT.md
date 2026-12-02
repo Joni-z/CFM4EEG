@@ -1,14 +1,14 @@
 # Repository guide
 
-Develop in the `main` branch of [Joni-z/CFM4EEG](https://github.com/Joni-z/CFM4EEG). On the Mac mini, the checkout is `/Users/mr.z/Projects/CFM4EEG`.
+Develop in the `main` branch of this repository. On the Mac mini, the checkout is `/Users/mr.z/Projects/CFM4EEG/cfm-operator`; `../demodulation` holds the three-axis line and `../.local` is shared. The history before the split is [Joni-z/CFM4EEG](https://github.com/Joni-z/CFM4EEG) at `1f1cc1d`.
 
 | Content | Location |
 |---|---|
 | EEG models, tokenizers and representation probes | [Python package](../paclock_bench/) · [model guide](MODEL.md) · [PAC probes](PAC_PROBE.md) |
 | Clinical preprocessing and configurations | [preprocessing](../preprocessing/) · [dataset definitions](../configs/datasets/) · [protocols](DATA.md) |
 | Baseline reproduction | [reference repositories](../upstream/README.md) · [training guide](UPSTREAM.md) · [environment definitions](../environments/) |
-| Experiments | [ledger and workbook](../experiments/README.md) · [results by question](../experiments/audits/README.md) · [archived weight references](../experiments/checkpoints.csv) |
-| Manuscripts | [PAC](../papers/pac/README.md) · [demodulation](../papers/demodulation/README.md) |
+| Experiments | [two-axis index](../experiments/two-axis.md) · [ledger and workbook](../experiments/README.md) · [results by question](../experiments/audits/README.md) · [archived weight references](../experiments/checkpoints.csv) |
+| Manuscripts | [PAC](../papers/pac/README.md) · [demodulation, before the split](https://github.com/Joni-z/CFM4EEG/blob/1f1cc1d/papers/demodulation/README.md) |
 | Talks | [Editable decks and Google Slides](../presentations/README.md) |
 
 `scripts/rebuild/` contains the native baseline launchers referenced by the reviewed training configurations. `slurm/rebuild/` contains their scheduler entrypoints. Both are executable components of this checkout.
@@ -34,4 +34,4 @@ The historical code revisions overlay the preserved runtime source files on thei
 
 Large EEG arrays, weights, cached environments, frozen execution directories and private operational notes stay in their original storage. [Checkpoint records](../experiments/checkpoints.csv) identify recorded locations; [storage receipts](../experiments/storage/README.md) document transfers and checksum checks. Dataset access restrictions continue to apply.
 
-On the Mac mini these files sit under the ignored `.local/` directory. `.local/legacy/` holds the historical archive, and `.local/workspace/` holds the data and receipts used to build the ledger. Its `maintenance/project-consolidation-20261108/move-map.json` resolves pre-migration paths. Run and checkpoint records retain the original paths for provenance.
+On the Mac mini these files sit under the ignored `.local`, a link to the directory shared with the demodulation repository. `.local/legacy/` holds the historical archive, and `.local/workspace/` holds the data and receipts used to build the ledger. Its `maintenance/project-consolidation-20261108/move-map.json` resolves pre-migration paths. Run and checkpoint records retain the original paths for provenance.

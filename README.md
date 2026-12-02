@@ -1,20 +1,23 @@
-# CFM4EEG
+# CFM4EEG: CFM operator line
 
-This project studies what an EEG tokenizer should expose to a clinical classifier. It follows two questions.
+This repository studies cross-frequency coupling in EEG tokens: can we measure phase–amplitude coupling (PAC), make it readable from EEG tokens, and determine whether a classifier uses it? **Every model of this line uses the two-axis encoder** (time / electrode × band).
 
-| Research question | Implementation and evidence | Research materials |
-|---|---|---|
-| **Cross-frequency coupling.** Can we measure phase–amplitude coupling (PAC), make it readable from EEG tokens, and determine whether a classifier uses it? | [Original CfFT and model variants](docs/MODEL.md) · [standalone CFC operator](docs/CFC_OPERATOR.md) · [measurement, readout, Erase and Closure](experiments/audits/README.md) | [PAC manuscript and editable figures](papers/pac/README.md) · [presentation](presentations/pac.pptx) |
-| **Waveform and envelope.** What does a compact encoder gain from seeing both the signed waveform and its amplitude over time? | [Matched content controls](docs/DEMODULATION_CONTROLS.md) · [TUEV and CHB-MIT evidence](papers/demodulation/evidence/README.md) | [Demodulation manuscript](papers/demodulation/README.md) · [presentation](presentations/demodulation.pptx) |
+| Part | Where |
+|---|---|
+| Original CfFT and model variants | [Model guide](docs/MODEL.md) |
+| Standalone CFC operator | [Operator guide](docs/CFC_OPERATOR.md) |
+| Measurement, readout, Erase, Closure, AAC control | [Experiments by question](experiments/audits/README.md) |
+| This line's runs: main model, ablations, earlier variants | [Two-axis index](experiments/two-axis.md) |
+| Manuscript, editable figures, talk | [PAC manuscript](papers/pac/README.md) · [presentation](presentations/pac.pptx) |
 
-The original CfFT computes local phase–amplitude moments from learned bands. The standalone CFC operator has its own measurement experiments. The demodulation model reads an electrode × band × time grid of waveform and envelope features.
+The waveform-and-envelope line, which uses the three-axis encoder, is a separate repository (`demodulation`). Both were cloned with full history from [Joni-z/CFM4EEG](https://github.com/Joni-z/CFM4EEG) at commit `1f1cc1d` on 2026-12-02. [How the records were divided](experiments/ownership/README.md).
 
 ## Find an experiment
 
 - [Browse results by dataset](experiments/README.md) or [download the workbook](experiments/Experiment-Records.xlsx).
 - [Browse experiments by research question](experiments/audits/README.md), [inspect model versions](experiments/models.csv), or [look up checkpoint records](experiments/checkpoints.csv).
 - [Compare data protocols](docs/DATA.md), including the [two CHB-MIT test grids](docs/CHBMIT_SCORE_AUDIT.md).
-- [Find earlier implementations and manuscripts](docs/PROJECT_LAYOUT.md) and [both editable talks](presentations/README.md).
+- [Find earlier implementations and manuscripts](docs/PROJECT_LAYOUT.md) and [the editable talk](presentations/README.md).
 
 ## Run the code
 
