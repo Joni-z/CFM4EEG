@@ -10,7 +10,7 @@ This repository studies cross-frequency coupling in EEG tokens: can we measure p
 | This line's runs: main model, ablations, earlier variants | [Two-axis index](experiments/two-axis.md) |
 | Manuscript, editable figures, talk | [PAC manuscript](papers/pac/README.md) · [presentation](presentations/pac.pptx) |
 
-The waveform-and-envelope line, which uses the three-axis encoder, is a separate repository (`demodulation`). Both were cloned with full history from [Joni-z/CFM4EEG](https://github.com/Joni-z/CFM4EEG) at commit `1f1cc1d` on 2026-12-02. [How the records were divided](experiments/ownership/README.md).
+The waveform-and-envelope line, which uses the three-axis encoder, is a separate repository, [Joni-z/Demodulation](https://github.com/Joni-z/Demodulation). The two lines shared this repository until [`1f1cc1d`](https://github.com/Joni-z/CFM4EEG/tree/1f1cc1d) (2026-12-02); both keep the full history. [How the records were divided](experiments/ownership/README.md).
 
 ## Find an experiment
 

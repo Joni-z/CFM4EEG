@@ -3,10 +3,11 @@
 - Use `Zhizhe` as both Git author and committer. Do not add co-author trailers.
 - On a day with changes, review the diff, run the relevant checks, and commit
   completed work before ending the session. Do not create empty daily commits.
-- This repository has no `origin` yet. When the user provides one, push
-  completed, reviewed commits to `origin/main` before ending the session. The
-  `archive` remote is the repository before the split (Joni-z/CFM4EEG). Never
-  push there: it would delete the other line's files.
+- `origin` is Joni-z/CFM4EEG, which holds this line since 2026-12-02. Push
+  completed, reviewed commits to `origin/main` before ending the session so
+  GitHub reflects the current code and documentation. Never force-push: links
+  in both repositories point at the pre-split commit `1f1cc1d`. The
+  demodulation line uses Joni-z/Demodulation.
 - Keep `main` as the active development branch. Remove completed or superseded
   branches after checking their contents and preserving any unique history in
   an external Git bundle. Keep raw EEG, checkpoint files, runtimes and old
@@ -30,7 +31,8 @@
 
 - On the Mac mini this checkout is `/Users/mr.z/Projects/CFM4EEG/cfm-operator`,
   next to `/Users/mr.z/Projects/CFM4EEG/demodulation`. Do not create other
-  CFM4EEG/PACLock workspaces.
+  CFM4EEG/PACLock workspaces. The parent folder is itself the pre-split checkout,
+  frozen at `1f1cc1d`: do not commit, pull or push there.
 - `.local` links to `/Users/mr.z/Projects/CFM4EEG/.local`, shared by both
   repositories. Put new results in `.local/workspace/maintenance/op-*`; the other
   line uses `dm-*`. Preserve recorded source paths in frozen documents; consult

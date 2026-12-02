@@ -1,6 +1,6 @@
 # Repository guide
 
-Develop in the `main` branch of this repository. On the Mac mini, the checkout is `/Users/mr.z/Projects/CFM4EEG/cfm-operator`; `../demodulation` holds the three-axis line and `../.local` is shared. The history before the split is [Joni-z/CFM4EEG](https://github.com/Joni-z/CFM4EEG) at `1f1cc1d`.
+Develop in the `main` branch of this repository. On the Mac mini, the checkout is `/Users/mr.z/Projects/CFM4EEG/cfm-operator`; `../demodulation` holds the three-axis line and `../.local` is shared. The GitHub repository is [Joni-z/CFM4EEG](https://github.com/Joni-z/CFM4EEG); the state before the split is [`1f1cc1d`](https://github.com/Joni-z/CFM4EEG/tree/1f1cc1d). The other line is [Joni-z/Demodulation](https://github.com/Joni-z/Demodulation).
 
 | Content | Location |
 |---|---|

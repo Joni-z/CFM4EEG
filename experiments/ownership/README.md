@@ -1,6 +1,6 @@
 # Which repository publishes which record
 
-On 2026-12-02 Joni-z/CFM4EEG (`1f1cc1d`) was divided into `cfm-operator` (two-axis encoder, PAC/CFC operators) and `demodulation` (three-axis encoder, waveform and envelope). The two coordinators computed the lists independently and they agreed.
+On 2026-12-02 Joni-z/CFM4EEG (`1f1cc1d`) was divided into `cfm-operator` (two-axis encoder, PAC/CFC operators; stays in Joni-z/CFM4EEG) and `demodulation` (three-axis encoder, waveform and envelope; Joni-z/Demodulation). The two coordinators computed the lists independently and they agreed.
 
 | File | Assigns |
 |---|---|
