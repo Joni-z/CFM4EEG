@@ -8,7 +8,7 @@ Develop in the `main` branch of this repository. On the Mac mini, the checkout i
 | Clinical preprocessing and configurations | [preprocessing](../preprocessing/) · [dataset definitions](../configs/datasets/) · [protocols](DATA.md) |
 | Baseline reproduction | [reference repositories](../upstream/README.md) · [training guide](UPSTREAM.md) · [environment definitions](../environments/) |
 | Experiments | [two-axis index](../experiments/two-axis.md) · [ledger and workbook](../experiments/README.md) · [results by question](../experiments/audits/README.md) · [archived weight references](../experiments/checkpoints.csv) |
-| Manuscripts | [PAC](../papers/pac/README.md) · [demodulation, before the split](https://github.com/Joni-z/CFM4EEG/blob/1f1cc1d/papers/demodulation/README.md) |
+| Manuscripts | [ICML 2027 draft](../papers/icml2027/README.md) · [earlier PAC draft (CVPR format)](../papers/pac/README.md) · [demodulation, before the split](https://github.com/Joni-z/CFM4EEG/blob/1f1cc1d/papers/demodulation/README.md) |
 | Talks | [Editable decks and Google Slides](../presentations/README.md) |
 
 `scripts/rebuild/` contains the native baseline launchers referenced by the reviewed training configurations. `slurm/rebuild/` contains their scheduler entrypoints. Both are executable components of this checkout.

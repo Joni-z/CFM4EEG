@@ -8,7 +8,7 @@ This repository studies cross-frequency coupling in EEG tokens: can we measure p
 | Standalone CFC operator | [Operator guide](docs/CFC_OPERATOR.md) |
 | Measurement, readout, Erase, Closure, AAC control | [Experiments by question](experiments/audits/README.md) |
 | This line's runs: main model, ablations, earlier variants | [Two-axis index](experiments/two-axis.md) |
-| Manuscript, editable figures, talk | [PAC manuscript](papers/pac/README.md) · [presentation](presentations/pac.pptx) |
+| Manuscript, editable figures, talk | [ICML 2027 draft](papers/icml2027/README.md) · [earlier CVPR draft](papers/pac/README.md) · [presentation](presentations/pac.pptx) |
 
 The waveform-and-envelope line, which uses the three-axis encoder, is a separate repository, [Joni-z/Demodulation](https://github.com/Joni-z/Demodulation). The two lines shared this repository until [`1f1cc1d`](https://github.com/Joni-z/CFM4EEG/tree/1f1cc1d) (2026-12-02); both keep the full history. [How the records were divided](experiments/ownership/README.md).
 
