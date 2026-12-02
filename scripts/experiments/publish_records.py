@@ -101,7 +101,7 @@ def main():
               f'**{summary["model_versions"]}** 个模型版本。生成索引不代表重新查询了集群任务，采集范围见 [summary.json](summary.json)。', "",
               "| 数据集 | 记录数 | 下载 |", "|---|---:|---|", *dataset_links, "",
               "## 查阅方式", "",
-              "[PAC 测量、读出、擦除与 Closure；波形和包络对照](audits/README.md)。", "",
+              "[双轴实验索引：主模型、消融、历史变体](two-axis.md) · [PAC 测量、读出、擦除与 Closure](audits/README.md)。", "",
               "[CHB-MIT 新旧协议分数审计](../docs/CHBMIT_SCORE_AUDIT.md) 单独说明旧 CfFT 与三轴 E+W 的数值来源和比较边界。", "",
               "1. 按数据集进入，再对照 `protocol`、`setting`、`recipe_id` 和 seed。",
               "2. 用 `record_id` 在完整工作簿或 [runs.csv](runs.csv) 中查询；`source_ref` 指向原始记录，`checkpoint_ref` 指向权重记录。",
@@ -118,7 +118,8 @@ def main():
               "收集新结果元数据后，在项目根目录运行：", "", "```bash",
               "python3 scripts/experiments/build_ledger.py",
               ".local/workspace/venv/bin/python scripts/experiments/render_workbook.py",
-              "python3 scripts/experiments/publish_records.py", "```", "",
+              "python3 scripts/experiments/publish_records.py",
+              "python3 scripts/experiments/two_axis_index.py", "```", "",
               "前两步需要 Mac mini 上的本地历史记录/采集文件和 openpyxl；网页导出只需 Python 标准库。"
               "这些命令不启动训练、不自动连接集群、不重选 checkpoint。", ""]
     (RECORDS / "README.md").write_text("\n".join(readme))

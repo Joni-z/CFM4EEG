@@ -2,29 +2,17 @@
 
 [返回总入口](../README.md)
 
-共 165 条记录。[完整精度及来源 CSV](isruc.csv)。
+共 85 条记录。[完整精度及来源 CSV](isruc.csv)。
 同一表中的数据协议、模型版本和训练配置可能不同，请先核对协议；本页不选择最佳 seed、不合并跨协议成绩。
 空白表示原记录缺失；没有测试结果的训练记录保留空白。显示六位小数，CSV 保留原始精度。
 
-## protocol_not_bound（165 条）
+## protocol_not_bound（85 条）
 
 | 记录 ID | 模型 / run | 初始化 | seed | 状态 / 类型 | κ | PR-AUC | AP | AUROC | Bal. acc. | wF1 |
 |---|---|---|---|---|---:|---:|---:|---:|---:|---:|
-| `3424f90f3821c054fbe2` | CfFT其他前端<br>isruc-factorized_f0 | not_explicitly_recorded | 0 | completed_record<br>clinical_run | 0.707495 |  |  |  | 0.764713 | 0.769235 |
-| `a3804aac78fd7526b68d` | CfFT其他前端<br>isruc-factorized_f1 | not_explicitly_recorded | 0 | completed_record<br>clinical_run | 0.704665 |  |  |  | 0.759935 | 0.767680 |
-| `e9a5aa4d691b2cac1d5c` | CfFT其他前端<br>isruc-factorized_f2 | not_explicitly_recorded | 0 | completed_record<br>clinical_run | 0.764032 |  |  |  | 0.797030 | 0.812852 |
 | `249d8203ae833779e34c` | Duplex<br>isruc-cf2_v0d192 | not_explicitly_recorded | 0 | completed_record<br>clinical_run | 0.695901 |  |  |  | 0.756802 | 0.753905 |
 | `9428714b530b222ad406` | Duplex<br>isruc-cf2_v0d192cs | not_explicitly_recorded | 0 | completed_record<br>clinical_run | 0.682542 |  |  |  | 0.752164 | 0.743337 |
 | `43a87e60bf73821fb9a7` | Duplex<br>isruc-cf2_v1d256 | not_explicitly_recorded | 0 | completed_record<br>clinical_run | 0.700262 |  |  |  | 0.761389 | 0.766791 |
-| `ab4a8266501ab584cecd` | Duplex-A128<br>isruc-paclock_duplex_pt | checkpoint_loaded | 0 | completed_record<br>clinical_run | 0.694786 |  |  |  | 0.756283 | 0.759602 |
-| `8c1ed4dad2cde1c74dec` | Duplex-A128<br>isruc-paclock_duplex_pt2 | checkpoint_loaded | 0 | completed_record<br>clinical_run | 0.699962 |  |  |  | 0.757528 | 0.763986 |
-| `96c643d4aff2290900db` | Duplex-A128<br>isruc-paclock_duplex_pt3 | checkpoint_loaded | 0 | completed_record<br>clinical_run | 0.696571 |  |  |  | 0.756328 | 0.755439 |
-| `59ceeaf7406d2deea91f` | Duplex-A128<br>isruc-paclock_duplex_ptF | checkpoint_loaded | 0 | completed_record<br>clinical_run | 0.694912 |  |  |  | 0.754761 | 0.757720 |
-| `b3bea3b42c4af463f75d` | Duplex-A128<br>isruc-paclock_duplex_ptS | checkpoint_loaded | 0 | completed_record<br>clinical_run | 0.672085 |  |  |  | 0.746293 | 0.737470 |
-| `cae0f76d7c4430063887` | Duplex-A128<br>isruc-paclock_duplex | not_explicitly_recorded | 0 | completed_record<br>clinical_run | 0.711727 |  |  |  | 0.767581 | 0.771231 |
-| `c756c0c40e029d1bd357` | Duplex-A128<br>isruc-paclock_duplex | not_explicitly_recorded | 1 | completed_record<br>clinical_run | 0.698815 |  |  |  | 0.766748 | 0.758590 |
-| `caba80b819b49c853569` | Duplex-A128<br>isruc-paclock_duplex | not_explicitly_recorded | 2 | completed_record<br>clinical_run | 0.694951 |  |  |  | 0.749930 | 0.761329 |
-| `a211b879a003e1ac5766` | Duplex-A128<br>isruc-paclock_tune_t2 | not_explicitly_recorded | 0 | completed_record<br>clinical_run | 0.692501 |  |  |  | 0.749710 | 0.755959 |
 | `9005f74ffb3f7c428c35` | Duplex-F192<br>isruc-cf2_v1d192_ptR | checkpoint_loaded | 0 | completed_record<br>clinical_run | 0.751418 |  |  |  | 0.780431 | 0.807365 |
 | `957528cc4acf489e7236` | Duplex-F192<br>isruc-cf2_v1d192 | not_explicitly_recorded | 0 | completed_record<br>clinical_run | 0.697929 |  |  |  | 0.752288 | 0.757421 |
 | `ca5314f5e7f9840cf4d0` | Duplex-F192<br>isruc-cf2_v1d192 | not_explicitly_recorded | 1 | completed_record<br>clinical_run | 0.712519 |  |  |  | 0.760685 | 0.769763 |
@@ -107,71 +95,3 @@
 | `25a9f6a8a60e7a586b15` | tfm<br>isruc-tfm_pretrained | pretrained | 0 | completed_record<br>clinical_run | 0.714368 |  |  |  | 0.747510 | 0.779427 |
 | `915e12ec0bf5d637020c` | tfm<br>isruc-tfm_pretrained | pretrained | 1 | completed_record<br>clinical_run | 0.708439 |  |  |  | 0.731172 | 0.769254 |
 | `8a9a1099ff991ae24a9f` | tfm<br>isruc-tfm_pretrained | pretrained | 2 | completed_record<br>clinical_run | 0.707658 |  |  |  | 0.741185 | 0.772188 |
-| `ad323bec60dfbeb92040` | 频带关系内容版<br>isruc-paclock_pt_base | checkpoint_loaded | 0 | completed_record<br>clinical_run | 0.695639 |  |  |  | 0.756114 | 0.761044 |
-| `8dd6a0eba6641d3a9aec` | 频带关系内容版<br>isruc-paclock_pt_base | checkpoint_loaded | 1 | completed_record<br>clinical_run | 0.694921 |  |  |  | 0.752932 | 0.759918 |
-| `047b0935470e22cad13b` | 频带关系内容版<br>isruc-paclock_pt_base | checkpoint_loaded | 2 | completed_record<br>clinical_run | 0.689709 |  |  |  | 0.762475 | 0.751980 |
-| `8fcc372e881ebfd2546c` | 频带关系内容版<br>isruc-paclock_pt_large | checkpoint_loaded | 0 | completed_record<br>clinical_run | 0.715097 |  |  |  | 0.774085 | 0.774658 |
-| `6e05c34d2b9f23d90fe5` | 频带关系内容版<br>isruc-paclock_pt_large | checkpoint_loaded | 1 | completed_record<br>clinical_run | 0.699058 |  |  |  | 0.761468 | 0.760266 |
-| `a0832a62fe4297cd5c95` | 频带关系内容版<br>isruc-paclock_pt_large | checkpoint_loaded | 2 | completed_record<br>clinical_run | 0.684564 |  |  |  | 0.752458 | 0.754342 |
-| `e06fab2d19f54cd37b91` | 频带关系内容版<br>isruc-cand_aug | not_explicitly_recorded | 0 | completed_record<br>clinical_run | 0.690529 |  |  |  | 0.753537 | 0.751397 |
-| `2470c6c96c6dc8b0c030` | 频带关系内容版<br>isruc-cand_aug_drop03 | not_explicitly_recorded | 0 | completed_record<br>clinical_run | 0.697333 |  |  |  | 0.758838 | 0.758052 |
-| `44ab285f9e34def1cddc` | 频带关系内容版<br>isruc-cand_band_aug | not_explicitly_recorded | 0 | completed_record<br>clinical_run | 0.702793 |  |  |  | 0.760247 | 0.765990 |
-| `2249f50be7ea82eab57b` | 频带关系内容版<br>isruc-cand_base | not_explicitly_recorded | 0 | completed_record<br>clinical_run | 0.692936 |  |  |  | 0.756359 | 0.758828 |
-| `e200f01dbef9eb8130d4` | 频带关系内容版<br>isruc-cand_base | not_explicitly_recorded | 0 | completed_record<br>clinical_run | 0.663311 |  |  |  | 0.737948 | 0.732777 |
-| `5545c2b3dbb72d4d07f7` | 频带关系内容版<br>isruc-cand_base | not_explicitly_recorded | 1 | completed_record<br>clinical_run | 0.688809 |  |  |  | 0.739891 | 0.750487 |
-| `7f356faea2add7f36b69` | 频带关系内容版<br>isruc-cand_base | not_explicitly_recorded | 2 | completed_record<br>clinical_run | 0.691021 |  |  |  | 0.747599 | 0.756934 |
-| `8bd761fc9c1cc073d5c7` | 频带关系内容版<br>isruc-cand_drop03 | not_explicitly_recorded | 0 | completed_record<br>clinical_run | 0.677636 |  |  |  | 0.746317 | 0.745888 |
-| `a00fa16764c8349d9f05` | 频带关系内容版<br>isruc-cand_e60_base | not_explicitly_recorded | 0 | completed_record<br>clinical_run | 0.677611 |  |  |  | 0.750350 | 0.743271 |
-| `a1b966c0cf8e1ecd6b43` | 频带关系内容版<br>isruc-cand_e60_patch100 | not_explicitly_recorded | 0 | completed_record<br>clinical_run | 0.693606 |  |  |  | 0.754249 | 0.754621 |
-| `ebe8747893af307712bb` | 频带关系内容版<br>isruc-cand_e60_size_base | not_explicitly_recorded | 0 | completed_record<br>clinical_run | 0.660067 |  |  |  | 0.730909 | 0.725552 |
-| `3e1f54b5df1b68138117` | 频带关系内容版<br>isruc-cand_e60_size_large | not_explicitly_recorded | 0 | completed_record<br>clinical_run | 0.695718 |  |  |  | 0.768396 | 0.764445 |
-| `e435e1fe735ef674049a` | 频带关系内容版<br>isruc-cand_head_attn | not_explicitly_recorded | 0 | completed_record<br>clinical_run | 0.683223 |  |  |  | 0.740196 | 0.750738 |
-| `de412770d41634ddc6c8` | 频带关系内容版<br>isruc-cand_head_band | not_explicitly_recorded | 0 | completed_record<br>clinical_run | 0.686075 |  |  |  | 0.744958 | 0.755312 |
-| `9f76cc9bcba565d3c35a` | 频带关系内容版<br>isruc-cand_heads8 | not_explicitly_recorded | 0 | completed_record<br>clinical_run | 0.695215 |  |  |  | 0.753247 | 0.761117 |
-| `036adddf3a1f19b3e0aa` | 频带关系内容版<br>isruc-cand_ms | not_explicitly_recorded | 0 | completed_record<br>clinical_run | 0.701722 |  |  |  | 0.757696 | 0.766783 |
-| `14a01fab8928da0c5f1c` | 频带关系内容版<br>isruc-cand_ms | not_explicitly_recorded | 1 | completed_record<br>clinical_run | 0.680003 |  |  |  | 0.752349 | 0.742217 |
-| `0e5994323820911d8052` | 频带关系内容版<br>isruc-cand_ms | not_explicitly_recorded | 2 | completed_record<br>clinical_run | 0.689511 |  |  |  | 0.756067 | 0.754563 |
-| `32cfe35267710cf293c6` | 频带关系内容版<br>isruc-cand_p100_large | not_explicitly_recorded | 0 | completed_record<br>clinical_run | 0.693119 |  |  |  | 0.758307 | 0.758202 |
-| `dcbf97dc2a3e6decdfd4` | 频带关系内容版<br>isruc-cand_p200_win1200 | not_explicitly_recorded | 0 | completed_record<br>clinical_run | 0.694506 |  |  |  | 0.752558 | 0.762543 |
-| `08800b12f7019c563dc2` | 频带关系内容版<br>isruc-cand_p200_win3000 | not_explicitly_recorded | 0 | completed_record<br>clinical_run | 0.680360 |  |  |  | 0.742307 | 0.749649 |
-| `0b18600107c77a284327` | 频带关系内容版<br>isruc-cand_p200_win3000 | not_explicitly_recorded | 1 | completed_record<br>clinical_run | 0.700749 |  |  |  | 0.752240 | 0.768025 |
-| `3bcd517c4cebe7136c7e` | 频带关系内容版<br>isruc-cand_p200_win3000 | not_explicitly_recorded | 2 | completed_record<br>clinical_run | 0.676908 |  |  |  | 0.750044 | 0.744616 |
-| `b4b96ad6bfd68750ef0e` | 频带关系内容版<br>isruc-cand_p200_win400 | not_explicitly_recorded | 0 | completed_record<br>clinical_run | 0.696580 |  |  |  | 0.755623 | 0.762953 |
-| `e60b085c62ee5ecfcab6` | 频带关系内容版<br>isruc-cand_p200_win400 | not_explicitly_recorded | 1 | completed_record<br>clinical_run | 0.690183 |  |  |  | 0.749699 | 0.753897 |
-| `ab68cc6485f80e051d5d` | 频带关系内容版<br>isruc-cand_p200_win400 | not_explicitly_recorded | 2 | completed_record<br>clinical_run | 0.690075 |  |  |  | 0.740847 | 0.752033 |
-| `50baed45b56f635a9781` | 频带关系内容版<br>isruc-cand_p200_win600 | not_explicitly_recorded | 0 | completed_record<br>clinical_run | 0.681942 |  |  |  | 0.755364 | 0.749879 |
-| `abc7205f6c83128f6a02` | 频带关系内容版<br>isruc-cand_p200_win6000 | not_explicitly_recorded | 0 | completed_record<br>clinical_run | 0.691656 |  |  |  | 0.748387 | 0.759537 |
-| `74e9fbf29368dd0db72d` | 频带关系内容版<br>isruc-cand_p200_win6000 | not_explicitly_recorded | 1 | completed_record<br>clinical_run | 0.683740 |  |  |  | 0.743526 | 0.749746 |
-| `c30da6ac1965571f49e5` | 频带关系内容版<br>isruc-cand_p200_win6000 | not_explicitly_recorded | 2 | completed_record<br>clinical_run | 0.672344 |  |  |  | 0.733027 | 0.738588 |
-| `2b1cce8289d71442aaba` | 频带关系内容版<br>isruc-cand_pacwin200 | not_explicitly_recorded | 0 | completed_record<br>clinical_run | 0.677731 |  |  |  | 0.746100 | 0.746409 |
-| `395a597b4142f4cc119e` | 频带关系内容版<br>isruc-cand_pacwin200 | not_explicitly_recorded | 0 | completed_record<br>clinical_run | 0.690469 |  |  |  | 0.756088 | 0.756679 |
-| `4294ffd198269a825db4` | 频带关系内容版<br>isruc-cand_pacwin400 | not_explicitly_recorded | 0 | completed_record<br>clinical_run | 0.682059 |  |  |  | 0.745462 | 0.747714 |
-| `bd67ea0631faeb008a64` | 频带关系内容版<br>isruc-cand_patch100 | not_explicitly_recorded | 0 | completed_record<br>clinical_run | 0.692564 |  |  |  | 0.753342 | 0.760724 |
-| `f12f1a45ba16ee777404` | 频带关系内容版<br>isruc-cand_patch100 | not_explicitly_recorded | 0 | completed_record<br>clinical_run | 0.686904 |  |  |  | 0.751692 | 0.754748 |
-| `46a70f19ff561e239b5a` | 频带关系内容版<br>isruc-cand_patch100 | not_explicitly_recorded | 1 | completed_record<br>clinical_run | 0.683844 |  |  |  | 0.745669 | 0.750769 |
-| `113888bb0cf6d4fe63db` | 频带关系内容版<br>isruc-cand_patch100 | not_explicitly_recorded | 2 | completed_record<br>clinical_run | 0.685475 |  |  |  | 0.745021 | 0.750600 |
-| `69a015ad18ee05176011` | 频带关系内容版<br>isruc-cand_patch400 | not_explicitly_recorded | 0 | completed_record<br>clinical_run | 0.684544 |  |  |  | 0.737591 | 0.747393 |
-| `c22ada6c2b4efeabe7e2` | 频带关系内容版<br>isruc-cand_patch50 | not_explicitly_recorded | 0 | completed_record<br>clinical_run | 0.695171 |  |  |  | 0.761252 | 0.759125 |
-| `d123a1a95b4d8a89f481` | 频带关系内容版<br>isruc-cand_size_base | not_explicitly_recorded | 0 | completed_record<br>clinical_run | 0.627184 |  |  |  | 0.709568 | 0.695110 |
-| `40ce510a77b07331acb7` | 频带关系内容版<br>isruc-cand_size_large | not_explicitly_recorded | 0 | completed_record<br>clinical_run | 0.694152 |  |  |  | 0.762829 | 0.762799 |
-| `b9b2d0c8903fe079f6b7` | 频带关系内容版<br>isruc-paclock_full | not_explicitly_recorded | 0 | completed_record<br>clinical_run | 0.543291 |  |  |  | 0.626197 | 0.630827 |
-| `d50cf2b03236ebc3d335` | 频带关系内容版<br>isruc-paclock_full | not_explicitly_recorded | 0 | completed_record<br>clinical_run | 0.692123 |  |  |  | 0.753044 | 0.759165 |
-| `e001cfae2c6a4cadd3c7` | 频带关系内容版<br>isruc-paclock_full | not_explicitly_recorded | 1 | completed_record<br>clinical_run | 0.685541 |  |  |  | 0.739929 | 0.748186 |
-| `f1257c0abd1587fdd716` | 频带关系内容版<br>isruc-paclock_full | not_explicitly_recorded | 1 | completed_record<br>clinical_run | 0.566243 |  |  |  | 0.661933 | 0.636352 |
-| `40ae28379ea702a75815` | 频带关系内容版<br>isruc-paclock_full | not_explicitly_recorded | 2 | completed_record<br>clinical_run | 0.662708 |  |  |  | 0.729243 | 0.731650 |
-| `ce2f6ac3bf59f4b01a6a` | 频带关系内容版<br>isruc-paclock_full | not_explicitly_recorded | 2 | completed_record<br>clinical_run | 0.681865 |  |  |  | 0.756908 | 0.750572 |
-| `3fee86a9e9c46459ac42` | 频带关系内容版<br>isruc-paclock_pac | not_explicitly_recorded | 0 | completed_record<br>clinical_run | 0.689416 |  |  |  | 0.751526 | 0.755661 |
-| `5e25f13f35f18f742b6b` | 频带关系内容版<br>isruc-paclock_pac | not_explicitly_recorded | 1 | completed_record<br>clinical_run | 0.694343 |  |  |  | 0.744013 | 0.754613 |
-| `96b7a844d312ee44ca78` | 频带关系内容版<br>isruc-paclock_pac | not_explicitly_recorded | 2 | completed_record<br>clinical_run | 0.700795 |  |  |  | 0.752401 | 0.766488 |
-| `fc7c3e8ae300fdb0fa8d` | 频带关系内容版<br>isruc-paclock_rot2 | not_explicitly_recorded | 0 | completed_record<br>clinical_run | 0.710428 |  |  |  | 0.761239 | 0.769828 |
-| `b5df4dea78ec006d0b52` | 频带关系内容版<br>isruc-paclock_rot2 | not_explicitly_recorded | 1 | completed_record<br>clinical_run | 0.708686 |  |  |  | 0.772596 | 0.770710 |
-| `c01603aca67cb133cf75` | 频带关系内容版<br>isruc-paclock_rot2 | not_explicitly_recorded | 2 | completed_record<br>clinical_run | 0.670142 |  |  |  | 0.740394 | 0.736773 |
-| `a39bd6653a1cccbc60b7` | 频带关系内容版<br>isruc-paclock_v2 | not_explicitly_recorded | 0 | completed_record<br>clinical_run | 0.695171 |  |  |  | 0.761252 | 0.759125 |
-| `33520a4a32cbb8ce75d3` | 频带关系内容版<br>isruc-paclock_v2 | not_explicitly_recorded | 1 | completed_record<br>clinical_run | 0.694661 |  |  |  | 0.746662 | 0.757540 |
-| `210bee3da0677f803558` | 频带关系内容版<br>isruc-paclock_v2 | not_explicitly_recorded | 2 | completed_record<br>clinical_run | 0.695781 |  |  |  | 0.759040 | 0.759276 |
-| `226e4181202592bd77fa` | 频带关系内容版<br>isruc-paclock_xyz | not_explicitly_recorded | 0 | completed_record<br>clinical_run | 0.708432 |  |  |  | 0.755015 | 0.769141 |
-| `f75468e616e4359da84d` | 频带关系内容版<br>isruc-paclock_xyz | not_explicitly_recorded | 1 | completed_record<br>clinical_run | 0.701166 |  |  |  | 0.756014 | 0.761715 |
-| `48cd580f50db4cde5d77` | 频带关系内容版<br>isruc-paclock_xyz | not_explicitly_recorded | 2 | completed_record<br>clinical_run | 0.676485 |  |  |  | 0.742864 | 0.739614 |
-| `03a5952eb51085c2eac1` | 频带波形原始版<br>isruc-paclock_rawtok | not_explicitly_recorded | 0 | completed_record<br>clinical_run | 0.733748 |  |  |  | 0.779794 | 0.788267 |
-| `f783cd54fdab89901499` | 频带波形原始版<br>isruc-paclock_rawtok | not_explicitly_recorded | 1 | completed_record<br>clinical_run | 0.696803 |  |  |  | 0.758138 | 0.760374 |
-| `84acf9b3b4f63583c9cd` | 频带波形原始版<br>isruc-paclock_rawtok | not_explicitly_recorded | 2 | completed_record<br>clinical_run | 0.673250 |  |  |  | 0.730027 | 0.734656 |

@@ -1,0 +1,118 @@
+"""Write experiments/two-axis.md: this repository's own runs grouped by role.
+
+Reads experiments/runs.csv and experiments/ownership/. Values are copied from the ledger,
+never recomputed. An own run that matches no family, or more than one, stops the script.
+"""
+from __future__ import annotations
+
+import csv
+import json
+import re
+from collections import Counter, defaultdict
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+RECORDS = ROOT / 'experiments'
+csv.field_size_limit(10**9)
+
+MAIN, ABLATION, OPERATOR, HISTORY, HOST, GRID = 'main', 'ablation', 'operator', 'history', 'host', 'grid'
+GROUPS = [
+    (MAIN, '主模型：双轴 CfFT（measured 旋转）'),
+    (ABLATION, '消融与对照（双轴）'),
+    (OPERATOR, 'PAC 测量方式的变体（双轴）'),
+    (HISTORY, '早期双轴变体（8 频带 Duplex / 原始频带波形，不是现在的 CfFT）'),
+    (HOST, '前端迁移：接 BIOT、CBraMod、LaBraM、REVE 自己的编码器（不是双轴编码器）'),
+    (GRID, '早期网格编码器（时间 / 逐带电极，没有跨带混合，不是双轴）'),
+]
+# family (run name without the dataset prefix) -> group, what differs from the main model
+FAMILIES = [
+    (r'range_twoaxis_measured_20260917', MAIN, '2026-09 主实验'),
+    (r'cfft_twoaxis_rebuild20261022', MAIN, '2026-10 重建，论文摘要的 TUEV 0.693'),
+    (r'cfft_original_control_20261104', MAIN, 'CHB-MIT 原版对照'),
+    (r'twoaxis_pac_torch_20261123', MAIN, 'Torch 重训，AAC 对照的 PAC 臂'),
+    (r'range_twoaxis_identity_20260917', ABLATION, '不旋转'),
+    (r'range_twoaxis_own_20260917', ABLATION, '用目标频带自己的相位旋转'),
+    (r'range_twoaxis_weight_20260917', ABLATION, '只用耦合强度，不对齐相位'),
+    (r'range_twoaxis_envelope_20260917', ABLATION, '只保留包络内容'),
+    (r'range_twoaxis_measured_m200_20260917', ABLATION, 'PAC 窗口 200 点（主模型 50 点）'),
+    (r'range_twoaxis_measured_poolangle_20260917', ABLATION, '耦合角度按电极池化'),
+    (r'cfft_twoaxis_noaug_rebuild20261022', ABLATION, '去掉输入增强'),
+    (r'twoaxis_aac_torch_2026112[34]', ABLATION, 'PAC 换成 AAC'),
+    (r'wave_patch_twoaxis_(noaug_)?rebuild20261022', ABLATION, '原始波形 patch，双轴编码器（时间 / 电极）'),
+    (r'cbramod_tokenizer_twoaxis_20261021', ABLATION, 'CBraMod 前端接 CfFT 双轴编码器'),
+    (r'cfft_cfc_(h2_twoaxis_20261029|reference_20261030|residual_twoaxis_20261030)', OPERATOR, 'CFC 算子接入'),
+    (r'cfft_direct_20261104', OPERATOR, 'Candidate C 单路径'),
+    (r'c-eval-legacy-20261104', OPERATOR, 'Candidate C 在 CHB-MIT 上的评估'),
+    (r'cfft_copula_v1_lenovo_20261025', OPERATOR, 'copula 前端'),
+    (r'cfft_explicit_pac_(identity|measured)(_notch)?_20261028', OPERATOR, '显式 PAC 测量前端'),
+    (r'cfft_geo_transport_20261016', OPERATOR, '几何融合'),
+    (r'cf2_v[123].*', HISTORY, 'CF2 系列'),
+    (r'cf2_v0.*', GRID, 'CF2 v0 系列'),
+    (r'(biot|cbramod|labram|reve)_(?!tokenizer_twoaxis).*', HOST, '前端迁移'),
+]
+
+
+def num(v):
+    return f'{float(v):.4f}' if v not in ('', None) else '—'
+
+
+def main():
+    owner = {r['record_id']: r['owner'] for r in csv.DictReader((RECORDS / 'ownership/ownership-runs.csv').open())}
+    rows = [r for r in csv.DictReader((RECORDS / 'runs.csv').open(encoding='utf-8-sig'))
+            if owner.get(r['record_id'], 'operator') == 'operator']
+    groups, notes = defaultdict(list), {}
+    for r in rows:
+        family = re.sub('^' + re.escape(r['dataset']) + '-', '', r['run_name'])
+        hits = [(g, n) for p, g, n in FAMILIES if re.fullmatch(p, family)]
+        if len(hits) != 1:
+            raise SystemExit(f'{r["record_id"]} {r["run_name"]}: {len(hits)} matching families; edit FAMILIES')
+        two_axis = r['encoder_axes'].startswith('双轴')
+        if (hits[0][0] in (MAIN, ABLATION, HISTORY)) != two_axis and hits[0][0] != OPERATOR:
+            raise SystemExit(f'{r["record_id"]} {r["run_name"]}: group and encoder_axes disagree')
+        r['family'], notes[r['record_id']] = family, hits[0][1]
+        groups[hits[0][0]].append(r)
+
+    def lines(selected):
+        out = ['| 数据集 | 运行 | 说明 | 协议 | seed | 主指标 | 分数 | balanced acc | 状态 | record_id |',
+               '|---|---|---|---|---:|---|---:|---:|---|---|']
+        for r in sorted(selected, key=lambda r: (r['dataset'], r['family'], r['seed'], r['record_id'])):
+            out.append(f"| {r['dataset']} | {r['family']} | {notes[r['record_id']]} | {r['protocol']} | {r['seed']} | "
+                       f"{r['primary_metric']} | {num(r['primary_value'])} | {num(r['balanced_acc'])} | {r['status']} | `{r['record_id']}` |")
+        return out
+
+    text = ['# CFM operator 线的实验', '',
+            '这条线的模型都接双轴编码器（时间 / 电极×频带）。三轴编码器的实验在 demodulation 仓库。'
+            '本页由 `scripts/experiments/two_axis_index.py` 从 [runs.csv](runs.csv) 生成，分数照抄台账，没有重算。', '',
+            f'共 **{len(rows)}** 条本仓库专属记录，其中双轴 **{sum(r["encoder_axes"].startswith("双轴") for r in rows)}** 条。基线在各[数据集页面](README.md)。', '',
+            '| 类别 | 记录数 | 数据集 |', '|---|---:|---|']
+    for g, title in GROUPS:
+        text.append(f'| [{title}](#{g}) | {len(groups[g])} | {", ".join(sorted({r["dataset"] for r in groups[g]}))} |')
+
+    text += ['', '## 旋转与不旋转', '',
+             '同一数据集、同一 seed、同一批次（20260917）的双轴运行，差 = 旋转 − 不旋转。'
+             '“其他配置差异”列出除 `pac_token_mode` 和运行名以外的不同字段。', '',
+             '| 数据集 | 协议 | seed | 主指标 | 旋转 | 不旋转 | 差 | 其他配置差异 |', '|---|---|---:|---|---:|---:|---:|---|']
+
+    def flat(o, p=''):
+        if isinstance(o, dict):
+            return {k2: v2 for k, v in o.items() for k2, v2 in flat(v, f'{p}{k}.').items()}
+        return {p[:-1]: json.dumps(o, sort_keys=True)}
+
+    by = {(r['dataset'], r['family'], r['seed']): r for r in rows}
+    for (d, f, s), b in sorted(by.items()):
+        if f != 'range_twoaxis_identity_20260917':
+            continue
+        a = by[(d, 'range_twoaxis_measured_20260917', s)]
+        assert a['protocol'] == b['protocol']
+        ca, cb = flat(json.loads(a['config_json'])), flat(json.loads(b['config_json']))
+        other = sorted(k for k in set(ca) | set(cb) if ca.get(k) != cb.get(k) and k not in ('name', 'model_kwargs.pac_token_mode'))
+        text.append(f"| {d} | {a['protocol']} | {s} | {a['primary_metric']} | {num(a['primary_value'])} | {num(b['primary_value'])} | "
+                    f"{float(a['primary_value']) - float(b['primary_value']):+.4f} | {', '.join(other) or '无'} |")
+    for g, title in GROUPS:
+        text += ['', f'<a id="{g}"></a>', '', f'## {title}', '', *lines(groups[g])]
+    (RECORDS / 'two-axis.md').write_text('\n'.join(text) + '\n')
+    print(json.dumps({'own_records': len(rows), **Counter({g: len(v) for g, v in groups.items()})}))
+
+
+if __name__ == '__main__':
+    main()

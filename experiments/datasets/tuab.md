@@ -2,24 +2,17 @@
 
 [返回总入口](../README.md)
 
-共 123 条记录。[完整精度及来源 CSV](tuab.csv)。
+共 100 条记录。[完整精度及来源 CSV](tuab.csv)。
 同一表中的数据协议、模型版本和训练配置可能不同，请先核对协议；本页不选择最佳 seed、不合并跨协议成绩。
 空白表示原记录缺失；没有测试结果的训练记录保留空白。显示六位小数，CSV 保留原始精度。
 
-## protocol_not_bound（123 条）
+## protocol_not_bound（100 条）
 
 | 记录 ID | 模型 / run | 初始化 | seed | 状态 / 类型 | κ | PR-AUC | AP | AUROC | Bal. acc. | wF1 |
 |---|---|---|---|---|---:|---:|---:|---:|---:|---:|
 | `c643e8f72a38c08eeeee` | Duplex<br>tuab-cf2_v0d192 | not_explicitly_recorded | 0 | completed_record<br>clinical_run |  | 0.883148 |  | 0.878355 | 0.795262 |  |
 | `033d8b4499a27e956b0d` | Duplex<br>tuab-cf2_v0d192cs | not_explicitly_recorded | 0 | completed_record<br>clinical_run |  | 0.897466 |  | 0.888069 | 0.812344 |  |
 | `7249da378e6a94444e4b` | Duplex<br>tuab-cf2_v1d256 | not_explicitly_recorded | 0 | completed_record<br>clinical_run |  | 0.887193 |  | 0.878150 | 0.792594 |  |
-| `2f012445b1d01e85df91` | Duplex-A128<br>tuab-paclock_duplex_pt | checkpoint_loaded | 0 | completed_record<br>clinical_run |  | 0.892318 |  | 0.886727 | 0.814047 |  |
-| `5302b32a6557502d5ea4` | Duplex-A128<br>tuab-paclock_duplex_pt2 | checkpoint_loaded | 0 | completed_record<br>clinical_run |  | 0.898943 |  | 0.893761 | 0.814967 |  |
-| `19d4cadd2ebe766a8859` | Duplex-A128<br>tuab-paclock_duplex_ptF | checkpoint_loaded | 0 | completed_record<br>clinical_run |  | 0.886165 |  | 0.879887 | 0.810083 |  |
-| `21edfc8cc4261c4212df` | Duplex-A128<br>tuab-paclock_duplex_ptS | checkpoint_loaded | 0 | completed_record<br>clinical_run |  | 0.893831 |  | 0.889164 | 0.805385 |  |
-| `c2401ea3fb056a72ff87` | Duplex-A128<br>tuab-paclock_duplex | not_explicitly_recorded | 0 | completed_record<br>clinical_run |  | 0.892259 |  | 0.882873 | 0.815690 |  |
-| `88abdfe76f8a9eaa2e7b` | Duplex-A128<br>tuab-paclock_duplex | not_explicitly_recorded | 1 | completed_record<br>clinical_run |  | 0.903728 |  | 0.894525 | 0.805965 |  |
-| `024fc19ea5f75233ec0e` | Duplex-A128<br>tuab-paclock_duplex | not_explicitly_recorded | 2 | completed_record<br>clinical_run |  | 0.897746 |  | 0.891299 | 0.817929 |  |
 | `f9a85c1ad78f21592c31` | Duplex-F192<br>tuab-cf2_v1d192_ptR | checkpoint_loaded | 0 | budget_truncated<br>clinical_run |  | 0.887655 |  | 0.887657 | 0.813185 |  |
 | `4de79bda5dd1681a0c2f` | Duplex-F192<br>tuab-cf2_v1d192 | not_explicitly_recorded | 0 | budget_truncated<br>clinical_run |  | 0.889547 |  | 0.883920 | 0.819616 |  |
 | `5e943785fc1a8d10d4cb` | Duplex-F192<br>tuab-cf2_v1d192 | not_explicitly_recorded | 0 | completed_record<br>clinical_run |  | 0.889547 |  | 0.883920 | 0.819616 |  |
@@ -117,19 +110,3 @@
 | `01333783454822509402` | tfm<br>tuab-tfm_pretrained | pretrained | 0 | completed_record<br>clinical_run |  | 0.882042 |  | 0.878466 | 0.789580 |  |
 | `5f014d7a9c959458f42d` | tfm<br>tuab-tfm_pretrained | pretrained | 1 | completed_record<br>clinical_run |  | 0.887775 |  | 0.882096 | 0.803322 |  |
 | `4ddc56282e88b203928d` | tfm<br>tuab-tfm_pretrained | pretrained | 2 | completed_record<br>clinical_run |  | 0.882163 |  | 0.877243 | 0.795297 |  |
-| `3df65df1b789e1e7dbf8` | 频带关系内容版<br>tuab-paclock_pt_base | checkpoint_loaded | 0 | completed_record<br>clinical_run |  | 0.882651 |  | 0.879915 | 0.802410 |  |
-| `2779e2cd4c13f9ce1c3e` | 频带关系内容版<br>tuab-paclock_pt_base | checkpoint_loaded | 1 | completed_record<br>clinical_run |  | 0.887708 |  | 0.883758 | 0.803551 |  |
-| `b1b3f2112a9461e9f09b` | 频带关系内容版<br>tuab-paclock_pt_base | checkpoint_loaded | 2 | completed_record<br>clinical_run |  | 0.891971 |  | 0.888479 | 0.820290 |  |
-| `ec91b18b5a201a464392` | 频带关系内容版<br>tuab-paclock_pt_large | checkpoint_loaded | 0 | completed_record<br>clinical_run |  | 0.891713 |  | 0.883109 | 0.787201 |  |
-| `b87808e9aded3adef2d8` | 频带关系内容版<br>tuab-paclock_pt_large | checkpoint_loaded | 1 | completed_record<br>clinical_run |  | 0.902156 |  | 0.894832 | 0.815312 |  |
-| `3c42fd3f04438f23744e` | 频带关系内容版<br>tuab-paclock_pt_large | checkpoint_loaded | 2 | completed_record<br>clinical_run |  | 0.889043 |  | 0.882745 | 0.803613 |  |
-| `ccaec5bb74e0f8ebb6de` | 频带关系内容版<br>tuab-paclock_full | not_explicitly_recorded | 2 | completed_record<br>clinical_run |  | 0.858589 |  | 0.851602 | 0.776405 |  |
-| `b24fe5fe66f973dbf175` | 频带关系内容版<br>tuab-paclock_rot2 | not_explicitly_recorded | 0 | completed_record<br>clinical_run |  | 0.881878 |  | 0.880643 | 0.799442 |  |
-| `3a09391a4416b9074817` | 频带关系内容版<br>tuab-paclock_rot2 | not_explicitly_recorded | 1 | completed_record<br>clinical_run |  | 0.888775 |  | 0.885524 | 0.803812 |  |
-| `2073f75726ce8c0fc7e6` | 频带关系内容版<br>tuab-paclock_rot2 | not_explicitly_recorded | 2 | completed_record<br>clinical_run |  | 0.888759 |  | 0.880210 | 0.806099 |  |
-| `320fa274133e557fe4c6` | 频带关系内容版<br>tuab-paclock_v2 | not_explicitly_recorded | 0 | completed_record<br>clinical_run |  | 0.893346 |  | 0.887441 | 0.810297 |  |
-| `ffa51e861118afa6ef00` | 频带关系内容版<br>tuab-paclock_v2 | not_explicitly_recorded | 1 | completed_record<br>clinical_run |  | 0.889730 |  | 0.881771 | 0.796351 |  |
-| `c944ff4b77d8b028fa98` | 频带关系内容版<br>tuab-paclock_v2 | not_explicitly_recorded | 2 | completed_record<br>clinical_run |  | 0.883914 |  | 0.879514 | 0.806950 |  |
-| `8681ec91d0d805c32493` | 频带波形原始版<br>tuab-paclock_rawtok | not_explicitly_recorded | 0 | completed_record<br>clinical_run |  | 0.883905 |  | 0.881310 | 0.800147 |  |
-| `e368304152b54de85711` | 频带波形原始版<br>tuab-paclock_rawtok | not_explicitly_recorded | 1 | completed_record<br>clinical_run |  | 0.885807 |  | 0.879911 | 0.803882 |  |
-| `23ba98af55c4ed966376` | 频带波形原始版<br>tuab-paclock_rawtok | not_explicitly_recorded | 2 | completed_record<br>clinical_run |  | 0.897267 |  | 0.891400 | 0.812088 |  |

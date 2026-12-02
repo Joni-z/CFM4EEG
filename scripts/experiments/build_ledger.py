@@ -17,6 +17,9 @@ MAINT = BASE / 'maintenance'
 TASK = MAINT / 'experiment-ledger-20261105'
 OLD = PROJECT / '.local/legacy/experiments'
 OUT = PROJECT / 'experiments'
+# Two repositories share .local; experiments/ownership/ says which records this one publishes.
+OWNERSHIP = OUT / 'ownership'
+PREFIX = {'operator': 'op-', 'demodulation': 'dm-'}
 PRIMARY = dict(tuev='cohen_kappa', iiic='cohen_kappa', chbmit='pr_auc',
                tusz='pr_auc', tuar='cohen_kappa', tuab='balanced_acc',
                sleepedf='cohen_kappa', isruc='cohen_kappa', adfd='balanced_acc',
@@ -153,6 +156,52 @@ def architecture(cfg, model, ref):
                      space_over_bands=folded, freq_mixer=mixer,
                      architecture_evidence='explicit_config' if folded is not None or model in ('wave_patch_twoaxis','wave_patch_threeaxis') else 'partial_config',
                      structure_json=structural)
+
+
+def ownership(name, key):
+    with (OWNERSHIP / f'ownership-{name}.csv').open(newline='') as f:
+        return {key(r): r['owner'] for r in csv.DictReader(f)}
+
+
+def apply_ownership(rows, versions, studies, checkpoints, conflicts, original_documents):
+    """Keep this repository's and shared records; stop on records nobody has been assigned."""
+    owner = (OWNERSHIP / 'OWNER').read_text().strip()
+    other = next(x for x in PREFIX if x != owner)
+    keep, dropped, unknown = {owner, 'shared'}, Counter(), []
+
+    def decide(kind, label, assigned, refs):
+        if assigned is None:
+            # New results go to maintenance/op-* or maintenance/dm-*; the directory decides.
+            hits = [x for x in PREFIX if any(f'/maintenance/{PREFIX[x]}' in str(r) for r in refs)]
+            assigned = hits[0] if len(hits) == 1 else None
+        if assigned is None:
+            unknown.append((kind, label))
+        elif assigned not in keep:
+            dropped[kind] += 1
+        return assigned in keep
+
+    run_owner = ownership('runs', lambda r: r['record_id'])
+    rows = [r for r in rows if decide('runs', f"{r['record_id']} {r['run_name']}", run_owner.get(r['record_id']), r['all_source_refs'])]
+    kept = {r['record_id'] for r in rows}
+    versions = {k: v for k, v in versions.items() if k in {r['model_version'] for r in rows}}
+    study_owner = ownership('studies', lambda r: r['record_id'] or (r['record_kind'], r['study']))
+    studies = [s for s in studies if decide('studies', s.get('record_id') or s['study'],
+               study_owner.get(s.get('record_id') or (s.get('record_kind', ''), s['study'])), [s['source_ref']])]
+    conflict_owner = ownership('conflicts', lambda r: r['conflict_id'])
+    conflicts = [c for c in conflicts if (c['record_id'] in kept if c.get('record_id') else
+                 decide('conflicts', c['conflict_id'], conflict_owner.get(c['conflict_id']), []))]
+    # Locations without a single owner, and new ones, stay in both repositories.
+    place = lambda ref: ref.split('/.local/', 1)[-1] if '/.local/' in ref else ref
+    ck_owner = ownership('checkpoints', lambda r: (r['host'], place(r['checkpoint_ref'])))
+    checkpoints = {k: v for k, v in checkpoints.items()
+                   if ck_owner.get((v['host'], place(v['checkpoint_ref'])), 'shared') in keep}
+    source_owner = ownership('source-records', lambda r: r['artifact_sha256'])
+    documents = {k: v for k, v in original_documents.items()
+                 if (result_key(v)[:20] in kept) or source_owner.get(k) == 'shared'}
+    if unknown:
+        raise SystemExit('Assign these records in experiments/ownership/ or move them under an op-/dm- directory:\n'
+                         + '\n'.join(f'  {k}: {x}' for k, x in unknown))
+    return rows, versions, studies, checkpoints, conflicts, documents, dict(owner=owner, not_published_here=dict(dropped))
 
 
 def main():
@@ -518,6 +567,11 @@ def main():
                               run_name=item.get('name'),seed=','.join(sorted(item.get('seed_result_ids',{}))),
                               status='historical_seed_conflict',
                               source_ref=str(OLD/'seed-conflicts.json'), details=item))
+    assert len({r['record_id'] for r in rows})==len(rows)
+    assert set(w['result_id'] for w in wrappers)==set(x for r in rows for x in r['original_result_ids'])
+    rows,versions,studies,checkpoints,conflicts,original_documents,ownership_note=apply_ownership(
+        rows,versions,studies,checkpoints,conflicts,original_documents)
+    trials=[s for s in studies if s.get('evidence_type')=='synthetic_or_readout_trial']
     rows.sort(key=lambda r:(r['dataset'],r['model_display'],str(r['seed']),r['run_name'],r['record_id']))
     for value in versions.values():value['run_names']=sorted(value['run_names'])
     write_csv('runs.csv',rows)
@@ -531,7 +585,7 @@ def main():
             f.write(json.dumps(dict(artifact_sha256=original_hash,training_record_key=h,
                                    document=document,sources=artifact_sources[h]),ensure_ascii=False)+'\n')
     summary=dict(updated_at=datetime.now(timezone.utc).astimezone().isoformat(),
-                 historical_unique_results=len(wrappers),clinical_records=len(rows),
+                 ownership=ownership_note,historical_unique_results=len(wrappers),clinical_records=len(rows),
                  model_versions=len(versions),study_and_trial_records=len(studies),
                  trial_rows=len(trials),checkpoint_locations=len(checkpoints),conflict_rows=len(conflicts),
                  conflict_groups=len({x['conflict_id'] for x in conflicts}),
@@ -545,8 +599,6 @@ def main():
                          'Different protocols, native metric definitions and interim evaluations stay separate.',
                          'Synthetic/readout trials are in studies.csv, not pooled with clinical scores.'])
     (OUT/'summary.json').write_text(json.dumps(summary,ensure_ascii=False,indent=2)+'\n')
-    assert len({r['record_id'] for r in rows})==len(rows)
-    assert set(w['result_id'] for w in wrappers)==set(x for r in rows for x in r['original_result_ids'])
     assert not errors,errors
     print(json.dumps({k:v for k,v in summary.items() if k not in ('input_hashes','by_dataset')},ensure_ascii=False,indent=2))
 

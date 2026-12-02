@@ -2,15 +2,14 @@
 
 [返回总入口](../README.md)
 
-共 16 条记录。[完整精度及来源 CSV](eegmat.csv)。
+共 15 条记录。[完整精度及来源 CSV](eegmat.csv)。
 同一表中的数据协议、模型版本和训练配置可能不同，请先核对协议；本页不选择最佳 seed、不合并跨协议成绩。
 空白表示原记录缺失；没有测试结果的训练记录保留空白。显示六位小数，CSV 保留原始精度。
 
-## protocol_not_bound（16 条）
+## protocol_not_bound（15 条）
 
 | 记录 ID | 模型 / run | 初始化 | seed | 状态 / 类型 | κ | PR-AUC | AP | AUROC | Bal. acc. | wF1 |
 |---|---|---|---|---|---:|---:|---:|---:|---:|---:|
-| `5956ba34ba3742d477e8` | Duplex-A128<br>eegmat-paclock_duplex | not_explicitly_recorded | 0 | completed_record<br>clinical_run |  | 0.469069 |  | 0.726261 | 0.558957 |  |
 | `fbe25ab62ff3277fe7aa` | biot<br>eegmat-biot_prest16 | checkpoint_loaded | 0 | completed_record<br>clinical_run |  | 0.381837 |  | 0.660431 | 0.517290 |  |
 | `6dbfd9f262702dd9203a` | biot<br>eegmat-biot_scratch | not_explicitly_recorded | 0 | completed_record<br>clinical_run |  | 0.336480 |  | 0.649093 | 0.571712 |  |
 | `6ca1611fb9cf2436cfc6` | cbramod<br>eegmat-cbramod_pretrained | pretrained | 0 | completed_record<br>clinical_run |  | 0.732289 |  | 0.855655 | 0.717829 |  |

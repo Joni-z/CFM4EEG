@@ -2,18 +2,14 @@
 
 [返回总入口](../README.md)
 
-共 52 条记录。[完整精度及来源 CSV](mumtaz.csv)。
+共 48 条记录。[完整精度及来源 CSV](mumtaz.csv)。
 同一表中的数据协议、模型版本和训练配置可能不同，请先核对协议；本页不选择最佳 seed、不合并跨协议成绩。
 空白表示原记录缺失；没有测试结果的训练记录保留空白。显示六位小数，CSV 保留原始精度。
 
-## protocol_not_bound（52 条）
+## protocol_not_bound（48 条）
 
 | 记录 ID | 模型 / run | 初始化 | seed | 状态 / 类型 | κ | PR-AUC | AP | AUROC | Bal. acc. | wF1 |
 |---|---|---|---|---|---:|---:|---:|---:|---:|---:|
-| `c824a7256d7cecae24e3` | Duplex-A128<br>mumtaz-paclock_duplex_ptF | checkpoint_loaded | 0 | completed_record<br>clinical_run |  | 0.965392 |  | 0.954860 | 0.796932 |  |
-| `2b517049d730481ad649` | Duplex-A128<br>mumtaz-paclock_duplex | not_explicitly_recorded | 0 | completed_record<br>clinical_run |  | 0.981046 |  | 0.977511 | 0.873477 |  |
-| `509a603a9cd22eb5c533` | Duplex-A128<br>mumtaz-paclock_tune_t1 | not_explicitly_recorded | 0 | completed_record<br>clinical_run |  | 0.983777 |  | 0.980413 | 0.820955 |  |
-| `dfb5f48ab400680b4016` | Duplex-A128<br>mumtaz-paclock_tune_t2 | not_explicitly_recorded | 0 | completed_record<br>clinical_run |  | 0.979305 |  | 0.973646 | 0.844719 |  |
 | `68fc72d5f1cd063a7f18` | biot<br>mumtaz-biot_prest16 | checkpoint_loaded | 0 | completed_record<br>clinical_run |  | 0.999895 |  | 0.999877 | 0.890000 |  |
 | `b71c6454282323d3d7a0` | biot<br>mumtaz-biot_prest16 | checkpoint_loaded | 1 | completed_record<br>clinical_run |  | 0.983650 |  | 0.986396 | 0.835000 |  |
 | `519f29a71eb72cfa56c7` | biot<br>mumtaz-biot_prest16 | checkpoint_loaded | 2 | completed_record<br>clinical_run |  | 0.985252 |  | 0.982252 | 0.800000 |  |

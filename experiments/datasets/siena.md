@@ -2,38 +2,22 @@
 
 [返回总入口](../README.md)
 
-共 95 条记录。[完整精度及来源 CSV](siena.csv)。
+共 73 条记录。[完整精度及来源 CSV](siena.csv)。
 同一表中的数据协议、模型版本和训练配置可能不同，请先核对协议；本页不选择最佳 seed、不合并跨协议成绩。
 空白表示原记录缺失；没有测试结果的训练记录保留空白。显示六位小数，CSV 保留原始精度。
 
-## protocol_not_bound（95 条）
+## protocol_not_bound（73 条）
 
 | 记录 ID | 模型 / run | 初始化 | seed | 状态 / 类型 | κ | PR-AUC | AP | AUROC | Bal. acc. | wF1 |
 |---|---|---|---|---|---:|---:|---:|---:|---:|---:|
 | `d649382f928f64048e23` | Duplex<br>siena-cf2_v0d192 | not_explicitly_recorded | 0 | completed_record<br>clinical_run |  | 0.239320 |  | 0.836048 | 0.500000 |  |
 | `5daebda59938358438f4` | Duplex<br>siena-cf2_v0d192cs | not_explicitly_recorded | 0 | completed_record<br>clinical_run |  | 0.398188 |  | 0.851536 | 0.679044 |  |
 | `4ebfa04426a4ebcedcf3` | Duplex<br>siena-cf2_v1d256 | not_explicitly_recorded | 0 | completed_record<br>clinical_run |  | 0.269143 |  | 0.864586 | 0.500000 |  |
-| `3ddf6f6e82a419615dac` | Duplex-A128<br>siena-paclock_duplex_ptF | checkpoint_loaded | 0 | completed_record<br>clinical_run |  | 0.468211 |  | 0.835566 | 0.549180 |  |
-| `71d44677ce1440587577` | Duplex-A128<br>siena-paclock_duplex_ptR | checkpoint_loaded | 0 | completed_record<br>clinical_run |  | 0.421666 |  | 0.862174 | 0.500000 |  |
-| `c3b1a8499c833d6fbb37` | Duplex-A128<br>siena-paclock_duplex_ptS | checkpoint_loaded | 0 | completed_record<br>clinical_run |  | 0.491169 |  | 0.829270 | 0.647495 |  |
-| `aedb87e558c1b39caa20` | Duplex-A128<br>siena-paclock_duplex_ptS | checkpoint_loaded | 1 | completed_record<br>clinical_run |  | 0.411203 |  | 0.848822 | 0.647174 |  |
-| `dc77fb3235b5ddce4297` | Duplex-A128<br>siena-paclock_duplex_ptS | checkpoint_loaded | 2 | completed_record<br>clinical_run |  | 0.466935 |  | 0.829016 | 0.500000 |  |
-| `08d9c440cb538a335f45` | Duplex-A128<br>siena-paclock_ptFtune_t1 | checkpoint_loaded | 0 | completed_record<br>clinical_run |  | 0.467765 |  | 0.835082 | 0.549180 |  |
-| `ab2881aa8651495b05bc` | Duplex-A128<br>siena-paclock_ptFtune_t2 | checkpoint_loaded | 0 | completed_record<br>clinical_run |  | 0.329010 |  | 0.841040 | 0.500000 |  |
-| `c1ff922f55809c84b440` | Duplex-A128<br>siena-a128_r1_20260916 | not_explicitly_recorded | 0 | completed_record<br>clinical_run |  | 0.096272 |  | 0.858685 | 0.500000 |  |
-| `47e6a3901c7612c3272d` | Duplex-A128<br>siena-paclock_duplex | not_explicitly_recorded | 0 | completed_record<br>clinical_run |  | 0.132906 |  | 0.868334 | 0.500000 |  |
-| `c74b4586ed37c023dcff` | Duplex-A128<br>siena-paclock_duplex | not_explicitly_recorded | 0 | completed_record<br>clinical_run |  | 0.109804 |  | 0.870210 | 0.500000 |  |
-| `157adc965ac7e7bf23f9` | Duplex-A128<br>siena-paclock_duplex | not_explicitly_recorded | 1 | completed_record<br>clinical_run |  | 0.268896 |  | 0.869036 | 0.500000 |  |
-| `0bde8d4d7d9c05b3ee62` | Duplex-A128<br>siena-paclock_duplex | not_explicitly_recorded | 2 | completed_record<br>clinical_run |  | 0.131800 |  | 0.867226 | 0.500000 |  |
-| `af4aec5462ee5d427aec` | Duplex-A128<br>siena-paclock_duplex_b32x4 | not_explicitly_recorded | 0 | completed_record<br>clinical_run |  | 0.065443 |  | 0.833905 | 0.500000 |  |
 | `daa4926616917a1804ce` | Duplex-F192<br>siena-cf2_v1d192_ptR | checkpoint_loaded | 0 | completed_record<br>clinical_run |  | 0.342217 |  | 0.841565 | 0.500000 |  |
 | `a8644204a6b88408edf3` | Duplex-F192<br>siena-cf2_v1d192 | not_explicitly_recorded | 0 | completed_record<br>clinical_run |  | 0.200920 |  | 0.869882 | 0.500000 |  |
 | `38a92e721d6c795d538f` | Duplex-F192<br>siena-cf2_v1d192 | not_explicitly_recorded | 1 | completed_record<br>clinical_run |  | 0.254387 |  | 0.870302 | 0.500000 |  |
 | `b8ae5d7719c6e78c23c5` | Duplex-F192<br>siena-cf2_v1d192 | not_explicitly_recorded | 2 | completed_record<br>clinical_run |  | 0.204202 |  | 0.873942 | 0.500000 |  |
 | `b893615861d68c3a624e` | Duplex-F192<br>siena-cf2_v3 | not_explicitly_recorded | 0 | completed_record<br>clinical_run |  | 0.279956 |  | 0.845193 | 0.677898 |  |
-| `c586000587e3b36d4a1d` | Quad16<br>siena-quad16_breadth_20260915 | not_explicitly_recorded | 0 | completed_record<br>clinical_run |  | 0.345036 |  | 0.865858 | 0.500000 |  |
-| `ada6715dadb8c1a8804f` | Quad16<br>siena-quad16_breadth_20260915 | not_explicitly_recorded | 1 | completed_record<br>clinical_run |  | 0.219894 |  | 0.843381 | 0.500000 |  |
-| `efbfe595f4ebf41db731` | Quad16<br>siena-quad16_breadth_20260915 | not_explicitly_recorded | 2 | completed_record<br>clinical_run |  | 0.295514 |  | 0.851339 | 0.500000 |  |
 | `3a650ad7f9afdddc005e` | biot<br>siena-biot_prest16 | checkpoint_loaded | 0 | completed_record<br>clinical_run |  | 0.068769 |  | 0.822787 | 0.500000 |  |
 | `95e0ce40ca69c7f03c84` | biot<br>siena-biot_prest16 | checkpoint_loaded | 1 | completed_record<br>clinical_run |  | 0.102621 |  | 0.768411 | 0.508197 |  |
 | `0329ef1447f08ee40570` | biot<br>siena-biot_prest16 | checkpoint_loaded | 2 | completed_record<br>clinical_run |  | 0.100011 |  | 0.794865 | 0.532328 |  |
@@ -99,9 +83,3 @@
 | `a7374bf7cec5a64c6c85` | tfm<br>siena-tfm_scratch | scratch | 0 | completed_record<br>clinical_run |  | 0.007805 |  | 0.588655 | 0.500000 |  |
 | `3ee516dc1601cefbed78` | tfm<br>siena-tfm_scratch | scratch | 1 | completed_record<br>clinical_run |  | 0.022172 |  | 0.518031 | 0.500000 |  |
 | `47312d219d2ab2a4986c` | tfm<br>siena-tfm_scratch | scratch | 2 | completed_record<br>clinical_run |  | 0.005914 |  | 0.538038 | 0.500000 |  |
-| `20326ce02e5ce085370e` | 频带关系内容版<br>siena-paclock_rot2 | not_explicitly_recorded | 0 | completed_record<br>clinical_run |  | 0.377687 |  | 0.838467 | 0.606557 |  |
-| `848e9d376167b789087c` | 频带关系内容版<br>siena-paclock_rot2 | not_explicitly_recorded | 1 | completed_record<br>clinical_run |  | 0.232406 |  | 0.857111 | 0.500000 |  |
-| `e61e340254872498d676` | 频带关系内容版<br>siena-paclock_rot2 | not_explicitly_recorded | 2 | completed_record<br>clinical_run |  | 0.332352 |  | 0.847326 | 0.500000 |  |
-| `8c4977276c8484e512e4` | 频带波形原始版<br>siena-paclock_rawtok | not_explicitly_recorded | 0 | completed_record<br>clinical_run |  | 0.346262 |  | 0.834771 | 0.687424 |  |
-| `6fe7f453d87ee94b0a08` | 频带波形原始版<br>siena-paclock_rawtok | not_explicitly_recorded | 1 | completed_record<br>clinical_run |  | 0.023983 |  | 0.802070 | 0.499220 |  |
-| `74c2190d655bd9e8b6b2` | 频带波形原始版<br>siena-paclock_rawtok | not_explicitly_recorded | 2 | completed_record<br>clinical_run |  | 0.142632 |  | 0.837587 | 0.500000 |  |

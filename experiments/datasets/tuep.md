@@ -2,36 +2,25 @@
 
 [返回总入口](../README.md)
 
-共 109 条记录。[完整精度及来源 CSV](tuep.csv)。
+共 92 条记录。[完整精度及来源 CSV](tuep.csv)。
 同一表中的数据协议、模型版本和训练配置可能不同，请先核对协议；本页不选择最佳 seed、不合并跨协议成绩。
 空白表示原记录缺失；没有测试结果的训练记录保留空白。显示六位小数，CSV 保留原始精度。
 
-## protocol_not_bound（109 条）
+## protocol_not_bound（92 条）
 
 | 记录 ID | 模型 / run | 初始化 | seed | 状态 / 类型 | κ | PR-AUC | AP | AUROC | Bal. acc. | wF1 |
 |---|---|---|---|---|---:|---:|---:|---:|---:|---:|
 | `5cb6edb331b7b37a6c5c` | Duplex<br>tuep-cf2_v0d192 | not_explicitly_recorded | 0 | completed_record<br>clinical_run |  | 0.854152 |  | 0.812436 | 0.699826 |  |
 | `f9a205494a0af8875bb4` | Duplex<br>tuep-cf2_v0d192cs | not_explicitly_recorded | 0 | completed_record<br>clinical_run |  | 0.855427 |  | 0.811806 | 0.588870 |  |
 | `bad9ff49a3e0c791a7d6` | Duplex<br>tuep-cf2_v1d256 | not_explicitly_recorded | 0 | completed_record<br>clinical_run |  | 0.844643 |  | 0.796733 | 0.619734 |  |
-| `a6e3045913be23c9c081` | Duplex-A128<br>tuep-paclock_duplex_ptF | checkpoint_loaded | 0 | completed_record<br>clinical_run |  | 0.874341 |  | 0.809320 | 0.604822 |  |
-| `5bafdf5a597ceda5a1e4` | Duplex-A128<br>tuep-paclock_duplex_ptS | checkpoint_loaded | 0 | completed_record<br>clinical_run |  | 0.834998 |  | 0.768555 | 0.624938 |  |
-| `f66f95813e6245334948` | Duplex-A128<br>tuep-paclock_duplex_ptS | checkpoint_loaded | 0 | completed_record<br>clinical_run |  | 0.834998 |  | 0.768555 | 0.624938 |  |
-| `2658b05918d2153f0e6f` | Duplex-A128<br>tuep-a128_r1_20260916 | not_explicitly_recorded | 0 | completed_record<br>clinical_run |  | 0.845968 |  | 0.801354 | 0.500000 |  |
-| `1a705ceca3255c71e904` | Duplex-A128<br>tuep-paclock_duplex | not_explicitly_recorded | 0 | completed_record<br>clinical_run |  | 0.849281 |  | 0.805204 | 0.500000 |  |
-| `690d1866d0986ae207e6` | Duplex-A128<br>tuep-paclock_duplex | not_explicitly_recorded | 1 | completed_record<br>clinical_run |  | 0.857648 |  | 0.812164 | 0.500000 |  |
-| `4be0230789aa9ec747d1` | Duplex-A128<br>tuep-paclock_duplex | not_explicitly_recorded | 2 | completed_record<br>clinical_run |  | 0.854754 |  | 0.811824 | 0.500000 |  |
 | `89c88d0b0c233dd4aa3f` | Duplex-F192<br>tuep-cf2_v1d192_ptR | checkpoint_loaded | 0 | completed_record<br>clinical_run |  | 0.855463 |  | 0.759124 | 0.629495 |  |
 | `aedde67331e56d936f15` | Duplex-F192<br>tuep-cf2_v1d192 | not_explicitly_recorded | 0 | completed_record<br>clinical_run |  | 0.843846 |  | 0.799428 | 0.648175 |  |
 | `9d3ad8b2a853de0012a7` | Duplex-F192<br>tuep-cf2_v1d192 | not_explicitly_recorded | 1 | completed_record<br>clinical_run |  | 0.841107 |  | 0.793318 | 0.500000 |  |
 | `f0bb4a10d818eca8b76d` | Duplex-F192<br>tuep-cf2_v1d192 | not_explicitly_recorded | 2 | completed_record<br>clinical_run |  | 0.849689 |  | 0.803392 | 0.630358 |  |
 | `f2f21fcad0d2bb793821` | Duplex-F192<br>tuep-cf2_v3 | not_explicitly_recorded | 0 | completed_record<br>clinical_run |  | 0.849641 |  | 0.802767 | 0.500000 |  |
-| `635220abb79b33c80854` | Quad-Range<br>tuep-quad_range_20260916 | not_explicitly_recorded | 1 | completed_record<br>clinical_run |  | 0.879058 |  | 0.810837 | 0.611520 |  |
 | `827808e38bb8f4fdb1dc` | Quad-Range<br>tuep-range_twoaxis_measured_20260917 | not_explicitly_recorded | 0 | completed_record<br>clinical_run |  | 0.826352 |  | 0.739502 | 0.645905 |  |
 | `ffb0ba4626f19eb004cb` | Quad-Range<br>tuep-range_twoaxis_measured_20260917 | not_explicitly_recorded | 1 | completed_record<br>clinical_run |  | 0.846859 |  | 0.761409 | 0.588701 |  |
 | `002f7317267215953542` | Quad-Range<br>tuep-range_twoaxis_measured_m200_20260917 | not_explicitly_recorded | 1 | completed_record<br>clinical_run |  | 0.869568 |  | 0.814831 | 0.500000 |  |
-| `78e4d946eba18617ee89` | Quad16<br>tuep-quad16_breadth_20260915 | not_explicitly_recorded | 0 | completed_record<br>clinical_run |  | 0.878684 |  | 0.807811 | 0.630626 |  |
-| `d1de8c5b3d12637d9515` | Quad16<br>tuep-quad16_breadth_20260915 | not_explicitly_recorded | 1 | completed_record<br>clinical_run |  | 0.859498 |  | 0.815028 | 0.595879 |  |
-| `d5ca01a11f0c732bff77` | Quad16<br>tuep-quad16_breadth_20260915 | not_explicitly_recorded | 2 | completed_record<br>clinical_run |  | 0.858774 |  | 0.814815 | 0.500000 |  |
 | `f344c6c1c03a4daa7166` | biot<br>tuep-biot_prest16 | checkpoint_loaded | 0 | completed_record<br>clinical_run |  | 0.853104 |  | 0.751255 | 0.575621 |  |
 | `2f331f8a8230935df3b0` | biot<br>tuep-biot_prest16 | checkpoint_loaded | 1 | completed_record<br>clinical_run |  | 0.838130 |  | 0.745198 | 0.642908 |  |
 | `3bf0b3b85f60502db596` | biot<br>tuep-biot_prest16 | checkpoint_loaded | 2 | completed_record<br>clinical_run |  | 0.868962 |  | 0.782306 | 0.685447 |  |
@@ -113,9 +102,3 @@
 | `0b1f9019c91697a43e87` | tfm<br>tuep-tfm_scratch | scratch | 0 | completed_record<br>clinical_run |  | 0.728130 |  | 0.583805 | 0.497063 |  |
 | `0f7f10821b8de887e543` | tfm<br>tuep-tfm_scratch | scratch | 1 | completed_record<br>clinical_run |  | 0.763512 |  | 0.617964 | 0.529627 |  |
 | `4d93f5c8ee77f9525f35` | tfm<br>tuep-tfm_scratch | scratch | 2 | completed_record<br>clinical_run |  | 0.758507 |  | 0.619251 | 0.535833 |  |
-| `ad5815c1ec6275dc7930` | 频带关系内容版<br>tuep-paclock_rot2 | not_explicitly_recorded | 0 | completed_record<br>clinical_run |  | 0.816007 |  | 0.765493 | 0.717606 |  |
-| `d37186655680decfa3f9` | 频带关系内容版<br>tuep-paclock_rot2 | not_explicitly_recorded | 1 | completed_record<br>clinical_run |  | 0.863466 |  | 0.815541 | 0.500000 |  |
-| `108d17a2136c9a073372` | 频带关系内容版<br>tuep-paclock_rot2 | not_explicitly_recorded | 2 | completed_record<br>clinical_run |  | 0.854703 |  | 0.816926 | 0.598702 |  |
-| `2deb0ed8e60222d8e8a6` | 频带波形原始版<br>tuep-paclock_rawtok | not_explicitly_recorded | 0 | completed_record<br>clinical_run |  | 0.853920 |  | 0.810078 | 0.500000 |  |
-| `b74f0f25d528dd2fac48` | 频带波形原始版<br>tuep-paclock_rawtok | not_explicitly_recorded | 1 | completed_record<br>clinical_run |  | 0.854121 |  | 0.810377 | 0.630850 |  |
-| `2b40920e574121f5043f` | 频带波形原始版<br>tuep-paclock_rawtok | not_explicitly_recorded | 2 | completed_record<br>clinical_run |  | 0.853544 |  | 0.808647 | 0.674927 |  |

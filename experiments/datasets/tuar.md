@@ -2,37 +2,17 @@
 
 [返回总入口](../README.md)
 
-共 93 条记录。[完整精度及来源 CSV](tuar.csv)。
+共 59 条记录。[完整精度及来源 CSV](tuar.csv)。
 同一表中的数据协议、模型版本和训练配置可能不同，请先核对协议；本页不选择最佳 seed、不合并跨协议成绩。
 空白表示原记录缺失；没有测试结果的训练记录保留空白。显示六位小数，CSV 保留原始精度。
 
-## protocol_not_bound（93 条）
+## protocol_not_bound（59 条）
 
 | 记录 ID | 模型 / run | 初始化 | seed | 状态 / 类型 | κ | PR-AUC | AP | AUROC | Bal. acc. | wF1 |
 |---|---|---|---|---|---:|---:|---:|---:|---:|---:|
-| `0a0608abffa898269be2` | CfFT其他前端<br>tuar-factorized_f0 | not_explicitly_recorded | 0 | completed_record<br>clinical_run | 0.617019 |  |  |  | 0.755495 | 0.740975 |
-| `d0162b15df4306706b9d` | CfFT其他前端<br>tuar-factorized_f1 | not_explicitly_recorded | 0 | completed_record<br>clinical_run | 0.613581 |  |  |  | 0.752735 | 0.739112 |
-| `8ff1552fb3a00cde4e68` | CfFT其他前端<br>tuar-factorized_f1_scale03_confirm | not_explicitly_recorded | 1 | completed_record<br>clinical_run | 0.609112 |  |  |  | 0.749740 | 0.736170 |
-| `a388f515136418b6739d` | CfFT其他前端<br>tuar-factorized_f1_scale03_mi2101x | not_explicitly_recorded | 0 | completed_record<br>clinical_run | 0.631539 |  |  |  | 0.765290 | 0.751563 |
-| `2049d73c70a4934dc142` | CfFT其他前端<br>tuar-factorized_f1_scale1_confirm | not_explicitly_recorded | 1 | completed_record<br>clinical_run | 0.642577 |  |  |  | 0.773051 | 0.757087 |
-| `610c5205c47d3069f9fc` | CfFT其他前端<br>tuar-factorized_f1_scale1_mi2101x | not_explicitly_recorded | 0 | completed_record<br>clinical_run | 0.623079 |  |  |  | 0.757445 | 0.747172 |
-| `30d91c989da8ca28ab90` | CfFT其他前端<br>tuar-factorized_f2 | not_explicitly_recorded | 0 | completed_record<br>clinical_run | 0.686591 |  |  |  | 0.800670 | 0.787811 |
-| `f85356126022c9cd81ee` | CfFT其他前端<br>tuar-factorized_f2_confirm | not_explicitly_recorded | 1 | completed_record<br>clinical_run | 0.672296 |  |  |  | 0.790012 | 0.777823 |
-| `9abc35eb1b63f70a6b60` | CfFT其他前端<br>tuar-factorized_f3 | not_explicitly_recorded | 0 | completed_record<br>clinical_run | 0.726483 |  |  |  | 0.824512 | 0.816077 |
-| `b452d108da94e7abceb7` | CfFT其他前端<br>tuar-factorized_f4_aug_confirm | not_explicitly_recorded | 1 | completed_record<br>clinical_run | 0.719591 |  |  |  | 0.820102 | 0.810263 |
-| `f322a9f13759f9c0f4d3` | CfFT其他前端<br>tuar-factorized_f4_joint_confirm | not_explicitly_recorded | 1 | completed_record<br>clinical_run | 0.681251 |  |  |  | 0.796850 | 0.783195 |
 | `df8b184d9d74c727ab1b` | Duplex<br>tuar-cf2_v0d192 | not_explicitly_recorded | 0 | completed_record<br>clinical_run | 0.623728 |  |  |  | 0.761197 | 0.743587 |
 | `8bc46230211f3499fd5e` | Duplex<br>tuar-cf2_v0d192cs | not_explicitly_recorded | 0 | completed_record<br>clinical_run | 0.626073 |  |  |  | 0.760891 | 0.748211 |
 | `938890d32bfbcef580fe` | Duplex<br>tuar-cf2_v1d256 | not_explicitly_recorded | 0 | completed_record<br>clinical_run | 0.656715 |  |  |  | 0.782054 | 0.766874 |
-| `226bf23560d2fe6e1fb8` | Duplex-A128<br>tuar-paclock_duplex_ptS | checkpoint_loaded | 0 | completed_record<br>clinical_run | 0.592267 |  |  |  | 0.737944 | 0.725837 |
-| `131bb4786cf857a1b13d` | Duplex-A128<br>tuar-paclock_ptF_t1 | checkpoint_loaded | 0 | completed_record<br>clinical_run | 0.559587 |  |  |  | 0.715853 | 0.699594 |
-| `8ed6cdfb4a35ade9df92` | Duplex-A128<br>tuar-paclock_ptF_t2 | checkpoint_loaded | 0 | completed_record<br>clinical_run | 0.523300 |  |  |  | 0.692759 | 0.671667 |
-| `ea4a72d56c9ae93800f4` | Duplex-A128<br>tuar-a128_r1_20260916 | not_explicitly_recorded | 0 | completed_record<br>clinical_run | 0.661478 |  |  |  | 0.781029 | 0.773906 |
-| `3d18860ed0304654d0ca` | Duplex-A128<br>tuar-paclock_duplex | not_explicitly_recorded | 0 | completed_record<br>clinical_run | 0.628927 |  |  |  | 0.764369 | 0.746187 |
-| `1a1d7d88506e063ca7c0` | Duplex-A128<br>tuar-paclock_duplex | not_explicitly_recorded | 1 | completed_record<br>clinical_run | 0.578968 |  |  |  | 0.737162 | 0.698715 |
-| `3015be4e19e170a25926` | Duplex-A128<br>tuar-paclock_duplex | not_explicitly_recorded | 2 | completed_record<br>clinical_run | 0.651844 |  |  |  | 0.777490 | 0.765232 |
-| `9aa6a2715e5aa6512598` | Duplex-A128<br>tuar-paclock_tune_t1 | not_explicitly_recorded | 0 | completed_record<br>clinical_run | 0.657561 |  |  |  | 0.780571 | 0.769974 |
-| `9d870966f086631e4284` | Duplex-A128<br>tuar-paclock_tune_t2 | not_explicitly_recorded | 0 | completed_record<br>clinical_run | 0.637982 |  |  |  | 0.770436 | 0.753231 |
 | `7dd5ea7b112e7532096d` | Duplex-F192<br>tuar-cf2_v1d192_ptR | checkpoint_loaded | 0 | completed_record<br>clinical_run | 0.497808 |  |  |  | 0.678632 | 0.646517 |
 | `f2193b2716e7c9f0cf94` | Duplex-F192<br>tuar-cf2_v1d192 | not_explicitly_recorded | 0 | completed_record<br>clinical_run | 0.599711 |  |  |  | 0.742354 | 0.730730 |
 | `f96a76d00cd44c91e5b3` | Duplex-F192<br>tuar-cf2_v1d192 | not_explicitly_recorded | 1 | completed_record<br>clinical_run | 0.577837 |  |  |  | 0.735788 | 0.703251 |
@@ -42,13 +22,8 @@
 | `101a1d7dc2b9ee2b0d65` | Duplex-F192<br>tuar-cf2_v1d192_r3 | not_explicitly_recorded | 0 | completed_record<br>clinical_run | 0.610902 |  |  |  | 0.749613 | 0.738349 |
 | `c8be31d10a176d663523` | Duplex-F192<br>tuar-cf2_v1d192_r4 | not_explicitly_recorded | 0 | completed_record<br>clinical_run | 0.622394 |  |  |  | 0.757212 | 0.744134 |
 | `ffe5ebf4798ff4d43e49` | Duplex-F192<br>tuar-cf2_v3 | not_explicitly_recorded | 0 | completed_record<br>clinical_run | 0.545180 |  |  |  | 0.707616 | 0.696449 |
-| `b9f7b74b9632d0b1276d` | Quad-Range<br>tuar-quad_range_20260916 | not_explicitly_recorded | 0 | completed_record<br>clinical_run | 0.713778 |  |  |  | 0.815776 | 0.806654 |
-| `28f477a2d91be1ff3fe1` | Quad-Range<br>tuar-quad_range_20260916 | not_explicitly_recorded | 2 | completed_record<br>clinical_run | 0.724058 |  |  |  | 0.820932 | 0.814482 |
 | `ca32c729c4202cd824d6` | Quad-Range<br>tuar-range_twoaxis_measured_20260917 | not_explicitly_recorded | 0 | completed_record<br>clinical_run | 0.704789 |  |  |  | 0.805506 | 0.801078 |
 | `2f6953dd9f6b138c70da` | Quad-Range<br>tuar-range_twoaxis_measured_m200_20260917 | not_explicitly_recorded | 0 | completed_record<br>clinical_run | 0.688171 |  |  |  | 0.800221 | 0.787376 |
-| `7a6209e10e54889987da` | Quad16<br>tuar-quad16_breadth_20260915 | not_explicitly_recorded | 0 | completed_record<br>clinical_run | 0.624324 |  |  |  | 0.761760 | 0.741883 |
-| `9e1b1a19ceec6191da77` | Quad16<br>tuar-quad16_breadth_20260915 | not_explicitly_recorded | 1 | completed_record<br>clinical_run | 0.631739 |  |  |  | 0.762810 | 0.751351 |
-| `ee95e69c92276e125604` | Quad16<br>tuar-quad16_breadth_20260915 | not_explicitly_recorded | 2 | completed_record<br>clinical_run | 0.651506 |  |  |  | 0.776090 | 0.766275 |
 | `b00afb35aa02f09f9a9b` | biot<br>tuar-biot_prest16 | checkpoint_loaded | 0 | completed_record<br>clinical_run | 0.574976 |  |  |  | 0.728181 | 0.704698 |
 | `bba5bda7407102a030d5` | biot<br>tuar-biot_prest16 | checkpoint_loaded | 1 | completed_record<br>clinical_run | 0.505323 |  |  |  | 0.687631 | 0.649747 |
 | `fe5a7ff6764d11eeed80` | biot<br>tuar-biot_prest16 | checkpoint_loaded | 2 | completed_record<br>clinical_run | 0.638389 |  |  |  | 0.765889 | 0.757375 |
@@ -94,12 +69,3 @@
 | `1dfe98586a7bbbe307bf` | tfm<br>tuar-tfm_scratch | scratch | 0 | completed_record<br>clinical_run | 0.364372 |  |  |  | 0.585343 | 0.557451 |
 | `4412da325b8e60125382` | tfm<br>tuar-tfm_scratch | scratch | 1 | completed_record<br>clinical_run | 0.403618 |  |  |  | 0.611382 | 0.587647 |
 | `2d0c29a3ca4014f7c9ee` | tfm<br>tuar-tfm_scratch | scratch | 2 | completed_record<br>clinical_run | 0.363011 |  |  |  | 0.585390 | 0.552835 |
-| `4a8d7928940b9453d7df` | 频带关系内容版<br>tuar-paclock_pac | not_explicitly_recorded | 0 | completed_record<br>clinical_run | 0.577960 |  |  |  | 0.730511 | 0.711920 |
-| `95f6c458bf5d9823e1cf` | 频带关系内容版<br>tuar-paclock_rot | not_explicitly_recorded | 0 | completed_record<br>clinical_run | 0.556807 |  |  |  | 0.716920 | 0.696149 |
-| `2e4dc687977b34a497c7` | 频带关系内容版<br>tuar-paclock_rot2 | not_explicitly_recorded | 0 | completed_record<br>clinical_run | 0.556807 |  |  |  | 0.716920 | 0.696149 |
-| `2663b205a1b942ac8c08` | 频带关系内容版<br>tuar-paclock_rot2 | not_explicitly_recorded | 1 | completed_record<br>clinical_run | 0.597054 |  |  |  | 0.746183 | 0.720262 |
-| `cebc5fd16072ffc57227` | 频带关系内容版<br>tuar-paclock_rot2 | not_explicitly_recorded | 2 | completed_record<br>clinical_run | 0.597533 |  |  |  | 0.746006 | 0.723004 |
-| `0767d5f978eb546c4f2f` | 频带波形原始版<br>tuar-paclock_raw | not_explicitly_recorded | 0 | completed_record<br>clinical_run | 0.628909 |  |  |  | 0.761251 | 0.749097 |
-| `182f7672e8ef9b02cd25` | 频带波形原始版<br>tuar-paclock_rawtok | not_explicitly_recorded | 0 | completed_record<br>clinical_run | 0.628909 |  |  |  | 0.761251 | 0.749097 |
-| `b076cf260c4cb90b49df` | 频带波形原始版<br>tuar-paclock_rawtok | not_explicitly_recorded | 1 | completed_record<br>clinical_run | 0.614243 |  |  |  | 0.755337 | 0.732816 |
-| `be5be4343d0bb665e5fa` | 频带波形原始版<br>tuar-paclock_rawtok | not_explicitly_recorded | 2 | completed_record<br>clinical_run | 0.627391 |  |  |  | 0.760769 | 0.746905 |

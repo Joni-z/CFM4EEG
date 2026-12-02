@@ -2,25 +2,17 @@
 
 [返回总入口](../README.md)
 
-共 100 条记录。[完整精度及来源 CSV](caueeg.csv)。
+共 82 条记录。[完整精度及来源 CSV](caueeg.csv)。
 同一表中的数据协议、模型版本和训练配置可能不同，请先核对协议；本页不选择最佳 seed、不合并跨协议成绩。
 空白表示原记录缺失；没有测试结果的训练记录保留空白。显示六位小数，CSV 保留原始精度。
 
-## protocol_not_bound（100 条）
+## protocol_not_bound（82 条）
 
 | 记录 ID | 模型 / run | 初始化 | seed | 状态 / 类型 | κ | PR-AUC | AP | AUROC | Bal. acc. | wF1 |
 |---|---|---|---|---|---:|---:|---:|---:|---:|---:|
 | `ea143af31437ad23db50` | Duplex<br>caueeg-cf2_v0d192 | not_explicitly_recorded | 0 | completed_record<br>clinical_run | 0.303548 |  |  |  | 0.537753 | 0.527505 |
 | `aa3119ed5b06bdfc46aa` | Duplex<br>caueeg-cf2_v0d192cs | not_explicitly_recorded | 0 | completed_record<br>clinical_run | 0.311707 |  |  |  | 0.540695 | 0.533988 |
 | `a5cab95d319a75410d40` | Duplex<br>caueeg-cf2_v1d256 | not_explicitly_recorded | 0 | completed_record<br>clinical_run | 0.211360 |  |  |  | 0.475347 | 0.464687 |
-| `6251cd26d3c45a5fe3b3` | Duplex-A128<br>caueeg-paclock_duplex_ptF | checkpoint_loaded | 0 | completed_record<br>clinical_run | 0.185113 |  |  |  | 0.459829 | 0.423564 |
-| `28bff0db97de9d8ca0e2` | Duplex-A128<br>caueeg-paclock_duplex_ptS | checkpoint_loaded | 0 | completed_record<br>clinical_run | 0.251589 |  |  |  | 0.503327 | 0.497971 |
-| `bc1591f00c38e238aa72` | Duplex-A128<br>caueeg-paclock_duplex | not_explicitly_recorded | 0 | completed_record<br>clinical_run | 0.303527 |  |  |  | 0.534603 | 0.536335 |
-| `16769479eea3927fc48e` | Duplex-A128<br>caueeg-paclock_duplex | not_explicitly_recorded | 1 | completed_record<br>clinical_run | 0.298713 |  |  |  | 0.533441 | 0.540593 |
-| `da4a8416cb04206bb7e7` | Duplex-A128<br>caueeg-paclock_duplex | not_explicitly_recorded | 2 | completed_record<br>clinical_run | 0.260547 |  |  |  | 0.508076 | 0.511352 |
-| `f0976bccbf91683c1417` | Duplex-A128<br>caueeg-paclock_tune_t1 | not_explicitly_recorded | 0 | completed_record<br>clinical_run | 0.313932 |  |  |  | 0.542743 | 0.542252 |
-| `e3e1954f455d33316c32` | Duplex-A128<br>caueeg-paclock_tune_t2 | not_explicitly_recorded | 0 | completed_record<br>clinical_run | 0.244098 |  |  |  | 0.496255 | 0.498014 |
-| `1b3396f86e7a2944f4f6` | Duplex-A128<br>caueeg-paclock_tune_t3 | not_explicitly_recorded | 0 | completed_record<br>clinical_run | 0.336833 |  |  |  | 0.557790 | 0.559621 |
 | `515f64d4cdb73d6f260d` | Duplex-F192<br>caueeg-cf2_v1d192_ptR | checkpoint_loaded | 0 | completed_record<br>clinical_run | 0.229638 |  |  |  | 0.488226 | 0.486061 |
 | `c2fa56c97d2fb8d8dd69` | Duplex-F192<br>caueeg-cf2_v1d192 | not_explicitly_recorded | 0 | completed_record<br>clinical_run | 0.263767 |  |  |  | 0.510786 | 0.504827 |
 | `9a49bc21e5224b67de68` | Duplex-F192<br>caueeg-cf2_v1d192 | not_explicitly_recorded | 1 | completed_record<br>clinical_run | 0.322099 |  |  |  | 0.549067 | 0.547839 |
@@ -30,12 +22,8 @@
 | `0284bef3206e5f981f9e` | Duplex-F192<br>caueeg-cf2_v1d192_r3 | not_explicitly_recorded | 0 | completed_record<br>clinical_run | 0.196706 |  |  |  | 0.467341 | 0.440263 |
 | `d71dc21ec748327c18a4` | Duplex-F192<br>caueeg-cf2_v1d192_r4 | not_explicitly_recorded | 0 | completed_record<br>clinical_run | 0.361203 |  |  |  | 0.575371 | 0.564061 |
 | `b1674448bc9c77a24c26` | Duplex-F192<br>caueeg-cf2_v3 | not_explicitly_recorded | 0 | completed_record<br>clinical_run | 0.313207 |  |  |  | 0.540940 | 0.521953 |
-| `fe1091db3995ac691c22` | Quad-Range<br>caueeg-quad_range_20260916 | not_explicitly_recorded | 2 | completed_record<br>clinical_run | 0.316776 |  |  |  | 0.543146 | 0.540559 |
 | `ad9386590f6b54d4c00c` | Quad-Range<br>caueeg-range_twoaxis_measured_20260917 | not_explicitly_recorded | 2 | completed_record<br>clinical_run | 0.220684 |  |  |  | 0.480661 | 0.468548 |
 | `c1513e059f5d5bb2ba92` | Quad-Range<br>caueeg-range_twoaxis_measured_m200_20260917 | not_explicitly_recorded | 2 | completed_record<br>clinical_run | 0.137906 |  |  |  | 0.426273 | 0.390925 |
-| `f2fc7d82637e86bf28bd` | Quad16<br>caueeg-quad16_breadth_20260915 | not_explicitly_recorded | 0 | completed_record<br>clinical_run | 0.272956 |  |  |  | 0.513416 | 0.510357 |
-| `2af0d42742779cf904f7` | Quad16<br>caueeg-quad16_breadth_20260915 | not_explicitly_recorded | 1 | completed_record<br>clinical_run | 0.253418 |  |  |  | 0.503441 | 0.503492 |
-| `c93072eae6a1efd0a839` | Quad16<br>caueeg-quad16_breadth_20260915 | not_explicitly_recorded | 2 | completed_record<br>clinical_run | 0.326204 |  |  |  | 0.550817 | 0.534813 |
 | `aa7acfc55742aa5636a1` | biot<br>caueeg-biot_prest16 | checkpoint_loaded | 0 | completed_record<br>clinical_run | 0.324071 |  |  |  | 0.550588 | 0.551944 |
 | `ba8d54108886a9e97c56` | biot<br>caueeg-biot_prest16 | checkpoint_loaded | 1 | completed_record<br>clinical_run | 0.268520 |  |  |  | 0.514147 | 0.517249 |
 | `1e48953764f04d75214b` | biot<br>caueeg-biot_prest16 | checkpoint_loaded | 2 | completed_record<br>clinical_run | 0.273416 |  |  |  | 0.515436 | 0.516243 |
@@ -104,9 +92,3 @@
 | `578f4ea94399b471a7a1` | tfm<br>caueeg-tfm_scratch | scratch | 0 | completed_record<br>clinical_run | 0.256165 |  |  |  | 0.504184 | 0.506338 |
 | `dd7d6cae2609528e97f4` | tfm<br>caueeg-tfm_scratch | scratch | 1 | completed_record<br>clinical_run | 0.216686 |  |  |  | 0.478977 | 0.474556 |
 | `b124ca5245f69aef268e` | tfm<br>caueeg-tfm_scratch | scratch | 2 | completed_record<br>clinical_run | 0.284082 |  |  |  | 0.522947 | 0.526245 |
-| `d418f2b753b251cbba91` | 频带关系内容版<br>caueeg-paclock_rot2 | not_explicitly_recorded | 0 | completed_record<br>clinical_run | 0.178097 |  |  |  | 0.454279 | 0.446961 |
-| `92b7bab5f21ab9c35c3b` | 频带关系内容版<br>caueeg-paclock_rot2 | not_explicitly_recorded | 1 | completed_record<br>clinical_run | 0.277495 |  |  |  | 0.520672 | 0.510856 |
-| `467e7625c96e09f9038c` | 频带关系内容版<br>caueeg-paclock_rot2 | not_explicitly_recorded | 2 | completed_record<br>clinical_run | 0.244836 |  |  |  | 0.496362 | 0.497555 |
-| `ce247d7a93f0d806eac4` | 频带波形原始版<br>caueeg-paclock_rawtok | not_explicitly_recorded | 0 | completed_record<br>clinical_run | 0.279076 |  |  |  | 0.518892 | 0.526023 |
-| `5d4a0ef70dfec51cfe68` | 频带波形原始版<br>caueeg-paclock_rawtok | not_explicitly_recorded | 1 | completed_record<br>clinical_run | 0.226004 |  |  |  | 0.484450 | 0.488839 |
-| `612b0d74b7b00ecc2161` | 频带波形原始版<br>caueeg-paclock_rawtok | not_explicitly_recorded | 2 | completed_record<br>clinical_run | 0.325263 |  |  |  | 0.548525 | 0.548544 |

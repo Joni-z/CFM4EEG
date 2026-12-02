@@ -2,29 +2,14 @@
 
 [返回总入口](../README.md)
 
-共 212 条记录。[完整精度及来源 CSV](tusz.csv)。
+共 122 条记录。[完整精度及来源 CSV](tusz.csv)。
 同一表中的数据协议、模型版本和训练配置可能不同，请先核对协议；本页不选择最佳 seed、不合并跨协议成绩。
 空白表示原记录缺失；没有测试结果的训练记录保留空白。显示六位小数，CSV 保留原始精度。
 
-## protocol_not_bound（212 条）
+## protocol_not_bound（122 条）
 
 | 记录 ID | 模型 / run | 初始化 | seed | 状态 / 类型 | κ | PR-AUC | AP | AUROC | Bal. acc. | wF1 |
 |---|---|---|---|---|---:|---:|---:|---:|---:|---:|
-| `52056beb78bfb7209b14` | CfFT其他前端<br>tusz-factorized_f0 | not_explicitly_recorded | 0 | completed_record<br>clinical_run |  | 0.655253 |  | 0.922417 | 0.595674 |  |
-| `6db36b9e1f4de3aa7159` | CfFT其他前端<br>tusz-factorized_f1 | not_explicitly_recorded | 0 | completed_record<br>clinical_run |  | 0.587761 |  | 0.912695 | 0.637393 |  |
-| `ce22e0e9ffc0d5cbbfb2` | CfFT其他前端<br>tusz-factorized_f2 | not_explicitly_recorded | 0 | completed_record<br>clinical_run |  | 0.549039 |  | 0.917146 | 0.656776 |  |
-| `4b4de3d3757032b24caa` | CfFT其他前端<br>tusz-paclock_fg_gms | not_explicitly_recorded | 0 | completed_record<br>clinical_run |  | 0.659479 |  | 0.923866 | 0.630254 |  |
-| `1d018fa5cf7016df5072` | CfFT其他前端<br>tusz-paclock_fg_stem | not_explicitly_recorded | 0 | completed_record<br>clinical_run |  | 0.650592 |  | 0.932587 | 0.655718 |  |
-| `1a2db22a22260cb441fd` | CfFT其他前端<br>tusz-paclock_fuse | not_explicitly_recorded | 0 | completed_record<br>clinical_run |  | 0.564305 |  | 0.911189 | 0.525932 |  |
-| `f26089e4386857ce0463` | CfFT其他前端<br>tusz-paclock_fusegate | not_explicitly_recorded | 0 | completed_record<br>clinical_run |  | 0.695005 |  | 0.926337 | 0.673489 |  |
-| `c6de1812438e026dc3f3` | CfFT其他前端<br>tusz-paclock_fusegate | not_explicitly_recorded | 1 | completed_record<br>clinical_run |  | 0.600744 |  | 0.923512 | 0.622825 |  |
-| `1d2d9ce087070ce0def8` | CfFT其他前端<br>tusz-paclock_fusegate | not_explicitly_recorded | 2 | completed_record<br>clinical_run |  | 0.663252 |  | 0.929324 | 0.558832 |  |
-| `0315ad601c95feb13812` | CfFT其他前端<br>tusz-paclock_fusegate_ms | not_explicitly_recorded | 0 | completed_record<br>clinical_run |  | 0.598996 |  | 0.902916 | 0.640507 |  |
-| `961123e9ba3c78756710` | CfFT其他前端<br>tusz-paclock_hybrid | not_explicitly_recorded | 0 | completed_record<br>clinical_run |  | 0.629900 |  | 0.927589 | 0.590090 |  |
-| `33ec6b7c982df79dc100` | CfFT其他前端<br>tusz-paclock_hybrid_attn | not_explicitly_recorded | 0 | completed_record<br>clinical_run |  | 0.630573 |  | 0.927901 | 0.716016 |  |
-| `7ad7f02b05178fb1dcee` | CfFT其他前端<br>tusz-paclock_hybrid_gate | not_explicitly_recorded | 0 | completed_record<br>clinical_run |  | 0.645515 |  | 0.922875 | 0.624504 |  |
-| `a99938c3b19c0e1ca3be` | CfFT其他前端<br>tusz-paclock_hybrid_gate | not_explicitly_recorded | 1 | completed_record<br>clinical_run |  | 0.680210 |  | 0.929279 | 0.619520 |  |
-| `4db8b12c085703b6010f` | CfFT其他前端<br>tusz-paclock_hybrid_gate | not_explicitly_recorded | 2 | completed_record<br>clinical_run |  | 0.641652 |  | 0.931878 | 0.585621 |  |
 | `947eb4fdaa7feb6734b0` | Duplex<br>tusz-cf2_v0 | not_explicitly_recorded | 0 | completed_record<br>clinical_run |  | 0.643820 |  | 0.919996 | 0.581407 |  |
 | `05a62c1de050dd303adc` | Duplex<br>tusz-cf2_v0d192 | not_explicitly_recorded | 0 | completed_record<br>clinical_run |  | 0.611500 |  | 0.919182 | 0.615204 |  |
 | `315242425c0bc2721c95` | Duplex<br>tusz-cf2_v0d192cs | not_explicitly_recorded | 0 | completed_record<br>clinical_run |  | 0.642908 |  | 0.925903 | 0.587537 |  |
@@ -33,40 +18,6 @@
 | `5e2df7ccdfe9eb353c49` | Duplex<br>tusz-cf2_v1d256 | not_explicitly_recorded | 1 | completed_record<br>clinical_run |  | 0.598312 |  | 0.917407 | 0.684380 |  |
 | `bb596bdf87b05db8ed39` | Duplex<br>tusz-cf2_v1d256 | not_explicitly_recorded | 2 | completed_record<br>clinical_run |  | 0.594036 |  | 0.913053 | 0.610453 |  |
 | `460f0038a1acb660b35f` | Duplex<br>tusz-cf2_v2 | not_explicitly_recorded | 0 | completed_record<br>clinical_run |  | 0.590699 |  | 0.911335 | 0.541357 |  |
-| `546d1528cc99a615235a` | Duplex<br>tusz-paclock_flagship | not_explicitly_recorded | 0 | completed_record<br>clinical_run |  | 0.668418 |  | 0.919940 | 0.504206 |  |
-| `0d07d1e71b41080a69c8` | Duplex-A128<br>tusz-paclock_duplex_p200ptF | checkpoint_loaded | 0 | completed_record<br>clinical_run |  | 0.629562 |  | 0.923991 | 0.670755 |  |
-| `dc6ec024e5173fbe871f` | Duplex-A128<br>tusz-paclock_duplex_pt | checkpoint_loaded | 0 | completed_record<br>clinical_run |  | 0.603955 |  | 0.920414 | 0.671019 |  |
-| `01b6706d8a16958ace04` | Duplex-A128<br>tusz-paclock_duplex_pt2 | checkpoint_loaded | 0 | completed_record<br>clinical_run |  | 0.714255 |  | 0.938632 | 0.683230 |  |
-| `904fc8102e97f2a7fee4` | Duplex-A128<br>tusz-paclock_duplex_ptF | checkpoint_loaded | 0 | completed_record<br>clinical_run |  | 0.496829 |  | 0.885385 | 0.586912 |  |
-| `6723cf495d3333b4771f` | Duplex-A128<br>tusz-paclock_duplex_ptS | checkpoint_loaded | 0 | completed_record<br>clinical_run |  | 0.652548 |  | 0.920273 | 0.661573 |  |
-| `86a4b4fa3e925b5368cb` | Duplex-A128<br>tusz-paclock_duplex_ptS | checkpoint_loaded | 1 | completed_record<br>clinical_run |  | 0.693535 |  | 0.938994 | 0.636501 |  |
-| `718f613c24fb75625885` | Duplex-A128<br>tusz-paclock_duplex_ptS | checkpoint_loaded | 2 | completed_record<br>clinical_run |  | 0.612961 |  | 0.903091 | 0.536623 |  |
-| `e9e3108345c28fd808f9` | Duplex-A128<br>tusz-paclock_lf05_ptF | checkpoint_loaded | 0 | completed_record<br>clinical_run |  | 0.577715 |  | 0.901110 | 0.639529 |  |
-| `90e3bbbeb659ff55d141` | Duplex-A128<br>tusz-paclock_lf10_ptF | checkpoint_loaded | 0 | completed_record<br>clinical_run |  | 0.582109 |  | 0.909558 | 0.642471 |  |
-| `ee383373fbb9a8ae1a43` | Duplex-A128<br>tusz-paclock_lf25_ptF | checkpoint_loaded | 0 | completed_record<br>clinical_run |  | 0.591639 |  | 0.900758 | 0.619172 |  |
-| `e5b3615755391e687b11` | Duplex-A128<br>tusz-paclock_probe_v1 | checkpoint_loaded | 0 | completed_record<br>clinical_run |  | 0.484218 |  | 0.863930 | 0.525359 |  |
-| `97c4c5c83a8141dbe2fc` | Duplex-A128<br>tusz-paclock_probe_v2 | checkpoint_loaded | 0 | completed_record<br>clinical_run |  | 0.541730 |  | 0.902229 | 0.571205 |  |
-| `ba27179e39d0a57c7035` | Duplex-A128<br>tusz-paclock_ptF_frozenL3 | checkpoint_loaded | 0 | completed_record<br>clinical_run |  | 0.444528 |  | 0.866143 | 0.603872 |  |
-| `f8535ffe394f97410830` | Duplex-A128<br>tusz-paclock_v3traj_100000frozen | checkpoint_loaded | 0 | budget_truncated<br>clinical_run |  | 0.492420 |  | 0.874853 | 0.532600 |  |
-| `faae6227d9e058b7bcba` | Duplex-A128<br>tusz-paclock_v3traj_100000frozenL3 | checkpoint_loaded | 0 | completed_record<br>clinical_run |  | 0.504755 |  | 0.883609 | 0.610630 |  |
-| `1e71d13368df741bfb2f` | Duplex-A128<br>tusz-paclock_v3traj_20000frozen | checkpoint_loaded | 0 | completed_record<br>clinical_run |  | 0.397959 |  | 0.887281 | 0.500000 |  |
-| `c978fd27f1674f76178a` | Duplex-A128<br>tusz-paclock_v3traj_20000frozenL3 | checkpoint_loaded | 0 | completed_record<br>clinical_run |  | 0.332824 |  | 0.872617 | 0.535829 |  |
-| `f24c736fa807ba46bde8` | Duplex-A128<br>tusz-paclock_v3traj_40000frozen | checkpoint_loaded | 0 | completed_record<br>clinical_run |  | 0.491194 |  | 0.874016 | 0.500000 |  |
-| `2d8087ea2f26084a4743` | Duplex-A128<br>tusz-paclock_v3traj_40000frozenL3 | checkpoint_loaded | 0 | completed_record<br>clinical_run |  | 0.411243 |  | 0.883713 | 0.502486 |  |
-| `b680f3c14d438927fedc` | Duplex-A128<br>tusz-paclock_v3traj_60000frozen | checkpoint_loaded | 0 | completed_record<br>clinical_run |  | 0.277739 |  | 0.856241 | 0.500371 |  |
-| `d706b7c16c620a4c411f` | Duplex-A128<br>tusz-paclock_v3traj_60000frozenL3 | checkpoint_loaded | 0 | completed_record<br>clinical_run |  | 0.383631 |  | 0.873560 | 0.529070 |  |
-| `97fd024149fc88a5f025` | Duplex-A128<br>tusz-paclock_v3traj_80000frozen | checkpoint_loaded | 0 | budget_truncated<br>clinical_run |  | 0.488337 |  | 0.866059 | 0.508056 |  |
-| `d7a68e62ac008de49c8b` | Duplex-A128<br>tusz-paclock_v3traj_80000frozenL3 | checkpoint_loaded | 0 | completed_record<br>clinical_run |  | 0.471848 |  | 0.870788 | 0.548621 |  |
-| `a5ecffca70068017f3c1` | Duplex-A128<br>tusz-crofremo_s2 | not_explicitly_recorded | 0 | completed_record<br>clinical_run |  | 0.566114 |  | 0.913888 | 0.567389 |  |
-| `f2f0a1f729f9975b1a68` | Duplex-A128<br>tusz-paclock_duplex | not_explicitly_recorded | 0 | completed_record<br>clinical_run |  | 0.632825 |  | 0.921691 | 0.629843 |  |
-| `f5a78546b9e9eeeede5c` | Duplex-A128<br>tusz-paclock_duplex | not_explicitly_recorded | 1 | completed_record<br>clinical_run |  | 0.676589 |  | 0.925877 | 0.615165 |  |
-| `81c06461070e66df7316` | Duplex-A128<br>tusz-paclock_duplex | not_explicitly_recorded | 2 | completed_record<br>clinical_run |  | 0.607324 |  | 0.927697 | 0.592427 |  |
-| `830d4b9da50ac3495e26` | Duplex-A128<br>tusz-paclock_duplex_ms | not_explicitly_recorded | 0 | completed_record<br>clinical_run |  | 0.562045 |  | 0.902522 | 0.677247 |  |
-| `bea747258d4c9fd7213f` | Duplex-A128<br>tusz-paclock_duplex_p200 | not_explicitly_recorded | 0 | completed_record<br>clinical_run |  | 0.613953 |  | 0.919882 | 0.657018 |  |
-| `3624ac9ecabf1f5c97ff` | Duplex-A128<br>tusz-paclock_lf05_scratch | not_explicitly_recorded | 0 | completed_record<br>clinical_run |  | 0.640985 |  | 0.909191 | 0.634312 |  |
-| `b344cd79839bc7ba03c0` | Duplex-A128<br>tusz-paclock_lf10_scratch | not_explicitly_recorded | 0 | completed_record<br>clinical_run |  | 0.530699 |  | 0.911172 | 0.599078 |  |
-| `3475dc6cfa6ff09c9ce9` | Duplex-A128<br>tusz-paclock_lf25_scratch | not_explicitly_recorded | 0 | completed_record<br>clinical_run |  | 0.568878 |  | 0.918245 | 0.566709 |  |
-| `72dd967ffeff9abcb810` | Duplex-A128<br>tusz-paclock_probe_rand | not_explicitly_recorded | 0 | completed_record<br>clinical_run |  | 0.407644 |  | 0.867115 | 0.500000 |  |
 | `e7bbf6a0696b4806d767` | Duplex-F192<br>tusz-cf2_v1d192_ptR | checkpoint_loaded | 0 | completed_record<br>clinical_run |  | 0.561019 |  | 0.910892 | 0.579170 |  |
 | `99f4d9f70f1b53f990c0` | Duplex-F192<br>tusz-cf2_v1d192 | not_explicitly_recorded | 0 | completed_record<br>clinical_run |  | 0.697947 |  | 0.928480 | 0.690105 |  |
 | `e7c7685e3bce4fa0abc6` | Duplex-F192<br>tusz-cf2_v1d192 | not_explicitly_recorded | 1 | completed_record<br>clinical_run |  | 0.626045 |  | 0.922128 | 0.610267 |  |
@@ -75,13 +26,9 @@
 | `80eb2cc8e8cc09bd4267` | Duplex-F192 / own<br>tusz-cf2_v1d192own | not_explicitly_recorded | 0 | completed_record<br>clinical_run |  | 0.578417 |  | 0.912892 | 0.569486 |  |
 | `27d439378acbb56d76c9` | Duplex-F192 / own<br>tusz-cf2_v1d192own | not_explicitly_recorded | 1 | completed_record<br>clinical_run |  | 0.611450 |  | 0.927156 | 0.610460 |  |
 | `d9c97eec142739ca2e05` | Duplex-F192 / own<br>tusz-cf2_v1d192own | not_explicitly_recorded | 2 | completed_record<br>clinical_run |  | 0.641871 |  | 0.921841 | 0.686212 |  |
-| `fe105efd26acdd4496ba` | Quad-Range<br>tusz-quad_range_20260916 | not_explicitly_recorded | 0 | completed_record<br>clinical_run |  | 0.673971 |  | 0.928283 | 0.614694 |  |
 | `3a0d527cd2686f53f7ea` | Quad-Range<br>tusz-range_twoaxis_measured_20260917 | not_explicitly_recorded | 0 | completed_record<br>clinical_run |  | 0.658069 |  | 0.924474 | 0.667596 |  |
 | `d82efb2ce207b7185258` | Quad-Range<br>tusz-range_twoaxis_measured_m200_20260917 | not_explicitly_recorded | 0 | completed_record<br>clinical_run |  | 0.646058 |  | 0.920029 | 0.694407 |  |
 | `ca8c8b2ed0c1a0124e1b` | Quad-Range<br>tusz-twoaxis_aac_torch_20261124 | not_explicitly_recorded | 0 | completed_record<br>clinical_run |  | 0.642676 | 0.642726 | 0.923600 | 0.583791 |  |
-| `9d7a7f7794f56c8bbefb` | Quad16<br>tusz-quad16_breadth_20260915 | not_explicitly_recorded | 0 | completed_record<br>clinical_run |  | 0.698346 |  | 0.932790 | 0.605047 |  |
-| `944c884ca75e79e8557f` | Quad16<br>tusz-quad16_breadth_20260915 | not_explicitly_recorded | 1 | completed_record<br>clinical_run |  | 0.633522 |  | 0.904791 | 0.621970 |  |
-| `c9a7375bea2071df1ce9` | Quad16<br>tusz-quad16_breadth_20260915 | not_explicitly_recorded | 2 | completed_record<br>clinical_run |  | 0.510172 |  | 0.893315 | 0.505992 |  |
 | `da427aada98cfcc82cb3` | biot<br>tusz-biot_prest16 | checkpoint_loaded | 0 | completed_record<br>clinical_run |  | 0.367314 |  | 0.844381 | 0.576281 |  |
 | `6faf471a208b7cc0ec17` | biot<br>tusz-biot_prest16 | checkpoint_loaded | 1 | completed_record<br>clinical_run |  | 0.351312 |  | 0.847579 | 0.587745 |  |
 | `1950811011d4bc12bf6b` | biot<br>tusz-biot_prest16 | checkpoint_loaded | 2 | completed_record<br>clinical_run |  | 0.295092 |  | 0.822753 | 0.526164 |  |
@@ -178,34 +125,6 @@
 | `7a6e627096f10367f2a7` | tfm<br>tusz-tfm_pretrained | pretrained | 0 | completed_record<br>clinical_run |  | 0.334841 |  | 0.833996 | 0.560261 |  |
 | `53aaf8820ac8a3e9adae` | tfm<br>tusz-tfm_pretrained | pretrained | 1 | completed_record<br>clinical_run |  | 0.368636 |  | 0.829512 | 0.593797 |  |
 | `b9f573dd1c41dcce3017` | tfm<br>tusz-tfm_pretrained | pretrained | 2 | completed_record<br>clinical_run |  | 0.338872 |  | 0.822371 | 0.539378 |  |
-| `c89738bd2723dec881ec` | 频带关系内容版<br>tusz-paclock_p200_pt | checkpoint_loaded | 0 | completed_record<br>clinical_run |  | 0.674851 |  | 0.935813 | 0.666187 |  |
-| `dfab76c633cd849db970` | 频带关系内容版<br>tusz-paclock_p200_pt_notok | checkpoint_loaded | 0 | completed_record<br>clinical_run |  | 0.602509 |  | 0.907530 | 0.598011 |  |
-| `1aef7b2e70cd31230c01` | 频带关系内容版<br>tusz-paclock_pt_base | checkpoint_loaded | 0 | completed_record<br>clinical_run |  | 0.644814 |  | 0.937719 | 0.568007 |  |
-| `561eb4c272d8f9cf191e` | 频带关系内容版<br>tusz-paclock_pt_base | checkpoint_loaded | 0 | completed_record<br>clinical_run |  | 0.698862 |  | 0.937689 | 0.650732 |  |
-| `4d3e3ce12980f5339751` | 频带关系内容版<br>tusz-paclock_pt_base | checkpoint_loaded | 1 | completed_record<br>clinical_run |  | 0.644537 |  | 0.928441 | 0.629292 |  |
-| `0a538cbd7d6bee1f6099` | 频带关系内容版<br>tusz-paclock_pt_base | checkpoint_loaded | 2 | completed_record<br>clinical_run |  | 0.576146 |  | 0.933234 | 0.563451 |  |
-| `fed264410bf748f90a4c` | 频带关系内容版<br>tusz-paclock_pt_excl | checkpoint_loaded | 0 | completed_record<br>clinical_run |  | 0.622117 |  | 0.920694 | 0.649640 |  |
-| `2a60c3b43f9733225aea` | 频带关系内容版<br>tusz-paclock_pt_large | checkpoint_loaded | 0 | completed_record<br>clinical_run |  | 0.648292 |  | 0.927125 | 0.695785 |  |
-| `eb5556209213a42217ef` | 频带关系内容版<br>tusz-paclock_pt_large | checkpoint_loaded | 1 | completed_record<br>clinical_run |  | 0.643754 |  | 0.921507 | 0.611842 |  |
-| `f6e85dd878f8aa1e4219` | 频带关系内容版<br>tusz-paclock_pt_large | checkpoint_loaded | 2 | completed_record<br>clinical_run |  | 0.594729 |  | 0.917662 | 0.611732 |  |
-| `dd2db81cd0a7e3a5b09b` | 频带关系内容版<br>tusz-crofremo_n1 | not_explicitly_recorded | 0 | completed_record<br>clinical_run |  | 0.589370 |  | 0.932145 | 0.624346 |  |
-| `b2308b15850d0173e18d` | 频带关系内容版<br>tusz-crofremo_s1 | not_explicitly_recorded | 0 | completed_record<br>clinical_run |  | 0.721382 |  | 0.936331 | 0.600796 |  |
-| `eedcd44c2f42711df171` | 频带关系内容版<br>tusz-paclock_full | not_explicitly_recorded | 0 | completed_record<br>clinical_run |  | 0.453378 |  | 0.875722 | 0.524452 |  |
-| `c4248c9ef3f71b1e7e06` | 频带关系内容版<br>tusz-paclock_full | not_explicitly_recorded | 1 | completed_record<br>clinical_run |  | 0.378789 |  | 0.891878 | 0.500822 |  |
-| `c54c44d0ba83808335f6` | 频带关系内容版<br>tusz-paclock_full | not_explicitly_recorded | 1 | completed_record<br>clinical_run |  | 0.679474 |  | 0.924712 | 0.550364 |  |
-| `1534348e51b1ae5b729c` | 频带关系内容版<br>tusz-paclock_full | not_explicitly_recorded | 2 | completed_record<br>clinical_run |  | 0.683130 |  | 0.921436 | 0.680652 |  |
-| `9b35f840cb958fa22356` | 频带关系内容版<br>tusz-paclock_full | not_explicitly_recorded | 2 | completed_record<br>clinical_run |  | 0.411620 |  | 0.880955 | 0.500000 |  |
-| `444c099dc8e5984e4ce6` | 频带关系内容版<br>tusz-paclock_p200_scratch | not_explicitly_recorded | 0 | completed_record<br>clinical_run |  | 0.672905 |  | 0.921544 | 0.617033 |  |
-| `7b22a8ccd3e4518880a9` | 频带关系内容版<br>tusz-paclock_pac | not_explicitly_recorded | 0 | completed_record<br>clinical_run |  | 0.600227 |  | 0.914956 | 0.626332 |  |
-| `d427f26cb6046c8f1853` | 频带关系内容版<br>tusz-paclock_pac | not_explicitly_recorded | 1 | completed_record<br>clinical_run |  | 0.695244 |  | 0.924303 | 0.650115 |  |
-| `766bd6b7f12b452740dd` | 频带关系内容版<br>tusz-paclock_pac | not_explicitly_recorded | 2 | completed_record<br>clinical_run |  | 0.635783 |  | 0.916865 | 0.539878 |  |
-| `3a3e210246d1d6e609b7` | 频带关系内容版<br>tusz-paclock_rot2 | not_explicitly_recorded | 0 | completed_record<br>clinical_run |  | 0.688382 |  | 0.928961 | 0.684785 |  |
-| `9783f8cfa697f8dac830` | 频带关系内容版<br>tusz-paclock_rot2 | not_explicitly_recorded | 1 | completed_record<br>clinical_run |  | 0.602799 |  | 0.915008 | 0.657128 |  |
-| `62f01cbcc2141ef2a5ef` | 频带关系内容版<br>tusz-paclock_rot2 | not_explicitly_recorded | 2 | completed_record<br>clinical_run |  | 0.585114 |  | 0.927138 | 0.531775 |  |
-| `d01a8e3e2690fe8482cf` | 频带关系内容版<br>tusz-paclock_v2 | not_explicitly_recorded | 0 | completed_record<br>clinical_run |  | 0.624826 |  | 0.925301 | 0.587958 |  |
-| `6ec5496a90381387f461` | 频带关系内容版<br>tusz-paclock_v2 | not_explicitly_recorded | 1 | completed_record<br>clinical_run |  | 0.497545 |  | 0.922625 | 0.660402 |  |
-| `ee0bfc43d7497cf1235e` | 频带关系内容版<br>tusz-paclock_v2 | not_explicitly_recorded | 2 | completed_record<br>clinical_run |  | 0.642367 |  | 0.919797 | 0.588053 |  |
-| `9abe1ef227edec5a6577` | 频带波形原始版<br>tusz-paclock_rawpt_large | checkpoint_loaded | 0 | completed_record<br>clinical_run |  | 0.545984 |  | 0.917959 | 0.591473 |  |
 | `330130d6bff8e030200c` | 频带波形原始版<br>tusz-cf2_v1d192raw | not_explicitly_recorded | 0 | completed_record<br>clinical_run |  | 0.634726 |  | 0.923762 | 0.639479 |  |
 | `eb2b5eab632a7588d67b` | 频带波形原始版<br>tusz-cf2_v1d192raw | not_explicitly_recorded | 1 | completed_record<br>clinical_run |  | 0.643848 |  | 0.921320 | 0.618534 |  |
 | `ff634518a55bcdd9a111` | 频带波形原始版<br>tusz-cf2_v1d192raw | not_explicitly_recorded | 2 | completed_record<br>clinical_run |  | 0.625253 |  | 0.918468 | 0.657389 |  |
@@ -213,12 +132,3 @@
 | `ecb2943cc54790944f08` | 频带波形原始版<br>tusz-cf2_v1d256raw | not_explicitly_recorded | 1 | completed_record<br>clinical_run |  | 0.678060 |  | 0.924821 | 0.560872 |  |
 | `1710f0b829666ae607bd` | 频带波形原始版<br>tusz-cf2_v1d256raw | not_explicitly_recorded | 2 | completed_record<br>clinical_run |  | 0.643031 |  | 0.919285 | 0.581247 |  |
 | `17db88fd8d6967e194e8` | 频带波形原始版<br>tusz-cf2_v1raw | not_explicitly_recorded | 0 | completed_record<br>clinical_run |  | 0.533991 |  | 0.919079 | 0.633269 |  |
-| `94aabdb95333a5cb79c8` | 频带波形原始版<br>tusz-paclock_raw_flat | not_explicitly_recorded | 0 | completed_record<br>clinical_run |  | 0.379193 |  | 0.838537 | 0.625586 |  |
-| `f749933457a91b348293` | 频带波形原始版<br>tusz-paclock_raw_flat | not_explicitly_recorded | 1 | completed_record<br>clinical_run |  | 0.488205 |  | 0.872958 | 0.610446 |  |
-| `4e16e0027ecfa2bb953b` | 频带波形原始版<br>tusz-paclock_raw_flat | not_explicitly_recorded | 2 | completed_record<br>clinical_run |  | 0.475540 |  | 0.878676 | 0.658651 |  |
-| `54c8470ed7ec7278b6c1` | 频带波形原始版<br>tusz-paclock_raw_nb1 | not_explicitly_recorded | 0 | completed_record<br>clinical_run |  | 0.513536 |  | 0.898707 | 0.601398 |  |
-| `1e9960da044f19b80d2b` | 频带波形原始版<br>tusz-paclock_raw_nb1 | not_explicitly_recorded | 1 | completed_record<br>clinical_run |  | 0.548592 |  | 0.907413 | 0.556917 |  |
-| `e565fabda8bf0fa11197` | 频带波形原始版<br>tusz-paclock_raw_nb1 | not_explicitly_recorded | 2 | completed_record<br>clinical_run |  | 0.612607 |  | 0.898318 | 0.596728 |  |
-| `49d99f5c2843e0db6c54` | 频带波形原始版<br>tusz-paclock_rawtok | not_explicitly_recorded | 0 | completed_record<br>clinical_run |  | 0.706367 |  | 0.937657 | 0.721622 |  |
-| `4a3d6626b1c56d74d2bd` | 频带波形原始版<br>tusz-paclock_rawtok | not_explicitly_recorded | 1 | completed_record<br>clinical_run |  | 0.663957 |  | 0.917995 | 0.606204 |  |
-| `30f9cb20636b95789818` | 频带波形原始版<br>tusz-paclock_rawtok | not_explicitly_recorded | 2 | completed_record<br>clinical_run |  | 0.642708 |  | 0.926737 | 0.641882 |  |

@@ -2,28 +2,14 @@
 
 [返回总入口](../README.md)
 
-共 234 条记录。[完整精度及来源 CSV](chbmit.csv)。
+共 155 条记录。[完整精度及来源 CSV](chbmit.csv)。
 同一表中的数据协议、模型版本和训练配置可能不同，请先核对协议；本页不选择最佳 seed、不合并跨协议成绩。
 空白表示原记录缺失；没有测试结果的训练记录保留空白。显示六位小数，CSV 保留原始精度。
 
-## legacy_enriched_17386（211 条）
+## legacy_enriched_17386（134 条）
 
 | 记录 ID | 模型 / run | 初始化 | seed | 状态 / 类型 | κ | PR-AUC | AP | AUROC | Bal. acc. | wF1 |
 |---|---|---|---|---|---:|---:|---:|---:|---:|---:|
-| `0959fe660e80b8276f0e` | CfFT其他前端<br>chbmit-factorized_f0 | not_explicitly_recorded | 0 | completed_record<br>clinical_run |  | 0.475054 |  | 0.896900 | 0.505435 |  |
-| `8c49456acbab84847c02` | CfFT其他前端<br>chbmit-factorized_f1 | not_explicitly_recorded | 0 | completed_record<br>clinical_run |  | 0.705042 |  | 0.935068 | 0.543478 |  |
-| `020ffab060b0c4e986fb` | CfFT其他前端<br>chbmit-factorized_f2 | not_explicitly_recorded | 0 | completed_record<br>clinical_run |  | 0.491689 |  | 0.898552 | 0.536144 |  |
-| `0efa4b843b4435d8b751` | CfFT其他前端<br>chbmit-paclock_fg_stem | not_explicitly_recorded | 0 | completed_record<br>clinical_run |  | 0.720988 |  | 0.918665 | 0.509058 |  |
-| `d0947f7a66dd14d1a8fe` | CfFT其他前端<br>chbmit-paclock_fuse | not_explicitly_recorded | 0 | completed_record<br>clinical_run |  | 0.719393 |  | 0.918021 | 0.641129 |  |
-| `bd09dc601cd14c87d72b` | CfFT其他前端<br>chbmit-paclock_fusegate | not_explicitly_recorded | 0 | completed_record<br>clinical_run |  | 0.744148 |  | 0.931805 | 0.648375 |  |
-| `e9fa809853630e75f6f0` | CfFT其他前端<br>chbmit-paclock_fusegate | not_explicitly_recorded | 1 | completed_record<br>clinical_run |  | 0.613819 |  | 0.903104 | 0.519898 |  |
-| `94dd89cf49928feaf06b` | CfFT其他前端<br>chbmit-paclock_fusegate | not_explicitly_recorded | 2 | completed_record<br>clinical_run |  | 0.598457 |  | 0.905104 | 0.567029 |  |
-| `930cb3ddcfaff0e60a23` | CfFT其他前端<br>chbmit-paclock_fusegate_ms | not_explicitly_recorded | 0 | completed_record<br>clinical_run |  | 0.285832 |  | 0.867775 | 0.555780 |  |
-| `8e7090968803b61ed93c` | CfFT其他前端<br>chbmit-paclock_hybrid | not_explicitly_recorded | 0 | completed_record<br>clinical_run |  | 0.747287 |  | 0.936793 | 0.528986 |  |
-| `9c7f289466858795deeb` | CfFT其他前端<br>chbmit-paclock_hybrid_attn | not_explicitly_recorded | 0 | completed_record<br>clinical_run |  | 0.720035 |  | 0.940317 | 0.567000 |  |
-| `65f6c53c9f535d0623c3` | CfFT其他前端<br>chbmit-paclock_hybrid_gate | not_explicitly_recorded | 0 | completed_record<br>clinical_run |  | 0.751265 |  | 0.939052 | 0.539826 |  |
-| `283d764459b70261b404` | CfFT其他前端<br>chbmit-paclock_hybrid_gate | not_explicitly_recorded | 1 | completed_record<br>clinical_run |  | 0.674453 |  | 0.907516 | 0.567000 |  |
-| `41f519f1c093141b4cae` | CfFT其他前端<br>chbmit-paclock_hybrid_gate | not_explicitly_recorded | 2 | completed_record<br>clinical_run |  | 0.721863 |  | 0.917221 | 0.581463 |  |
 | `fcd5b5d3011e3045cd66` | Duplex<br>chbmit-cf2_v0 | not_explicitly_recorded | 0 | completed_record<br>clinical_run |  | 0.569267 |  | 0.902148 | 0.536232 |  |
 | `dd3dc276ab0e093d3a88` | Duplex<br>chbmit-cf2_v0d192 | not_explicitly_recorded | 0 | completed_record<br>clinical_run |  | 0.630183 |  | 0.901898 | 0.500000 |  |
 | `94247f377eaa9ad3223f` | Duplex<br>chbmit-cf2_v0d192cs | not_explicitly_recorded | 0 | completed_record<br>clinical_run |  | 0.513268 |  | 0.893147 | 0.536173 |  |
@@ -32,20 +18,6 @@
 | `6e27d75a6d5709d5e340` | Duplex<br>chbmit-cf2_v1d256 | not_explicitly_recorded | 1 | budget_truncated<br>clinical_run |  | 0.618252 |  | 0.908724 | 0.559695 |  |
 | `61e6f5a2e0c057ac0ef4` | Duplex<br>chbmit-cf2_v1d256 | not_explicitly_recorded | 2 | completed_record<br>clinical_run |  | 0.606804 |  | 0.907275 | 0.572435 |  |
 | `5aece30171a5c0da3b30` | Duplex<br>chbmit-cf2_v2 | not_explicitly_recorded | 0 | completed_record<br>clinical_run |  | 0.628360 |  | 0.912054 | 0.539855 |  |
-| `7683b14be54107e81f25` | Duplex-A128<br>chbmit-paclock_duplex_p200ptF | checkpoint_loaded | 0 | completed_record<br>clinical_run |  | 0.544829 |  | 0.881940 | 0.586927 |  |
-| `9f44d000284d835940d6` | Duplex-A128<br>chbmit-paclock_duplex_pt | checkpoint_loaded | 0 | completed_record<br>clinical_run |  | 0.663530 |  | 0.914487 | 0.538043 |  |
-| `69a2efa7ab5f08b5569c` | Duplex-A128<br>chbmit-paclock_duplex_pt2 | checkpoint_loaded | 0 | completed_record<br>clinical_run |  | 0.713402 |  | 0.929361 | 0.547101 |  |
-| `3a285baa861b75f9b7a2` | Duplex-A128<br>chbmit-paclock_duplex_ptF | checkpoint_loaded | 0 | completed_record<br>clinical_run |  | 0.590720 |  | 0.935663 | 0.604956 |  |
-| `e4d6f1d76d59da8e50e7` | Duplex-A128<br>chbmit-paclock_duplex_ptS | checkpoint_loaded | 0 | completed_record<br>clinical_run |  | 0.699140 |  | 0.910483 | 0.716895 |  |
-| `d855cb9430fb88cf66f3` | Duplex-A128<br>chbmit-paclock_probe_v1 | checkpoint_loaded | 0 | completed_record<br>clinical_run |  | 0.063092 |  | 0.749075 | 0.500000 |  |
-| `5bff4811446cfec29c15` | Duplex-A128<br>chbmit-paclock_probe_v2 | checkpoint_loaded | 0 | completed_record<br>clinical_run |  | 0.049908 |  | 0.691667 | 0.500000 |  |
-| `9d98e4e00a6a24a33471` | Duplex-A128<br>chbmit-crofremo_s2_mi2101x_pilot | not_explicitly_recorded | 0 | budget_truncated<br>clinical_run |  | 0.720635 |  | 0.926595 | 0.519928 |  |
-| `82a4d0d9d8d2ce9a04cb` | Duplex-A128<br>chbmit-paclock_duplex | not_explicitly_recorded | 0 | completed_record<br>clinical_run |  | 0.712998 |  | 0.925644 | 0.516304 |  |
-| `5856ce3535c0da8adcab` | Duplex-A128<br>chbmit-paclock_duplex | not_explicitly_recorded | 1 | completed_record<br>clinical_run |  | 0.637748 |  | 0.911108 | 0.567000 |  |
-| `b1c8590c0c5bbbec9308` | Duplex-A128<br>chbmit-paclock_duplex | not_explicitly_recorded | 2 | completed_record<br>clinical_run |  | 0.744663 |  | 0.916604 | 0.559753 |  |
-| `07ea10ae1f461baba8c9` | Duplex-A128<br>chbmit-paclock_duplex_ms | not_explicitly_recorded | 0 | completed_record<br>clinical_run |  | 0.192746 |  | 0.823731 | 0.548416 |  |
-| `52ff4562ef43cd75f8c1` | Duplex-A128<br>chbmit-paclock_duplex_p200 | not_explicitly_recorded | 0 | completed_record<br>clinical_run |  | 0.548640 |  | 0.883820 | 0.566971 |  |
-| `1cf34ca6668ffcbda8cd` | Duplex-A128<br>chbmit-paclock_probe_rand | not_explicitly_recorded | 0 | completed_record<br>clinical_run |  | 0.014737 |  | 0.472452 | 0.500000 |  |
 | `98bbbdac6a7e789ddbea` | Duplex-F192<br>chbmit-cf2_v1d192_ptR | checkpoint_loaded | 0 | completed_record<br>clinical_run |  | 0.627034 |  | 0.913589 | 0.612173 |  |
 | `9c4f537ac15f958fa511` | Duplex-F192<br>chbmit-cf2_v1d192 | not_explicitly_recorded | 0 | completed_record<br>clinical_run |  | 0.716347 |  | 0.928786 | 0.530768 |  |
 | `664c566eead96969cdd9` | Duplex-F192<br>chbmit-cf2_v1d192 | not_explicitly_recorded | 1 | completed_record<br>clinical_run |  | 0.651011 |  | 0.913741 | 0.550695 |  |
@@ -54,26 +26,13 @@
 | `0b5b57c729d779e1d828` | Duplex-F192 / own<br>chbmit-cf2_v1d192own | not_explicitly_recorded | 0 | completed_record<br>clinical_run |  | 0.651313 |  | 0.916851 | 0.570623 |  |
 | `7042f91b210d306a0bb3` | Duplex-F192 / own<br>chbmit-cf2_v1d192own | not_explicitly_recorded | 1 | completed_record<br>clinical_run |  | 0.584947 |  | 0.911954 | 0.548855 |  |
 | `bf106fe1e8b2935e6e10` | Duplex-F192 / own<br>chbmit-cf2_v1d192own | not_explicitly_recorded | 2 | completed_record<br>clinical_run |  | 0.673829 |  | 0.912078 | 0.579652 |  |
-| `1b3a3d35b6fa44201532` | Quad-Range<br>chbmit-quad_range_20260916 | not_explicitly_recorded | 0 | completed_record<br>clinical_run |  | 0.696913 |  | 0.912909 | 0.608550 |  |
-| `e66e05156781b5d57edc` | Quad-Range<br>chbmit-quad_range_20260916 | not_explicitly_recorded | 2 | completed_record<br>clinical_run |  | 0.709807 |  | 0.921328 | 0.586840 |  |
-| `9d938a597a8130f674fe` | Quad-Range<br>chbmit-quad_range_Z1s_20260916 | not_explicitly_recorded | 0 | completed_record<br>clinical_run |  | 0.727366 |  | 0.907095 | 0.617608 |  |
-| `6a19b026c49c0413bccb` | Quad-Range<br>chbmit-quad_range_Z5s_20260916 | not_explicitly_recorded | 0 | completed_record<br>clinical_run |  | 0.617915 |  | 0.891198 | 0.586840 |  |
 | `48fea7d9a2325051cf61` | Quad-Range<br>chbmit-range_twoaxis_measured_20260917 | not_explicitly_recorded | 0 | completed_record<br>clinical_run |  | 0.604655 |  | 0.912784 | 0.552449 |  |
 | `b9cffac1c80c09aa3090` | Quad-Range<br>chbmit-range_twoaxis_measured_20260917 | not_explicitly_recorded | 2 | completed_record<br>clinical_run |  | 0.623756 |  | 0.896857 | 0.630230 |  |
 | `33d4496eb15ae337a2e4` | Quad-Range<br>chbmit-twoaxis_aac_torch_20261124 | not_explicitly_recorded | 0 | completed_record<br>clinical_run |  | 0.576769 | 0.577748 | 0.891255 | 0.528927 |  |
-| `31e3bcecae3fd2778b94` | Quad-Range / envelope-only<br>chbmit-quad_range_envelope_20260916 | not_explicitly_recorded | 2 | completed_record<br>clinical_run |  | 0.543221 |  | 0.900020 | 0.588680 |  |
 | `4b11e341c0f71ff8bc71` | Quad-Range / envelope-only<br>chbmit-range_twoaxis_envelope_20260917 | not_explicitly_recorded | 2 | completed_record<br>clinical_run |  | 0.561782 |  | 0.906614 | 0.590492 |  |
-| `25e0261048bd218f4b63` | Quad-Range / identity<br>chbmit-legacy-triaxial-identity-20261105 | not_explicitly_recorded | 2 | completed_record<br>clinical_run |  | 0.699413 | 0.701707 | 0.917884 | 0.630318 |  |
-| `45fcaf9777b6c421e7b1` | Quad-Range / identity<br>chbmit-legacy-triaxial-identity-20261105 | not_explicitly_recorded | 2 | interim_eval<br>interim_checkpoint_eval |  | 0.699413 | 0.701707 | 0.917884 | 0.630318 |  |
-| `3d740a02a7dd791d413e` | Quad-Range / identity<br>chbmit-range_identity_sean | not_explicitly_recorded | 0 | completed_record<br>clinical_run |  | 0.671299 |  | 0.931230 | 0.615796 |  |
 | `3bcd7d9ff0df48467fed` | Quad-Range / identity<br>chbmit-range_twoaxis_identity_20260917 | not_explicitly_recorded | 0 | completed_record<br>clinical_run |  | 0.664544 |  | 0.907189 | 0.588651 |  |
 | `ac965137018aef2d5c33` | Quad-Range / identity<br>chbmit-range_twoaxis_identity_20260917 | not_explicitly_recorded | 2 | budget_truncated<br>clinical_run |  | 0.650387 |  | 0.929242 | 0.597738 |  |
-| `24fe2f9e933eb375ccab` | Quad-Range / identity, content:envelope<br>chbmit-demodulation-envelope-20261106 | not_explicitly_recorded | 2 | completed_record<br>clinical_run |  | 0.743611 | 0.744869 | 0.924440 | 0.615796 |  |
-| `048b390ed53b7fd20955` | Quad-Range / magnitude<br>chbmit-quad_range_weight_20260916 | not_explicitly_recorded | 2 | completed_record<br>clinical_run |  | 0.645345 |  | 0.926163 | 0.635723 |  |
-| `302ef4e86ef47632d55a` | Quad-Range / own<br>chbmit-quad_range_own_20260916 | not_explicitly_recorded | 2 | completed_record<br>clinical_run |  | 0.468019 |  | 0.860343 | 0.500000 |  |
 | `5c06d8b88be1bbc52455` | Quad-Range / own<br>chbmit-range_twoaxis_own_20260917 | not_explicitly_recorded | 2 | budget_truncated<br>clinical_run |  | 0.507140 |  | 0.882413 | 0.644781 |  |
-| `19f5603799e0f11ac4cc` | Quad16<br>chbmit-nb16_quadrature_20260915 | not_explicitly_recorded | 0 | completed_record<br>clinical_run |  | 0.731917 |  | 0.924594 | 0.561536 |  |
-| `35354beab97a4c89be70` | WavePatch 学习内容行三轴<br>chbmit-wave_patch_threeaxis-20261105 | not_explicitly_recorded | 2 | completed_record<br>clinical_run |  | 0.641878 | 0.642482 | 0.927718 | 0.538014 |  |
 | `c2db3edf9d90a15322ba` | biot<br>chbmit-biot_prest16 | checkpoint_loaded | 0 | completed_record<br>clinical_run |  | 0.471274 |  | 0.871741 | 0.668975 |  |
 | `9be06ecbbd41bbc9549d` | biot<br>chbmit-biot_prest16 | checkpoint_loaded | 1 | completed_record<br>clinical_run |  | 0.599036 |  | 0.878047 | 0.583100 |  |
 | `76b5d8d0930526d86cf7` | biot<br>chbmit-biot_prest16 | checkpoint_loaded | 2 | completed_record<br>clinical_run |  | 0.609992 |  | 0.871751 | 0.604780 |  |
@@ -180,57 +139,19 @@
 | `69ea96cad40e1c4e26fd` | tfm<br>chbmit-tfm_pretrained | pretrained | 1 | completed_record<br>clinical_run |  | 0.645655 |  | 0.930249 | 0.650129 |  |
 | `a88d8e1ae9008dfae76c` | tfm<br>chbmit-tfm_pretrained | pretrained | 2 | completed_record<br>clinical_run |  | 0.598404 |  | 0.933965 | 0.635636 |  |
 | `9313390815cc919aca52` | 模型未记录<br>chbmit-c-eval-legacy-20261104 | not_explicitly_recorded |  | interim_eval<br>interim_checkpoint_eval |  | 0.534567 | 0.535668 | 0.882914 | 0.628506 |  |
-| `3274bb6a4e9e76eeeb14` | 频带关系内容版<br>chbmit-paclock_p200_pt | checkpoint_loaded | 0 | completed_record<br>clinical_run |  | 0.460681 |  | 0.894510 | 0.579447 |  |
-| `030b87206a4c9c292ade` | 频带关系内容版<br>chbmit-paclock_p200_pt_notok | checkpoint_loaded | 0 | completed_record<br>clinical_run |  | 0.527691 |  | 0.896512 | 0.565159 |  |
-| `84bd1941d8a2848c7976` | 频带关系内容版<br>chbmit-paclock_pt_base | checkpoint_loaded | 0 | completed_record<br>clinical_run |  | 0.705799 |  | 0.940522 | 0.641100 |  |
-| `f14dca57bf723305316b` | 频带关系内容版<br>chbmit-paclock_pt_base | checkpoint_loaded | 0 | completed_record<br>clinical_run |  | 0.562570 |  | 0.908826 | 0.500000 |  |
-| `7a914fb9d9ee9bfd1d5b` | 频带关系内容版<br>chbmit-paclock_pt_base | checkpoint_loaded | 1 | completed_record<br>clinical_run |  | 0.660210 |  | 0.919312 | 0.588680 |  |
-| `3671f89ea2868ae4d611` | 频带关系内容版<br>chbmit-paclock_pt_base | checkpoint_loaded | 2 | completed_record<br>clinical_run |  | 0.683133 |  | 0.942727 | 0.659216 |  |
-| `467b0aec305b53c3d679` | 频带关系内容版<br>chbmit-paclock_pt_excl | checkpoint_loaded | 0 | completed_record<br>clinical_run |  | 0.641009 |  | 0.944041 | 0.682591 |  |
-| `0cf64356e0a0bb6ab5c4` | 频带关系内容版<br>chbmit-paclock_pt_large | checkpoint_loaded | 0 | completed_record<br>clinical_run |  | 0.563393 |  | 0.909806 | 0.514493 |  |
-| `095f6edc92723cc9a5ab` | 频带关系内容版<br>chbmit-paclock_pt_large | checkpoint_loaded | 1 | completed_record<br>clinical_run |  | 0.632871 |  | 0.943303 | 0.500000 |  |
-| `5617bf8729e958050d63` | 频带关系内容版<br>chbmit-paclock_pt_large | checkpoint_loaded | 2 | completed_record<br>clinical_run |  | 0.652204 |  | 0.935548 | 0.516275 |  |
-| `8f91f74dee6d933a6c8f` | 频带关系内容版<br>chbmit-crofremo_n1 | not_explicitly_recorded | 0 | completed_record<br>clinical_run |  | 0.677321 |  | 0.933183 | 0.628506 |  |
-| `36ed42c950e5aa42ed13` | 频带关系内容版<br>chbmit-crofremo_s1 | not_explicitly_recorded | 0 | completed_record<br>clinical_run |  | 0.617681 |  | 0.937336 | 0.603144 |  |
-| `0ae53a8ab1eeeda15c48` | 频带关系内容版<br>chbmit-paclock_full | not_explicitly_recorded | 0 | completed_record<br>clinical_run |  | 0.426605 |  | 0.860164 | 0.568694 |  |
-| `323635a76c3ccbd3c556` | 频带关系内容版<br>chbmit-paclock_full | not_explicitly_recorded | 0 | completed_record<br>clinical_run |  | 0.449390 |  | 0.879662 | 0.500000 |  |
-| `7b37102e6034123c65a9` | 频带关系内容版<br>chbmit-paclock_full | not_explicitly_recorded | 1 | completed_record<br>clinical_run |  | 0.341746 |  | 0.807905 | 0.509058 |  |
-| `8c46b1bdbad07c1c06f2` | 频带关系内容版<br>chbmit-paclock_full | not_explicitly_recorded | 2 | completed_record<br>clinical_run |  | 0.413300 |  | 0.841983 | 0.534303 |  |
-| `b9edf307716cee7cc04f` | 频带关系内容版<br>chbmit-paclock_full | not_explicitly_recorded | 2 | completed_record<br>clinical_run |  | 0.326600 |  | 0.831068 | 0.500000 |  |
-| `41d0566d67dd3a5b1a37` | 频带关系内容版<br>chbmit-paclock_p200_scratch | not_explicitly_recorded | 0 | completed_record<br>clinical_run |  | 0.427372 |  | 0.859211 | 0.568694 |  |
-| `2e35cdfd07cf190d86aa` | 频带关系内容版<br>chbmit-paclock_pac | not_explicitly_recorded | 1 | completed_record<br>clinical_run |  | 0.500141 |  | 0.879285 | 0.523463 |  |
-| `36b336072da50e435cbe` | 频带关系内容版<br>chbmit-paclock_rot2 | not_explicitly_recorded | 0 | completed_record<br>clinical_run |  | 0.510036 |  | 0.909055 | 0.554202 |  |
-| `6dc0195a103b0f9bef5b` | 频带关系内容版<br>chbmit-paclock_rot2 | not_explicitly_recorded | 1 | completed_record<br>clinical_run |  | 0.417894 |  | 0.904125 | 0.514493 |  |
-| `cc38e2503a2ed930e5d4` | 频带关系内容版<br>chbmit-paclock_rot2 | not_explicitly_recorded | 2 | completed_record<br>clinical_run |  | 0.589996 |  | 0.921301 | 0.574158 |  |
-| `3eaaf20ed13d82fe2424` | 频带关系内容版<br>chbmit-paclock_v2 | not_explicitly_recorded | 0 | completed_record<br>clinical_run |  | 0.580890 |  | 0.903604 | 0.509058 |  |
-| `370c9e2338a63269dbb9` | 频带关系内容版<br>chbmit-paclock_v2 | not_explicitly_recorded | 1 | completed_record<br>clinical_run |  | 0.538206 |  | 0.904467 | 0.510870 |  |
-| `696ba90746537a261458` | 频带关系内容版<br>chbmit-paclock_v2 | not_explicitly_recorded | 2 | completed_record<br>clinical_run |  | 0.519981 |  | 0.902537 | 0.547043 |  |
-| `ff77a47a1f9bba942488` | 频带关系内容版 / carrier<br>chbmit-nb16_carrier_20260915 | not_explicitly_recorded | 0 | completed_record<br>clinical_run |  | 0.691449 |  | 0.921524 | 0.661086 |  |
-| `79e462b81f0ee42fcf56` | 频带波形原始版<br>chbmit-paclock_rawpt_large | checkpoint_loaded | 0 | completed_record<br>clinical_run |  | 0.627944 |  | 0.937895 | 0.550666 |  |
 | `a880450cf878b0ba7289` | 频带波形原始版<br>chbmit-cf2_v1d192raw | not_explicitly_recorded | 0 | completed_record<br>clinical_run |  | 0.579684 |  | 0.907881 | 0.566971 |  |
 | `ba0645b14b320169e98f` | 频带波形原始版<br>chbmit-cf2_v1d192raw | not_explicitly_recorded | 2 | completed_record<br>clinical_run |  | 0.687014 |  | 0.920599 | 0.574217 |  |
 | `99457bbc646c527df576` | 频带波形原始版<br>chbmit-cf2_v1d256raw | not_explicitly_recorded | 0 | completed_record<br>clinical_run |  | 0.582598 |  | 0.903459 | 0.519928 |  |
 | `a9e6b50d436624d04506` | 频带波形原始版<br>chbmit-cf2_v1d256raw | not_explicitly_recorded | 2 | completed_record<br>clinical_run |  | 0.655783 |  | 0.907284 | 0.583304 |  |
 | `4a21368d05277581fe45` | 频带波形原始版<br>chbmit-cf2_v1raw | not_explicitly_recorded | 0 | completed_record<br>clinical_run |  | 0.660577 |  | 0.908816 | 0.563406 |  |
-| `370f95f3aa71e38846fc` | 频带波形原始版<br>chbmit-paclock_raw_flat | not_explicitly_recorded | 0 | completed_record<br>clinical_run |  | 0.129965 |  | 0.781067 | 0.528196 |  |
-| `b1441d7dd6e45d59d4ca` | 频带波形原始版<br>chbmit-paclock_raw_flat | not_explicitly_recorded | 1 | completed_record<br>clinical_run |  | 0.156924 |  | 0.809148 | 0.507217 |  |
-| `4902fa812617801ad001` | 频带波形原始版<br>chbmit-paclock_raw_flat | not_explicitly_recorded | 2 | completed_record<br>clinical_run |  | 0.121088 |  | 0.836522 | 0.503477 |  |
-| `18c971189986a8bebbd4` | 频带波形原始版<br>chbmit-paclock_raw_nb1 | not_explicitly_recorded | 0 | completed_record<br>clinical_run |  | 0.326666 |  | 0.873252 | 0.505435 |  |
-| `74e490ad21c4e2a6891b` | 频带波形原始版<br>chbmit-paclock_raw_nb1 | not_explicitly_recorded | 1 | completed_record<br>clinical_run |  | 0.160838 |  | 0.694526 | 0.501812 |  |
-| `3fa9a2454d4a7634df2a` | 频带波形原始版<br>chbmit-paclock_raw_nb1 | not_explicitly_recorded | 2 | completed_record<br>clinical_run |  | 0.247456 |  | 0.760365 | 0.512681 |  |
-| `16db211f2806054ad556` | 频带波形原始版<br>chbmit-paclock_rawtok | not_explicitly_recorded | 0 | completed_record<br>clinical_run |  | 0.717845 |  | 0.910486 | 0.576029 |  |
-| `afedd5895fac195131a3` | 频带波形原始版<br>chbmit-paclock_rawtok | not_explicitly_recorded | 1 | completed_record<br>clinical_run |  | 0.604879 |  | 0.914824 | 0.512681 |  |
-| `de85e0c287633e35562d` | 频带波形原始版<br>chbmit-paclock_rawtok | not_explicitly_recorded | 2 | completed_record<br>clinical_run |  | 0.678800 |  | 0.911359 | 0.552449 |  |
 
-## natural_grid_17224（13 条）
+## natural_grid_17224（11 条）
 
 | 记录 ID | 模型 / run | 初始化 | seed | 状态 / 类型 | κ | PR-AUC | AP | AUROC | Bal. acc. | wF1 |
 |---|---|---|---|---|---:|---:|---:|---:|---:|---:|
 | `57b4041ce2301aa7a90e` | CFC参考替换<br>chbmit-cfft_cfc_reference_20261030 | not_explicitly_recorded | 0 | completed_record<br>clinical_run |  | 0.351901 | 0.357992 | 0.861868 | 0.609415 |  |
 | `ab64ce461f4c65cd78e7` | Candidate C 单路径<br>chbmit-cfft_direct_20261104 | not_explicitly_recorded | 0 | operator_stopped<br>training_progress |  |  |  |  |  |  |
 | `27a336b8a88fcde6cc7a` | Quad-Range<br>chbmit-cfft_original_control_20261104 | not_explicitly_recorded | 0 | operator_stopped<br>training_progress |  |  |  |  |  |  |
-| `45fcaf9777b6c421e7b1-natural` | Quad-Range / identity<br>chbmit-legacy-triaxial-identity-20261105 | not_explicitly_recorded | 2 | interim_eval<br>subset_reevaluation |  | 0.488285 | 0.494156 | 0.880376 | 0.618304 |  |
-| `93beac64924f6da0ccbd` | Quad-Range / identity, content:envelope<br>chbmit-eonly-natural-grid-20261108 | frozen_checkpoint | 2 | completed_record<br>clinical_checkpoint_eval |  | 0.534645 | 0.540837 | 0.901655 | 0.596345 |  |
 | `cf794bdeef6cca2b19e0` | cbramod<br>cbramod-pretrained | pretrained | 0 | completed_record<br>verified_completion_receipt |  | 0.169454 | 0.170914 | 0.763948 | 0.655150 |  |
 | `26fe69635b359bf35504` | cbramod<br>cbramod-scratch | scratch | 0 | completed_record<br>verified_completion_receipt |  | 0.569932 |  | 0.927180 | 0.801287 |  |
 | `45b118f024cb26ecdf21` | eegpt<br>chbmit-eegpt_pretrained_native20261025 | pretrained | 0 | completed_record<br>clinical_run |  | 0.532210 | 0.532530 | 0.925391 | 0.666345 |  |
