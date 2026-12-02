@@ -2,7 +2,7 @@
 
 [返回总入口](../README.md)
 
-共 262 条记录。[完整精度及来源 CSV](tuev.csv)。
+共 263 条记录。[完整精度及来源 CSV](tuev.csv)。
 同一表中的数据协议、模型版本和训练配置可能不同，请先核对协议；本页不选择最佳 seed、不合并跨协议成绩。
 空白表示原记录缺失；没有测试结果的训练记录保留空白。显示六位小数，CSV 保留原始精度。
 
@@ -74,7 +74,7 @@
 | `b100705fff8141f10372` | st_transformer<br>tuev-st_transformer | not_explicitly_recorded | 2 | completed_record<br>clinical_run | 0.479248 |  |  |  | 0.457732 | 0.731769 |
 | `7122d48bd073c920f2b5` | tfm<br>tuev-tfm_single_rebuild20261021 | pretrained | 0 | completed_record<br>clinical_run | 0.599408 |  |  |  | 0.567544 | 0.790529 |
 
-## shared16_29421（197 条）
+## shared16_29421（198 条）
 
 | 记录 ID | 模型 / run | 初始化 | seed | 状态 / 类型 | κ | PR-AUC | AP | AUROC | Bal. acc. | wF1 |
 |---|---|---|---|---|---:|---:|---:|---:|---:|---:|
@@ -101,6 +101,7 @@
 | `99f5e936f0ff2a19d35d` | Duplex-F192 / own<br>tuev-cf2_v1d192own | not_explicitly_recorded | 1 | completed_record<br>clinical_run | 0.605167 |  |  |  | 0.612408 | 0.795730 |
 | `37c71e6933d08d5e489f` | Duplex-F192 / own<br>tuev-cf2_v1d192own | not_explicitly_recorded | 2 | completed_record<br>clinical_run | 0.587209 |  |  |  | 0.551147 | 0.780926 |
 | `53d07a10fd43943104a0` | Quad-Range<br>tuev-cfft_twoaxis_noaug_rebuild20261022 | not_explicitly_recorded | 0 | completed_record<br>clinical_run | 0.684564 |  |  |  | 0.553740 | 0.833727 |
+| `c1c3ed0bc619238e9d4c` | Quad-Range<br>tuev-cfft_twoaxis_pac5s_20261202 | not_explicitly_recorded | 0 | completed_record<br>clinical_run | 0.696356 |  |  |  | 0.588469 | 0.837566 |
 | `ad7761798165111082e2` | Quad-Range<br>tuev-cfft_twoaxis_rebuild20261022 | not_explicitly_recorded | 0 | completed_record<br>clinical_run | 0.693214 |  |  |  | 0.612351 | 0.838390 |
 | `491c3b552f8c14fbfcad` | Quad-Range<br>tuev-range_twoaxis_measured_20260917 | not_explicitly_recorded | 0 | completed_record<br>clinical_run | 0.684601 |  |  |  | 0.636580 | 0.835755 |
 | `930fc363622fe0f4f996` | Quad-Range<br>tuev-range_twoaxis_measured_20260917 | not_explicitly_recorded | 1 | completed_record<br>clinical_run | 0.698526 |  |  |  | 0.578195 | 0.838584 |

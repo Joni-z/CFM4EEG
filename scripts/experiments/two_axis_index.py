@@ -35,6 +35,7 @@ FAMILIES = [
     (r'range_twoaxis_weight_20260917', ABLATION, '只用耦合强度，不对齐相位'),
     (r'range_twoaxis_envelope_20260917', ABLATION, '只保留包络内容'),
     (r'range_twoaxis_measured_m200_20260917', ABLATION, 'PAC 窗口 200 点（主模型 50 点）'),
+    (r'cfft_twoaxis_pac5s_20261202', ABLATION, 'PAC 窗口 1000 点（5 秒），其余同 2026-10 重建'),
     (r'range_twoaxis_measured_poolangle_20260917', ABLATION, '耦合角度按电极池化'),
     (r'cfft_twoaxis_noaug_rebuild20261022', ABLATION, '去掉输入增强'),
     (r'twoaxis_aac_torch_2026112[34]', ABLATION, 'PAC 换成 AAC'),

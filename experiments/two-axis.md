@@ -2,12 +2,12 @@
 
 这条线的模型都接双轴编码器（时间 / 电极×频带）。三轴编码器的实验在 demodulation 仓库。本页由 `scripts/experiments/two_axis_index.py` 从 [runs.csv](runs.csv) 生成，分数照抄台账，没有重算。
 
-共 **379** 条本仓库专属记录，其中双轴 **212** 条。基线在各[数据集页面](README.md)。
+共 **380** 条本仓库专属记录，其中双轴 **213** 条。基线在各[数据集页面](README.md)。
 
 | 类别 | 记录数 | 数据集 |
 |---|---:|---|
 | [主模型：双轴 CfFT（measured 旋转）](#main) | 18 | adfd, caueeg, chbmit, iiic, isruc, sleepedf, tuab, tuar, tuep, tuev, tusz |
-| [消融与对照（双轴）](#ablation) | 26 | adfd, caueeg, chbmit, iiic, isruc, sleepedf, tuar, tuep, tuev, tusz |
+| [消融与对照（双轴）](#ablation) | 27 | adfd, caueeg, chbmit, iiic, isruc, sleepedf, tuar, tuep, tuev, tusz |
 | [PAC 测量方式的变体（双轴）](#operator) | 17 | chbmit, tuev |
 | [早期双轴变体（8 频带 Duplex / 原始频带波形，不是现在的 CfFT）](#history) | 153 | adfd, caueeg, chbmit, iiic, isruc, siena, sleepedf, tuab, tuar, tuep, tuev, tusz |
 | [前端迁移：接 BIOT、CBraMod、LaBraM、REVE 自己的编码器（不是双轴编码器）](#host) | 137 | adfd, bci_iv_2a, caueeg, chbmit, iiic, isruc, siena, sleepedf, tuab, tuar, tuep, tuev, tusz |
@@ -69,6 +69,7 @@
 | tuep | range_twoaxis_measured_m200_20260917 | PAC 窗口 200 点（主模型 50 点） | protocol_not_bound | 1 | auroc | 0.8148 | 0.5000 | completed_record | `002f7317267215953542` |
 | tuev | cbramod_tokenizer_twoaxis_20261021 | CBraMod 前端接 CfFT 双轴编码器 | shared16_29421 | 0 | cohen_kappa | 0.7381 | 0.6887 | completed_record | `e6f294c75a922850317b` |
 | tuev | cfft_twoaxis_noaug_rebuild20261022 | 去掉输入增强 | shared16_29421 | 0 | cohen_kappa | 0.6846 | 0.5537 | completed_record | `53d07a10fd43943104a0` |
+| tuev | cfft_twoaxis_pac5s_20261202 | PAC 窗口 1000 点（5 秒），其余同 2026-10 重建 | shared16_29421 | 0 | cohen_kappa | 0.6964 | 0.5885 | completed_record | `c1c3ed0bc619238e9d4c` |
 | tuev | range_twoaxis_envelope_20260917 | 只保留包络内容 | shared16_29421 | 2 | cohen_kappa | 0.7036 | 0.6269 | completed_record | `04d318392c5f3a6b3460` |
 | tuev | range_twoaxis_identity_20260917 | 不旋转 | shared16_29421 | 0 | cohen_kappa | 0.6164 | 0.5860 | completed_record | `b9ede9479bf51f079902` |
 | tuev | range_twoaxis_identity_20260917 | 不旋转 | shared16_29421 | 2 | cohen_kappa | 0.6991 | 0.5637 | completed_record | `b2b022d79e77cb132bfd` |

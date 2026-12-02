@@ -1,0 +1,258 @@
+{
+  "study": "tuev-pac-window-5s-20261203",
+  "config": "configs/model/tuev-pac5s.yaml",
+  "source_commit": "3ca2347",
+  "host": "145 GPU 4 (RTX 6000 Ada)",
+  "seed": 0,
+  "training": {
+    "test": {
+      "accuracy": 0.8423914890724312,
+      "balanced_acc": 0.5884693145858457,
+      "cohen_kappa": 0.6963563145555403,
+      "weighted_f1": 0.8375661798866983
+    },
+    "best_val": 0.5906511803451263,
+    "epochs_run": 20,
+    "stopped_by": "epochs",
+    "wall_time_sec": 11204.006838321686,
+    "checkpoint_sha256": "1498ffb00b141d1926e6d7e9e14de709f4074f69ee6dc6dbebcfe63d13993a3f",
+    "result_sha256": "3df1611010ec4c6f81699a0ab30e5bac4aa00eaf4d78f55b61bc8aa29291d65a"
+  },
+  "control": {
+    "record_id": "ad7761798165111082e2",
+    "checkpoint_sha256": "8da3e24c9eed68d67c8a4cc64ecdfc4cb1ab67cf6d9081cc9a285b79d101048f",
+    "cohen_kappa": 0.6932135324604892
+  },
+  "readout": {
+    "protocol": "real_eeg_Tort18_ridge_v1; task-trained checkpoints, TUEV and corrected CHB; not source-paper dataset replication",
+    "endpoints": [
+      {
+        "scope": "tokenizer",
+        "feature": "X001_delta_beta",
+        "endpoint": "tokenizer",
+        "alpha": 0.1,
+        "validation_r2": 0.0,
+        "test_r2": 0.3750948952984526
+      },
+      {
+        "scope": "encoder_peak",
+        "feature": "X001_delta_beta",
+        "endpoint": "layer_05",
+        "alpha": 100.0,
+        "validation_r2": 0.11884408713589811,
+        "test_r2": 0.6648313755042817
+      },
+      {
+        "scope": "tokenizer",
+        "feature": "X002_theta_gamma",
+        "endpoint": "tokenizer",
+        "alpha": 0.1,
+        "validation_r2": 0.0,
+        "test_r2": 0.29706418667237505
+      },
+      {
+        "scope": "encoder_peak",
+        "feature": "X002_theta_gamma",
+        "endpoint": "layer_02",
+        "alpha": 10.0,
+        "validation_r2": 0.2564512399891959,
+        "test_r2": 0.28100906701017686
+      },
+      {
+        "scope": "tokenizer",
+        "feature": "X003_alpha_gamma",
+        "endpoint": "tokenizer",
+        "alpha": 100.0,
+        "validation_r2": 0.11081715870412762,
+        "test_r2": 0.22807170228331178
+      },
+      {
+        "scope": "encoder_peak",
+        "feature": "X003_alpha_gamma",
+        "endpoint": "layer_05",
+        "alpha": 10.0,
+        "validation_r2": 0.25285938089508414,
+        "test_r2": 0.3780643241580998
+      }
+    ]
+  },
+  "known_pac": {
+    "main_seed2_0.25s (check)": {
+      "pac_patch_len": 50,
+      "results": {
+        "delta_beta/clean": {
+          "auc": 0.5262484375,
+          "rho": 0.790869405298729,
+          "phase_mae": 27.36814956471324,
+          "n": [
+            1600,
+            400
+          ]
+        },
+        "delta_beta/10dB": {
+          "auc": 0.5106328125,
+          "rho": 0.7913498973889638,
+          "phase_mae": 32.281770790219305,
+          "n": [
+            1600,
+            400
+          ]
+        },
+        "theta_gamma/clean": {
+          "auc": 0.6611281250000001,
+          "rho": 0.9682460256624246,
+          "phase_mae": 3.220888081714511,
+          "n": [
+            1600,
+            400
+          ]
+        },
+        "theta_gamma/10dB": {
+          "auc": 0.6595734375,
+          "rho": 0.9682460256624246,
+          "phase_mae": 10.965553484857082,
+          "n": [
+            1600,
+            400
+          ]
+        },
+        "alpha_gamma/clean": {
+          "auc": 0.651784375,
+          "rho": 0.8948227192289109,
+          "phase_mae": 2.592987461686134,
+          "n": [
+            1600,
+            400
+          ]
+        },
+        "alpha_gamma/10dB": {
+          "auc": 0.6464953125,
+          "rho": 0.8935567375503572,
+          "phase_mae": 9.67820041537285,
+          "n": [
+            1600,
+            400
+          ]
+        }
+      }
+    },
+    "rebuild_seed0_0.25s": {
+      "pac_patch_len": 50,
+      "results": {
+        "delta_beta/clean": {
+          "auc": 0.52525625,
+          "rho": 0.7970226087918135,
+          "phase_mae": 27.415226665586232,
+          "n": [
+            1600,
+            400
+          ]
+        },
+        "delta_beta/10dB": {
+          "auc": 0.5095828125,
+          "rho": 0.7989833069937801,
+          "phase_mae": 32.118993638157846,
+          "n": [
+            1600,
+            400
+          ]
+        },
+        "theta_gamma/clean": {
+          "auc": 0.6618515625000001,
+          "rho": 0.9682460256624246,
+          "phase_mae": 3.281076204255223,
+          "n": [
+            1600,
+            400
+          ]
+        },
+        "theta_gamma/10dB": {
+          "auc": 0.6597984375,
+          "rho": 0.9682460256624246,
+          "phase_mae": 11.060369678735732,
+          "n": [
+            1600,
+            400
+          ]
+        },
+        "alpha_gamma/clean": {
+          "auc": 0.7231640625,
+          "rho": 0.9576195255307794,
+          "phase_mae": 2.219351927451789,
+          "n": [
+            1600,
+            400
+          ]
+        },
+        "alpha_gamma/10dB": {
+          "auc": 0.7190687499999999,
+          "rho": 0.9570276851475934,
+          "phase_mae": 8.502885021567344,
+          "n": [
+            1600,
+            400
+          ]
+        }
+      }
+    },
+    "pac5s_seed0_5s": {
+      "pac_patch_len": 1000,
+      "results": {
+        "delta_beta/clean": {
+          "auc": 0.9090406249999999,
+          "rho": 0.9682460256624246,
+          "phase_mae": 1.745668396888068,
+          "n": [
+            1600,
+            400
+          ]
+        },
+        "delta_beta/10dB": {
+          "auc": 0.9020437499999999,
+          "rho": 0.9682375535097,
+          "phase_mae": 4.115989048210613,
+          "n": [
+            1600,
+            400
+          ]
+        },
+        "theta_gamma/clean": {
+          "auc": 0.9813578125,
+          "rho": 0.9478765498975514,
+          "phase_mae": 0.34221683786639007,
+          "n": [
+            1600,
+            400
+          ]
+        },
+        "theta_gamma/10dB": {
+          "auc": 0.9809828125,
+          "rho": 0.9480835124855367,
+          "phase_mae": 2.3395508195343426,
+          "n": [
+            1600,
+            400
+          ]
+        },
+        "alpha_gamma/clean": {
+          "auc": 0.9935734374999999,
+          "rho": 0.9682460256624246,
+          "phase_mae": 0.5414689460821864,
+          "n": [
+            1600,
+            400
+          ]
+        },
+        "alpha_gamma/10dB": {
+          "auc": 0.9917421875,
+          "rho": 0.9682460256624246,
+          "phase_mae": 1.8219909401385304,
+          "n": [
+            1600,
+            400
+          ]
+        }
+      }
+    }
+  }
+}

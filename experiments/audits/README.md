@@ -4,6 +4,7 @@
 |---|---|---|
 | Can the original CfFT operator recover known coupling? | [Synthetic measurement](pac-measurement/README.md) | The original filterbank and local moment on signals with a prescribed coupling relationship, before token construction. |
 | Does CfFT make PAC readable from its tokens? | [Two-axis tokenizer ablations](pac-token-readout-twoaxis-20261113.json) | Four token constructions on TUEV, seed 2, with a common reader and the same three PAC readout targets. |
+| Does a 5 s local moment measure coupling better, and what does it cost? | [5 s window on TUEV](pac-window-5s-20261203.md) | The same two-axis model with `pac_patch_len` 1000 instead of 50: known-PAC assay, test scores and frozen readout against the same-host seed-0 control. |
 | What can we read from other models? | [Released and fine-tuned checkpoints](cfc-stage-comparison-20261116.md) · [fine-tuned scores](finetuned-cfc-readout-20261116.md) | Tokenizer and encoder endpoints, with checkpoint initialization and task fine-tuning recorded separately. |
 | Does removing readable PAC change prediction? | [Frozen-model erasure](cfc-erase-20261122.md) | Original predictions, a PAC eraser, a shuffled-target eraser and rank-matched random erasers. |
 | How much can PAC predict by itself? | [PAC-only Closure](cfc-pac-closure-20261122.md) | The same classifier fitted to 18 PAC summaries or random features, compared with the full models on the same test windows. |
