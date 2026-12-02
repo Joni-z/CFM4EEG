@@ -25,7 +25,7 @@
   readout, Erase, Closure, `papers/pac` and `presentations/pac.pptx`.
 - Every model of this line uses the two-axis encoder. Three-axis runs belong to
   the `demodulation` repository. Do not use three-axis numbers as results here;
-  the ones the manuscript still cites are listed in `papers/pac/evidence/`.
+  `papers/pac/evidence/` lists the ones removed from the manuscript.
 
 ## Canonical project location
 

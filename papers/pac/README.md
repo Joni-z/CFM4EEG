@@ -8,6 +8,10 @@ The figures directory contains the vector assets used by the draft and their sou
 
 [Earlier manuscript versions](../../docs/PROJECT_LAYOUT.md#historical-sources) remain available in Git history.
 
-## Three-axis numbers still in the manuscript
+## Where the component and context numbers come from
 
-This line uses the two-axis encoder, but the draft still cites 12 runs with the three-axis (band-mixer) encoder, including the CHB-MIT 0.727 in the abstract. [three-axis-numbers.csv](evidence/three-axis-numbers.csv) lists each run and where it appears. The records belong to the demodulation repository; the file is a citation snapshot from `1f1cc1d`, kept until the manuscript is revised. The TUEV 0.693 in the abstract is a two-axis run.
+Since 2026-12-02 the manuscript reports only two-axis runs in the component, measured–identity and relation-window results. [two-axis-numbers.csv](evidence/two-axis-numbers.csv) links each value to its ledger record.
+
+[three-axis-numbers.csv](evidence/three-axis-numbers.csv) lists the 12 three-axis (band-mixer) runs the draft cited before, including the CHB-MIT 0.727 in the abstract. They were replaced, or removed where no two-axis run exists (the 5 s window and all CHB-MIT window results). Those records belong to the demodulation repository. `figures/cfft_window_sensitivity.pdf` and its data show the three-axis runs and are no longer used in the manuscript.
+
+The TUEV benchmark table still uses the October 2026 rebuild (seed 0, κ 0.6932), not the main checkpoint (κ 0.7134) used in the talk.

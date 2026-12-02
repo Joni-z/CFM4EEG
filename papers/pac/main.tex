@@ -33,8 +33,8 @@ its interpretation as a measure of cross-frequency dependence. CfFT uses a PAC
 measurement operator to estimate these relationships and guide the joint
 rotation of waveform and amplitude-envelope features. Across our CfFT
 experiments, we obtain a Cohen's $\kappa$ of 0.693 on TUEV, a 2.4\% relative
-improvement over the strongest evaluated baseline, CBraMod (0.677), and an
-AUC-PR of 0.727 on CHB-MIT. Component and host-model analyses further show
+improvement over the strongest evaluated baseline, CBraMod (0.677).
+Component and host-model analyses further show
 that the benefits of measured guidance depend on the task and encoder. Our
 work explores EEG tokenization in which interpretable statistical dependencies
 in the signal guide learned content representations.
@@ -111,8 +111,7 @@ connect the operator's outputs to known signal properties.
 Clinical experiments assess predictive performance. On the fixed TUEV
 cohort, CfFT achieves
 Cohen's $\kappa=0.693$, exceeding the strongest evaluated baseline,
-CBraMod at 0.677, by a relative 2.4\%. The CHB-MIT context-length study
-reaches an AUC-PR of 0.727. Tokenizer and input-augmentation controls
+CBraMod at 0.677, by a relative 2.4\%. Tokenizer and input-augmentation controls
 examine the sources of predictive gains, while component ablations
 and replacements in BIOT and CBraMod examine the role of coupling
 guidance. The effects depend on both task and encoder, with gains in
@@ -463,8 +462,7 @@ when individual seed results are available for that aggregation.
 The experiments address three questions: whether the complete model
 produces useful representations, which aspects of the construction are
 used, and how measurement conditions affect the result. We distinguish
-the reference two-axis configuration, a band-mixer variant with an
-additional band-only attention sublayer, and host-specific replacements.
+the reference two-axis configuration and host-specific replacements.
 Their data and training protocols remain separately specified.
 
 \subsection{Clinical event classification}
@@ -553,18 +551,21 @@ removes relation-dependent angular alignment. Envelope only removes the
 waveform coordinate. Their exact definitions are given in
 Appendix~\ref{app:controls}.
 
-The band-mixer variant provides a matched seed-2 TUEV component
-comparison: full construction reaches $\kappa=0.7155$, envelope only
-0.7137, weights only 0.6425, and own phase 0.5325.
-The main difference is between measured alignment and the two
-phase-based alternatives; the waveform coordinate has a much smaller
-effect in this run. However, the matched seed-0 identity comparison
-gives 0.7292 without rotation versus 0.7139 with measured construction.
-Thus, the loss from an incorrectly constructed rotation cannot be
-interpreted as proof that rotation improves over no rotation.
-These experiments characterize the band-mixer variant; matched retrained
-controls on the reference two-axis configuration remain necessary for
-attribution in that configuration.
+The component runs use the reference two-axis encoder in a training round
+separate from Table~\ref{tab:tuev}; within the round, arms differ only in
+token construction. On TUEV with seed 2, full construction reaches
+$\kappa=0.7134$, envelope only 0.7036, identity 0.6991, weights only
+0.6618, and own phase 0.6005. The main difference is between measured
+alignment and the two phase-based alternatives; the waveform coordinate
+has a smaller effect in this run.
+
+Removing the rotation gives a task-dependent result. On TUEV, measured
+construction exceeds identity by 0.0682 in $\kappa$ at seed 0
+(0.6846 against 0.6164) and by 0.0143 at seed 2. On CHB-MIT, identity
+exceeds measured construction in AUC-PR by 0.0599 at seed 0 (0.6645
+against 0.6047) and by 0.0266 at seed 2 (0.6504 against 0.6238). Measured
+rotation is therefore beneficial in the TUEV pairs and not in the CHB-MIT
+pairs. Appendix~\ref{app:controls} reports all arms.
 
 A fixed-checkpoint diagnostic addresses reliance after training.
 Reassigning measured relation tensors between test windows reduces
@@ -597,25 +598,15 @@ plug-and-play improvement.
 
 \subsection{Estimation context and frequency structure}
 \label{sec:context}
-\begin{figure}[t]
-\centering
-\includegraphics[width=\linewidth]{figures/cfft_window_sensitivity.pdf}
-\caption{\textbf{Estimation context with fixed token resolution.}
-Band-mixer experiments keep 0.25-s tokens and vary only the
-relation-estimation window. Primary metrics are $\kappa$ for TUEV and
-AUC-PR for CHB-MIT. The encoder is the band-mixer variant.}
-\label{fig:context}
-\end{figure}
-
 The measurement checks show why token length and estimation context
-should be distinguished. Figure~\ref{fig:context} examines this choice
-in the band-mixer variant. Increasing the context from
-0.25 to 1\,s raises TUEV $\kappa$ from 0.7139 to 0.7387 and CHB-MIT
-AUC-PR from 0.6969 to 0.7274. At 5\,s, they become 0.7368 and 0.6179.
-Longer context can help without coarsening tokens, but the gain is not
-monotonic. TUEV balanced accuracy also falls from 0.6806 to 0.6268
-at 1\,s. These experiments identify a context-sensitive design choice,
-not a universally optimal PAC window.
+should be distinguished. We lengthen only the relation-estimation window
+of the two-axis model, from 50 to 200 samples, and keep 50-sample tokens.
+On TUEV this is 0.25 to 1\,s, and $\kappa$ changes from 0.7134 to 0.7062
+at seed 2. Across the seven datasets with a matched pair, the primary
+metric rises in three and falls in four (Table~\ref{tab:windows}). The
+largest increase, on TUEP, comes with a default-threshold balanced accuracy
+of 0.500. Longer context is thus not a consistent improvement in this
+configuration.
 
 Filter overlap is another possible source of apparent coupling
 \citep{aru2015untangling}. An archived two-axis checkpoint retains
@@ -1394,9 +1385,9 @@ optimal for a downstream task.
 \label{app:data}
 The dataset roster includes TUEV and IIIC for event/pattern
 classification; TUSZ and CHB-MIT for seizure detection; TUAB, TUEP,
-and ADFD for diagnostic tasks; TUAR for artifacts; and Sleep-EDF and
+ADFD, and CAUEEG for diagnostic tasks; TUAR for artifacts; and Sleep-EDF and
 ISRUC for sleep staging
-\citep{obeid2016temple,shah2018temple,jing2023development,shoeb2009application,miltiadous2023dataset,kemp2000analysis,khalighi2016isruc}.
+\citep{obeid2016temple,shah2018temple,jing2023development,shoeb2009application,miltiadous2023dataset,kim2023caueeg,kemp2000analysis,khalighi2016isruc}.
 This roster specifies the clinical scope; completed comparable CfFT
 results are concentrated on TUEV. The main-cohort results and
 earlier experiments must be associated with their own processed arrays,
@@ -1420,13 +1411,12 @@ CfFT selects by validation $\kappa$. The comparison consequently
 evaluates the recorded system recipes on a common test cohort; it is
 not a controlled attribution of every between-model design difference.
 
-\paragraph{Earlier clinical experiments.}
-The context-length and component experiments use an earlier encoder
-with a separate band-only attention sublayer in addition to temporal
-and joint-row attention. Their numeric results are reported in that
-setting and are not used as current-model benchmark values.
-The CHB-MIT preprocessing and subject split associated with those
-experiments are likewise distinct from the main baseline protocol.
+\paragraph{Component and context experiments.}
+These experiments use the reference two-axis encoder in an earlier
+training round. They are not additional seeds of the
+Table~\ref{tab:tuev} benchmark run.
+The CHB-MIT component runs use the seizure-enriched test protocol with
+17,386 windows, which is distinct from the main baseline protocol.
 In particular, the current 23-channel CHB-MIT and earlier 16-channel
 records must not be silently combined into a single ranking.
 
@@ -1458,70 +1448,78 @@ rotation and distinguish content removal from relation removal.
 
 \begin{table}[t]
 \centering\TableStyle
-\caption{\textbf{Earlier TUEV component experiment.} Seed 2 with the
-band-mixer encoder; all four arms use the same epoch cap and validation
-cadence. This is a single paired block, not a current-model seed mean.}
-\label{tab:old-components}
+\caption{\textbf{TUEV component experiment.} Seed 2 with the two-axis
+encoder; all arms share the epoch cap and validation cadence. This is a
+single paired block, not a seed mean.}
+\label{tab:components}
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lccc@{}}
 \toprule
 Construction & Bal. acc. & $\kappa$ & W-F1\\
 \midrule
-Full & \textbf{0.609} & \textbf{0.715} & \textbf{0.846}\\
-Envelope only & 0.596 & 0.714 & 0.844\\
-Weights only & 0.600 & 0.643 & 0.812\\
-Own phase & 0.499 & 0.532 & 0.755\\
+Full & \textbf{0.640} & \textbf{0.713} & \textbf{0.851}\\
+Envelope only & 0.627 & 0.704 & 0.842\\
+Identity & 0.564 & 0.699 & 0.838\\
+Weights only & 0.573 & 0.662 & 0.813\\
+Own phase & 0.531 & 0.601 & 0.789\\
 \bottomrule
 \end{tabular*}
 \end{table}
 
-All four arms in Table~\ref{tab:old-components} peak at the first or
-second validation evaluation. They were not excluded or replaced on
-the basis of test performance. Their similar selection endpoints do
-not replace multi-seed replication.
+The selected checkpoints in Table~\ref{tab:components} have recorded epoch
+indices between 1 and 5 of a 20-epoch cap. No arm was excluded or replaced
+on the basis of test performance.
 
 \begin{table}[t]
 \centering\TableStyle
-\caption{\textbf{Earlier measured--identity comparisons.} Seed 0,
-band-mixer encoder. The primary score is $\kappa$ on TUEV and AUC-PR
-on CHB-MIT. Columns are not used to rank different datasets.}
+\caption{\textbf{Measured--identity comparisons.} Two-axis encoder,
+paired by seed. The primary score is $\kappa$ on TUEV and AUC-PR on
+CHB-MIT. Columns are not used to rank different datasets.}
 \label{tab:identity}
-\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrr@{}}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lllrr@{}}
 \toprule
-Dataset & Construction & Primary & Bal. acc.\\
+Dataset & Seed & Construction & Primary & Bal. acc.\\
 \midrule
-TUEV & Measured & 0.714 & \textbf{0.681}\\
-     & Identity & \textbf{0.729} & 0.604\\
+TUEV & 0 & Measured & \textbf{0.685} & \textbf{0.637}\\
+     &   & Identity & 0.616 & 0.586\\
+     & 2 & Measured & \textbf{0.713} & \textbf{0.640}\\
+     &   & Identity & 0.699 & 0.564\\
 \midrule
-CHB-MIT & Measured & \textbf{0.697} & 0.609\\
-        & Identity & 0.671 & \textbf{0.616}\\
+CHB-MIT & 0 & Measured & 0.605 & 0.552\\
+        &   & Identity & \textbf{0.665} & \textbf{0.589}\\
+        & 2 & Measured & 0.624 & \textbf{0.630}\\
+        &   & Identity & \textbf{0.650} & 0.598\\
 \bottomrule
 \end{tabular*}
 \end{table}
 
-TUEV identity has its validation peak at the first/second evaluation,
-while measured peaks later. This describes the selected predictors;
-it does not invalidate the identity result. On CHB-MIT, both runs train
-normally and measured wins the primary metric, while identity has
-higher balanced accuracy and AUROC. These outcomes bound a general
-claim that rotation must help in every setting.
+Within each pair the configurations differ only in the token construction,
+except that the CHB-MIT seed-2 identity run had an 11-hour time limit,
+which ended it after 182 validation evaluations. Its measured counterpart
+stopped by patience after 350. The measured construction wins both TUEV
+pairs on both metrics. On CHB-MIT, identity wins the primary metric in both
+pairs. These outcomes bound a general claim that rotation must help in
+every setting.
 
 \begin{table*}[t]
 \centering\TableStyle
-\caption{\textbf{Earlier relation-window experiment.} Seed 0 with the
-band-mixer encoder. Tokens remain 50 samples at 200\,Hz. Only the
-relation window changes. Bold marks the best within each dataset.}
+\caption{\textbf{Relation-window experiment.} Two-axis encoder, one seed
+per dataset. Tokens remain 50 samples. Only the relation window changes,
+from 50 to 200 samples; the corresponding duration depends on the sampling
+rate. All datasets with a matched pair are listed. Bold marks the higher
+primary value.}
 \label{tab:windows}
-\begin{tabular}{llccc}
+\begin{tabular}{lllcccc}
 \toprule
-Dataset & Context & Primary & Bal. acc. & Complementary metric\\
+ & & & \multicolumn{2}{c}{Primary} & \multicolumn{2}{c}{Bal. acc.}\\
+Dataset & Seed & Primary metric & 50 & 200 & 50 & 200\\
 \midrule
-TUEV & 0.25\,s & $\kappa$ 0.714 & \textbf{0.681} & W-F1 0.851\\
- & 1\,s & $\kappa$ \textbf{0.739} & 0.627 & W-F1 \textbf{0.860}\\
- & 5\,s & $\kappa$ 0.737 & 0.604 & W-F1 0.859\\
-\midrule
-CHB-MIT & 0.25\,s & AUC-PR 0.697 & 0.609 & AUROC \textbf{0.913}\\
- & 1\,s & AUC-PR \textbf{0.727} & \textbf{0.618} & AUROC 0.907\\
- & 5\,s & AUC-PR 0.618 & 0.587 & AUROC 0.891\\
+TUEV & 2 & $\kappa$ & \textbf{0.713} & 0.706 & 0.640 & 0.636\\
+TUSZ & 0 & AUC-PR & \textbf{0.658} & 0.646 & 0.668 & 0.694\\
+TUAR & 0 & $\kappa$ & \textbf{0.705} & 0.688 & 0.806 & 0.800\\
+Sleep-EDF & 0 & $\kappa$ & 0.684 & \textbf{0.688} & 0.677 & 0.684\\
+ADFD & 1 & Bal. acc. & 0.476 & \textbf{0.479} & 0.476 & 0.479\\
+CAUEEG & 2 & Bal. acc. & \textbf{0.481} & 0.426 & 0.481 & 0.426\\
+TUEP & 1 & AUROC & 0.761 & \textbf{0.815} & 0.589 & 0.500\\
 \bottomrule
 \end{tabular}
 \end{table*}
@@ -1662,10 +1660,10 @@ evidence of physiological significance.
 The study separates a validated standalone PAC measurement component
 from the reference tokenizer used for downstream evaluation. The measurements do not establish PAC's predictive
 superiority to AAC/PPC, and the reported construction does not establish
-superiority to supplying PAC as matched input features. Retrained
-identity controls on the reference configuration, tokenizer integration
+superiority to supplying PAC as matched input features. Tokenizer integration
 of the physical-grid operator, calibration on relevant clinical nulls,
-and additional benchmark comparisons would extend the present evidence. The band-mixer and host experiments retain their
+and additional benchmark comparisons would extend the present evidence. The
+component and host experiments retain their
 own scope rather than filling those gaps.
 
 For each released result, a reproducible record should identify the

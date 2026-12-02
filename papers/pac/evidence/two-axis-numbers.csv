@@ -1,0 +1,25 @@
+record_id,manuscript_location,dataset,run_name,seed,protocol,primary_metric,primary_value,balanced_acc,weighted_f1,status
+55ab79f81fa6a6377b3e,"sec:components, sec:context, tab:components, tab:identity, tab:windows",tuev,tuev-range_twoaxis_measured_20260917,2,shared16_29421,cohen_kappa,0.7133501595311308,0.6404086001364933,0.8513354365844765,completed_record
+04d318392c5f3a6b3460,"sec:components, tab:components",tuev,tuev-range_twoaxis_envelope_20260917,2,shared16_29421,cohen_kappa,0.7036245337036952,0.6269277141411179,0.8424530525890219,completed_record
+b2b022d79e77cb132bfd,"sec:components, tab:components, tab:identity",tuev,tuev-range_twoaxis_identity_20260917,2,shared16_29421,cohen_kappa,0.6990766681591654,0.5636604788864897,0.8380020330774933,completed_record
+195d7f4cb940a1233a26,"sec:components, tab:components",tuev,tuev-range_twoaxis_weight_20260917,2,shared16_29421,cohen_kappa,0.6617958685601772,0.5728530947959642,0.8130485200686919,completed_record
+abd035fcc31537b9e622,"sec:components, tab:components",tuev,tuev-range_twoaxis_own_20260917,2,shared16_29421,cohen_kappa,0.600507626516096,0.5311134258458498,0.7894195979882567,completed_record
+491c3b552f8c14fbfcad,"sec:components, tab:identity",tuev,tuev-range_twoaxis_measured_20260917,0,shared16_29421,cohen_kappa,0.6846006668809144,0.6365798504083086,0.8357549585219306,completed_record
+b9ede9479bf51f079902,"sec:components, tab:identity",tuev,tuev-range_twoaxis_identity_20260917,0,shared16_29421,cohen_kappa,0.6163902324141333,0.5859799118271395,0.8046667805224726,completed_record
+48fea7d9a2325051cf61,"sec:components, tab:identity",chbmit,chbmit-range_twoaxis_measured_20260917,0,legacy_enriched_17386,pr_auc,0.6046553741835056,0.5524485638536664,,completed_record
+3bcd7d9ff0df48467fed,"sec:components, tab:identity",chbmit,chbmit-range_twoaxis_identity_20260917,0,legacy_enriched_17386,pr_auc,0.6645437568199416,0.5886512252348401,,completed_record
+b9cffac1c80c09aa3090,"sec:components, tab:identity",chbmit,chbmit-range_twoaxis_measured_20260917,2,legacy_enriched_17386,pr_auc,0.6237556105134634,0.6302302238711153,,completed_record
+ac965137018aef2d5c33,"sec:components, tab:identity",chbmit,chbmit-range_twoaxis_identity_20260917,2,legacy_enriched_17386,pr_auc,0.6503870726656004,0.5977384189261302,,budget_truncated
+0035fa1c6db4a0bbf446,"sec:context, tab:windows",tuev,tuev-range_twoaxis_measured_m200_20260917,2,shared16_29421,cohen_kappa,0.7061643900365553,0.6356693047427936,0.8412383839848039,completed_record
+3a0d527cd2686f53f7ea,"sec:context, tab:windows",tusz,tusz-range_twoaxis_measured_20260917,0,protocol_not_bound,pr_auc,0.6580685782618662,0.6675962871938271,,completed_record
+d82efb2ce207b7185258,"sec:context, tab:windows",tusz,tusz-range_twoaxis_measured_m200_20260917,0,protocol_not_bound,pr_auc,0.6460584748923065,0.6944072193708932,,completed_record
+ca32c729c4202cd824d6,"sec:context, tab:windows",tuar,tuar-range_twoaxis_measured_20260917,0,protocol_not_bound,cohen_kappa,0.7047886374443479,0.8055060677961142,0.8010783013137861,completed_record
+2f6953dd9f6b138c70da,"sec:context, tab:windows",tuar,tuar-range_twoaxis_measured_m200_20260917,0,protocol_not_bound,cohen_kappa,0.6881714342669192,0.8002205680323934,0.7873764713960888,completed_record
+972ff053166858a0d174,"sec:context, tab:windows",sleepedf,sleepedf-range_twoaxis_measured_20260917,0,protocol_not_bound,cohen_kappa,0.6840307802171843,0.6774532359718214,0.7847792726738659,completed_record
+d6742693db67911f2f9e,"sec:context, tab:windows",sleepedf,sleepedf-range_twoaxis_measured_m200_20260917,0,protocol_not_bound,cohen_kappa,0.6884605497456722,0.6840854151869703,0.7856908869039413,completed_record
+00ad695db26b261ac34e,"sec:context, tab:windows",adfd,adfd-range_twoaxis_measured_20260917,1,protocol_not_bound,balanced_acc,0.4763587636655933,0.4763587636655933,0.5074880432180969,completed_record
+eb7ac785e04bd4c9f4d6,"sec:context, tab:windows",adfd,adfd-range_twoaxis_measured_m200_20260917,1,protocol_not_bound,balanced_acc,0.4786778394012166,0.4786778394012166,0.4961913679862398,completed_record
+ad9386590f6b54d4c00c,"sec:context, tab:windows",caueeg,caueeg-range_twoaxis_measured_20260917,2,protocol_not_bound,balanced_acc,0.480661142606134,0.480661142606134,0.46854816294794255,completed_record
+c1513e059f5d5bb2ba92,"sec:context, tab:windows",caueeg,caueeg-range_twoaxis_measured_m200_20260917,2,protocol_not_bound,balanced_acc,0.42627333035097426,0.42627333035097426,0.3909248721779623,completed_record
+ffb0ba4626f19eb004cb,"sec:context, tab:windows",tuep,tuep-range_twoaxis_measured_20260917,1,protocol_not_bound,auroc,0.7614085061342502,0.5887014525862055,,completed_record
+002f7317267215953542,"sec:context, tab:windows",tuep,tuep-range_twoaxis_measured_m200_20260917,1,protocol_not_bound,auroc,0.8148306438552795,0.5,,completed_record
