@@ -66,5 +66,6 @@
   "configs/model/tuev-cfc-direct.yaml": "22a48bb404fb5f6e0ef54f3aa45586ddb8d9df4ef5599887d47b0deb04429ed4",
   "configs/model/chbmit-cfc-direct.yaml": "adc0222194aeae09b81e56b35112ef627048a25cfd5c5a97a5065deaf3df3e76",
   "configs/model/chbmit-original-control.yaml": "11b00651a48450097f30e38c71aabb01d0b919c6aaf7adbf62f242551199fff4",
-  "configs/model/tuev-pac5s.yaml": "59eaf9076945c7e4ce8210197020d5802ce331ae878429a8502535b4035d966f"
+  "configs/model/tuev-pac5s.yaml": "59eaf9076945c7e4ce8210197020d5802ce331ae878429a8502535b4035d966f",
+  "configs/model/chbmit-pac5s.yaml": "db01182c5f11c0bbfdf26ab3a0d28e6eba762698295cdd9ab1764b9dccaadfe5"
 }

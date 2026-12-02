@@ -30,3 +30,17 @@ def test_same_initialization_different_tokens_and_finite_gradients():
     assert ya.shape == yb.shape and float((ya - yb).detach().abs().max()) > 1e-6
     yb.square().sum().backward()
     assert all(torch.isfinite(p.grad).all() for p in b.parameters() if p.grad is not None)
+
+
+def test_chbmit_5s_window_runs_on_10s_records_with_the_control_parameters():
+    torch.set_num_threads(2)
+    full = yaml.safe_load(open('configs/model/chbmit-pac5s.yaml'))
+    short = dict(full, model_kwargs=dict(full['model_kwargs'], pac_patch_len=50))
+    assert full['model_kwargs']['pac_patch_len'] == 1000
+    torch.manual_seed(0); a = build_model(short, (16, 2000)).eval()
+    torch.manual_seed(0); b = build_model(full, (16, 2000)).eval()
+    sa, sb = a.state_dict(), b.state_dict()
+    assert sa.keys() == sb.keys() and all(torch.equal(sa[k], sb[k]) for k in sa)
+    with torch.no_grad():
+        y = b(torch.randn(2, 16, 2000, generator=torch.Generator().manual_seed(0)))
+    assert torch.isfinite(y).all()
