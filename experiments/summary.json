@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-03T02:10:50.554791+08:00",
+  "updated_at": "2026-12-03T20:01:12.939505+08:00",
   "ownership": {
     "owner": "operator",
     "not_published_here": {
@@ -9,7 +9,7 @@
     }
   },
   "historical_unique_results": 2681,
-  "clinical_records": 1764,
+  "clinical_records": 1765,
   "model_versions": 107,
   "study_and_trial_records": 488,
   "trial_rows": 406,
@@ -17,7 +17,7 @@
   "conflict_rows": 76,
   "conflict_groups": 55,
   "by_status": {
-    "completed_record": 1742,
+    "completed_record": 1743,
     "operator_stopped": 5,
     "budget_truncated": 13,
     "incomplete_status_unknown": 2,
@@ -27,7 +27,7 @@
     "adfd": 92,
     "bci_iv_2a": 110,
     "caueeg": 82,
-    "chbmit": 155,
+    "chbmit": 156,
     "eegmat": 15,
     "faced": 107,
     "iiic": 186,
@@ -42,7 +42,7 @@
     "tuev": 263,
     "tusz": 122
   },
-  "input_files": 623,
+  "input_files": 626,
   "input_hashes": {
     "/Users/mr.z/Projects/CFM4EEG/cfm-operator/.local/legacy/experiments/raw-results-deduplicated.jsonl": "2b88344367d241d6d75306acb7bba7d3db28d133ef925142a43535f5d5b1b717",
     "/Users/mr.z/Projects/CFM4EEG/cfm-operator/.local/workspace/maintenance/original-cfft-pac-readout-20261102/full-token/scores.json": "870f761d780350819f5d6814381a8125a98b8f5970209c1ecb5be823551a33f3",
@@ -481,6 +481,9 @@
     "/Users/mr.z/Projects/CFM4EEG/cfm-operator/.local/workspace/maintenance/status-later-20261026/chb-reve-pre/result.json": "55ddf5a59ed302ee30d09b06c259e0a19bf0f75535d3229ffcad4ee4b1de4669",
     "/Users/mr.z/Projects/CFM4EEG/cfm-operator/.local/workspace/maintenance/status-later-20261026/tuev-tfm-single/provenance.json": "72029679995dd2736bde49976700e4bc8d105282195e5e5b50dad1ab35071597",
     "/Users/mr.z/Projects/CFM4EEG/cfm-operator/.local/workspace/maintenance/status-later-20261026/tuev-tfm-single/result.json": "7d9abd1beebe99bb96cd7943ceef746ce8e03f37b53d12a1f8b3d44e5e34d7f7",
+    "/Users/mr.z/Projects/CFM4EEG/cfm-operator/.local/workspace/maintenance/op-pac5s-chbmit-20261203/train/provenance.json": "692e7ce4f5fb0f7cca28e47b5b3efd2346f6d038a7ce98e330e612fe5eead689",
+    "/Users/mr.z/Projects/CFM4EEG/cfm-operator/.local/workspace/maintenance/op-pac5s-chbmit-20261203/train/result.json": "27839c4a5ee0072f7120df4aaa1765b29fe6d5222bb3e7eb3f22ce983a22860d",
+    "/Users/mr.z/Projects/CFM4EEG/cfm-operator/.local/workspace/maintenance/op-pac5s-chbmit-20261203/train/progress.json": "ad74a4566bfe1ccbbcbca3e06d0bb2a4824fadc88d988c58aac5b1a39a4bd860",
     "/Users/mr.z/Projects/CFM4EEG/cfm-operator/.local/workspace/maintenance/autoresearch-cfc-v2-20261028/results.tsv": "f0dc53b6b84888babc120c82b51b090723b83ac5afc55fe434b6234a3ad9b044",
     "/Users/mr.z/Projects/CFM4EEG/cfm-operator/.local/workspace/maintenance/autoresearch-cfc-v2-20261028/artifacts/013-v2-score/summary.json": "36a187ae1427facd86dd2f2e0021650db60852ffa516b5311cfce56aaf206795",
     "/Users/mr.z/Projects/CFM4EEG/cfm-operator/.local/workspace/maintenance/autoresearch-cfc-v2-20261028/artifacts/042-v1-release/summary.json": "c9367dfc87ae6497767f547c32ee59a2b375ae586269602ae9c615772a559656",

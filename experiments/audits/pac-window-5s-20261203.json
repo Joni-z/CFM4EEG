@@ -254,5 +254,30 @@
         }
       }
     }
+  },
+  "chbmit": {
+    "config": "configs/model/chbmit-pac5s.yaml",
+    "source_commit": "77d015c",
+    "host": "145 GPU 4 (RTX 6000 Ada)",
+    "seed": 0,
+    "protocol": "legacy_enriched_17386",
+    "test": {
+      "accuracy": 0.9864258598872656,
+      "balanced_acc": 0.5778108826942461,
+      "pr_auc": 0.5829414605001545,
+      "average_precision": 0.584039985507692,
+      "auroc": 0.8833962256160056
+    },
+    "best_val": 0.4605697474703283,
+    "epochs_run": 5,
+    "stopped_by": "patience",
+    "wall_time_sec": 47896.10516524315,
+    "checkpoint_sha256": "84ee8fec90fd466cf134587abac258ce37d124296431809c7ab396dbcf82f4b1",
+    "result_sha256": "27839c4a5ee0072f7120df4aaa1765b29fe6d5222bb3e7eb3f22ce983a22860d",
+    "control": {
+      "record_id": "48fea7d9a2325051cf61",
+      "pr_auc": 0.6046553741835056,
+      "best_val": 0.5644
+    }
   }
 }

@@ -1,4 +1,4 @@
-# TUEV：把局部 PAC 矩的窗口从 0.25 秒加到 5 秒
+# TUEV 和 CHB-MIT：把局部 PAC 矩的窗口从 0.25 秒加到 5 秒
 
 配置 [tuev-pac5s.yaml](../../configs/model/tuev-pac5s.yaml) 相对 [tuev-scratch.yaml](../../configs/model/tuev-scratch.yaml) 只把 `pac_patch_len` 从 50 改成 1000。内容 token 仍是 0.25 秒，同一份 5 秒 Z 由全部 20 个 token 共用。参数量（1,224,486）和初始化相同。seed 0，在 145 的 GPU 4 上训练 20 个 epoch。对照是同一台机器、同配方、同 seed 的 2026-10 重建（`ad7761798165111082e2`）。
 
@@ -31,6 +31,19 @@
 | encoder | δ–β | 0.589 (0.014) | 0.665 (0.119) |
 | encoder | θ–γ | 0.378 (0.089) | 0.281 (0.256) |
 | encoder | α–γ | 0.414 (0.175) | 0.378 (0.253) |
+
+## CHB-MIT（富集协议，测试 17,386 窗口）
+
+配置 [chbmit-pac5s.yaml](../../configs/model/chbmit-pac5s.yaml) 取自对照 `48fea7d9a2325051cf61` 的原始记录，模型和训练设置只把 `pac_patch_len` 从 50 改成 1000。每段 10 秒，所以有两个 5 秒的 Z。seed 0，同在 145 上训练。
+
+| | 0.25 秒（对照） | 5 秒 |
+|---|---:|---:|
+| 测试集 PR-AUC | **0.6047** | 0.5829 |
+| balanced acc | 0.5524 | **0.5778** |
+| AUROC | **0.9128** | 0.8834 |
+| 最佳验证集 PR-AUC | **0.5644** | 0.4606 |
+
+PR-AUC 低 0.022。没有做 readout，也没有做合成信号测量。
 
 ## 说明
 

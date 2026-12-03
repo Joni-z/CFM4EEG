@@ -1,6 +1,6 @@
 {
   "status": "PASS",
-  "clinical_records": 1764,
+  "clinical_records": 1765,
   "dataset_pages": 17,
   "every_record_exported_once": true,
   "compact_csv_values_exact": true,

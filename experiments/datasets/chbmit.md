@@ -2,11 +2,11 @@
 
 [返回总入口](../README.md)
 
-共 155 条记录。[完整精度及来源 CSV](chbmit.csv)。
+共 156 条记录。[完整精度及来源 CSV](chbmit.csv)。
 同一表中的数据协议、模型版本和训练配置可能不同，请先核对协议；本页不选择最佳 seed、不合并跨协议成绩。
 空白表示原记录缺失；没有测试结果的训练记录保留空白。显示六位小数，CSV 保留原始精度。
 
-## legacy_enriched_17386（134 条）
+## legacy_enriched_17386（135 条）
 
 | 记录 ID | 模型 / run | 初始化 | seed | 状态 / 类型 | κ | PR-AUC | AP | AUROC | Bal. acc. | wF1 |
 |---|---|---|---|---|---:|---:|---:|---:|---:|---:|
@@ -26,6 +26,7 @@
 | `0b5b57c729d779e1d828` | Duplex-F192 / own<br>chbmit-cf2_v1d192own | not_explicitly_recorded | 0 | completed_record<br>clinical_run |  | 0.651313 |  | 0.916851 | 0.570623 |  |
 | `7042f91b210d306a0bb3` | Duplex-F192 / own<br>chbmit-cf2_v1d192own | not_explicitly_recorded | 1 | completed_record<br>clinical_run |  | 0.584947 |  | 0.911954 | 0.548855 |  |
 | `bf106fe1e8b2935e6e10` | Duplex-F192 / own<br>chbmit-cf2_v1d192own | not_explicitly_recorded | 2 | completed_record<br>clinical_run |  | 0.673829 |  | 0.912078 | 0.579652 |  |
+| `be29fbaac096105d8a99` | Quad-Range<br>chbmit-cfft_twoaxis_pac5s_20261203 | not_explicitly_recorded | 0 | completed_record<br>clinical_run |  | 0.582941 | 0.584040 | 0.883396 | 0.577811 |  |
 | `48fea7d9a2325051cf61` | Quad-Range<br>chbmit-range_twoaxis_measured_20260917 | not_explicitly_recorded | 0 | completed_record<br>clinical_run |  | 0.604655 |  | 0.912784 | 0.552449 |  |
 | `b9cffac1c80c09aa3090` | Quad-Range<br>chbmit-range_twoaxis_measured_20260917 | not_explicitly_recorded | 2 | completed_record<br>clinical_run |  | 0.623756 |  | 0.896857 | 0.630230 |  |
 | `33d4496eb15ae337a2e4` | Quad-Range<br>chbmit-twoaxis_aac_torch_20261124 | not_explicitly_recorded | 0 | completed_record<br>clinical_run |  | 0.576769 | 0.577748 | 0.891255 | 0.528927 |  |

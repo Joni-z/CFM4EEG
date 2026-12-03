@@ -2,12 +2,12 @@
 
 这条线的模型都接双轴编码器（时间 / 电极×频带）。三轴编码器的实验在 demodulation 仓库。本页由 `scripts/experiments/two_axis_index.py` 从 [runs.csv](runs.csv) 生成，分数照抄台账，没有重算。
 
-共 **380** 条本仓库专属记录，其中双轴 **213** 条。基线在各[数据集页面](README.md)。
+共 **381** 条本仓库专属记录，其中双轴 **214** 条。基线在各[数据集页面](README.md)。
 
 | 类别 | 记录数 | 数据集 |
 |---|---:|---|
 | [主模型：双轴 CfFT（measured 旋转）](#main) | 18 | adfd, caueeg, chbmit, iiic, isruc, sleepedf, tuab, tuar, tuep, tuev, tusz |
-| [消融与对照（双轴）](#ablation) | 27 | adfd, caueeg, chbmit, iiic, isruc, sleepedf, tuar, tuep, tuev, tusz |
+| [消融与对照（双轴）](#ablation) | 28 | adfd, caueeg, chbmit, iiic, isruc, sleepedf, tuar, tuep, tuev, tusz |
 | [PAC 测量方式的变体（双轴）](#operator) | 17 | chbmit, tuev |
 | [早期双轴变体（8 频带 Duplex / 原始频带波形，不是现在的 CfFT）](#history) | 153 | adfd, caueeg, chbmit, iiic, isruc, siena, sleepedf, tuab, tuar, tuep, tuev, tusz |
 | [前端迁移：接 BIOT、CBraMod、LaBraM、REVE 自己的编码器（不是双轴编码器）](#host) | 137 | adfd, bci_iv_2a, caueeg, chbmit, iiic, isruc, siena, sleepedf, tuab, tuar, tuep, tuev, tusz |
@@ -57,6 +57,7 @@
 |---|---|---|---|---:|---|---:|---:|---|---|
 | adfd | range_twoaxis_measured_m200_20260917 | PAC 窗口 200 点（主模型 50 点） | protocol_not_bound | 1 | balanced_acc | 0.4787 | 0.4787 | completed_record | `eb7ac785e04bd4c9f4d6` |
 | caueeg | range_twoaxis_measured_m200_20260917 | PAC 窗口 200 点（主模型 50 点） | protocol_not_bound | 2 | balanced_acc | 0.4263 | 0.4263 | completed_record | `c1513e059f5d5bb2ba92` |
+| chbmit | cfft_twoaxis_pac5s_20261203 | PAC 窗口 1000 点（5 秒），其余同对照 48fea7d9 | legacy_enriched_17386 | 0 | pr_auc | 0.5829 | 0.5778 | completed_record | `be29fbaac096105d8a99` |
 | chbmit | range_twoaxis_envelope_20260917 | 只保留包络内容 | legacy_enriched_17386 | 2 | pr_auc | 0.5618 | 0.5905 | completed_record | `4b11e341c0f71ff8bc71` |
 | chbmit | range_twoaxis_identity_20260917 | 不旋转 | legacy_enriched_17386 | 0 | pr_auc | 0.6645 | 0.5887 | completed_record | `3bcd7d9ff0df48467fed` |
 | chbmit | range_twoaxis_identity_20260917 | 不旋转 | legacy_enriched_17386 | 2 | pr_auc | 0.6504 | 0.5977 | budget_truncated | `ac965137018aef2d5c33` |
