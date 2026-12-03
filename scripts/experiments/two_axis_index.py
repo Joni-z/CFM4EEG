@@ -31,6 +31,7 @@ FAMILIES = [
     (r'cfft_original_control_20261104', MAIN, 'CHB-MIT 原版对照'),
     (r'twoaxis_pac_torch_20261123', MAIN, 'Torch 重训，AAC 对照的 PAC 臂'),
     (r'range_twoaxis_identity_20260917', ABLATION, '不旋转'),
+    (r'twoaxis_identity_torch_20261203', ABLATION, '不旋转（Torch A100）'),
     (r'range_twoaxis_own_20260917', ABLATION, '用目标频带自己的相位旋转'),
     (r'range_twoaxis_weight_20260917', ABLATION, '只用耦合强度，不对齐相位'),
     (r'range_twoaxis_envelope_20260917', ABLATION, '只保留包络内容'),
