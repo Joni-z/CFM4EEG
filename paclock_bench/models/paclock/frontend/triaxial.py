@@ -153,6 +153,7 @@ class TriAxialFrontend(nn.Module):
         band_mix_seed: int | None = None,
         envelope_pool: str = "none",
         coupling_measure: str = "pac",
+        relation_injection: str = "none",
         **_,
     ):
         super().__init__()
@@ -164,6 +165,13 @@ class TriAxialFrontend(nn.Module):
         ):
             raise ValueError("AAC control requires plain measured pac_interaction")
         self.coupling_measure = coupling_measure
+        if relation_injection not in ("none", "add"):
+            raise ValueError("relation_injection must be none/add")
+        if relation_injection == "add":
+            if (tokenizer_mode, interaction_mode, pac_token_mode) != ("pac_interaction", "rotation", "identity"):
+                raise ValueError("relation_injection=add requires pac_interaction/rotation/identity")
+            # zeros() consumes no RNG, including when the encoder/head are built later.
+            self.relation_weight = nn.Parameter(torch.zeros(hidden_dim, 2 * n_bands))
         if waveform_modulation not in ("none", "quadrature", "carrier", "anchored"):
             raise ValueError("waveform_modulation must be none/quadrature/carrier/anchored")
         if waveform_modulation != "none" and (
@@ -728,7 +736,24 @@ class TriAxialFrontend(nn.Module):
                 phase_feat, amplitude_feat, pac_vector, waveform_feat=waveform_feat
             )
             if self.interaction_mode in ("product", "rotation"):
-                per_scale.append(torch.view_as_real(interaction).flatten(-2))
+                content = torch.view_as_real(interaction).flatten(-2)
+                if hasattr(self, "relation_weight"):
+                    # Give W the exact incoming coefficients of measured alignment.
+                    # The empty root stays zero; weak rows use its uniform fallback.
+                    edge = pac_vector.transpose(-2, -1)  # target, source
+                    valid = torch.ones(nb, nb, dtype=torch.bool, device=edge.device).tril(
+                        diagonal=0 if self.coupling_self else -1
+                    )
+                    mag = edge.abs() * valid
+                    denom = mag.sum(dim=-1, keepdim=True)
+                    direction = edge.mean(dim=1, keepdim=True) if self.coupling_angle_pool == "electrode" else edge
+                    phase_factor = (direction / direction.abs().clamp_min(1e-8)).conj()
+                    measured = (mag / denom.clamp_min(1e-8)) * phase_factor
+                    fallback = valid.to(edge.dtype) / valid.sum(dim=-1, keepdim=True).clamp_min(1)
+                    coeff = torch.where(denom > 1e-8, measured, fallback)
+                    incoming = torch.view_as_real(coeff).flatten(-2)
+                    content = content + nn.functional.linear(incoming, self.relation_weight)
+                per_scale.append(content)
             else:
                 per_scale.append(interaction)   # concat_proj already real (B,C,P,nb,D)
         if len(per_scale) == 1:

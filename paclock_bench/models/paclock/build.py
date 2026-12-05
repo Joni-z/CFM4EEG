@@ -100,6 +100,10 @@ class TriAxialPACLock(nn.Module):
                           "content_view": cfg.get("content_view", "both"),
                           "band_mix_seed": cfg.get("band_mix_seed"),
                           "envelope_pool": cfg.get("envelope_pool", "none")}
+        if cfg.get("relation_injection", "none") != "none":
+            if cfg.get("tokenizer_mode") != "pac_interaction":
+                raise ValueError("relation_injection requires the pac_interaction tokenizer")
+            frontend_extra["relation_injection"] = cfg["relation_injection"]
         if cfg.get("coupling_measure", "pac") != "pac":
             frontend_extra["coupling_measure"] = cfg["coupling_measure"]
         if (cfg.get("content_view", "both") != "both" or cfg.get("band_mix_seed") is not None
