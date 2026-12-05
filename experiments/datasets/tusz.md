@@ -2,11 +2,11 @@
 
 [返回总入口](../README.md)
 
-共 122 条记录。[完整精度及来源 CSV](tusz.csv)。
+共 123 条记录。[完整精度及来源 CSV](tusz.csv)。
 同一表中的数据协议、模型版本和训练配置可能不同，请先核对协议；本页不选择最佳 seed、不合并跨协议成绩。
 空白表示原记录缺失；没有测试结果的训练记录保留空白。显示六位小数，CSV 保留原始精度。
 
-## protocol_not_bound（122 条）
+## protocol_not_bound（123 条）
 
 | 记录 ID | 模型 / run | 初始化 | seed | 状态 / 类型 | κ | PR-AUC | AP | AUROC | Bal. acc. | wF1 |
 |---|---|---|---|---|---:|---:|---:|---:|---:|---:|
@@ -29,6 +29,7 @@
 | `3a0d527cd2686f53f7ea` | Quad-Range<br>tusz-range_twoaxis_measured_20260917 | not_explicitly_recorded | 0 | completed_record<br>clinical_run |  | 0.658069 |  | 0.924474 | 0.667596 |  |
 | `d82efb2ce207b7185258` | Quad-Range<br>tusz-range_twoaxis_measured_m200_20260917 | not_explicitly_recorded | 0 | completed_record<br>clinical_run |  | 0.646058 |  | 0.920029 | 0.694407 |  |
 | `ca8c8b2ed0c1a0124e1b` | Quad-Range<br>tusz-twoaxis_aac_torch_20261124 | not_explicitly_recorded | 0 | completed_record<br>clinical_run |  | 0.642676 | 0.642726 | 0.923600 | 0.583791 |  |
+| `fb38f043c08151b8fe79` | Quad-Range / identity<br>tusz-twoaxis_identity_torch_20261203 | not_explicitly_recorded | 0 | completed_record<br>clinical_run |  | 0.652641 | 0.652711 | 0.935897 | 0.634389 |  |
 | `da427aada98cfcc82cb3` | biot<br>tusz-biot_prest16 | checkpoint_loaded | 0 | completed_record<br>clinical_run |  | 0.367314 |  | 0.844381 | 0.576281 |  |
 | `6faf471a208b7cc0ec17` | biot<br>tusz-biot_prest16 | checkpoint_loaded | 1 | completed_record<br>clinical_run |  | 0.351312 |  | 0.847579 | 0.587745 |  |
 | `1950811011d4bc12bf6b` | biot<br>tusz-biot_prest16 | checkpoint_loaded | 2 | completed_record<br>clinical_run |  | 0.295092 |  | 0.822753 | 0.526164 |  |

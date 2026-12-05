@@ -2,12 +2,12 @@
 
 这条线的模型都接双轴编码器（时间 / 电极×频带）。三轴编码器的实验在 demodulation 仓库。本页由 `scripts/experiments/two_axis_index.py` 从 [runs.csv](runs.csv) 生成，分数照抄台账，没有重算。
 
-共 **381** 条本仓库专属记录，其中双轴 **214** 条。基线在各[数据集页面](README.md)。
+共 **384** 条本仓库专属记录，其中双轴 **217** 条。基线在各[数据集页面](README.md)。
 
 | 类别 | 记录数 | 数据集 |
 |---|---:|---|
 | [主模型：双轴 CfFT（measured 旋转）](#main) | 18 | adfd, caueeg, chbmit, iiic, isruc, sleepedf, tuab, tuar, tuep, tuev, tusz |
-| [消融与对照（双轴）](#ablation) | 28 | adfd, caueeg, chbmit, iiic, isruc, sleepedf, tuar, tuep, tuev, tusz |
+| [消融与对照（双轴）](#ablation) | 31 | adfd, caueeg, chbmit, iiic, isruc, sleepedf, tuar, tuep, tuev, tusz |
 | [PAC 测量方式的变体（双轴）](#operator) | 17 | chbmit, tuev |
 | [早期双轴变体（8 频带 Duplex / 原始频带波形，不是现在的 CfFT）](#history) | 153 | adfd, caueeg, chbmit, iiic, isruc, siena, sleepedf, tuab, tuar, tuep, tuev, tusz |
 | [前端迁移：接 BIOT、CBraMod、LaBraM、REVE 自己的编码器（不是双轴编码器）](#host) | 137 | adfd, bci_iv_2a, caueeg, chbmit, iiic, isruc, siena, sleepedf, tuab, tuar, tuep, tuev, tusz |
@@ -15,14 +15,17 @@
 
 ## 旋转与不旋转
 
-同一数据集、同一 seed、同一批次（20260917）的双轴运行，差 = 旋转 − 不旋转。“其他配置差异”列出除 `pac_token_mode` 和运行名以外的不同字段。
+按数据集和 seed 匹配 20260917 的旋转与两批不旋转运行。差 = 旋转 − 不旋转。“其他配置差异”列出除 `pac_token_mode` 和运行名以外的不同字段。
 
-| 数据集 | 协议 | seed | 主指标 | 旋转 | 不旋转 | 差 | 其他配置差异 |
-|---|---|---:|---|---:|---:|---:|---|
-| chbmit | legacy_enriched_17386 | 0 | pr_auc | 0.6047 | 0.6645 | -0.0599 | 无 |
-| chbmit | legacy_enriched_17386 | 2 | pr_auc | 0.6238 | 0.6504 | -0.0266 | max_hours |
-| tuev | shared16_29421 | 0 | cohen_kappa | 0.6846 | 0.6164 | +0.0682 | 无 |
-| tuev | shared16_29421 | 2 | cohen_kappa | 0.7134 | 0.6991 | +0.0143 | 无 |
+| 数据集 | 协议 | seed | 主指标 | 旋转 | 不旋转 | 差 | 硬件（旋转 / 不旋转） | 其他配置差异 |
+|---|---|---:|---|---:|---:|---:|---|---|
+| chbmit | legacy_enriched_17386 | 0 | pr_auc | 0.6047 | 0.6645 | -0.0599 | 145 / 145 | 无 |
+| chbmit | legacy_enriched_17386 | 2 | pr_auc | 0.6238 | 0.6504 | -0.0266 | 145 / AMD MI210 | max_hours |
+| iiic | protocol_not_bound | 0 | cohen_kappa | 0.4665 | 0.4931 | -0.0266 | AMD MI210 / Torch H100 | group, save_checkpoint |
+| isruc | protocol_not_bound | 0 | cohen_kappa | 0.7680 | 0.7580 | +0.0100 | AMD MI210 / Torch H100 | group, save_checkpoint |
+| tuev | shared16_29421 | 0 | cohen_kappa | 0.6846 | 0.6164 | +0.0682 | AMD MI210 / AMD MI210 | 无 |
+| tuev | shared16_29421 | 2 | cohen_kappa | 0.7134 | 0.6991 | +0.0143 | AMD MI210 / AMD MI210 | 无 |
+| tusz | protocol_not_bound | 0 | pr_auc | 0.6581 | 0.6526 | +0.0054 | AMD MI210 / Torch H100 | group, save_checkpoint |
 
 <a id="main"></a>
 
@@ -64,7 +67,9 @@
 | chbmit | range_twoaxis_own_20260917 | 用目标频带自己的相位旋转 | legacy_enriched_17386 | 2 | pr_auc | 0.5071 | 0.6448 | budget_truncated | `5c06d8b88be1bbc52455` |
 | chbmit | twoaxis_aac_torch_20261124 | PAC 换成 AAC | legacy_enriched_17386 | 0 | pr_auc | 0.5768 | 0.5289 | completed_record | `33d4496eb15ae337a2e4` |
 | iiic | twoaxis_aac_torch_20261124 | PAC 换成 AAC | protocol_not_bound | 0 | cohen_kappa | 0.4852 | 0.5706 | completed_record | `0b4ba305960abca745ae` |
+| iiic | twoaxis_identity_torch_20261203 | 不旋转（Torch H100） | protocol_not_bound | 0 | cohen_kappa | 0.4931 | 0.5797 | completed_record | `5c70a5e64af509aed8be` |
 | isruc | twoaxis_aac_torch_20261124 | PAC 换成 AAC | protocol_not_bound | 0 | cohen_kappa | 0.7446 | 0.7774 | completed_record | `a6deedcf034e1f887cfa` |
+| isruc | twoaxis_identity_torch_20261203 | 不旋转（Torch H100） | protocol_not_bound | 0 | cohen_kappa | 0.7580 | 0.7861 | completed_record | `8d7ac7a2256b3c484606` |
 | sleepedf | range_twoaxis_measured_m200_20260917 | PAC 窗口 200 点（主模型 50 点） | protocol_not_bound | 0 | cohen_kappa | 0.6885 | 0.6841 | completed_record | `d6742693db67911f2f9e` |
 | tuar | range_twoaxis_measured_m200_20260917 | PAC 窗口 200 点（主模型 50 点） | protocol_not_bound | 0 | cohen_kappa | 0.6882 | 0.8002 | completed_record | `2f6953dd9f6b138c70da` |
 | tuep | range_twoaxis_measured_m200_20260917 | PAC 窗口 200 点（主模型 50 点） | protocol_not_bound | 1 | auroc | 0.8148 | 0.5000 | completed_record | `002f7317267215953542` |
@@ -83,6 +88,7 @@
 | tuev | wave_patch_twoaxis_rebuild20261022 | 原始波形 patch，双轴编码器（时间 / 电极） | shared16_29421 | 0 | cohen_kappa | 0.6378 | 0.5797 | completed_record | `67a2c1b7f63b6e9fb6d8` |
 | tusz | range_twoaxis_measured_m200_20260917 | PAC 窗口 200 点（主模型 50 点） | protocol_not_bound | 0 | pr_auc | 0.6461 | 0.6944 | completed_record | `d82efb2ce207b7185258` |
 | tusz | twoaxis_aac_torch_20261124 | PAC 换成 AAC | protocol_not_bound | 0 | pr_auc | 0.6427 | 0.5838 | completed_record | `ca8c8b2ed0c1a0124e1b` |
+| tusz | twoaxis_identity_torch_20261203 | 不旋转（Torch H100） | protocol_not_bound | 0 | pr_auc | 0.6526 | 0.6344 | completed_record | `fb38f043c08151b8fe79` |
 
 <a id="operator"></a>
 

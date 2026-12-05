@@ -31,7 +31,7 @@ FAMILIES = [
     (r'cfft_original_control_20261104', MAIN, 'CHB-MIT 原版对照'),
     (r'twoaxis_pac_torch_20261123', MAIN, 'Torch 重训，AAC 对照的 PAC 臂'),
     (r'range_twoaxis_identity_20260917', ABLATION, '不旋转'),
-    (r'twoaxis_identity_torch_20261203', ABLATION, '不旋转（Torch A100）'),
+    (r'twoaxis_identity_torch_20261203', ABLATION, '不旋转（Torch H100）'),
     (r'range_twoaxis_own_20260917', ABLATION, '用目标频带自己的相位旋转'),
     (r'range_twoaxis_weight_20260917', ABLATION, '只用耦合强度，不对齐相位'),
     (r'range_twoaxis_envelope_20260917', ABLATION, '只保留包络内容'),
@@ -92,9 +92,9 @@ def main():
         text.append(f'| [{title}](#{g}) | {len(groups[g])} | {", ".join(sorted({r["dataset"] for r in groups[g]}))} |')
 
     text += ['', '## 旋转与不旋转', '',
-             '同一数据集、同一 seed、同一批次（20260917）的双轴运行，差 = 旋转 − 不旋转。'
+             '按数据集和 seed 匹配 20260917 的旋转与两批不旋转运行。差 = 旋转 − 不旋转。'
              '“其他配置差异”列出除 `pac_token_mode` 和运行名以外的不同字段。', '',
-             '| 数据集 | 协议 | seed | 主指标 | 旋转 | 不旋转 | 差 | 其他配置差异 |', '|---|---|---:|---|---:|---:|---:|---|']
+             '| 数据集 | 协议 | seed | 主指标 | 旋转 | 不旋转 | 差 | 硬件（旋转 / 不旋转） | 其他配置差异 |', '|---|---|---:|---|---:|---:|---:|---|---|']
 
     def flat(o, p=''):
         if isinstance(o, dict):
@@ -103,14 +103,19 @@ def main():
 
     by = {(r['dataset'], r['family'], r['seed']): r for r in rows}
     for (d, f, s), b in sorted(by.items()):
-        if f != 'range_twoaxis_identity_20260917':
+        if f not in ('range_twoaxis_identity_20260917', 'twoaxis_identity_torch_20261203'):
             continue
         a = by[(d, 'range_twoaxis_measured_20260917', s)]
-        assert a['protocol'] == b['protocol']
+        assert (a['protocol'], a['test_windows'], a['primary_metric']) == (b['protocol'], b['test_windows'], b['primary_metric'])
+        # Historical source_ref identifies the training host. The imported
+        # December results have local paths; their three Slurm logs identify H100.
+        hosts = {'amd': 'AMD MI210', '145': '145'}
+        measured_host = hosts[a['source_ref'].split(':', 1)[0]]
+        identity_host = 'Torch H100' if f == 'twoaxis_identity_torch_20261203' else hosts[b['source_ref'].split(':', 1)[0]]
         ca, cb = flat(json.loads(a['config_json'])), flat(json.loads(b['config_json']))
         other = sorted(k for k in set(ca) | set(cb) if ca.get(k) != cb.get(k) and k not in ('name', 'model_kwargs.pac_token_mode'))
         text.append(f"| {d} | {a['protocol']} | {s} | {a['primary_metric']} | {num(a['primary_value'])} | {num(b['primary_value'])} | "
-                    f"{float(a['primary_value']) - float(b['primary_value']):+.4f} | {', '.join(other) or '无'} |")
+                    f"{float(a['primary_value']) - float(b['primary_value']):+.4f} | {measured_host} / {identity_host} | {', '.join(other) or '无'} |")
     for g, title in GROUPS:
         text += ['', f'<a id="{g}"></a>', '', f'## {title}', '', *lines(groups[g])]
     (RECORDS / 'two-axis.md').write_text('\n'.join(text) + '\n')
