@@ -1,0 +1,908 @@
+{
+  "dataset": "chbmit",
+  "protocol": "legacy_enriched_17386",
+  "manifest_sha256": "3c9979b8fb0a00e9f0d49fbe07bba7a6572b757c0a13ed21fa21438913e43842",
+  "counts": {
+    "train": 316205,
+    "val": 21184,
+    "test": 17386
+  },
+  "test_class_counts": [
+    17110,
+    276
+  ],
+  "targets": {
+    "train": "470d9ddf7ed61e883d687d09bfefc7776d89b203a6d95728bb1472be94cbddca",
+    "val": "eec3b98c6e99882e874ae3af4584d40628b58cbeb1545f31b9e9559d31c293e5",
+    "test": "3648038c676ac5a63600e1659a7241ee47709d3cdacdf0787a04cb4a6947ced6"
+  },
+  "readout_adapter_sha256": "09ed0c2a12739d6fcb26ba40eb8aec0b498743e4601bbd98cc9a2786e1f41c38",
+  "gaussian_test_pr_auc": [
+    0.0192461276393201,
+    0.016436444121067338,
+    0.014965191718922386,
+    0.016863661822347584,
+    0.01767639278396245
+  ],
+  "gaussian_mean_test_pr_auc": 0.017037563617123972,
+  "pac_test_pr_auc": 0.18675060447167835,
+  "paired_pac_minus_null_bootstrap": {
+    "draws": 1000,
+    "valid": 1000,
+    "patients": 2,
+    "recordings": 31,
+    "extra_positive_rows": 162,
+    "seed": 20261121,
+    "interval": [
+      0.07453193555750234,
+      0.30981104491115685
+    ],
+    "natural_to_enriched_map_sha256": "ace781307c620dc97f4533b35005dac04ffb8b22d867159064243cf8fdd72eba",
+    "natural_provenance_sha256": "a8da42962473d16490ea421abd364c1aaa771be4c6989b2619722bba1fa13c12"
+  },
+  "models": [
+    {
+      "tag": "measured-s0",
+      "record_id": "48fea7d9a2325051cf61",
+      "run_name": "chbmit-range_twoaxis_measured_20260917",
+      "seed": 0,
+      "checkpoint_sha256": "27614e8b53f40a23f0bfae00c47e5b496bf924bb709ffe801b3ba5945c74eb06",
+      "clinical_pr_auc": 0.6046553741835056,
+      "endpoints": [
+        {
+          "label": "tokenizer/X001_delta_beta",
+          "scope": "tokenizer",
+          "feature": "X001_delta_beta",
+          "feature_index": 0,
+          "endpoint": "tokenizer",
+          "alpha": 100.0,
+          "alpha_index": 3,
+          "validation_r2": 0.1663898034329682,
+          "validation_controls": {
+            "shuffled": 0.0,
+            "gaussian": 0.0
+          },
+          "test_r2": 0.22047983417569705,
+          "test_raw_r2_by_summary": [
+            0.25992555101271275,
+            0.2955719945459012,
+            0.17752779951980813,
+            0.027392788190651052,
+            0.283474358321095,
+            0.27898651346401426
+          ]
+        },
+        {
+          "label": "encoder_peak/X001_delta_beta",
+          "scope": "encoder_peak",
+          "feature": "X001_delta_beta",
+          "feature_index": 0,
+          "endpoint": "layer_04",
+          "alpha": 100.0,
+          "alpha_index": 3,
+          "validation_r2": 0.3149005067395178,
+          "validation_controls": {
+            "shuffled": 0.0,
+            "gaussian": 0.0
+          },
+          "test_r2": 0.44794397076251086,
+          "test_raw_r2_by_summary": [
+            0.5077936813779724,
+            0.47144190842230305,
+            0.4288039480837388,
+            0.30377822203463245,
+            0.5137104582061457,
+            0.4621356064502731
+          ]
+        },
+        {
+          "label": "tokenizer/X002_theta_gamma",
+          "scope": "tokenizer",
+          "feature": "X002_theta_gamma",
+          "feature_index": 1,
+          "endpoint": "tokenizer",
+          "alpha": 10.0,
+          "alpha_index": 2,
+          "validation_r2": 0.15284921612427801,
+          "validation_controls": {
+            "shuffled": 0.0,
+            "gaussian": 1.0703987776731575e-05
+          },
+          "test_r2": 0.14979155392931107,
+          "test_raw_r2_by_summary": [
+            0.1752029913117541,
+            0.10037572676291506,
+            0.1851123878761619,
+            0.17217408561068848,
+            0.16506145671827932,
+            0.10082267529606759
+          ]
+        },
+        {
+          "label": "encoder_peak/X002_theta_gamma",
+          "scope": "encoder_peak",
+          "feature": "X002_theta_gamma",
+          "feature_index": 1,
+          "endpoint": "layer_04",
+          "alpha": 100.0,
+          "alpha_index": 3,
+          "validation_r2": 0.34058374418495146,
+          "validation_controls": {
+            "shuffled": 0.0,
+            "gaussian": 0.0
+          },
+          "test_r2": 0.31083055259244935,
+          "test_raw_r2_by_summary": [
+            0.3742208445255564,
+            0.2822367561933652,
+            0.32561367094662474,
+            0.2550975815942842,
+            0.3572845741690498,
+            0.27052988812581613
+          ]
+        },
+        {
+          "label": "tokenizer/X003_alpha_gamma",
+          "scope": "tokenizer",
+          "feature": "X003_alpha_gamma",
+          "feature_index": 2,
+          "endpoint": "tokenizer",
+          "alpha": 0.1,
+          "alpha_index": 0,
+          "validation_r2": 0.0,
+          "validation_controls": {
+            "shuffled": 0.0,
+            "gaussian": 0.0
+          },
+          "test_r2": 0.0,
+          "test_raw_r2_by_summary": [
+            -0.7026455963735323,
+            -0.5994982739919885,
+            -0.5135268020340369,
+            -0.18574288135247397,
+            -0.9271545970802042,
+            -0.4279750839288259
+          ]
+        },
+        {
+          "label": "encoder_peak/X003_alpha_gamma",
+          "scope": "encoder_peak",
+          "feature": "X003_alpha_gamma",
+          "feature_index": 2,
+          "endpoint": "layer_04",
+          "alpha": 100.0,
+          "alpha_index": 3,
+          "validation_r2": 0.10806630065289692,
+          "validation_controls": {
+            "shuffled": 0.0,
+            "gaussian": 3.607008360713889e-05
+          },
+          "test_r2": 0.0024000595254128343,
+          "test_raw_r2_by_summary": [
+            -0.19594607604691405,
+            -0.17302545658712942,
+            -0.12440056898384366,
+            0.014400357152477006,
+            -0.34895516143219196,
+            -0.09944466673701102
+          ]
+        }
+      ],
+      "stage_means": {
+        "tokenizer": {
+          "test_r2": 0.12342379603500271,
+          "validation_r2": 0.10641300651908207
+        },
+        "encoder_peak": {
+          "test_r2": 0.25372486096012437,
+          "validation_r2": 0.2545168505257887
+        }
+      },
+      "closure": 0.2888153452853559
+    },
+    {
+      "tag": "identity-s0",
+      "record_id": "3bcd7d9ff0df48467fed",
+      "run_name": "chbmit-range_twoaxis_identity_20260917",
+      "seed": 0,
+      "checkpoint_sha256": "232f600bc85b3f62898ab37dbbcedfa53b7c3a4d8c57ceacd582be9fe5a2e4f8",
+      "clinical_pr_auc": 0.6645437568199416,
+      "endpoints": [
+        {
+          "label": "tokenizer/X001_delta_beta",
+          "scope": "tokenizer",
+          "feature": "X001_delta_beta",
+          "feature_index": 0,
+          "endpoint": "tokenizer",
+          "alpha": 100.0,
+          "alpha_index": 3,
+          "validation_r2": 0.09294914833627965,
+          "validation_controls": {
+            "shuffled": 0.0,
+            "gaussian": 1.5906694871910727e-05
+          },
+          "test_r2": 0.08733498640264827,
+          "test_raw_r2_by_summary": [
+            0.09508238640009226,
+            0.09412314253907128,
+            0.07489997888991895,
+            0.07505973748651829,
+            0.08489839818051204,
+            0.09994627491977681
+          ]
+        },
+        {
+          "label": "encoder_peak/X001_delta_beta",
+          "scope": "encoder_peak",
+          "feature": "X001_delta_beta",
+          "feature_index": 0,
+          "endpoint": "layer_01",
+          "alpha": 1.0,
+          "alpha_index": 1,
+          "validation_r2": 0.11193461229924018,
+          "validation_controls": {
+            "shuffled": 0.0,
+            "gaussian": 2.5808026869707696e-05
+          },
+          "test_r2": 0.27308007643501414,
+          "test_raw_r2_by_summary": [
+            0.31707524045773317,
+            0.3947025609949901,
+            0.19219034344881625,
+            0.012142464510980222,
+            0.3358873726464353,
+            0.38648247655112966
+          ]
+        },
+        {
+          "label": "tokenizer/X002_theta_gamma",
+          "scope": "tokenizer",
+          "feature": "X002_theta_gamma",
+          "feature_index": 1,
+          "endpoint": "tokenizer",
+          "alpha": 10.0,
+          "alpha_index": 2,
+          "validation_r2": 0.18068526208249183,
+          "validation_controls": {
+            "shuffled": 0.0,
+            "gaussian": 8.333374955982187e-06
+          },
+          "test_r2": 0.060443465152245,
+          "test_raw_r2_by_summary": [
+            0.07848593875069099,
+            0.07974068456274674,
+            0.048104912399641875,
+            0.006771325359322677,
+            0.07293651358860942,
+            0.07662141625245833
+          ]
+        },
+        {
+          "label": "encoder_peak/X002_theta_gamma",
+          "scope": "encoder_peak",
+          "feature": "X002_theta_gamma",
+          "feature_index": 1,
+          "endpoint": "layer_02",
+          "alpha": 100.0,
+          "alpha_index": 3,
+          "validation_r2": 0.430616927037012,
+          "validation_controls": {
+            "shuffled": 0.0,
+            "gaussian": 3.1276987277895074e-08
+          },
+          "test_r2": 0.2864774477658351,
+          "test_raw_r2_by_summary": [
+            0.3341943746313425,
+            0.21421992063533257,
+            0.32972211701294807,
+            0.32345689169246494,
+            0.29172643362891537,
+            0.22554494899400734
+          ]
+        },
+        {
+          "label": "tokenizer/X003_alpha_gamma",
+          "scope": "tokenizer",
+          "feature": "X003_alpha_gamma",
+          "feature_index": 2,
+          "endpoint": "tokenizer",
+          "alpha": 0.1,
+          "alpha_index": 0,
+          "validation_r2": 0.0,
+          "validation_controls": {
+            "shuffled": 0.0,
+            "gaussian": 7.287463339999967e-07
+          },
+          "test_r2": 0.0,
+          "test_raw_r2_by_summary": [
+            -0.48075284775333826,
+            -0.6398846380193632,
+            -0.2950138284538515,
+            -0.1457402592088577,
+            -0.6271580887307668,
+            -0.43722877687469164
+          ]
+        },
+        {
+          "label": "encoder_peak/X003_alpha_gamma",
+          "scope": "encoder_peak",
+          "feature": "X003_alpha_gamma",
+          "feature_index": 2,
+          "endpoint": "layer_01",
+          "alpha": 10.0,
+          "alpha_index": 2,
+          "validation_r2": 0.32537856540959764,
+          "validation_controls": {
+            "shuffled": 0.0,
+            "gaussian": 4.073736846619639e-05
+          },
+          "test_r2": 0.021863782829800744,
+          "test_raw_r2_by_summary": [
+            -0.009511621176785834,
+            -0.04064420241431588,
+            0.019169051675454685,
+            0.10061973156187476,
+            -0.18477638983465527,
+            0.011393913741475026
+          ]
+        }
+      ],
+      "stage_means": {
+        "tokenizer": {
+          "test_r2": 0.04925948385163109,
+          "validation_r2": 0.0912114701395905
+        },
+        "encoder_peak": {
+          "test_r2": 0.19380710234355,
+          "validation_r2": 0.2893100349152833
+        }
+      },
+      "closure": 0.26210257544424037
+    },
+    {
+      "tag": "pac5s-s0",
+      "record_id": "be29fbaac096105d8a99",
+      "run_name": "chbmit-cfft_twoaxis_pac5s_20261203",
+      "seed": 0,
+      "checkpoint_sha256": "84ee8fec90fd466cf134587abac258ce37d124296431809c7ab396dbcf82f4b1",
+      "clinical_pr_auc": 0.5829414605001545,
+      "endpoints": [
+        {
+          "label": "tokenizer/X001_delta_beta",
+          "scope": "tokenizer",
+          "feature": "X001_delta_beta",
+          "feature_index": 0,
+          "endpoint": "tokenizer",
+          "alpha": 10.0,
+          "alpha_index": 2,
+          "validation_r2": 0.021207210090163946,
+          "validation_controls": {
+            "shuffled": 0.0,
+            "gaussian": 0.0
+          },
+          "test_r2": 0.34178537364351474,
+          "test_raw_r2_by_summary": [
+            0.3927546528724516,
+            0.33581839353552567,
+            0.3677890575950207,
+            0.23407017645965378,
+            0.4064491046268994,
+            0.31383085677153744
+          ]
+        },
+        {
+          "label": "encoder_peak/X001_delta_beta",
+          "scope": "encoder_peak",
+          "feature": "X001_delta_beta",
+          "feature_index": 0,
+          "endpoint": "layer_03",
+          "alpha": 10.0,
+          "alpha_index": 2,
+          "validation_r2": 0.290825671067415,
+          "validation_controls": {
+            "shuffled": 0.0,
+            "gaussian": 5.587241478810512e-06
+          },
+          "test_r2": 0.4958531870058902,
+          "test_raw_r2_by_summary": [
+            0.567162081221525,
+            0.5178387442225045,
+            0.4847850349096642,
+            0.3223107487156569,
+            0.5811572495154034,
+            0.5018652634505874
+          ]
+        },
+        {
+          "label": "tokenizer/X002_theta_gamma",
+          "scope": "tokenizer",
+          "feature": "X002_theta_gamma",
+          "feature_index": 1,
+          "endpoint": "tokenizer",
+          "alpha": 0.1,
+          "alpha_index": 0,
+          "validation_r2": 0.0,
+          "validation_controls": {
+            "shuffled": 0.0,
+            "gaussian": 1.7510041991334695e-05
+          },
+          "test_r2": 0.09788888811937184,
+          "test_raw_r2_by_summary": [
+            0.11867599544207008,
+            0.062009290279674056,
+            0.12435721610996875,
+            0.1070396302521972,
+            0.11935830674453873,
+            0.05589288988778218
+          ]
+        },
+        {
+          "label": "encoder_peak/X002_theta_gamma",
+          "scope": "encoder_peak",
+          "feature": "X002_theta_gamma",
+          "feature_index": 1,
+          "endpoint": "layer_03",
+          "alpha": 100.0,
+          "alpha_index": 3,
+          "validation_r2": 0.30012417246577183,
+          "validation_controls": {
+            "shuffled": 0.0,
+            "gaussian": 1.0429538683687234e-05
+          },
+          "test_r2": 0.2786514419772433,
+          "test_raw_r2_by_summary": [
+            0.33799035048262127,
+            0.2524246184676463,
+            0.2886805177884,
+            0.2297363087501748,
+            0.32371159740253774,
+            0.23936525897207972
+          ]
+        },
+        {
+          "label": "tokenizer/X003_alpha_gamma",
+          "scope": "tokenizer",
+          "feature": "X003_alpha_gamma",
+          "feature_index": 2,
+          "endpoint": "tokenizer",
+          "alpha": 0.1,
+          "alpha_index": 0,
+          "validation_r2": 0.0,
+          "validation_controls": {
+            "shuffled": 0.0,
+            "gaussian": 1.4059984891845456e-05
+          },
+          "test_r2": 0.0,
+          "test_raw_r2_by_summary": [
+            -1.4493273299129656,
+            -1.2355186207654865,
+            -1.0397102941361722,
+            -0.487690138092856,
+            -1.7738074229867675,
+            -0.915770917250845
+          ]
+        },
+        {
+          "label": "encoder_peak/X003_alpha_gamma",
+          "scope": "encoder_peak",
+          "feature": "X003_alpha_gamma",
+          "feature_index": 2,
+          "endpoint": "layer_02",
+          "alpha": 100.0,
+          "alpha_index": 3,
+          "validation_r2": 0.04228566523576303,
+          "validation_controls": {
+            "shuffled": 0.0,
+            "gaussian": 4.4544149508773945e-05
+          },
+          "test_r2": 0.0,
+          "test_raw_r2_by_summary": [
+            -0.4447911108822573,
+            -0.29882173875084006,
+            -0.3627860319002485,
+            -0.18752558860151147,
+            -0.6234016806990099,
+            -0.19976384432345085
+          ]
+        }
+      ],
+      "stage_means": {
+        "tokenizer": {
+          "test_r2": 0.14655808725429553,
+          "validation_r2": 0.007069070030054649
+        },
+        "encoder_peak": {
+          "test_r2": 0.2581682096610445,
+          "validation_r2": 0.2110785029229833
+        }
+      },
+      "closure": 0.29989728254094916
+    },
+    {
+      "tag": "measured-s2",
+      "record_id": "b9cffac1c80c09aa3090",
+      "run_name": "chbmit-range_twoaxis_measured_20260917",
+      "seed": 2,
+      "checkpoint_sha256": "18602e4f27afa8ef143d2c46361859cee48ad4d253c08e4916b84360381492d4",
+      "clinical_pr_auc": 0.6237556105134634,
+      "endpoints": [
+        {
+          "label": "tokenizer/X001_delta_beta",
+          "scope": "tokenizer",
+          "feature": "X001_delta_beta",
+          "feature_index": 0,
+          "endpoint": "tokenizer",
+          "alpha": 10.0,
+          "alpha_index": 2,
+          "validation_r2": 0.16081134082014892,
+          "validation_controls": {
+            "shuffled": 0.0,
+            "gaussian": 0.0
+          },
+          "test_r2": 0.18430259802618032,
+          "test_raw_r2_by_summary": [
+            0.21152971958507405,
+            0.28138074180818573,
+            0.10983625289035082,
+            -0.061434854115086646,
+            0.23746162553248507,
+            0.26560724834098626
+          ]
+        },
+        {
+          "label": "encoder_peak/X001_delta_beta",
+          "scope": "encoder_peak",
+          "feature": "X001_delta_beta",
+          "feature_index": 0,
+          "endpoint": "layer_03",
+          "alpha": 10.0,
+          "alpha_index": 2,
+          "validation_r2": 0.2897876442208622,
+          "validation_controls": {
+            "shuffled": 0.0,
+            "gaussian": 0.0
+          },
+          "test_r2": 0.407915191016018,
+          "test_raw_r2_by_summary": [
+            0.46912087971619565,
+            0.44483273290652037,
+            0.39188830500449023,
+            0.22589044976788697,
+            0.48992252362653854,
+            0.4258362550744763
+          ]
+        },
+        {
+          "label": "tokenizer/X002_theta_gamma",
+          "scope": "tokenizer",
+          "feature": "X002_theta_gamma",
+          "feature_index": 1,
+          "endpoint": "tokenizer",
+          "alpha": 10.0,
+          "alpha_index": 2,
+          "validation_r2": 0.17974022961635275,
+          "validation_controls": {
+            "shuffled": 0.0,
+            "gaussian": 7.153018096974402e-05
+          },
+          "test_r2": 0.18407303634126593,
+          "test_raw_r2_by_summary": [
+            0.20967248094163637,
+            0.11797312950153194,
+            0.2284309600309703,
+            0.23532470124347882,
+            0.19165255331121622,
+            0.12138439301876192
+          ]
+        },
+        {
+          "label": "encoder_peak/X002_theta_gamma",
+          "scope": "encoder_peak",
+          "feature": "X002_theta_gamma",
+          "feature_index": 1,
+          "endpoint": "layer_06",
+          "alpha": 100.0,
+          "alpha_index": 3,
+          "validation_r2": 0.2902158439704875,
+          "validation_controls": {
+            "shuffled": 0.0,
+            "gaussian": 2.2598965971361757e-05
+          },
+          "test_r2": 0.19988749742814874,
+          "test_raw_r2_by_summary": [
+            0.24858211506734806,
+            0.18916237966662675,
+            0.2032372408317794,
+            0.13743755230192445,
+            0.24545823466473826,
+            0.17544746203647554
+          ]
+        },
+        {
+          "label": "tokenizer/X003_alpha_gamma",
+          "scope": "tokenizer",
+          "feature": "X003_alpha_gamma",
+          "feature_index": 2,
+          "endpoint": "tokenizer",
+          "alpha": 0.1,
+          "alpha_index": 0,
+          "validation_r2": 0.0,
+          "validation_controls": {
+            "shuffled": 0.0,
+            "gaussian": 0.0
+          },
+          "test_r2": 0.0,
+          "test_raw_r2_by_summary": [
+            -0.8218581610315168,
+            -0.7341110888005753,
+            -0.5578924528775997,
+            -0.19916404290872736,
+            -1.030485079277467,
+            -0.5406822730878889
+          ]
+        },
+        {
+          "label": "encoder_peak/X003_alpha_gamma",
+          "scope": "encoder_peak",
+          "feature": "X003_alpha_gamma",
+          "feature_index": 2,
+          "endpoint": "layer_05",
+          "alpha": 100.0,
+          "alpha_index": 3,
+          "validation_r2": 0.020343275600950023,
+          "validation_controls": {
+            "shuffled": 0.0,
+            "gaussian": 0.0
+          },
+          "test_r2": 0.0,
+          "test_raw_r2_by_summary": [
+            -0.5788986785301382,
+            -0.41487737719829987,
+            -0.44863709702210564,
+            -0.2615106434679917,
+            -0.7284105386679853,
+            -0.31003224545189534
+          ]
+        }
+      ],
+      "stage_means": {
+        "tokenizer": {
+          "test_r2": 0.12279187812248209,
+          "validation_r2": 0.11351719014550056
+        },
+        "encoder_peak": {
+          "test_r2": 0.20260089614805557,
+          "validation_r2": 0.20011558793076656
+        }
+      },
+      "closure": 0.2797230801403055
+    },
+    {
+      "tag": "identity-s2",
+      "record_id": "ac965137018aef2d5c33",
+      "run_name": "chbmit-range_twoaxis_identity_20260917",
+      "seed": 2,
+      "checkpoint_sha256": "4832af0f60af4612a8c2d522390cafef3bf2839f9d41798a69256a14a8970f01",
+      "clinical_pr_auc": 0.6503870726656004,
+      "endpoints": [
+        {
+          "label": "tokenizer/X001_delta_beta",
+          "scope": "tokenizer",
+          "feature": "X001_delta_beta",
+          "feature_index": 0,
+          "endpoint": "tokenizer",
+          "alpha": 100.0,
+          "alpha_index": 3,
+          "validation_r2": 0.0933340426584216,
+          "validation_controls": {
+            "shuffled": 0.0,
+            "gaussian": 1.6994987759107644e-05
+          },
+          "test_r2": 0.08929578874810827,
+          "test_raw_r2_by_summary": [
+            0.09718151054576285,
+            0.09579621595967247,
+            0.0767091687023117,
+            0.07746702045814702,
+            0.086824870006045,
+            0.10179594681671056
+          ]
+        },
+        {
+          "label": "encoder_peak/X001_delta_beta",
+          "scope": "encoder_peak",
+          "feature": "X001_delta_beta",
+          "feature_index": 0,
+          "endpoint": "layer_05",
+          "alpha": 100.0,
+          "alpha_index": 3,
+          "validation_r2": 0.17972090361884582,
+          "validation_controls": {
+            "shuffled": 0.0,
+            "gaussian": 0.0
+          },
+          "test_r2": 0.32759082334298445,
+          "test_raw_r2_by_summary": [
+            0.37865703921723737,
+            0.4292567454753673,
+            0.26192962954911714,
+            0.08948863842584709,
+            0.3896066215883224,
+            0.4166062658020153
+          ]
+        },
+        {
+          "label": "tokenizer/X002_theta_gamma",
+          "scope": "tokenizer",
+          "feature": "X002_theta_gamma",
+          "feature_index": 1,
+          "endpoint": "tokenizer",
+          "alpha": 100.0,
+          "alpha_index": 3,
+          "validation_r2": 0.18224265301008702,
+          "validation_controls": {
+            "shuffled": 0.0,
+            "gaussian": 1.8686052980091777e-05
+          },
+          "test_r2": 0.0575046901959092,
+          "test_raw_r2_by_summary": [
+            0.07381788581682058,
+            0.07507243979349698,
+            0.045405000457910294,
+            0.009640433175200469,
+            0.06920413811435933,
+            0.07188824381766756
+          ]
+        },
+        {
+          "label": "encoder_peak/X002_theta_gamma",
+          "scope": "encoder_peak",
+          "feature": "X002_theta_gamma",
+          "feature_index": 1,
+          "endpoint": "layer_03",
+          "alpha": 100.0,
+          "alpha_index": 3,
+          "validation_r2": 0.4619591151785882,
+          "validation_controls": {
+            "shuffled": 0.0,
+            "gaussian": 0.0
+          },
+          "test_r2": 0.3291601212070409,
+          "test_raw_r2_by_summary": [
+            0.3837078888468033,
+            0.24265164807313588,
+            0.37532809169084436,
+            0.3787735955341741,
+            0.3412941413195205,
+            0.2532053617777674
+          ]
+        },
+        {
+          "label": "tokenizer/X003_alpha_gamma",
+          "scope": "tokenizer",
+          "feature": "X003_alpha_gamma",
+          "feature_index": 2,
+          "endpoint": "tokenizer",
+          "alpha": 0.1,
+          "alpha_index": 0,
+          "validation_r2": 0.0,
+          "validation_controls": {
+            "shuffled": 0.0,
+            "gaussian": 0.0
+          },
+          "test_r2": 0.0,
+          "test_raw_r2_by_summary": [
+            -0.4823081385423922,
+            -0.5690842805218168,
+            -0.32386793272038594,
+            -0.1670109692717361,
+            -0.608969275328225,
+            -0.3982364794476163
+          ]
+        },
+        {
+          "label": "encoder_peak/X003_alpha_gamma",
+          "scope": "encoder_peak",
+          "feature": "X003_alpha_gamma",
+          "feature_index": 2,
+          "endpoint": "layer_01",
+          "alpha": 100.0,
+          "alpha_index": 3,
+          "validation_r2": 0.29095671424156916,
+          "validation_controls": {
+            "shuffled": 0.0,
+            "gaussian": 1.1930888832741479e-05
+          },
+          "test_r2": 0.14515541544928523,
+          "test_raw_r2_by_summary": [
+            0.18454152611699304,
+            0.051176043063569376,
+            0.21279129135847574,
+            0.29063986361613237,
+            0.01694112059845021,
+            0.11484264794209065
+          ]
+        }
+      ],
+      "stage_means": {
+        "tokenizer": {
+          "test_r2": 0.04893349298133916,
+          "validation_r2": 0.09185889855616954
+        },
+        "encoder_peak": {
+          "test_r2": 0.2673021199997702,
+          "validation_r2": 0.310878911013001
+        }
+      },
+      "closure": 0.2679611153556047
+    }
+  ],
+  "erasure": {
+    "stages": [
+      {
+        "paired_95": {
+          "original_minus_pac": [
+            -0.003698405011329861,
+            0.01074859327175793
+          ],
+          "shuffled_minus_pac": [
+            -0.002383052468069885,
+            0.001740089490180692
+          ],
+          "random_mean_minus_pac": [
+            -0.0038073092578694346,
+            0.009828042257252118
+          ]
+        },
+        "paired_valid_draws": 1000,
+        "stage": "tokenizer",
+        "endpoint": "tokenizer",
+        "rank": 13,
+        "scores": {
+          "original": 0.6046553767803875,
+          "erase_pac": 0.6017920526394149,
+          "erase_shuffled": 0.6018238772081596,
+          "random_0": 0.6034926276864845,
+          "random_1": 0.6033782234985869,
+          "random_2": 0.6042731511826627,
+          "random_3": 0.6049243474869423,
+          "random_4": 0.604854116783873
+        },
+        "absolute_error_vs_record": 2.5968819317157e-09
+      },
+      {
+        "paired_95": {
+          "original_minus_pac": [
+            -0.02217622710764871,
+            0.01922517492902574
+          ],
+          "shuffled_minus_pac": [
+            -0.0005921270542523699,
+            0.002857418717363338
+          ],
+          "random_mean_minus_pac": [
+            -0.021050463049667005,
+            0.01818155366371063
+          ]
+        },
+        "paired_valid_draws": 1000,
+        "stage": "encoder",
+        "endpoint": "layer_04",
+        "rank": 11,
+        "scores": {
+          "original": 0.6046553767803875,
+          "erase_pac": 0.6144019664130999,
+          "erase_shuffled": 0.6151166572956199,
+          "random_0": 0.6068563226361532,
+          "random_1": 0.6035362580070633,
+          "random_2": 0.6057499371589552,
+          "random_3": 0.6037737615692703,
+          "random_4": 0.6050848224464663
+        },
+        "absolute_error_vs_record": 2.5968819317157e-09
+      }
+    ],
+    "original_logits_max_abs_stage_difference": 0.0
+  },
+  "total_gpu_hours": 3.919722222222222
+}
