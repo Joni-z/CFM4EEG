@@ -1,0 +1,255 @@
+\section{Experiments}
+\label{sec:experiments}
+
+We evaluate CfFT on standalone raw-PAC signal (\cref{sec:raw-pac}), frozen PAC readability (\cref{sec:represent}), published-protocol and same-pipeline clinical benchmarks (\cref{sec:clinical}), the clinical effect of rotation across tasks and encoders (\cref{sec:rotation-effect}), a coupling-injection design study (\cref{sec:design-study}), and audited frontend transplants (\cref{sec:transplants}). Every CfFT model uses the two-axis encoder.
+
+\subsection{Raw PAC Carries Standalone Clinical Information}
+\label{sec:raw-pac}
+
+Before training any neural model, we evaluate standalone raw PAC on TUEV ($68{,}445/15{,}487/29{,}421$ 5\,s windows, 6 classes, 16 bipolar channels) and seizure-enriched CHB-MIT ($316{,}205/21{,}184/17{,}386$ 10\,s windows, $276$ test positives across two patients, 16 bipolar channels). Following \citet{tang2026capture}, we compute whole-epoch Tort modulation index (MI; 18 phase bins; \citealt{tort2010measuring}) for $\delta$--$\beta$, $\theta$--$\gamma$, and $\alpha$--$\gamma$ (six channel statistics each; 18 features) and fit a class-weighted $L_2$-regularized logistic regression with train-only standardization.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.80\textwidth]{figures/pac_motivation_readout.pdf}
+\vspace{-6pt}
+\caption{\textbf{Raw PAC clinical value and frozen-token representation on TUEV ($29{,}421$ test windows).} \textbf{(a)} Logistic regression test $\kappa$: 18 raw PAC features reach $0.344$ (vs.\ $-0.001$ random), and adding PAC to 30 band-power features lifts $\kappa$ from $0.374$ to $0.476$, ahead of AAC ($0.453$), while Gaussian features add nothing ($0.374$). \textbf{(b)} Frozen-token PAC readout (test $R^2$, seed 2) across four matched two-axis CfFT tokenizers differing only in rotation.}
+\label{fig:motivation-readout}
+\end{figure*}
+
+On TUEV (\cref{fig:motivation-readout}a), raw PAC alone reaches $\kappa = 0.344$ ($0.3437$) against $-0.001$ ($-0.0007$) over five Gaussian controls ($49.6\%$ Closure relative to frozen two-axis CfFT at $\kappa=0.6932$). Adding PAC to 30 band-power features lifts test $\kappa$ from $0.374$ to $0.476$ ($+0.102$, 95\% CI $[0.097, 0.108]$), ahead of 12 AAC features ($0.453$, $+0.078$, CI $[0.074, 0.083]$; PAC$-$AAC $+0.024$, CI $[0.019, 0.029]$), while Gaussian features add nothing ($0.374 \pm 0.002$). Combining all three reaches $0.492$, and restricting to the shared 6-dim $\theta$--$\gamma$ pair still favors PAC ($0.456$ vs.\ $0.449$, $+0.007$, CI $[0.003, 0.010]$). On enriched CHB-MIT, the same 18 raw PAC features reach trapezoidal AUC-PR $0.187$ ($0.18675$) versus $0.017$ ($0.01704$) for five Gaussian controls (paired recording-level diff $+0.170$, 95\% CI $[0.075, 0.310]$ across 31 test recordings), giving $28.9\%$ and $28.0\%$ Closure on measured two-axis CfFT seeds 0 and 2 (\cref{app:chbmit-readout}).
+
+\subsection{Explicit Rotation Makes Coupling Readable}
+\label{sec:represent}
+
+We replicate the linear Probe protocol of \citet{tang2026capture} on TUEV ($29{,}421$ test windows) and two-axis CHB-MIT$_{\text{enr}}$ ($17{,}386$ test windows) using the same three Tort-MI targets. Frozen tokenizer outputs (before positional encodings) or encoder activations are mean-pooled, train-standardized, and regressed onto targets via ridge regression ($\alpha \in \{0.1, 1, 10, 100\}$ and encoder layer selected on validation); per-summary test $R^2$ is clipped at zero before averaging over the six channel summaries.
+
+\begin{table*}[t]
+\centering\TableStyle\setlength{\tabcolsep}{2.4pt}
+\caption{\textbf{Frozen PAC linear readout (test $R^2$, $n=1$ per row).} \textbf{Left:} Tokenizer-level readout across matched two-axis CfFT arms on TUEV (seed 2) and both seeds of two-axis CHB-MIT$_{\text{enr}}$ (validation $R^2$, encoder readout, and 5\,s model in \cref{app:chbmit-readout}). \textbf{Right:} Validation-selected encoder-layer readout on TUEV comparing two-axis CfFT (seed-0 rebuild, $\kappa=0.6932$) against single-dataset and pretrained+fine-tuned baselines.}
+\label{tab:readout-ablation}
+\begin{minipage}[t]{0.49\textwidth}
+\vspace{0pt}
+\begin{tabular*}{\linewidth}[t]{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+\textbf{Frozen tokenizer arm} & $\delta$--$\beta$ & $\theta$--$\gamma$ & $\alpha$--$\gamma$ \\
+\midrule
+\multicolumn{4}{l}{\textit{TUEV (seed 2, matched 4-arm ablation)}} \\
+Measured rotation & \textbf{0.444} & \textbf{0.257} & \textbf{0.231} \\
+Magnitude only & 0.332 & 0.220 & 0.192 \\
+No rotation (Identity) & 0.154 & 0.059 & 0.113 \\
+Own phase & 0.058 & 0.000 & 0.149 \\
+\midrule
+\multicolumn{4}{l}{\textit{CHB-MIT$_{\text{enr}}$ (two-axis, seeds 0 and 2)}} \\
+Measured rotation (seed 0) & \textbf{0.220} & \textbf{0.150} & 0.000 \\
+No rotation (seed 0) & 0.087 & 0.060 & 0.000 \\
+Measured rotation (seed 2) & \textbf{0.184} & \textbf{0.184} & 0.000 \\
+No rotation (seed 2) & 0.089 & 0.058 & 0.000 \\
+\bottomrule
+\end{tabular*}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.48\textwidth}
+\vspace{0pt}
+\begin{tabular*}{\linewidth}[t]{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+\textbf{Frozen encoder (TUEV)} & $\delta$--$\beta$ & $\theta$--$\gamma$ & $\alpha$--$\gamma$ \\
+\midrule
+\multicolumn{4}{l}{\textit{Single-dataset trained / reproduced}} \\
+CBraMod (scratch) & 0.409 & 0.155 & 0.238 \\
+LaBraM (scratch) & 0.460 & 0.218 & 0.275 \\
+TFM-Tokenizer (reproduced) & 0.503 & 0.338 & 0.308 \\
+\textbf{CfFT (two-axis)} & \textbf{0.589} & \textbf{0.378} & \textbf{0.414} \\
+\midrule
+\multicolumn{4}{l}{\textit{Pretrained + TUEV fine-tuned}} \\
+LaBraM (fine-tuned) & 0.312 & 0.206 & 0.226 \\
+CBraMod (fine-tuned) & 0.469 & 0.295 & 0.333 \\
+TFM-Tokenizer (released) & 0.537 & 0.333 & 0.342 \\
+\bottomrule
+\end{tabular*}
+\end{minipage}
+\end{table*}
+
+\cref{tab:readout-ablation} (left) and \cref{fig:motivation-readout}b show that measured rotation raises frozen-token PAC readability on both TUEV and CHB-MIT. On TUEV (seed 2), measured rotation achieves the highest test $R^2$ on all three pairs ($0.444/0.257/0.231$), nearly tripling $\delta$--$\beta$ and more than quadrupling $\theta$--$\gamma$ over no rotation ($0.154/0.059/0.113$); dropping edge angles (magnitude only: $0.332/0.220/0.192$) or using own-band phase ($0.058/0.000/0.149$) degrades readability. On two-axis CHB-MIT$_{\text{enr}}$, measured rotation raises tokenizer $R^2$ on both seeds for $\delta$--$\beta$ ($0.087 \to 0.220$ s0; $0.089 \to 0.184$ s2) and $\theta$--$\gamma$ ($0.060 \to 0.150$; $0.058 \to 0.184$), while $\alpha$--$\gamma$ is $0.000$ across all five models at the tokenizer (validation $R^2$ is $0.153$--$0.180$ on measured $\delta$--$\beta$/$\theta$--$\gamma$, with shuffled/Gaussian sanity controls $\le 7.2 \times 10^{-5}$; \cref{app:chbmit-readout}). At the encoder level on TUEV (\cref{tab:readout-ablation}, right), two-axis CfFT attains the highest readout among all compared models ($0.589/0.378/0.414$). Cross-model tokenizer readouts on TUEV (where TFM-Tokenizer and scratch LaBraM exceed CfFT on several pairs), validation-split $R^2$, and frozen erasure diagnostics on TUEV and CHB-MIT appear in \cref{app:diagnostics-ci}.
+
+\subsection{Clinical Benchmarks: Published Protocols and Same-Pipeline Comparison}
+\label{sec:clinical}
+
+\begin{table*}[t]
+\centering\TableStyle\setlength{\tabcolsep}{2.4pt}\renewcommand{\arraystretch}{0.98}
+\caption{\textbf{Published-protocol benchmarks: TUEV, TUAB, and ISRUC.} Baseline rows are \emph{as reported} (means over authors' seeds: 5 for BIOT, LaBraM, CBraMod, CSBrain, TFM-Tokenizer; 3 for EEGPT linear probe; unstated for REVE; ISRUC BIOT/LaBraM-Base as reported by \citealt{wang2025cbramod}; multi-corpus TFM-Tokenizer shown, single-dataset TUAB $0.8152/0.8897$). The CfFT row ($1.2\text{M}$ params, no pretraining) is a \textbf{single run} per dataset ($n=1$: TUEV s2, TUAB s2, ISRUC s0; all three TUEV seeds and mean $\kappa=0.6988 \pm 0.0144$ in \cref{tab:app-tuev-seeds}). Preprocessing follows CBraMod with differences in \cref{app:data}: TUEV $113{,}353$ windows (sorted 80/20 split) vs.\ $112{,}491$; TUAB $409{,}455$ ($36{,}945$ test); ISRUC excludes 2 missing-channel training subjects ($87{,}480$ vs.\ $89{,}240$ epochs) and CfFT classifies single 30\,s epochs vs.\ 20-epoch sequences. Prior papers also differ in preprocessing (e.g., unfiltered BIOT; 23-ch LaBraM/EEGPT).}
+\label{tab:published}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lrrrrrrrr@{}}
+\toprule
+ & \multicolumn{3}{c}{\textbf{TUEV} \citep{obeid2016temple}} & \multicolumn{2}{c}{\textbf{TUAB} \citep{obeid2016temple}} & \multicolumn{3}{c}{\textbf{ISRUC} \citep{khalighi2016isruc}} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-6}\cmidrule(lr){7-9}
+Model (params; as reported) & BAcc & $\kappa$ & wF1 & BAcc & AUROC & BAcc & $\kappa$ & wF1 \\
+\midrule
+BIOT (3.2M) \citep{yang2023biot} & 0.5281 & 0.5273 & 0.7492 & 0.7959 & 0.8815 & 0.7527 & 0.7192 & 0.7790 \\
+EEGPT (25M) \citep{wang2024eegpt} & 0.6232 & 0.6351 & 0.8187 & 0.7983 & 0.8718 & -- & -- & -- \\
+TFM-Tokenizer (1.9M) \citep{pradeepkumar2026tfm} & 0.5974 & 0.6189 & 0.8010 & 0.8032 & 0.8870 & -- & -- & -- \\
+LaBraM-Base (5.8M) \citep{jiang2024labram} & 0.6409 & 0.6637 & 0.8312 & 0.8140 & 0.9022 & 0.7633 & 0.7231 & 0.7810 \\
+LaBraM-Huge (369M) \citep{jiang2024labram} & 0.6616 & 0.6745 & 0.8329 & 0.8258 & 0.9162 & -- & -- & -- \\
+CBraMod (4.0M) \citep{wang2025cbramod} & 0.6671 & 0.6772 & 0.8342 & 0.8289 & 0.9227 & 0.7865 & 0.7442 & 0.8011 \\
+REVE-Base (69M) \citep{elouahidi2025reve} & 0.6759 & 0.6783 & 0.8451 & \textbf{0.8315} & \textbf{0.9245} & 0.7819 & 0.7500 & 0.8005 \\
+CSBrain (4.9M) \citep{zhou2025csbrain} & \textbf{0.6903} & 0.6833 & 0.8333 & 0.8172 & 0.8957 & \textbf{0.7925} & 0.7406 & 0.7990 \\
+\midrule
+\textbf{CfFT (1.2M, no pretraining, single run)} & 0.6404 & \textbf{0.7134} & \textbf{0.8513} & 0.8039 & 0.8843 & 0.7921 & \textbf{0.7680} & \textbf{0.8197} \\
+\bottomrule
+\end{tabular*}
+\end{table*}
+
+\paragraph{Published-protocol benchmarks (TUEV, TUAB, ISRUC).}
+\cref{tab:published} compares compact two-axis CfFT ($1.2\text{M}$ parameters, no pretraining, single run per dataset) with author-reported numbers of BIOT, EEGPT, TFM-Tokenizer, LaBraM, CBraMod, REVE, and CSBrain on the three benchmarks with a published protocol. CfFT achieves the highest Cohen's $\kappa$ on TUEV ($0.7134$, weighted F1 $0.8513$; all three TUEV seeds average $\kappa = 0.6988 \pm 0.0144$, \cref{tab:app-tuev-seeds}) and ISRUC ($0.7680$, weighted F1 $0.8197$, balanced accuracy $0.7921$ while classifying single 30\,s epochs rather than 20-epoch sequences). Conversely, CfFT scores below several pretrained models on TUEV balanced accuracy ($0.6404$ versus $0.6409$--$0.6903$ for LaBraM, CBraMod, REVE-Base, and CSBrain) and on TUAB ($0.8039$ balanced accuracy, $0.8843$ AUROC versus up to $0.8315$ / $0.9245$ for REVE-Base and $0.8289$ / $0.9227$ for CBraMod).
+
+\paragraph{Controlled same-pipeline comparison (TUSZ, IIIC, enriched CHB-MIT).}
+Because TUSZ \citep{shah2018temple} and IIIC \citep{jing2023development} lack a shared published protocol across these papers and our enriched CHB-MIT split \citep{shoeb2009application} differs in labeling and sampling from BIOT's script, \cref{tab:same-pipeline} (\cref{app:data}) evaluates 14 baselines ($n=3$ seeds each) and CfFT within our shared pipeline on identical test cohorts ($46{,}091$ TUSZ, $15{,}780$ IIIC, and $17{,}386$ enriched CHB-MIT windows), alongside a reproduced-versus-reported table (\cref{tab:app-repro-vs-reported}) on TUEV, TUAB, and ISRUC so the reader can judge shared-pipeline reproduction. In this controlled same-pipeline comparison (not a comparison with published results), CfFT scores $0.658$ AUC-PR on TUSZ ($n=1$, AUROC $0.9245$; vs.\ FFCL $0.545 \pm 0.030$ and EEGPT $0.545 \pm 0.070$), $0.467$ $\kappa$ on IIIC ($n=1$; vs.\ REVE $0.436 \pm 0.003$), and $0.614 \pm 0.014$ ($n=2$) on enriched CHB-MIT (second to pretrained TFM-Tokenizer at $0.627 \pm 0.025$).
+
+\subsection{Clinical Effect of Rotation Depends on Task and Encoder}
+\label{sec:rotation-effect}
+
+\begin{table}[t]
+\centering\TableStyle\setlength{\tabcolsep}{1.4pt}
+\caption{\textbf{Measured rotation vs.\ no rotation (identity) across tasks and encoders.} Differences are unrounded (Measured $-$ Identity). Top: native two-axis CfFT ($n=1$ per row). Bottom: BIOT host with CfFT adapter ($n=3$ mean $\pm$ SD on TUEV, IIIC, CHB-MIT$_{\text{enr}}$; $n=1$ on TUSZ). Hardware notes: $^\ddagger$TUSZ, IIIC, and ISRUC native pairs compare AMD MI210 (measured) with Torch H100 (no rotation), so $\Delta$ includes hardware/software environment effects; $^\S$CHB-MIT seed 2 compares host 145 (measured, no time cap) with MI210 (no rotation, reached 11\,h cap).}
+\label{tab:rotation-effect}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lcrrr@{}}
+\toprule
+Dataset (metric) & Seed/$n$ & Meas. & No rot. & $\Delta$ \\
+\midrule
+\multicolumn{5}{l}{\textit{Native two-axis CfFT encoder ($n=1$ per row)}} \\
+TUEV ($\kappa$) & s0 & 0.6846 & 0.6164 & $+0.0682$ \\
+TUEV ($\kappa$) & s2 & 0.7134 & 0.6991 & $+0.0143$ \\
+TUSZ (PR)$^\ddagger$ & s0 & 0.6581 & 0.6526 & $+0.0054$ \\
+IIIC ($\kappa$)$^\ddagger$ & s0 & 0.4665 & 0.4931 & $-0.0266$ \\
+ISRUC ($\kappa$)$^\ddagger$ & s0 & 0.7680 & 0.7580 & $+0.0100$ \\
+CHB$_{\text{enr}}$ (PR) & s0 & 0.6047 & 0.6645 & $-0.0599$ \\
+CHB$_{\text{enr}}$ (PR)$^\S$ & s2 & 0.6238 & 0.6504 & $-0.0266$ \\
+\midrule
+\multicolumn{5}{l}{\textit{BIOT host with CfFT adapter}} \\
+TUEV ($\kappa$) & $n{=}3$ & 0.611{\scriptsize$\pm$.037} & 0.409{\scriptsize$\pm$.030} & $+0.2012$ \\
+IIIC ($\kappa$) & $n{=}3$ & 0.385{\scriptsize$\pm$.017} & 0.268{\scriptsize$\pm$.020} & $+0.1175$ \\
+TUSZ (PR) & s0 ($n{=}1$) & 0.3958 & 0.3914 & $+0.0044$ \\
+CHB$_{\text{enr}}$ (PR) & $n{=}3$ & 0.464{\scriptsize$\pm$.010} & 0.629{\scriptsize$\pm$.067} & $-0.1645$ \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\cref{tab:rotation-effect} isolates measured rotation against no rotation ($\vu_j = \mathbf{1}$, identical filterbank, projections, grid, encoder, and recipe) across the native two-axis encoder and the BIOT host. In the native encoder, measured minus identity is positive on TUEV (both seeds: $+0.0682$ and $+0.0143$), TUSZ ($+0.0054$), and ISRUC ($+0.0100$), and negative on IIIC ($-0.0266$) and enriched CHB-MIT (both seeds: $-0.0599$ and $-0.0266$). In the BIOT host, measured minus identity is large and positive on TUEV ($+0.2012$, $n=3$) and IIIC ($+0.1175$, $n=3$), slightly positive on TUSZ ($+0.0044$, $n=1$), and negative on enriched CHB-MIT ($-0.1645$, $n=3$). Notably, IIIC changes sign between the native encoder ($-0.0266$) and BIOT ($+0.1175$), while enriched CHB-MIT is negative in both. Thus explicit rotation increases token-level PAC readability (\cref{tab:readout-ablation}), whereas its downstream clinical effect depends on task and encoder.
+
+\subsection{Design Study: How Coupling Is Injected}
+\label{sec:design-study}
+
+\begin{table*}[t]
+\centering\TableStyle\setlength{\tabcolsep}{2.2pt}\renewcommand{\arraystretch}{0.96}
+\caption{\textbf{Design study of coupling injection in two-axis CfFT ($n=1$ per arm).} \textbf{Left:} TUEV \texttt{shared16} variants grouped strictly by matched execution block; $\Delta\kappa$ is variant minus that block's measured-PAC reference. \textbf{Top right:} Replacing local PAC with scale-matched AAC across five datasets ($1.22\text{M}$ params; TUEV matched on Torch A100 s2; non-TUEV pairs compare historical PAC vs.\ Torch AAC at s0). \textbf{Bottom right:} Moment window $0.25$\,s vs.\ $5$\,s ($L_{\mathrm{pac}}=50$ vs.\ $1{,}000$, s0; content patches $0.25$\,s) on clean synthetic known-PAC recovery and clinical scores.}
+\label{tab:design-study}
+\begin{minipage}[t]{0.50\textwidth}
+\vspace{0pt}
+\begin{tabular*}{\linewidth}[t]{@{\extracolsep{\fill}}lrr@{}}
+\toprule
+\textbf{TUEV coupling-injection variant} & $\kappa$ & $\Delta\kappa$ \\
+\midrule
+\multicolumn{3}{l}{\textit{Block 1: Sept.\ MI210, seed 2}} \\
+Measured rotation (0.25\,s PAC, ref.) & \textbf{0.7134} & 0.0000 \\
+No rotation (Identity) & 0.6991 & $-0.0143$ \\
+Magnitude only (drop edge angles) & 0.6618 & $-0.0516$ \\
+Own-band phase (no cross-band) & 0.6005 & $-0.1129$ \\
+Envelope only (zero waveform) & 0.7036 & $-0.0097$ \\
+1\,s moment window ($L_{\mathrm{pac}}{=}200$) & 0.7062 & $-0.0072$ \\
+\midrule
+\multicolumn{3}{l}{\textit{Block 2: Torch A100, seed 2}} \\
+Measured rotation (0.25\,s PAC, ref.) & \textbf{0.6736} & 0.0000 \\
+Local AAC (same rotation rule) & 0.6421 & $-0.0315$ \\
+No rotation (Identity, Torch) & \pendingresult{Pending} & \pendingresult{Pending} \\
+PAC as plain additive features ($c{+}Wz$) & \pendingresult{Pending} & \pendingresult{Pending} \\
+\midrule
+\multicolumn{3}{l}{\textit{Block 3: Host 145, seed 0}} \\
+Measured rotation (0.25\,s PAC, ref.) & 0.6932 & 0.0000 \\
+5\,s moment window ($L_{\mathrm{pac}}{=}1{,}000$) & 0.6964 & $+0.0031$ \\
+CFC operator: physical $H_1$ ref. & \textbf{0.7040} & $+0.0108$ \\
+CFC operator: earlier $H_1/H_2$ adapter & 0.6126 & $-0.0806$ \\
+CFC operator: direct gain (\texttt{cfc\_direct}) & 0.6601 & $-0.0331$ \\
+\midrule
+\multicolumn{3}{l}{\textit{Block 4: Historical MI210, seed 0}} \\
+Measured rotation (0.25\,s PAC, ref.) & 0.6846 & 0.0000 \\
+No rotation (Identity) & 0.6164 & $-0.0682$ \\
+Aligned geometric transport (+24.9k) & \textbf{0.6969} & $+0.0123$ \\
+\bottomrule
+\end{tabular*}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.47\textwidth}
+\vspace{0pt}
+\begin{tabular*}{\linewidth}[t]{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+\textbf{PAC vs.\ AAC across 5 datasets} & PAC & AAC & $\Delta$ \\
+\midrule
+TUEV ($\kappa$, Torch s2) & \textbf{0.6736} & 0.6421 & $+0.0315$ \\
+TUSZ (AUC-PR, s0) & \textbf{0.6581} & 0.6427 & $+0.0154$ \\
+IIIC ($\kappa$, s0) & 0.4665 & \textbf{0.4852} & $-0.0187$ \\
+ISRUC ($\kappa$, s0) & \textbf{0.7680} & 0.7446 & $+0.0234$ \\
+CHB-MIT$_{\text{enr}}$ (AUC-PR, s0) & \textbf{0.6047} & 0.5768 & $+0.0279$ \\
+\bottomrule
+\end{tabular*}
+
+\vspace{7pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+\textbf{Window $0.25$\,s vs.\ $5$\,s (s0)} & $0.25$\,s & $5$\,s & Metric \\
+\midrule
+Synth.\ $\delta$--$\beta$ (clean) & 0.525 & \textbf{0.909} & AUC $\uparrow$ \\
+Synth.\ $\theta$--$\gamma$ (clean) & 0.662 & \textbf{0.981} & AUC $\uparrow$ \\
+Synth.\ $\alpha$--$\gamma$ (clean) & 0.723 & \textbf{0.994} & AUC $\uparrow$ \\
+Synth.\ $\delta\beta$ phase MAE ($^\circ$) & 27.4 & \textbf{1.7} & MAE $\downarrow$ \\
+Synth.\ $\theta\gamma$ phase MAE ($^\circ$) & 3.3 & \textbf{0.3} & MAE $\downarrow$ \\
+Synth.\ $\alpha\gamma$ phase MAE ($^\circ$) & 2.2 & \textbf{0.5} & MAE $\downarrow$ \\
+\midrule
+TUEV ($\kappa$, 145 s0) & 0.6932 & \textbf{0.6964} & $\kappa$ \\
+TUEV (BAcc, 145 s0) & \textbf{0.6124} & 0.5885 & BAcc \\
+CHB-MIT$_{\text{enr}}$ (PR, 145 s0) & \textbf{0.6047} & 0.5829 & PR \\
+CHB-MIT$_{\text{enr}}$ (BAcc, 145 s0) & 0.5524 & \textbf{0.5778} & BAcc \\
+\bottomrule
+\end{tabular*}
+\end{minipage}
+\end{table*}
+
+\cref{tab:design-study} compares nine ways coupling enters the same 16-band, 128-dimensional two-axis encoder, grouped strictly by matched execution block:
+\begin{itemize}[leftmargin=*,itemsep=1pt,topsep=2pt]
+\item \textbf{Angle and statistic choice.} In Block 1 (Sept.\ MI210, seed 2), dropping edge-angle alignment (magnitude only: $0.6618$ vs.\ $0.7134$, $-0.0516$) or rotating by own-band phase ($0.6005$, $-0.1129$) trails both measured rotation and identity ($0.6991$), while removing waveform content lowers $\kappa$ slightly ($0.7036$). Substituting scale-matched AAC (\cref{sec:moment}, which has magnitude and sign but no preferred phase angle) lowers scores on four of five datasets (\cref{tab:design-study}, top right): TUEV ($-0.0315$, PLED recall $0.654$ vs.\ $0.379$, \cref{app:aac-recall}), TUSZ ($-0.0154$), ISRUC ($-0.0234$), and CHB-MIT$_{\text{enr}}$ ($-0.0279$), rising only on IIIC ($+0.0187$).
+\item \textbf{Plain additive PAC features (pending).} To test adding the 32 real/imaginary coordinates of incoming local $Z_{ij}$ onto unrotated content ($c+Wz$, zero-initialized $W$, $4{,}096$ weights), two Torch A100 seed-2 runs (identity and additive $c+Wz$) are pending in Block 2 (\pendingresult{Pending}).
+\item \textbf{CFC operators and geometric transport.} In Block 3 (host 145, seed 0), a physical-grid harmonic $H_1$ reference (\texttt{tokenizer\_mode=cfc}, same params) gains $+0.0108$ ($0.7040$ vs.\ $0.6932$), whereas an earlier bounded $H_1/H_2$ adapter ($0.6126$) and direct gain (\texttt{cfc\_direct}, $0.6601$) lose ground; a separate notch-guarded explicit fixed-anchor regression pair gives $0.6942$ measured vs.\ $0.6834$ identity (\cref{app:extended}). In Block 4 (MI210, seed 0), aligned PAC-gated geometric transport ($+24{,}912$ params) reaches $0.6969$ vs.\ $0.6846$ ($+0.0123$).
+\item \textbf{Estimation window ($0.25$\,s vs.\ $5$\,s) and WavePatch.} Lengthening only $L_{\mathrm{pac}}$ from $50$ ($0.25$\,s) to $1{,}000$ ($5$\,s) sharply improves synthetic known-PAC recovery (\cref{tab:design-study}, bottom right; clean AUC $0.525/0.662/0.723 \to 0.909/0.981/0.994$, phase MAE $27.4^\circ/3.3^\circ/2.2^\circ \to 1.7^\circ/0.3^\circ/0.5^\circ$; $10$\,dB in \cref{app:synthetic}), yet barely changes TUEV $\kappa$ ($0.6932 \to 0.6964$, BAcc $0.6124 \to 0.5885$) and lowers CHB-MIT$_{\text{enr}}$ AUC-PR ($0.6047 \to 0.5829$); $L_{\mathrm{pac}}=200$ ($1$\,s) similarly raises three and lowers four of seven datasets (\cref{tab:app-window-200}). Separately, CfFT beats raw-waveform WavePatch on the same two-axis encoder both with augmentation ($0.6932$ vs.\ $0.6378$) and without ($0.6846$ vs.\ $0.6387$, \cref{tab:app-tuev-controls}).
+\end{itemize}
+
+\subsection{Audited Frontend Transplants into BIOT and CBraMod}
+\label{sec:transplants}
+
+Attaching the 16-band, width-128 measured CfFT frontend via a patch-averaging adapter to scratch BIOT (width 256, hop 100) and CBraMod (width 200, hop 200) tests reuse outside the two-axis encoder. \cref{tab:transplants} reports only cells backed by verified completed test records (per-seed records and recipe-mismatched historical references appear in \cref{app:hosts}).
+
+\begin{table}[t]
+\centering\TableStyle\setlength{\tabcolsep}{1.5pt}
+\caption{\textbf{Audited frontend transplants into BIOT and CBraMod hosts.} Only verified completed test records are shown: mean $\pm$ SD across $n=3$ seeds unless noted ($^{(2)}$: $n=2$; $^{(1)}$: single run, $n=1$). Metrics: $\kappa$ on TUEV/IIIC; AUC-PR on TUSZ and CHB-MIT$_{\text{enr}}$. Dashes mark cells without a recipe-matched completed record (\cref{app:hosts}). CBraMod has no TFM host adapter.}
+\label{tab:transplants}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lcccc@{}}
+\toprule
+\multicolumn{5}{l}{\textbf{BIOT host}} \\
+Dataset & Native & TFM & CfFT-Id & CfFT-Meas \\
+\midrule
+TUEV ($\kappa$) & 0.532{\scriptsize$\pm$.025} & 0.449{\scriptsize$\pm$.020} & 0.409{\scriptsize$\pm$.030} & \textbf{0.611}{\scriptsize$\pm$.037} \\
+IIIC ($\kappa$) & 0.356{\scriptsize$\pm$.014} & 0.354{\scriptsize$\pm$.012}$^{(2)}$ & 0.268{\scriptsize$\pm$.020} & \textbf{0.385}{\scriptsize$\pm$.017} \\
+TUSZ (PR) & -- & -- & 0.391$^{(1)}$ & \textbf{0.396}$^{(1)}$ \\
+CHB$_{\text{enr}}$ (PR) & -- & -- & \textbf{0.629}{\scriptsize$\pm$.067} & 0.464{\scriptsize$\pm$.010} \\
+\bottomrule
+\end{tabular*}
+
+\vspace{3pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lcc@{}}
+\toprule
+\multicolumn{3}{l}{\textbf{CBraMod host}} \\
+Dataset & Native & CfFT-Meas \\
+\midrule
+TUEV ($\kappa$) & 0.564{\scriptsize$\pm$.024} & \textbf{0.587}{\scriptsize$\pm$.043} \\
+IIIC ($\kappa$) & \textbf{0.393}{\scriptsize$\pm$.006} & 0.382{\scriptsize$\pm$.004} \\
+CHB$_{\text{enr}}$ (PR) & \textbf{0.415}$^{(1)}$ & 0.274$^{(1)}$ \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+Inside BIOT, measured CfFT exceeds native BIOT and the frozen multi-corpus TFM adapter on TUEV ($0.611$ vs.\ $0.532$ native, $0.449$ TFM) and IIIC ($0.385$ vs.\ $0.356$ native, $0.354$ TFM), edges CfFT-Identity on TUSZ ($0.396$ vs.\ $0.391$, single run), and trails CfFT-Identity on CHB-MIT$_{\text{enr}}$ ($0.464$ vs.\ $0.629$). Inside CBraMod, measured CfFT improves over the native scratch stem on TUEV ($0.587$ vs.\ $0.564$) and scores lower on IIIC ($0.382$ vs.\ $0.393$) and seed-0 CHB-MIT$_{\text{enr}}$ ($0.274$ vs.\ $0.415$). Conversely, a scratch CBraMod stem inside the CfFT two-axis encoder reaches TUEV $\kappa = 0.7381$ (single run, seed 0; \cref{app:diagnostics-ci}), confirming host- and task-dependent interaction between frontend and encoder.
