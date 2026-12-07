@@ -2,7 +2,7 @@
 
 [返回总入口](../README.md)
 
-共 263 条记录。[完整精度及来源 CSV](tuev.csv)。
+共 265 条记录。[完整精度及来源 CSV](tuev.csv)。
 同一表中的数据协议、模型版本和训练配置可能不同，请先核对协议；本页不选择最佳 seed、不合并跨协议成绩。
 空白表示原记录缺失；没有测试结果的训练记录保留空白。显示六位小数，CSV 保留原始精度。
 
@@ -74,7 +74,7 @@
 | `b100705fff8141f10372` | st_transformer<br>tuev-st_transformer | not_explicitly_recorded | 2 | completed_record<br>clinical_run | 0.479248 |  |  |  | 0.457732 | 0.731769 |
 | `7122d48bd073c920f2b5` | tfm<br>tuev-tfm_single_rebuild20261021 | pretrained | 0 | completed_record<br>clinical_run | 0.599408 |  |  |  | 0.567544 | 0.790529 |
 
-## shared16_29421（198 条）
+## shared16_29421（200 条）
 
 | 记录 ID | 模型 / run | 初始化 | seed | 状态 / 类型 | κ | PR-AUC | AP | AUROC | Bal. acc. | wF1 |
 |---|---|---|---|---|---:|---:|---:|---:|---:|---:|
@@ -114,6 +114,8 @@
 | `4c813e71163a7d59a2a6` | Quad-Range / geometric:aligned<br>tuev-cfft_geo_transport_20261016 | not_explicitly_recorded | 0 | completed_record<br>clinical_run | 0.696942 |  |  |  | 0.636565 | 0.840546 |
 | `b9ede9479bf51f079902` | Quad-Range / identity<br>tuev-range_twoaxis_identity_20260917 | not_explicitly_recorded | 0 | completed_record<br>clinical_run | 0.616390 |  |  |  | 0.585980 | 0.804667 |
 | `b2b022d79e77cb132bfd` | Quad-Range / identity<br>tuev-range_twoaxis_identity_20260917 | not_explicitly_recorded | 2 | completed_record<br>clinical_run | 0.699077 |  |  |  | 0.563660 | 0.838002 |
+| `d7b923178841e657ad2b` | Quad-Range / identity<br>tuev-twoaxis_inject_add_torch_20261205 | not_explicitly_recorded | 2 | completed_record<br>clinical_run | 0.704067 |  |  |  | 0.661597 | 0.843808 |
+| `063df42c92e5acc1a444` | Quad-Range / identity<br>tuev-twoaxis_inject_identity_torch_20261205 | not_explicitly_recorded | 2 | completed_record<br>clinical_run | 0.660761 |  |  |  | 0.563829 | 0.821682 |
 | `195d7f4cb940a1233a26` | Quad-Range / magnitude<br>tuev-range_twoaxis_weight_20260917 | not_explicitly_recorded | 2 | completed_record<br>clinical_run | 0.661796 |  |  |  | 0.572853 | 0.813049 |
 | `abd035fcc31537b9e622` | Quad-Range / own<br>tuev-range_twoaxis_own_20260917 | not_explicitly_recorded | 2 | completed_record<br>clinical_run | 0.600508 |  |  |  | 0.531113 | 0.789420 |
 | `1b48eb22007145e2a62d` | WavePatch 原波形双轴<br>tuev-wave_patch_twoaxis_noaug_rebuild20261022 | not_explicitly_recorded | 0 | completed_record<br>clinical_run | 0.638717 |  |  |  | 0.506837 | 0.808384 |

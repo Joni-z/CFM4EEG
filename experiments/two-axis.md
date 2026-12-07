@@ -2,12 +2,12 @@
 
 这条线的模型都接双轴编码器（时间 / 电极×频带）。三轴编码器的实验在 demodulation 仓库。本页由 `scripts/experiments/two_axis_index.py` 从 [runs.csv](runs.csv) 生成，分数照抄台账，没有重算。
 
-共 **384** 条本仓库专属记录，其中双轴 **217** 条。基线在各[数据集页面](README.md)。
+共 **386** 条本仓库专属记录，其中双轴 **219** 条。基线在各[数据集页面](README.md)。
 
 | 类别 | 记录数 | 数据集 |
 |---|---:|---|
 | [主模型：双轴 CfFT（measured 旋转）](#main) | 18 | adfd, caueeg, chbmit, iiic, isruc, sleepedf, tuab, tuar, tuep, tuev, tusz |
-| [消融与对照（双轴）](#ablation) | 31 | adfd, caueeg, chbmit, iiic, isruc, sleepedf, tuar, tuep, tuev, tusz |
+| [消融与对照（双轴）](#ablation) | 33 | adfd, caueeg, chbmit, iiic, isruc, sleepedf, tuar, tuep, tuev, tusz |
 | [PAC 测量方式的变体（双轴）](#operator) | 17 | chbmit, tuev |
 | [早期双轴变体（8 频带 Duplex / 原始频带波形，不是现在的 CfFT）](#history) | 153 | adfd, caueeg, chbmit, iiic, isruc, siena, sleepedf, tuab, tuar, tuep, tuev, tusz |
 | [前端迁移：接 BIOT、CBraMod、LaBraM、REVE 自己的编码器（不是双轴编码器）](#host) | 137 | adfd, bci_iv_2a, caueeg, chbmit, iiic, isruc, siena, sleepedf, tuab, tuar, tuep, tuev, tusz |
@@ -84,6 +84,8 @@
 | tuev | range_twoaxis_own_20260917 | 用目标频带自己的相位旋转 | shared16_29421 | 2 | cohen_kappa | 0.6005 | 0.5311 | completed_record | `abd035fcc31537b9e622` |
 | tuev | range_twoaxis_weight_20260917 | 只用耦合强度，不对齐相位 | shared16_29421 | 2 | cohen_kappa | 0.6618 | 0.5729 | completed_record | `195d7f4cb940a1233a26` |
 | tuev | twoaxis_aac_torch_20261123 | PAC 换成 AAC | shared16_29421 | 2 | cohen_kappa | 0.6421 | 0.5737 | completed_record | `a4b42d8360b7d150f3ce` |
+| tuev | twoaxis_inject_add_torch_20261205 | 不旋转，PAC 系数线性加到 token（Torch A100） | shared16_29421 | 2 | cohen_kappa | 0.7041 | 0.6616 | completed_record | `d7b923178841e657ad2b` |
+| tuev | twoaxis_inject_identity_torch_20261205 | 不旋转（Torch A100，注入对照） | shared16_29421 | 2 | cohen_kappa | 0.6608 | 0.5638 | completed_record | `063df42c92e5acc1a444` |
 | tuev | wave_patch_twoaxis_noaug_rebuild20261022 | 原始波形 patch，双轴编码器（时间 / 电极） | shared16_29421 | 0 | cohen_kappa | 0.6387 | 0.5068 | completed_record | `1b48eb22007145e2a62d` |
 | tuev | wave_patch_twoaxis_rebuild20261022 | 原始波形 patch，双轴编码器（时间 / 电极） | shared16_29421 | 0 | cohen_kappa | 0.6378 | 0.5797 | completed_record | `67a2c1b7f63b6e9fb6d8` |
 | tusz | range_twoaxis_measured_m200_20260917 | PAC 窗口 200 点（主模型 50 点） | protocol_not_bound | 0 | pr_auc | 0.6461 | 0.6944 | completed_record | `d82efb2ce207b7185258` |

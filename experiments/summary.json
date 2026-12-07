@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-05T15:52:13.635682+08:00",
+  "updated_at": "2026-12-07T15:27:57.913896+08:00",
   "ownership": {
     "owner": "operator",
     "not_published_here": {
@@ -9,15 +9,15 @@
     }
   },
   "historical_unique_results": 2681,
-  "clinical_records": 1768,
-  "model_versions": 108,
+  "clinical_records": 1770,
+  "model_versions": 109,
   "study_and_trial_records": 488,
   "trial_rows": 406,
   "checkpoint_locations": 1792,
   "conflict_rows": 76,
   "conflict_groups": 55,
   "by_status": {
-    "completed_record": 1746,
+    "completed_record": 1748,
     "operator_stopped": 5,
     "budget_truncated": 13,
     "incomplete_status_unknown": 2,
@@ -39,10 +39,10 @@
     "tuab": 100,
     "tuar": 59,
     "tuep": 92,
-    "tuev": 263,
+    "tuev": 265,
     "tusz": 123
   },
-  "input_files": 656,
+  "input_files": 662,
   "input_hashes": {
     "/Users/mr.z/Projects/CFM4EEG/cfm-operator/.local/legacy/experiments/raw-results-deduplicated.jsonl": "2b88344367d241d6d75306acb7bba7d3db28d133ef925142a43535f5d5b1b717",
     "/Users/mr.z/Projects/CFM4EEG/cfm-operator/.local/workspace/maintenance/original-cfft-pac-readout-20261102/full-token/scores.json": "870f761d780350819f5d6814381a8125a98b8f5970209c1ecb5be823551a33f3",
@@ -673,6 +673,12 @@
     "/Users/mr.z/Projects/CFM4EEG/cfm-operator/.local/workspace/maintenance/chbmit-four-cells-audit-20261108/remote-evidence/ew_final/progress.json": "a9bb81d4416b9f37cde4e59f97e8e0150dd1ad2360f6e6331f6d8ddea5570385",
     "/Users/mr.z/Projects/CFM4EEG/cfm-operator/.local/workspace/maintenance/pac-c-downstream-20261104/f-confirmation/scores.json": "6512609e41dee96d74ac3f5b18148517ccb7fce0e1beb08b5b318fe0274d66fd",
     "/Users/mr.z/Projects/CFM4EEG/cfm-operator/.local/workspace/maintenance/pac-c-downstream-20261104/def-screen/scores.json": "7ec76f71c2b7c3e61ffe4f9b1b0baff38fdaef4eda278da9bf1cfd1d6f7dd163",
+    "/Users/mr.z/Projects/CFM4EEG/cfm-operator/.local/workspace/maintenance/op-inject-20261205/runs/tuev-twoaxis_inject_add_torch_20261205/seed2/provenance.json": "1342fd0ae1f796968d89f4a794bfad091a999d819ab43254cf15f991c4901bff",
+    "/Users/mr.z/Projects/CFM4EEG/cfm-operator/.local/workspace/maintenance/op-inject-20261205/runs/tuev-twoaxis_inject_add_torch_20261205/seed2/result.json": "8303c171dda6d257e4147b1f6c6644e4d42fb88caf30071172d0d26310a26578",
+    "/Users/mr.z/Projects/CFM4EEG/cfm-operator/.local/workspace/maintenance/op-inject-20261205/runs/tuev-twoaxis_inject_add_torch_20261205/seed2/progress.json": "d2f17961b80542cbf6baef168eb21ce9b31fa6e1fe6da757517a14b194c91740",
+    "/Users/mr.z/Projects/CFM4EEG/cfm-operator/.local/workspace/maintenance/op-inject-20261205/runs/tuev-twoaxis_inject_identity_torch_20261205/seed2/provenance.json": "8bf1ee4028c9a94f8aacc518a9b6f607c5b98d405e2cb0a03ff3c9ea5d4f74b6",
+    "/Users/mr.z/Projects/CFM4EEG/cfm-operator/.local/workspace/maintenance/op-inject-20261205/runs/tuev-twoaxis_inject_identity_torch_20261205/seed2/result.json": "6fcd9c092d01d0ccc0c11194e0a758ec7bdb0c8df993e6cc5eb49dd39cf41f73",
+    "/Users/mr.z/Projects/CFM4EEG/cfm-operator/.local/workspace/maintenance/op-inject-20261205/runs/tuev-twoaxis_inject_identity_torch_20261205/seed2/progress.json": "be187a535d70bed655516757af2dd88513a801ec2e553f0f53961b3331d01ee4",
     "/Users/mr.z/Projects/CFM4EEG/cfm-operator/.local/workspace/maintenance/pac-aac-control-20261123/results.tsv": "a42d29baebb8bef7c50fcecb723164467022461905663b3909bbc6316308cbca",
     "/Users/mr.z/Projects/CFM4EEG/cfm-operator/.local/workspace/maintenance/pac-aac-control-20261123/artifacts/runs/tuev-twoaxis_pac_torch_20261123/seed2/provenance.json": "ecb709b2c62d29caf6104c273d55073a22ca69cff1d87555e2a166b15282d9b6",
     "/Users/mr.z/Projects/CFM4EEG/cfm-operator/.local/workspace/maintenance/pac-aac-control-20261123/artifacts/runs/tuev-twoaxis_pac_torch_20261123/seed2/result.json": "a6a686b090335161e1ab2dc41fe931b406af9f2c230cc012e1f91d8f8947c45c",
