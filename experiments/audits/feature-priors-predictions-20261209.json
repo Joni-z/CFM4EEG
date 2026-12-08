@@ -1,0 +1,4157 @@
+{
+  "utc": "2026-12-08T17:51:01.233554+00:00",
+  "feature_sha256": "8fb7e5cddc4e8a49288e0d58310d3ca6aee6bdce67f67bfd3595f5c9386fbe49",
+  "project_metrics_commit": "fa3d5bca1fa762269d27372fdcdb0a5c6bade5df",
+  "dataset_manifest_sha256": {
+    "tuev": "5fd1f6a4162aecc165a53a9de38832f5e9c81e02c2e201704ee41032c184f661",
+    "isruc": "bb08a6596a766d4ced275edeb9a6ce362703092198f2ad1967ee1ea2f53063d8",
+    "iiic": "3c9d3e148c6cb3f07d4e7861d321bf5a47bbba9327897850b265b6f2d71ab715",
+    "tusz": "e751cc2012f4a47aa55ea77e24cab32e8d09c32e8609dcd817556338330947bf"
+  },
+  "code_sha256": {
+    "boot.py": "5c0a6dc6a39761d783197b3dc02c0a82079d262dc0d01242b6714de648d71076",
+    "check_features.py": "ce5b25933b4e189a58ed9ba5582ceb479925b68a7357693e543ea6e43de1ef2a",
+    "check_outputs.py": "cceb6749f55a554b5f80ae1a63368bd566bda8642f5c99ff418ce59a4d558aa4",
+    "check_reference.py": "29fe8cd32df1d7b0ab6cac9a460fae4838ff6677e609931b7111758b09bdadb5",
+    "classify.py": "13956768fccfab31ec4641092605edcea3a9847c366c52f0b912422c42acf1ec",
+    "common.py": "29f7c056ea106b1d7273dbf6d800afd0e75df2303a8cf25940594865797c8cbc",
+    "cpu.sh": "b7dc6cbd2f8bf661103ecdcce4a311d0498dc573081f405a7411b548e50c7c92",
+    "extract_array.sh": "10da883a0fd943575dcb71dbbe9804a6eae2bd3861dff8bb8a0f9685d5857c13",
+    "extraction.py": "37458975e95ed2548a00a3175941c46cf3d81b21d4eeeeaff81147331856edc3",
+    "features.py": "8fb7e5cddc4e8a49288e0d58310d3ca6aee6bdce67f67bfd3595f5c9386fbe49",
+    "freeze.py": "424da3046e448879240ce5e31f5509c8c234efdbb9914214d6a802238efe0f4f",
+    "merge.py": "a4ccbab72f15bac5fea708ff043fc40d77723eda44e1f40cc370bd2504e56505",
+    "project_metrics.py": "61adc4fdce21e737165a4b876073157e932358844beedd8e98267018b24ae4de",
+    "report.py": "e5bb49895da83dc2eb372f0388841a9aad4e295769b91256429e9bab16d9f5a2",
+    "runtime.py": "a2a97cd446bcf862ef755b9fddf7f791892b70a45da0c40944c24f98a935c773",
+    "stage.sh": "d280fa9027347ddc551cc645bda960a38ec6db0f8eea694d4badd40609b93808",
+    "submit.sh": "b9f43af415a87bf2c8ab472acff6ca80b695114dd1ae5e88f097c81e88629912",
+    "verify_freeze.py": "2e7c5b494fb0ad7585f355a48da489cab04546f96ce19c41e001c286d8ad99c6"
+  },
+  "feature_counts": {
+    "frequency": 16,
+    "time_domain": 10,
+    "time_frequency": 11,
+    "complexity": 7,
+    "cross_frequency": 5,
+    "cross_channel": 14
+  },
+  "classifier": "Class-balanced L2 logistic regression, LBFGS; train-only StandardScaler on six channel summaries.",
+  "C_selection": {
+    "grid": [
+      0.0001,
+      0.001,
+      0.01,
+      0.1
+    ],
+    "rule": "highest baseline validation metric, smaller C breaks ties; same C for all arms of that dataset"
+  },
+  "bootstrap": {
+    "unit": "validation window",
+    "n": 1000,
+    "seed": 20261209,
+    "interval": "paired percentile 95%; fixed trained fits, hyperparameter and draws; marginal intervals, no multiplicity correction"
+  },
+  "placebo": {
+    "seeds": [
+      4311,
+      4312,
+      4313,
+      4314,
+      4315
+    ],
+    "dimension": "6 * added family feature count",
+    "distribution": "iid N(0,1) in summary space, independent train and validation draws"
+  },
+  "ranking_rule": "(augmented - frequency) minus mean(placebo - frequency); descending, alphabetical exact ties",
+  "datasets": {
+    "tuev": {
+      "metric": "cohen_kappa",
+      "n_train": 68445,
+      "n_val": 15487,
+      "C": 0.01,
+      "frequency_standalone_score": 0.30422808255836054,
+      "predicted_best": "time_frequency",
+      "predicted_worst": "time_domain",
+      "ranking": [
+        {
+          "family": "time_frequency",
+          "standalone_score": 0.22971301187203663,
+          "augmented_score": 0.369925653734436,
+          "increment": 0.06569757117607544,
+          "increment_ci95": [
+            0.05611535799156682,
+            0.07652694187177493
+          ],
+          "placebo_mean_score": 0.3085709863914628,
+          "placebo_mean_increment": 0.004342903833102263,
+          "placebo_mean_increment_ci95": [
+            0.0019110036015674125,
+            0.006836971129067196
+          ],
+          "adjusted_increment": 0.06135466734297318,
+          "adjusted_ci95": [
+            0.05134345421810846,
+            0.07204801123068702
+          ]
+        },
+        {
+          "family": "complexity",
+          "standalone_score": 0.18024282244446288,
+          "augmented_score": 0.3348361120506037,
+          "increment": 0.03060802949224317,
+          "increment_ci95": [
+            0.022451892993735213,
+            0.038953006013087925
+          ],
+          "placebo_mean_score": 0.3083208644546652,
+          "placebo_mean_increment": 0.004092781896304687,
+          "placebo_mean_increment_ci95": [
+            0.001814600329976808,
+            0.006517186531970363
+          ],
+          "adjusted_increment": 0.026515247595938485,
+          "adjusted_ci95": [
+            0.018565128812377193,
+            0.03385352426495818
+          ]
+        },
+        {
+          "family": "cross_channel",
+          "standalone_score": 0.1856321930138365,
+          "augmented_score": 0.31394694712372484,
+          "increment": 0.009718864565364305,
+          "increment_ci95": [
+            0.002721588456973595,
+            0.017115497912648114
+          ],
+          "placebo_mean_score": 0.30844526603186057,
+          "placebo_mean_increment": 0.00421718347350003,
+          "placebo_mean_increment_ci95": [
+            0.0015290951901807154,
+            0.007009642365286368
+          ],
+          "adjusted_increment": 0.0055016810918642745,
+          "adjusted_ci95": [
+            -0.0011472629309047717,
+            0.012921357272552302
+          ]
+        },
+        {
+          "family": "cross_frequency",
+          "standalone_score": 0.1904923021485374,
+          "augmented_score": 0.3021166721717755,
+          "increment": -0.002111410386585022,
+          "increment_ci95": [
+            -0.01039159185491796,
+            0.005790158515696044
+          ],
+          "placebo_mean_score": 0.30904501297214687,
+          "placebo_mean_increment": 0.004816930413786336,
+          "placebo_mean_increment_ci95": [
+            0.002880436231970716,
+            0.0068243191052460095
+          ],
+          "adjusted_increment": -0.006928340800371358,
+          "adjusted_ci95": [
+            -0.015000559875648798,
+            0.0003822861106130791
+          ]
+        },
+        {
+          "family": "time_domain",
+          "standalone_score": 0.16655043143831927,
+          "augmented_score": 0.29586719513516624,
+          "increment": -0.008360887423194296,
+          "increment_ci95": [
+            -0.016472888329887043,
+            2.9080971345944663e-05
+          ],
+          "placebo_mean_score": 0.30921850015987185,
+          "placebo_mean_increment": 0.00499041760151131,
+          "placebo_mean_increment_ci95": [
+            0.0024025724116112715,
+            0.007632068759977703
+          ],
+          "adjusted_increment": -0.013351305024705606,
+          "adjusted_ci95": [
+            -0.02109113636646695,
+            -0.005466726405339679
+          ]
+        }
+      ],
+      "all_six_score": 0.38816608070092995,
+      "arms": {
+        "frequency": {
+          "dataset": "tuev",
+          "arm": "frequency",
+          "metric": "cohen_kappa",
+          "columns": 96,
+          "n_train": 68445,
+          "n_val": 15487,
+          "C": 0.01,
+          "score": 0.30422808255836054,
+          "grid": [
+            {
+              "C": 0.0001,
+              "validation_score": 0.2627666179600233,
+              "iterations": 62
+            },
+            {
+              "C": 0.001,
+              "validation_score": 0.29840108321489645,
+              "iterations": 100
+            },
+            {
+              "C": 0.01,
+              "validation_score": 0.30422808255836054,
+              "iterations": 190
+            },
+            {
+              "C": 0.1,
+              "validation_score": 0.29621989169534,
+              "iterations": 430
+            }
+          ],
+          "fit_seconds": 11.929243306163698,
+          "sklearn": "1.6.1",
+          "delta_vs_frequency": 0.0,
+          "delta_vs_frequency_ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "time_domain": {
+          "dataset": "tuev",
+          "arm": "time_domain",
+          "metric": "cohen_kappa",
+          "columns": 60,
+          "n_train": 68445,
+          "n_val": 15487,
+          "C": 0.01,
+          "score": 0.16655043143831927,
+          "grid": [
+            {
+              "C": 0.01,
+              "validation_score": 0.16655043143831927,
+              "iterations": 125
+            }
+          ],
+          "fit_seconds": 1.9690665709786117,
+          "sklearn": "1.6.1",
+          "delta_vs_frequency": -0.13767765112004127,
+          "delta_vs_frequency_ci95": [
+            -0.14718774656643674,
+            -0.12849808016389683
+          ]
+        },
+        "time_frequency": {
+          "dataset": "tuev",
+          "arm": "time_frequency",
+          "metric": "cohen_kappa",
+          "columns": 66,
+          "n_train": 68445,
+          "n_val": 15487,
+          "C": 0.01,
+          "score": 0.22971301187203663,
+          "grid": [
+            {
+              "C": 0.01,
+              "validation_score": 0.22971301187203663,
+              "iterations": 115
+            }
+          ],
+          "fit_seconds": 4.885734843090177,
+          "sklearn": "1.6.1",
+          "delta_vs_frequency": -0.0745150706863239,
+          "delta_vs_frequency_ci95": [
+            -0.08576672614412541,
+            -0.061733855208644016
+          ]
+        },
+        "complexity": {
+          "dataset": "tuev",
+          "arm": "complexity",
+          "metric": "cohen_kappa",
+          "columns": 42,
+          "n_train": 68445,
+          "n_val": 15487,
+          "C": 0.01,
+          "score": 0.18024282244446288,
+          "grid": [
+            {
+              "C": 0.01,
+              "validation_score": 0.18024282244446288,
+              "iterations": 122
+            }
+          ],
+          "fit_seconds": 1.7677026018500328,
+          "sklearn": "1.6.1",
+          "delta_vs_frequency": -0.12398526011389766,
+          "delta_vs_frequency_ci95": [
+            -0.1333839727611627,
+            -0.11469382179615115
+          ]
+        },
+        "cross_frequency": {
+          "dataset": "tuev",
+          "arm": "cross_frequency",
+          "metric": "cohen_kappa",
+          "columns": 30,
+          "n_train": 68445,
+          "n_val": 15487,
+          "C": 0.01,
+          "score": 0.1904923021485374,
+          "grid": [
+            {
+              "C": 0.01,
+              "validation_score": 0.1904923021485374,
+              "iterations": 117
+            }
+          ],
+          "fit_seconds": 1.4726075842045248,
+          "sklearn": "1.6.1",
+          "delta_vs_frequency": -0.11373578040982313,
+          "delta_vs_frequency_ci95": [
+            -0.12691787710977295,
+            -0.09959498430471773
+          ]
+        },
+        "cross_channel": {
+          "dataset": "tuev",
+          "arm": "cross_channel",
+          "metric": "cohen_kappa",
+          "columns": 84,
+          "n_train": 68445,
+          "n_val": 15487,
+          "C": 0.01,
+          "score": 0.1856321930138365,
+          "grid": [
+            {
+              "C": 0.01,
+              "validation_score": 0.1856321930138365,
+              "iterations": 152
+            }
+          ],
+          "fit_seconds": 2.4487728169187903,
+          "sklearn": "1.6.1",
+          "delta_vs_frequency": -0.11859588954452405,
+          "delta_vs_frequency_ci95": [
+            -0.12701840004067158,
+            -0.11013146963351553
+          ]
+        },
+        "plus_time_domain": {
+          "dataset": "tuev",
+          "arm": "plus_time_domain",
+          "metric": "cohen_kappa",
+          "columns": 156,
+          "n_train": 68445,
+          "n_val": 15487,
+          "C": 0.01,
+          "score": 0.29586719513516624,
+          "grid": [
+            {
+              "C": 0.01,
+              "validation_score": 0.29586719513516624,
+              "iterations": 186
+            }
+          ],
+          "fit_seconds": 4.104965227190405,
+          "sklearn": "1.6.1",
+          "delta_vs_frequency": -0.008360887423194296,
+          "delta_vs_frequency_ci95": [
+            -0.016472888329887043,
+            2.9080971345944663e-05
+          ]
+        },
+        "plus_time_frequency": {
+          "dataset": "tuev",
+          "arm": "plus_time_frequency",
+          "metric": "cohen_kappa",
+          "columns": 162,
+          "n_train": 68445,
+          "n_val": 15487,
+          "C": 0.01,
+          "score": 0.369925653734436,
+          "grid": [
+            {
+              "C": 0.01,
+              "validation_score": 0.369925653734436,
+              "iterations": 175
+            }
+          ],
+          "fit_seconds": 5.13249756814912,
+          "sklearn": "1.6.1",
+          "delta_vs_frequency": 0.06569757117607544,
+          "delta_vs_frequency_ci95": [
+            0.05611535799156682,
+            0.07652694187177493
+          ]
+        },
+        "plus_complexity": {
+          "dataset": "tuev",
+          "arm": "plus_complexity",
+          "metric": "cohen_kappa",
+          "columns": 138,
+          "n_train": 68445,
+          "n_val": 15487,
+          "C": 0.01,
+          "score": 0.3348361120506037,
+          "grid": [
+            {
+              "C": 0.01,
+              "validation_score": 0.3348361120506037,
+              "iterations": 199
+            }
+          ],
+          "fit_seconds": 5.902033094782382,
+          "sklearn": "1.6.1",
+          "delta_vs_frequency": 0.03060802949224317,
+          "delta_vs_frequency_ci95": [
+            0.022451892993735213,
+            0.038953006013087925
+          ]
+        },
+        "plus_cross_frequency": {
+          "dataset": "tuev",
+          "arm": "plus_cross_frequency",
+          "metric": "cohen_kappa",
+          "columns": 126,
+          "n_train": 68445,
+          "n_val": 15487,
+          "C": 0.01,
+          "score": 0.3021166721717755,
+          "grid": [
+            {
+              "C": 0.01,
+              "validation_score": 0.3021166721717755,
+              "iterations": 176
+            }
+          ],
+          "fit_seconds": 3.329065214842558,
+          "sklearn": "1.6.1",
+          "delta_vs_frequency": -0.002111410386585022,
+          "delta_vs_frequency_ci95": [
+            -0.01039159185491796,
+            0.005790158515696044
+          ]
+        },
+        "plus_cross_channel": {
+          "dataset": "tuev",
+          "arm": "plus_cross_channel",
+          "metric": "cohen_kappa",
+          "columns": 180,
+          "n_train": 68445,
+          "n_val": 15487,
+          "C": 0.01,
+          "score": 0.31394694712372484,
+          "grid": [
+            {
+              "C": 0.01,
+              "validation_score": 0.31394694712372484,
+              "iterations": 185
+            }
+          ],
+          "fit_seconds": 4.468256077263504,
+          "sklearn": "1.6.1",
+          "delta_vs_frequency": 0.009718864565364305,
+          "delta_vs_frequency_ci95": [
+            0.002721588456973595,
+            0.017115497912648114
+          ]
+        },
+        "all": {
+          "dataset": "tuev",
+          "arm": "all",
+          "metric": "cohen_kappa",
+          "columns": 378,
+          "n_train": 68445,
+          "n_val": 15487,
+          "C": 0.01,
+          "score": 0.38816608070092995,
+          "grid": [
+            {
+              "C": 0.01,
+              "validation_score": 0.38816608070092995,
+              "iterations": 226
+            }
+          ],
+          "fit_seconds": 11.638730200007558,
+          "sklearn": "1.6.1",
+          "delta_vs_frequency": 0.08393799814256941,
+          "delta_vs_frequency_ci95": [
+            0.07327716152927453,
+            0.09493505077966356
+          ]
+        },
+        "noise_time_domain_4311": {
+          "dataset": "tuev",
+          "arm": "noise_time_domain_4311",
+          "metric": "cohen_kappa",
+          "columns": 156,
+          "n_train": 68445,
+          "n_val": 15487,
+          "C": 0.01,
+          "score": 0.31147436759211744,
+          "grid": [
+            {
+              "C": 0.01,
+              "validation_score": 0.31147436759211744,
+              "iterations": 190
+            }
+          ],
+          "fit_seconds": 4.320670891087502,
+          "sklearn": "1.6.1",
+          "delta_vs_frequency": 0.007246285033756905,
+          "delta_vs_frequency_ci95": [
+            0.0033997426358965814,
+            0.011390318101496077
+          ]
+        },
+        "noise_time_domain_4312": {
+          "dataset": "tuev",
+          "arm": "noise_time_domain_4312",
+          "metric": "cohen_kappa",
+          "columns": 156,
+          "n_train": 68445,
+          "n_val": 15487,
+          "C": 0.01,
+          "score": 0.3088703609684095,
+          "grid": [
+            {
+              "C": 0.01,
+              "validation_score": 0.3088703609684095,
+              "iterations": 183
+            }
+          ],
+          "fit_seconds": 3.5776169830933213,
+          "sklearn": "1.6.1",
+          "delta_vs_frequency": 0.004642278410048939,
+          "delta_vs_frequency_ci95": [
+            0.0009328955196736933,
+            0.008250804222773552
+          ]
+        },
+        "noise_time_domain_4313": {
+          "dataset": "tuev",
+          "arm": "noise_time_domain_4313",
+          "metric": "cohen_kappa",
+          "columns": 156,
+          "n_train": 68445,
+          "n_val": 15487,
+          "C": 0.01,
+          "score": 0.3083978927977139,
+          "grid": [
+            {
+              "C": 0.01,
+              "validation_score": 0.3083978927977139,
+              "iterations": 187
+            }
+          ],
+          "fit_seconds": 4.03695358382538,
+          "sklearn": "1.6.1",
+          "delta_vs_frequency": 0.0041698102393533665,
+          "delta_vs_frequency_ci95": [
+            0.0005005082718929009,
+            0.008464494412957288
+          ]
+        },
+        "noise_time_domain_4314": {
+          "dataset": "tuev",
+          "arm": "noise_time_domain_4314",
+          "metric": "cohen_kappa",
+          "columns": 156,
+          "n_train": 68445,
+          "n_val": 15487,
+          "C": 0.01,
+          "score": 0.30975825177967775,
+          "grid": [
+            {
+              "C": 0.01,
+              "validation_score": 0.30975825177967775,
+              "iterations": 190
+            }
+          ],
+          "fit_seconds": 5.843172036111355,
+          "sklearn": "1.6.1",
+          "delta_vs_frequency": 0.005530169221317216,
+          "delta_vs_frequency_ci95": [
+            0.001968714898954277,
+            0.009444624529134417
+          ]
+        },
+        "noise_time_domain_4315": {
+          "dataset": "tuev",
+          "arm": "noise_time_domain_4315",
+          "metric": "cohen_kappa",
+          "columns": 156,
+          "n_train": 68445,
+          "n_val": 15487,
+          "C": 0.01,
+          "score": 0.30759162766144077,
+          "grid": [
+            {
+              "C": 0.01,
+              "validation_score": 0.30759162766144077,
+              "iterations": 182
+            }
+          ],
+          "fit_seconds": 5.72141357511282,
+          "sklearn": "1.6.1",
+          "delta_vs_frequency": 0.0033635451030802344,
+          "delta_vs_frequency_ci95": [
+            -0.00043531557419134305,
+            0.006891747594021442
+          ]
+        },
+        "noise_time_frequency_4311": {
+          "dataset": "tuev",
+          "arm": "noise_time_frequency_4311",
+          "metric": "cohen_kappa",
+          "columns": 162,
+          "n_train": 68445,
+          "n_val": 15487,
+          "C": 0.01,
+          "score": 0.30870801861245367,
+          "grid": [
+            {
+              "C": 0.01,
+              "validation_score": 0.30870801861245367,
+              "iterations": 182
+            }
+          ],
+          "fit_seconds": 5.788227355107665,
+          "sklearn": "1.6.1",
+          "delta_vs_frequency": 0.0044799360540931366,
+          "delta_vs_frequency_ci95": [
+            0.0010956692630606335,
+            0.007934375178282826
+          ]
+        },
+        "noise_time_frequency_4312": {
+          "dataset": "tuev",
+          "arm": "noise_time_frequency_4312",
+          "metric": "cohen_kappa",
+          "columns": 162,
+          "n_train": 68445,
+          "n_val": 15487,
+          "C": 0.01,
+          "score": 0.30935047214424194,
+          "grid": [
+            {
+              "C": 0.01,
+              "validation_score": 0.30935047214424194,
+              "iterations": 183
+            }
+          ],
+          "fit_seconds": 3.5468938630074263,
+          "sklearn": "1.6.1",
+          "delta_vs_frequency": 0.005122389585881404,
+          "delta_vs_frequency_ci95": [
+            0.0016317535554054561,
+            0.008960329585150905
+          ]
+        },
+        "noise_time_frequency_4313": {
+          "dataset": "tuev",
+          "arm": "noise_time_frequency_4313",
+          "metric": "cohen_kappa",
+          "columns": 162,
+          "n_train": 68445,
+          "n_val": 15487,
+          "C": 0.01,
+          "score": 0.3071125015594284,
+          "grid": [
+            {
+              "C": 0.01,
+              "validation_score": 0.3071125015594284,
+              "iterations": 190
+            }
+          ],
+          "fit_seconds": 4.203583696857095,
+          "sklearn": "1.6.1",
+          "delta_vs_frequency": 0.0028844190010678394,
+          "delta_vs_frequency_ci95": [
+            -0.0006632720862526489,
+            0.007046948457699594
+          ]
+        },
+        "noise_time_frequency_4314": {
+          "dataset": "tuev",
+          "arm": "noise_time_frequency_4314",
+          "metric": "cohen_kappa",
+          "columns": 162,
+          "n_train": 68445,
+          "n_val": 15487,
+          "C": 0.01,
+          "score": 0.3105919431766082,
+          "grid": [
+            {
+              "C": 0.01,
+              "validation_score": 0.3105919431766082,
+              "iterations": 185
+            }
+          ],
+          "fit_seconds": 3.673070438671857,
+          "sklearn": "1.6.1",
+          "delta_vs_frequency": 0.006363860618247674,
+          "delta_vs_frequency_ci95": [
+            0.0026924768528717503,
+            0.009985460655301176
+          ]
+        },
+        "noise_time_frequency_4315": {
+          "dataset": "tuev",
+          "arm": "noise_time_frequency_4315",
+          "metric": "cohen_kappa",
+          "columns": 162,
+          "n_train": 68445,
+          "n_val": 15487,
+          "C": 0.01,
+          "score": 0.30709199646458174,
+          "grid": [
+            {
+              "C": 0.01,
+              "validation_score": 0.30709199646458174,
+              "iterations": 184
+            }
+          ],
+          "fit_seconds": 3.742919879965484,
+          "sklearn": "1.6.1",
+          "delta_vs_frequency": 0.002863913906221205,
+          "delta_vs_frequency_ci95": [
+            -0.0008694166449621786,
+            0.006678119431233372
+          ]
+        },
+        "noise_complexity_4311": {
+          "dataset": "tuev",
+          "arm": "noise_complexity_4311",
+          "metric": "cohen_kappa",
+          "columns": 138,
+          "n_train": 68445,
+          "n_val": 15487,
+          "C": 0.01,
+          "score": 0.3088119378562092,
+          "grid": [
+            {
+              "C": 0.01,
+              "validation_score": 0.3088119378562092,
+              "iterations": 189
+            }
+          ],
+          "fit_seconds": 5.330729735083878,
+          "sklearn": "1.6.1",
+          "delta_vs_frequency": 0.00458385529784866,
+          "delta_vs_frequency_ci95": [
+            0.0013485115992697347,
+            0.007870376464413163
+          ]
+        },
+        "noise_complexity_4312": {
+          "dataset": "tuev",
+          "arm": "noise_complexity_4312",
+          "metric": "cohen_kappa",
+          "columns": 138,
+          "n_train": 68445,
+          "n_val": 15487,
+          "C": 0.01,
+          "score": 0.30890238715935514,
+          "grid": [
+            {
+              "C": 0.01,
+              "validation_score": 0.30890238715935514,
+              "iterations": 186
+            }
+          ],
+          "fit_seconds": 3.796053344849497,
+          "sklearn": "1.6.1",
+          "delta_vs_frequency": 0.004674304600994605,
+          "delta_vs_frequency_ci95": [
+            0.0013565988570546582,
+            0.00838460412396567
+          ]
+        },
+        "noise_complexity_4313": {
+          "dataset": "tuev",
+          "arm": "noise_complexity_4313",
+          "metric": "cohen_kappa",
+          "columns": 138,
+          "n_train": 68445,
+          "n_val": 15487,
+          "C": 0.01,
+          "score": 0.3079709358806878,
+          "grid": [
+            {
+              "C": 0.01,
+              "validation_score": 0.3079709358806878,
+              "iterations": 187
+            }
+          ],
+          "fit_seconds": 3.8447524160146713,
+          "sklearn": "1.6.1",
+          "delta_vs_frequency": 0.0037428533223272664,
+          "delta_vs_frequency_ci95": [
+            0.00010316506447161651,
+            0.0075295291244913305
+          ]
+        },
+        "noise_complexity_4314": {
+          "dataset": "tuev",
+          "arm": "noise_complexity_4314",
+          "metric": "cohen_kappa",
+          "columns": 138,
+          "n_train": 68445,
+          "n_val": 15487,
+          "C": 0.01,
+          "score": 0.3086650832325607,
+          "grid": [
+            {
+              "C": 0.01,
+              "validation_score": 0.3086650832325607,
+              "iterations": 189
+            }
+          ],
+          "fit_seconds": 5.051905898842961,
+          "sklearn": "1.6.1",
+          "delta_vs_frequency": 0.004437000674200164,
+          "delta_vs_frequency_ci95": [
+            0.0010728987980687138,
+            0.00810700124540593
+          ]
+        },
+        "noise_complexity_4315": {
+          "dataset": "tuev",
+          "arm": "noise_complexity_4315",
+          "metric": "cohen_kappa",
+          "columns": 138,
+          "n_train": 68445,
+          "n_val": 15487,
+          "C": 0.01,
+          "score": 0.3072539781445135,
+          "grid": [
+            {
+              "C": 0.01,
+              "validation_score": 0.3072539781445135,
+              "iterations": 182
+            }
+          ],
+          "fit_seconds": 5.351819245144725,
+          "sklearn": "1.6.1",
+          "delta_vs_frequency": 0.00302589558615296,
+          "delta_vs_frequency_ci95": [
+            -4.6641053942088314e-05,
+            0.006154909922599555
+          ]
+        },
+        "noise_cross_frequency_4311": {
+          "dataset": "tuev",
+          "arm": "noise_cross_frequency_4311",
+          "metric": "cohen_kappa",
+          "columns": 126,
+          "n_train": 68445,
+          "n_val": 15487,
+          "C": 0.01,
+          "score": 0.3092654992469319,
+          "grid": [
+            {
+              "C": 0.01,
+              "validation_score": 0.3092654992469319,
+              "iterations": 184
+            }
+          ],
+          "fit_seconds": 4.349405719898641,
+          "sklearn": "1.6.1",
+          "delta_vs_frequency": 0.005037416688571383,
+          "delta_vs_frequency_ci95": [
+            0.001938562510609522,
+            0.008263607359296134
+          ]
+        },
+        "noise_cross_frequency_4312": {
+          "dataset": "tuev",
+          "arm": "noise_cross_frequency_4312",
+          "metric": "cohen_kappa",
+          "columns": 126,
+          "n_train": 68445,
+          "n_val": 15487,
+          "C": 0.01,
+          "score": 0.3087221849673707,
+          "grid": [
+            {
+              "C": 0.01,
+              "validation_score": 0.3087221849673707,
+              "iterations": 183
+            }
+          ],
+          "fit_seconds": 3.1360823130235076,
+          "sklearn": "1.6.1",
+          "delta_vs_frequency": 0.004494102409010159,
+          "delta_vs_frequency_ci95": [
+            0.0014735348385364639,
+            0.007354802209744251
+          ]
+        },
+        "noise_cross_frequency_4313": {
+          "dataset": "tuev",
+          "arm": "noise_cross_frequency_4313",
+          "metric": "cohen_kappa",
+          "columns": 126,
+          "n_train": 68445,
+          "n_val": 15487,
+          "C": 0.01,
+          "score": 0.3092526856584016,
+          "grid": [
+            {
+              "C": 0.01,
+              "validation_score": 0.3092526856584016,
+              "iterations": 181
+            }
+          ],
+          "fit_seconds": 3.310439286287874,
+          "sklearn": "1.6.1",
+          "delta_vs_frequency": 0.005024603100041047,
+          "delta_vs_frequency_ci95": [
+            0.0018671055241679712,
+            0.00823607483776846
+          ]
+        },
+        "noise_cross_frequency_4314": {
+          "dataset": "tuev",
+          "arm": "noise_cross_frequency_4314",
+          "metric": "cohen_kappa",
+          "columns": 126,
+          "n_train": 68445,
+          "n_val": 15487,
+          "C": 0.01,
+          "score": 0.3098545212823055,
+          "grid": [
+            {
+              "C": 0.01,
+              "validation_score": 0.3098545212823055,
+              "iterations": 192
+            }
+          ],
+          "fit_seconds": 3.946246333885938,
+          "sklearn": "1.6.1",
+          "delta_vs_frequency": 0.005626438723944971,
+          "delta_vs_frequency_ci95": [
+            0.0025067293810678267,
+            0.008909618667889294
+          ]
+        },
+        "noise_cross_frequency_4315": {
+          "dataset": "tuev",
+          "arm": "noise_cross_frequency_4315",
+          "metric": "cohen_kappa",
+          "columns": 126,
+          "n_train": 68445,
+          "n_val": 15487,
+          "C": 0.01,
+          "score": 0.3081301737057248,
+          "grid": [
+            {
+              "C": 0.01,
+              "validation_score": 0.3081301737057248,
+              "iterations": 183
+            }
+          ],
+          "fit_seconds": 3.51265930198133,
+          "sklearn": "1.6.1",
+          "delta_vs_frequency": 0.003902091147364284,
+          "delta_vs_frequency_ci95": [
+            0.0011669283517970308,
+            0.006944724871769699
+          ]
+        },
+        "noise_cross_channel_4311": {
+          "dataset": "tuev",
+          "arm": "noise_cross_channel_4311",
+          "metric": "cohen_kappa",
+          "columns": 180,
+          "n_train": 68445,
+          "n_val": 15487,
+          "C": 0.01,
+          "score": 0.3069486361466466,
+          "grid": [
+            {
+              "C": 0.01,
+              "validation_score": 0.3069486361466466,
+              "iterations": 183
+            }
+          ],
+          "fit_seconds": 4.696579270064831,
+          "sklearn": "1.6.1",
+          "delta_vs_frequency": 0.0027205535882860454,
+          "delta_vs_frequency_ci95": [
+            -0.0011517663390967256,
+            0.007087394036199917
+          ]
+        },
+        "noise_cross_channel_4312": {
+          "dataset": "tuev",
+          "arm": "noise_cross_channel_4312",
+          "metric": "cohen_kappa",
+          "columns": 180,
+          "n_train": 68445,
+          "n_val": 15487,
+          "C": 0.01,
+          "score": 0.30697014809574086,
+          "grid": [
+            {
+              "C": 0.01,
+              "validation_score": 0.30697014809574086,
+              "iterations": 189
+            }
+          ],
+          "fit_seconds": 4.946387511212379,
+          "sklearn": "1.6.1",
+          "delta_vs_frequency": 0.0027420655373803227,
+          "delta_vs_frequency_ci95": [
+            -0.0018113358315109032,
+            0.006687876067013502
+          ]
+        },
+        "noise_cross_channel_4313": {
+          "dataset": "tuev",
+          "arm": "noise_cross_channel_4313",
+          "metric": "cohen_kappa",
+          "columns": 180,
+          "n_train": 68445,
+          "n_val": 15487,
+          "C": 0.01,
+          "score": 0.3084989963597934,
+          "grid": [
+            {
+              "C": 0.01,
+              "validation_score": 0.3084989963597934,
+              "iterations": 185
+            }
+          ],
+          "fit_seconds": 6.050925964023918,
+          "sklearn": "1.6.1",
+          "delta_vs_frequency": 0.004270913801432852,
+          "delta_vs_frequency_ci95": [
+            0.00024391728398100168,
+            0.008686221387490685
+          ]
+        },
+        "noise_cross_channel_4314": {
+          "dataset": "tuev",
+          "arm": "noise_cross_channel_4314",
+          "metric": "cohen_kappa",
+          "columns": 180,
+          "n_train": 68445,
+          "n_val": 15487,
+          "C": 0.01,
+          "score": 0.310499658053495,
+          "grid": [
+            {
+              "C": 0.01,
+              "validation_score": 0.310499658053495,
+              "iterations": 174
+            }
+          ],
+          "fit_seconds": 4.84695765003562,
+          "sklearn": "1.6.1",
+          "delta_vs_frequency": 0.006271575495134463,
+          "delta_vs_frequency_ci95": [
+            0.002311802686271923,
+            0.010548209247776275
+          ]
+        },
+        "noise_cross_channel_4315": {
+          "dataset": "tuev",
+          "arm": "noise_cross_channel_4315",
+          "metric": "cohen_kappa",
+          "columns": 180,
+          "n_train": 68445,
+          "n_val": 15487,
+          "C": 0.01,
+          "score": 0.30930889150362717,
+          "grid": [
+            {
+              "C": 0.01,
+              "validation_score": 0.30930889150362717,
+              "iterations": 180
+            }
+          ],
+          "fit_seconds": 5.168806965928525,
+          "sklearn": "1.6.1",
+          "delta_vs_frequency": 0.005080808945266635,
+          "delta_vs_frequency_ci95": [
+            0.0014333006495401562,
+            0.008987056240369074
+          ]
+        }
+      }
+    },
+    "isruc": {
+      "metric": "cohen_kappa",
+      "n_train": 69420,
+      "n_val": 9360,
+      "C": 0.1,
+      "frequency_standalone_score": 0.6551617464793849,
+      "predicted_best": "time_frequency",
+      "predicted_worst": "cross_frequency",
+      "ranking": [
+        {
+          "family": "time_frequency",
+          "standalone_score": 0.6038638909924627,
+          "augmented_score": 0.6926294810294058,
+          "increment": 0.03746773455002095,
+          "increment_ci95": [
+            0.0292131150973356,
+            0.04513793825036462
+          ],
+          "placebo_mean_score": 0.6530593920224765,
+          "placebo_mean_increment": -0.0021023544569083175,
+          "placebo_mean_increment_ci95": [
+            -0.004699582987021925,
+            0.0005026422546552049
+          ],
+          "adjusted_increment": 0.039570089006929265,
+          "adjusted_ci95": [
+            0.03131670780315425,
+            0.04688353575101203
+          ]
+        },
+        {
+          "family": "time_domain",
+          "standalone_score": 0.5680079888134456,
+          "augmented_score": 0.6821880444166772,
+          "increment": 0.027026297937292387,
+          "increment_ci95": [
+            0.01918943877311274,
+            0.03367816739419027
+          ],
+          "placebo_mean_score": 0.6525676394360396,
+          "placebo_mean_increment": -0.002594107043345284,
+          "placebo_mean_increment_ci95": [
+            -0.005131843049149043,
+            -0.00021149383412253397
+          ],
+          "adjusted_increment": 0.02962040498063767,
+          "adjusted_ci95": [
+            0.02202867889194194,
+            0.03621653856573833
+          ]
+        },
+        {
+          "family": "complexity",
+          "standalone_score": 0.5462316605549857,
+          "augmented_score": 0.6735321745439249,
+          "increment": 0.018370428064540034,
+          "increment_ci95": [
+            0.010184422430179533,
+            0.02632601442122838
+          ],
+          "placebo_mean_score": 0.6538234073680144,
+          "placebo_mean_increment": -0.0013383391113704901,
+          "placebo_mean_increment_ci95": [
+            -0.0036799245155466785,
+            0.0010111065789276228
+          ],
+          "adjusted_increment": 0.019708767175910524,
+          "adjusted_ci95": [
+            0.012121438503838691,
+            0.02732122743659274
+          ]
+        },
+        {
+          "family": "cross_channel",
+          "standalone_score": 0.34374393077728516,
+          "augmented_score": 0.6637764093609433,
+          "increment": 0.008614662881558433,
+          "increment_ci95": [
+            -5.614120542792033e-05,
+            0.01680847032379638
+          ],
+          "placebo_mean_score": 0.6527672049348974,
+          "placebo_mean_increment": -0.002394541544487483,
+          "placebo_mean_increment_ci95": [
+            -0.0054586189255618756,
+            0.00032802727160752824
+          ],
+          "adjusted_increment": 0.011009204426045915,
+          "adjusted_ci95": [
+            0.003231662157916859,
+            0.01864790571411317
+          ]
+        },
+        {
+          "family": "cross_frequency",
+          "standalone_score": 0.15656216636179043,
+          "augmented_score": 0.6607996437344978,
+          "increment": 0.005637897255112989,
+          "increment_ci95": [
+            0.00043696184647306355,
+            0.01063941531854472
+          ],
+          "placebo_mean_score": 0.6545190210653293,
+          "placebo_mean_increment": -0.0006427254140555227,
+          "placebo_mean_increment_ci95": [
+            -0.002719405477506534,
+            0.0012769163250353737
+          ],
+          "adjusted_increment": 0.006280622669168512,
+          "adjusted_ci95": [
+            0.0015331966144188553,
+            0.011157500431616637
+          ]
+        }
+      ],
+      "all_six_score": 0.703954955702466,
+      "arms": {
+        "frequency": {
+          "dataset": "isruc",
+          "arm": "frequency",
+          "metric": "cohen_kappa",
+          "columns": 96,
+          "n_train": 69420,
+          "n_val": 9360,
+          "C": 0.1,
+          "score": 0.6551617464793849,
+          "grid": [
+            {
+              "C": 0.0001,
+              "validation_score": 0.5913653057922922,
+              "iterations": 45
+            },
+            {
+              "C": 0.001,
+              "validation_score": 0.6370259223598439,
+              "iterations": 82
+            },
+            {
+              "C": 0.01,
+              "validation_score": 0.6517483372654367,
+              "iterations": 172
+            },
+            {
+              "C": 0.1,
+              "validation_score": 0.6551617464793849,
+              "iterations": 451
+            }
+          ],
+          "fit_seconds": 9.199886661022902,
+          "sklearn": "1.6.1",
+          "delta_vs_frequency": 0.0,
+          "delta_vs_frequency_ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "time_domain": {
+          "dataset": "isruc",
+          "arm": "time_domain",
+          "metric": "cohen_kappa",
+          "columns": 60,
+          "n_train": 69420,
+          "n_val": 9360,
+          "C": 0.1,
+          "score": 0.5680079888134456,
+          "grid": [
+            {
+              "C": 0.1,
+              "validation_score": 0.5680079888134456,
+              "iterations": 348
+            }
+          ],
+          "fit_seconds": 3.5848184721544385,
+          "sklearn": "1.6.1",
+          "delta_vs_frequency": -0.08715375766593925,
+          "delta_vs_frequency_ci95": [
+            -0.10110299133553285,
+            -0.07434527733676087
+          ]
+        },
+        "time_frequency": {
+          "dataset": "isruc",
+          "arm": "time_frequency",
+          "metric": "cohen_kappa",
+          "columns": 66,
+          "n_train": 69420,
+          "n_val": 9360,
+          "C": 0.1,
+          "score": 0.6038638909924627,
+          "grid": [
+            {
+              "C": 0.1,
+              "validation_score": 0.6038638909924627,
+              "iterations": 344
+            }
+          ],
+          "fit_seconds": 4.262598656117916,
+          "sklearn": "1.6.1",
+          "delta_vs_frequency": -0.05129785548692212,
+          "delta_vs_frequency_ci95": [
+            -0.06353294584653908,
+            -0.039705804884238735
+          ]
+        },
+        "complexity": {
+          "dataset": "isruc",
+          "arm": "complexity",
+          "metric": "cohen_kappa",
+          "columns": 42,
+          "n_train": 69420,
+          "n_val": 9360,
+          "C": 0.1,
+          "score": 0.5462316605549857,
+          "grid": [
+            {
+              "C": 0.1,
+              "validation_score": 0.5462316605549857,
+              "iterations": 305
+            }
+          ],
+          "fit_seconds": 2.9723743773065507,
+          "sklearn": "1.6.1",
+          "delta_vs_frequency": -0.10893008592439912,
+          "delta_vs_frequency_ci95": [
+            -0.12201104306624908,
+            -0.09661241106383732
+          ]
+        },
+        "cross_frequency": {
+          "dataset": "isruc",
+          "arm": "cross_frequency",
+          "metric": "cohen_kappa",
+          "columns": 30,
+          "n_train": 69420,
+          "n_val": 9360,
+          "C": 0.1,
+          "score": 0.15656216636179043,
+          "grid": [
+            {
+              "C": 0.1,
+              "validation_score": 0.15656216636179043,
+              "iterations": 224
+            }
+          ],
+          "fit_seconds": 2.785177490208298,
+          "sklearn": "1.6.1",
+          "delta_vs_frequency": -0.4985995801175944,
+          "delta_vs_frequency_ci95": [
+            -0.5155405951131904,
+            -0.48328510522607915
+          ]
+        },
+        "cross_channel": {
+          "dataset": "isruc",
+          "arm": "cross_channel",
+          "metric": "cohen_kappa",
+          "columns": 84,
+          "n_train": 69420,
+          "n_val": 9360,
+          "C": 0.1,
+          "score": 0.34374393077728516,
+          "grid": [
+            {
+              "C": 0.1,
+              "validation_score": 0.34374393077728516,
+              "iterations": 380
+            }
+          ],
+          "fit_seconds": 5.4190449812449515,
+          "sklearn": "1.6.1",
+          "delta_vs_frequency": -0.3114178157020997,
+          "delta_vs_frequency_ci95": [
+            -0.3266176148305337,
+            -0.29652437036226476
+          ]
+        },
+        "plus_time_domain": {
+          "dataset": "isruc",
+          "arm": "plus_time_domain",
+          "metric": "cohen_kappa",
+          "columns": 156,
+          "n_train": 69420,
+          "n_val": 9360,
+          "C": 0.1,
+          "score": 0.6821880444166772,
+          "grid": [
+            {
+              "C": 0.1,
+              "validation_score": 0.6821880444166772,
+              "iterations": 519
+            }
+          ],
+          "fit_seconds": 9.048645928036422,
+          "sklearn": "1.6.1",
+          "delta_vs_frequency": 0.027026297937292387,
+          "delta_vs_frequency_ci95": [
+            0.01918943877311274,
+            0.03367816739419027
+          ]
+        },
+        "plus_time_frequency": {
+          "dataset": "isruc",
+          "arm": "plus_time_frequency",
+          "metric": "cohen_kappa",
+          "columns": 162,
+          "n_train": 69420,
+          "n_val": 9360,
+          "C": 0.1,
+          "score": 0.6926294810294058,
+          "grid": [
+            {
+              "C": 0.1,
+              "validation_score": 0.6926294810294058,
+              "iterations": 483
+            }
+          ],
+          "fit_seconds": 15.578356225974858,
+          "sklearn": "1.6.1",
+          "delta_vs_frequency": 0.03746773455002095,
+          "delta_vs_frequency_ci95": [
+            0.0292131150973356,
+            0.04513793825036462
+          ]
+        },
+        "plus_complexity": {
+          "dataset": "isruc",
+          "arm": "plus_complexity",
+          "metric": "cohen_kappa",
+          "columns": 138,
+          "n_train": 69420,
+          "n_val": 9360,
+          "C": 0.1,
+          "score": 0.6735321745439249,
+          "grid": [
+            {
+              "C": 0.1,
+              "validation_score": 0.6735321745439249,
+              "iterations": 494
+            }
+          ],
+          "fit_seconds": 8.765248204115778,
+          "sklearn": "1.6.1",
+          "delta_vs_frequency": 0.018370428064540034,
+          "delta_vs_frequency_ci95": [
+            0.010184422430179533,
+            0.02632601442122838
+          ]
+        },
+        "plus_cross_frequency": {
+          "dataset": "isruc",
+          "arm": "plus_cross_frequency",
+          "metric": "cohen_kappa",
+          "columns": 126,
+          "n_train": 69420,
+          "n_val": 9360,
+          "C": 0.1,
+          "score": 0.6607996437344978,
+          "grid": [
+            {
+              "C": 0.1,
+              "validation_score": 0.6607996437344978,
+              "iterations": 486
+            }
+          ],
+          "fit_seconds": 7.7998520797118545,
+          "sklearn": "1.6.1",
+          "delta_vs_frequency": 0.005637897255112989,
+          "delta_vs_frequency_ci95": [
+            0.00043696184647306355,
+            0.01063941531854472
+          ]
+        },
+        "plus_cross_channel": {
+          "dataset": "isruc",
+          "arm": "plus_cross_channel",
+          "metric": "cohen_kappa",
+          "columns": 180,
+          "n_train": 69420,
+          "n_val": 9360,
+          "C": 0.1,
+          "score": 0.6637764093609433,
+          "grid": [
+            {
+              "C": 0.1,
+              "validation_score": 0.6637764093609433,
+              "iterations": 441
+            }
+          ],
+          "fit_seconds": 11.280824590940028,
+          "sklearn": "1.6.1",
+          "delta_vs_frequency": 0.008614662881558433,
+          "delta_vs_frequency_ci95": [
+            -5.614120542792033e-05,
+            0.01680847032379638
+          ]
+        },
+        "all": {
+          "dataset": "isruc",
+          "arm": "all",
+          "metric": "cohen_kappa",
+          "columns": 378,
+          "n_train": 69420,
+          "n_val": 9360,
+          "C": 0.1,
+          "score": 0.703954955702466,
+          "grid": [
+            {
+              "C": 0.1,
+              "validation_score": 0.703954955702466,
+              "iterations": 570
+            }
+          ],
+          "fit_seconds": 27.49783986294642,
+          "sklearn": "1.6.1",
+          "delta_vs_frequency": 0.04879320922308117,
+          "delta_vs_frequency_ci95": [
+            0.03951207696830733,
+            0.05781168938014533
+          ]
+        },
+        "noise_time_domain_4311": {
+          "dataset": "isruc",
+          "arm": "noise_time_domain_4311",
+          "metric": "cohen_kappa",
+          "columns": 156,
+          "n_train": 69420,
+          "n_val": 9360,
+          "C": 0.1,
+          "score": 0.6539192105164886,
+          "grid": [
+            {
+              "C": 0.1,
+              "validation_score": 0.6539192105164886,
+              "iterations": 443
+            }
+          ],
+          "fit_seconds": 9.638259572908282,
+          "sklearn": "1.6.1",
+          "delta_vs_frequency": -0.0012425359628962518,
+          "delta_vs_frequency_ci95": [
+            -0.005092163683944639,
+            0.0023506101413719037
+          ]
+        },
+        "noise_time_domain_4312": {
+          "dataset": "isruc",
+          "arm": "noise_time_domain_4312",
+          "metric": "cohen_kappa",
+          "columns": 156,
+          "n_train": 69420,
+          "n_val": 9360,
+          "C": 0.1,
+          "score": 0.6502499007693123,
+          "grid": [
+            {
+              "C": 0.1,
+              "validation_score": 0.6502499007693123,
+              "iterations": 465
+            }
+          ],
+          "fit_seconds": 7.7203447269275784,
+          "sklearn": "1.6.1",
+          "delta_vs_frequency": -0.004911845710072527,
+          "delta_vs_frequency_ci95": [
+            -0.008726191987164875,
+            -0.0009463608114249411
+          ]
+        },
+        "noise_time_domain_4313": {
+          "dataset": "isruc",
+          "arm": "noise_time_domain_4313",
+          "metric": "cohen_kappa",
+          "columns": 156,
+          "n_train": 69420,
+          "n_val": 9360,
+          "C": 0.1,
+          "score": 0.6543295064298005,
+          "grid": [
+            {
+              "C": 0.1,
+              "validation_score": 0.6543295064298005,
+              "iterations": 439
+            }
+          ],
+          "fit_seconds": 7.101790115702897,
+          "sklearn": "1.6.1",
+          "delta_vs_frequency": -0.0008322400495843763,
+          "delta_vs_frequency_ci95": [
+            -0.004602697047241277,
+            0.0028963770781014627
+          ]
+        },
+        "noise_time_domain_4314": {
+          "dataset": "isruc",
+          "arm": "noise_time_domain_4314",
+          "metric": "cohen_kappa",
+          "columns": 156,
+          "n_train": 69420,
+          "n_val": 9360,
+          "C": 0.1,
+          "score": 0.6520262899059825,
+          "grid": [
+            {
+              "C": 0.1,
+              "validation_score": 0.6520262899059825,
+              "iterations": 455
+            }
+          ],
+          "fit_seconds": 8.59921733243391,
+          "sklearn": "1.6.1",
+          "delta_vs_frequency": -0.0031354565734023065,
+          "delta_vs_frequency_ci95": [
+            -0.0068121049452190665,
+            0.0005262082162787978
+          ]
+        },
+        "noise_time_domain_4315": {
+          "dataset": "isruc",
+          "arm": "noise_time_domain_4315",
+          "metric": "cohen_kappa",
+          "columns": 156,
+          "n_train": 69420,
+          "n_val": 9360,
+          "C": 0.1,
+          "score": 0.6523132895586137,
+          "grid": [
+            {
+              "C": 0.1,
+              "validation_score": 0.6523132895586137,
+              "iterations": 461
+            }
+          ],
+          "fit_seconds": 11.394547022413462,
+          "sklearn": "1.6.1",
+          "delta_vs_frequency": -0.0028484569207711807,
+          "delta_vs_frequency_ci95": [
+            -0.00685418752245808,
+            0.0009353395748218694
+          ]
+        },
+        "noise_time_frequency_4311": {
+          "dataset": "isruc",
+          "arm": "noise_time_frequency_4311",
+          "metric": "cohen_kappa",
+          "columns": 162,
+          "n_train": 69420,
+          "n_val": 9360,
+          "C": 0.1,
+          "score": 0.6532502658708339,
+          "grid": [
+            {
+              "C": 0.1,
+              "validation_score": 0.6532502658708339,
+              "iterations": 452
+            }
+          ],
+          "fit_seconds": 9.640791954007,
+          "sklearn": "1.6.1",
+          "delta_vs_frequency": -0.0019114806085509528,
+          "delta_vs_frequency_ci95": [
+            -0.005651587955581419,
+            0.002032258152199362
+          ]
+        },
+        "noise_time_frequency_4312": {
+          "dataset": "isruc",
+          "arm": "noise_time_frequency_4312",
+          "metric": "cohen_kappa",
+          "columns": 162,
+          "n_train": 69420,
+          "n_val": 9360,
+          "C": 0.1,
+          "score": 0.652537678504385,
+          "grid": [
+            {
+              "C": 0.1,
+              "validation_score": 0.652537678504385,
+              "iterations": 450
+            }
+          ],
+          "fit_seconds": 7.681476931087673,
+          "sklearn": "1.6.1",
+          "delta_vs_frequency": -0.002624067974999811,
+          "delta_vs_frequency_ci95": [
+            -0.006849182199972939,
+            0.0011020927710204739
+          ]
+        },
+        "noise_time_frequency_4313": {
+          "dataset": "isruc",
+          "arm": "noise_time_frequency_4313",
+          "metric": "cohen_kappa",
+          "columns": 162,
+          "n_train": 69420,
+          "n_val": 9360,
+          "C": 0.1,
+          "score": 0.6555251393653936,
+          "grid": [
+            {
+              "C": 0.1,
+              "validation_score": 0.6555251393653936,
+              "iterations": 466
+            }
+          ],
+          "fit_seconds": 7.834525230806321,
+          "sklearn": "1.6.1",
+          "delta_vs_frequency": 0.00036339288600872877,
+          "delta_vs_frequency_ci95": [
+            -0.00342060698321138,
+            0.003948561282752589
+          ]
+        },
+        "noise_time_frequency_4314": {
+          "dataset": "isruc",
+          "arm": "noise_time_frequency_4314",
+          "metric": "cohen_kappa",
+          "columns": 162,
+          "n_train": 69420,
+          "n_val": 9360,
+          "C": 0.1,
+          "score": 0.6495232396220455,
+          "grid": [
+            {
+              "C": 0.1,
+              "validation_score": 0.6495232396220455,
+              "iterations": 444
+            }
+          ],
+          "fit_seconds": 7.06893700407818,
+          "sklearn": "1.6.1",
+          "delta_vs_frequency": -0.005638506857339354,
+          "delta_vs_frequency_ci95": [
+            -0.009438268033664118,
+            -0.0013846603946895528
+          ]
+        },
+        "noise_time_frequency_4315": {
+          "dataset": "isruc",
+          "arm": "noise_time_frequency_4315",
+          "metric": "cohen_kappa",
+          "columns": 162,
+          "n_train": 69420,
+          "n_val": 9360,
+          "C": 0.1,
+          "score": 0.654460636749725,
+          "grid": [
+            {
+              "C": 0.1,
+              "validation_score": 0.654460636749725,
+              "iterations": 451
+            }
+          ],
+          "fit_seconds": 8.207496248185635,
+          "sklearn": "1.6.1",
+          "delta_vs_frequency": -0.0007011097296598656,
+          "delta_vs_frequency_ci95": [
+            -0.00403109251168308,
+            0.0033829712865904803
+          ]
+        },
+        "noise_complexity_4311": {
+          "dataset": "isruc",
+          "arm": "noise_complexity_4311",
+          "metric": "cohen_kappa",
+          "columns": 138,
+          "n_train": 69420,
+          "n_val": 9360,
+          "C": 0.1,
+          "score": 0.6535986558136393,
+          "grid": [
+            {
+              "C": 0.1,
+              "validation_score": 0.6535986558136393,
+              "iterations": 453
+            }
+          ],
+          "fit_seconds": 7.4665099289268255,
+          "sklearn": "1.6.1",
+          "delta_vs_frequency": -0.001563090665745559,
+          "delta_vs_frequency_ci95": [
+            -0.00477303484406191,
+            0.001975187506335959
+          ]
+        },
+        "noise_complexity_4312": {
+          "dataset": "isruc",
+          "arm": "noise_complexity_4312",
+          "metric": "cohen_kappa",
+          "columns": 138,
+          "n_train": 69420,
+          "n_val": 9360,
+          "C": 0.1,
+          "score": 0.6534740701213837,
+          "grid": [
+            {
+              "C": 0.1,
+              "validation_score": 0.6534740701213837,
+              "iterations": 451
+            }
+          ],
+          "fit_seconds": 7.187352983746678,
+          "sklearn": "1.6.1",
+          "delta_vs_frequency": -0.0016876763580011556,
+          "delta_vs_frequency_ci95": [
+            -0.005204851422555351,
+            0.0018583874479939455
+          ]
+        },
+        "noise_complexity_4313": {
+          "dataset": "isruc",
+          "arm": "noise_complexity_4313",
+          "metric": "cohen_kappa",
+          "columns": 138,
+          "n_train": 69420,
+          "n_val": 9360,
+          "C": 0.1,
+          "score": 0.653676970260595,
+          "grid": [
+            {
+              "C": 0.1,
+              "validation_score": 0.653676970260595,
+              "iterations": 455
+            }
+          ],
+          "fit_seconds": 7.1658438998274505,
+          "sklearn": "1.6.1",
+          "delta_vs_frequency": -0.0014847762187898406,
+          "delta_vs_frequency_ci95": [
+            -0.004998519789594952,
+            0.001614581713412495
+          ]
+        },
+        "noise_complexity_4314": {
+          "dataset": "isruc",
+          "arm": "noise_complexity_4314",
+          "metric": "cohen_kappa",
+          "columns": 138,
+          "n_train": 69420,
+          "n_val": 9360,
+          "C": 0.1,
+          "score": 0.6509346284908775,
+          "grid": [
+            {
+              "C": 0.1,
+              "validation_score": 0.6509346284908775,
+              "iterations": 449
+            }
+          ],
+          "fit_seconds": 11.011034790426493,
+          "sklearn": "1.6.1",
+          "delta_vs_frequency": -0.0042271179885073895,
+          "delta_vs_frequency_ci95": [
+            -0.007777818592438535,
+            -0.0006165109884870263
+          ]
+        },
+        "noise_complexity_4315": {
+          "dataset": "isruc",
+          "arm": "noise_complexity_4315",
+          "metric": "cohen_kappa",
+          "columns": 138,
+          "n_train": 69420,
+          "n_val": 9360,
+          "C": 0.1,
+          "score": 0.6574327121535766,
+          "grid": [
+            {
+              "C": 0.1,
+              "validation_score": 0.6574327121535766,
+              "iterations": 457
+            }
+          ],
+          "fit_seconds": 11.512632928788662,
+          "sklearn": "1.6.1",
+          "delta_vs_frequency": 0.002270965674191716,
+          "delta_vs_frequency_ci95": [
+            -0.0018849669691575282,
+            0.006092922810149081
+          ]
+        },
+        "noise_cross_frequency_4311": {
+          "dataset": "isruc",
+          "arm": "noise_cross_frequency_4311",
+          "metric": "cohen_kappa",
+          "columns": 126,
+          "n_train": 69420,
+          "n_val": 9360,
+          "C": 0.1,
+          "score": 0.6544062313810143,
+          "grid": [
+            {
+              "C": 0.1,
+              "validation_score": 0.6544062313810143,
+              "iterations": 446
+            }
+          ],
+          "fit_seconds": 6.517143846023828,
+          "sklearn": "1.6.1",
+          "delta_vs_frequency": -0.0007555150983705738,
+          "delta_vs_frequency_ci95": [
+            -0.003697312756982374,
+            0.0023253302448955457
+          ]
+        },
+        "noise_cross_frequency_4312": {
+          "dataset": "isruc",
+          "arm": "noise_cross_frequency_4312",
+          "metric": "cohen_kappa",
+          "columns": 126,
+          "n_train": 69420,
+          "n_val": 9360,
+          "C": 0.1,
+          "score": 0.6554445020003146,
+          "grid": [
+            {
+              "C": 0.1,
+              "validation_score": 0.6554445020003146,
+              "iterations": 460
+            }
+          ],
+          "fit_seconds": 6.577426355797797,
+          "sklearn": "1.6.1",
+          "delta_vs_frequency": 0.0002827555209297117,
+          "delta_vs_frequency_ci95": [
+            -0.0032117866004442914,
+            0.0034216704202195383
+          ]
+        },
+        "noise_cross_frequency_4313": {
+          "dataset": "isruc",
+          "arm": "noise_cross_frequency_4313",
+          "metric": "cohen_kappa",
+          "columns": 126,
+          "n_train": 69420,
+          "n_val": 9360,
+          "C": 0.1,
+          "score": 0.6543575870171392,
+          "grid": [
+            {
+              "C": 0.1,
+              "validation_score": 0.6543575870171392,
+              "iterations": 446
+            }
+          ],
+          "fit_seconds": 6.939938966650516,
+          "sklearn": "1.6.1",
+          "delta_vs_frequency": -0.0008041594622456572,
+          "delta_vs_frequency_ci95": [
+            -0.003719135561259626,
+            0.0020068120451275846
+          ]
+        },
+        "noise_cross_frequency_4314": {
+          "dataset": "isruc",
+          "arm": "noise_cross_frequency_4314",
+          "metric": "cohen_kappa",
+          "columns": 126,
+          "n_train": 69420,
+          "n_val": 9360,
+          "C": 0.1,
+          "score": 0.654680058577116,
+          "grid": [
+            {
+              "C": 0.1,
+              "validation_score": 0.654680058577116,
+              "iterations": 467
+            }
+          ],
+          "fit_seconds": 7.422880318015814,
+          "sklearn": "1.6.1",
+          "delta_vs_frequency": -0.00048168790226887914,
+          "delta_vs_frequency_ci95": [
+            -0.003687904998947103,
+            0.0024350719925267696
+          ]
+        },
+        "noise_cross_frequency_4315": {
+          "dataset": "isruc",
+          "arm": "noise_cross_frequency_4315",
+          "metric": "cohen_kappa",
+          "columns": 126,
+          "n_train": 69420,
+          "n_val": 9360,
+          "C": 0.1,
+          "score": 0.6537067263510628,
+          "grid": [
+            {
+              "C": 0.1,
+              "validation_score": 0.6537067263510628,
+              "iterations": 447
+            }
+          ],
+          "fit_seconds": 8.78243027208373,
+          "sklearn": "1.6.1",
+          "delta_vs_frequency": -0.0014550201283221043,
+          "delta_vs_frequency_ci95": [
+            -0.004796478169013674,
+            0.001686559063138573
+          ]
+        },
+        "noise_cross_channel_4311": {
+          "dataset": "isruc",
+          "arm": "noise_cross_channel_4311",
+          "metric": "cohen_kappa",
+          "columns": 180,
+          "n_train": 69420,
+          "n_val": 9360,
+          "C": 0.1,
+          "score": 0.6520070330710317,
+          "grid": [
+            {
+              "C": 0.1,
+              "validation_score": 0.6520070330710317,
+              "iterations": 449
+            }
+          ],
+          "fit_seconds": 8.935811237897724,
+          "sklearn": "1.6.1",
+          "delta_vs_frequency": -0.0031547134083531603,
+          "delta_vs_frequency_ci95": [
+            -0.007337421959408166,
+            0.001084236110924382
+          ]
+        },
+        "noise_cross_channel_4312": {
+          "dataset": "isruc",
+          "arm": "noise_cross_channel_4312",
+          "metric": "cohen_kappa",
+          "columns": 180,
+          "n_train": 69420,
+          "n_val": 9360,
+          "C": 0.1,
+          "score": 0.6521548600624019,
+          "grid": [
+            {
+              "C": 0.1,
+              "validation_score": 0.6521548600624019,
+              "iterations": 437
+            }
+          ],
+          "fit_seconds": 8.010079241823405,
+          "sklearn": "1.6.1",
+          "delta_vs_frequency": -0.00300688641698299,
+          "delta_vs_frequency_ci95": [
+            -0.00726052786537304,
+            0.0014301707146216866
+          ]
+        },
+        "noise_cross_channel_4313": {
+          "dataset": "isruc",
+          "arm": "noise_cross_channel_4313",
+          "metric": "cohen_kappa",
+          "columns": 180,
+          "n_train": 69420,
+          "n_val": 9360,
+          "C": 0.1,
+          "score": 0.6515492503421592,
+          "grid": [
+            {
+              "C": 0.1,
+              "validation_score": 0.6515492503421592,
+              "iterations": 448
+            }
+          ],
+          "fit_seconds": 9.071085485164076,
+          "sklearn": "1.6.1",
+          "delta_vs_frequency": -0.003612496137225696,
+          "delta_vs_frequency_ci95": [
+            -0.007830217773782924,
+            0.00023727718122275532
+          ]
+        },
+        "noise_cross_channel_4314": {
+          "dataset": "isruc",
+          "arm": "noise_cross_channel_4314",
+          "metric": "cohen_kappa",
+          "columns": 180,
+          "n_train": 69420,
+          "n_val": 9360,
+          "C": 0.1,
+          "score": 0.6563145660899643,
+          "grid": [
+            {
+              "C": 0.1,
+              "validation_score": 0.6563145660899643,
+              "iterations": 458
+            }
+          ],
+          "fit_seconds": 10.26418245723471,
+          "sklearn": "1.6.1",
+          "delta_vs_frequency": 0.0011528196105794475,
+          "delta_vs_frequency_ci95": [
+            -0.0037252624256614657,
+            0.005579615361770584
+          ]
+        },
+        "noise_cross_channel_4315": {
+          "dataset": "isruc",
+          "arm": "noise_cross_channel_4315",
+          "metric": "cohen_kappa",
+          "columns": 180,
+          "n_train": 69420,
+          "n_val": 9360,
+          "C": 0.1,
+          "score": 0.6518103151089298,
+          "grid": [
+            {
+              "C": 0.1,
+              "validation_score": 0.6518103151089298,
+              "iterations": 463
+            }
+          ],
+          "fit_seconds": 10.965224098879844,
+          "sklearn": "1.6.1",
+          "delta_vs_frequency": -0.003351431370455016,
+          "delta_vs_frequency_ci95": [
+            -0.007709271694492148,
+            0.0007752898045738199
+          ]
+        }
+      }
+    },
+    "iiic": {
+      "metric": "cohen_kappa",
+      "n_train": 73637,
+      "n_val": 15778,
+      "C": 0.1,
+      "frequency_standalone_score": 0.33607614529101193,
+      "predicted_best": "time_frequency",
+      "predicted_worst": "cross_channel",
+      "ranking": [
+        {
+          "family": "time_frequency",
+          "standalone_score": 0.3568087811219036,
+          "augmented_score": 0.4164489006408719,
+          "increment": 0.08037275534985999,
+          "increment_ci95": [
+            0.07276794009597656,
+            0.0883661916039906
+          ],
+          "placebo_mean_score": 0.3330194614733924,
+          "placebo_mean_increment": -0.003056683817619532,
+          "placebo_mean_increment_ci95": [
+            -0.005246889022757148,
+            -0.0008377487832261223
+          ],
+          "adjusted_increment": 0.08342943916747952,
+          "adjusted_ci95": [
+            0.07611248685276019,
+            0.0908472067181814
+          ]
+        },
+        {
+          "family": "time_domain",
+          "standalone_score": 0.34684644674825704,
+          "augmented_score": 0.3987341821392867,
+          "increment": 0.06265803684827476,
+          "increment_ci95": [
+            0.05563692345802239,
+            0.07124966895330646
+          ],
+          "placebo_mean_score": 0.3343171124055064,
+          "placebo_mean_increment": -0.0017590328855055515,
+          "placebo_mean_increment_ci95": [
+            -0.0038179854485892034,
+            0.0004744645674929575
+          ],
+          "adjusted_increment": 0.06441706973378031,
+          "adjusted_ci95": [
+            0.05764123752741399,
+            0.07240568466686925
+          ]
+        },
+        {
+          "family": "cross_frequency",
+          "standalone_score": 0.18180110057972776,
+          "augmented_score": 0.3923243490814572,
+          "increment": 0.05624820379044526,
+          "increment_ci95": [
+            0.04975156184764395,
+            0.06307975635158979
+          ],
+          "placebo_mean_score": 0.33564174224606524,
+          "placebo_mean_increment": -0.00043440304494668514,
+          "placebo_mean_increment_ci95": [
+            -0.0021057388747210736,
+            0.0012863629942491401
+          ],
+          "adjusted_increment": 0.05668260683539195,
+          "adjusted_ci95": [
+            0.050420024978790265,
+            0.06342797162980708
+          ]
+        },
+        {
+          "family": "complexity",
+          "standalone_score": 0.2900462860892189,
+          "augmented_score": 0.3766722515444062,
+          "increment": 0.04059610625339427,
+          "increment_ci95": [
+            0.03302816505753371,
+            0.048448321312355755
+          ],
+          "placebo_mean_score": 0.3354194259502399,
+          "placebo_mean_increment": -0.0006567193407720495,
+          "placebo_mean_increment_ci95": [
+            -0.0025930373991612616,
+            0.001423374797435113
+          ],
+          "adjusted_increment": 0.04125282559416632,
+          "adjusted_ci95": [
+            0.03377428833015937,
+            0.04888781047128049
+          ]
+        },
+        {
+          "family": "cross_channel",
+          "standalone_score": 0.2173388567168809,
+          "augmented_score": 0.37259980165036,
+          "increment": 0.03652365635934807,
+          "increment_ci95": [
+            0.02926484165850994,
+            0.04379538414257847
+          ],
+          "placebo_mean_score": 0.33379715073420063,
+          "placebo_mean_increment": -0.002278994556811298,
+          "placebo_mean_increment_ci95": [
+            -0.004493453077555584,
+            9.678005635749477e-05
+          ],
+          "adjusted_increment": 0.038802650916159365,
+          "adjusted_ci95": [
+            0.031495530917567294,
+            0.04631749420138319
+          ]
+        }
+      ],
+      "all_six_score": 0.476561740186189,
+      "arms": {
+        "frequency": {
+          "dataset": "iiic",
+          "arm": "frequency",
+          "metric": "cohen_kappa",
+          "columns": 96,
+          "n_train": 73637,
+          "n_val": 15778,
+          "C": 0.1,
+          "score": 0.33607614529101193,
+          "grid": [
+            {
+              "C": 0.0001,
+              "validation_score": 0.2879016861223068,
+              "iterations": 41
+            },
+            {
+              "C": 0.001,
+              "validation_score": 0.3081209049009669,
+              "iterations": 83
+            },
+            {
+              "C": 0.01,
+              "validation_score": 0.31773120382884334,
+              "iterations": 218
+            },
+            {
+              "C": 0.1,
+              "validation_score": 0.33607614529101193,
+              "iterations": 565
+            }
+          ],
+          "fit_seconds": 13.038867723662406,
+          "sklearn": "1.6.1",
+          "delta_vs_frequency": 0.0,
+          "delta_vs_frequency_ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "time_domain": {
+          "dataset": "iiic",
+          "arm": "time_domain",
+          "metric": "cohen_kappa",
+          "columns": 60,
+          "n_train": 73637,
+          "n_val": 15778,
+          "C": 0.1,
+          "score": 0.34684644674825704,
+          "grid": [
+            {
+              "C": 0.1,
+              "validation_score": 0.34684644674825704,
+              "iterations": 448
+            }
+          ],
+          "fit_seconds": 6.94756681798026,
+          "sklearn": "1.6.1",
+          "delta_vs_frequency": 0.010770301457245113,
+          "delta_vs_frequency_ci95": [
+            0.0008715354887038785,
+            0.021370490646999033
+          ]
+        },
+        "time_frequency": {
+          "dataset": "iiic",
+          "arm": "time_frequency",
+          "metric": "cohen_kappa",
+          "columns": 66,
+          "n_train": 73637,
+          "n_val": 15778,
+          "C": 0.1,
+          "score": 0.3568087811219036,
+          "grid": [
+            {
+              "C": 0.1,
+              "validation_score": 0.3568087811219036,
+              "iterations": 390
+            }
+          ],
+          "fit_seconds": 6.290361704304814,
+          "sklearn": "1.6.1",
+          "delta_vs_frequency": 0.020732635830891688,
+          "delta_vs_frequency_ci95": [
+            0.011358280729715377,
+            0.03133427146162608
+          ]
+        },
+        "complexity": {
+          "dataset": "iiic",
+          "arm": "complexity",
+          "metric": "cohen_kappa",
+          "columns": 42,
+          "n_train": 73637,
+          "n_val": 15778,
+          "C": 0.1,
+          "score": 0.2900462860892189,
+          "grid": [
+            {
+              "C": 0.1,
+              "validation_score": 0.2900462860892189,
+              "iterations": 313
+            }
+          ],
+          "fit_seconds": 3.946753716096282,
+          "sklearn": "1.6.1",
+          "delta_vs_frequency": -0.04602985920179303,
+          "delta_vs_frequency_ci95": [
+            -0.056617800236669215,
+            -0.03607299163461513
+          ]
+        },
+        "cross_frequency": {
+          "dataset": "iiic",
+          "arm": "cross_frequency",
+          "metric": "cohen_kappa",
+          "columns": 30,
+          "n_train": 73637,
+          "n_val": 15778,
+          "C": 0.1,
+          "score": 0.18180110057972776,
+          "grid": [
+            {
+              "C": 0.1,
+              "validation_score": 0.18180110057972776,
+              "iterations": 239
+            }
+          ],
+          "fit_seconds": 2.490536254364997,
+          "sklearn": "1.6.1",
+          "delta_vs_frequency": -0.15427504471128417,
+          "delta_vs_frequency_ci95": [
+            -0.16547974548305044,
+            -0.14253513393557624
+          ]
+        },
+        "cross_channel": {
+          "dataset": "iiic",
+          "arm": "cross_channel",
+          "metric": "cohen_kappa",
+          "columns": 84,
+          "n_train": 73637,
+          "n_val": 15778,
+          "C": 0.1,
+          "score": 0.2173388567168809,
+          "grid": [
+            {
+              "C": 0.1,
+              "validation_score": 0.2173388567168809,
+              "iterations": 444
+            }
+          ],
+          "fit_seconds": 6.694850512780249,
+          "sklearn": "1.6.1",
+          "delta_vs_frequency": -0.11873728857413102,
+          "delta_vs_frequency_ci95": [
+            -0.13057767227346206,
+            -0.10808575258016698
+          ]
+        },
+        "plus_time_domain": {
+          "dataset": "iiic",
+          "arm": "plus_time_domain",
+          "metric": "cohen_kappa",
+          "columns": 156,
+          "n_train": 73637,
+          "n_val": 15778,
+          "C": 0.1,
+          "score": 0.3987341821392867,
+          "grid": [
+            {
+              "C": 0.1,
+              "validation_score": 0.3987341821392867,
+              "iterations": 710
+            }
+          ],
+          "fit_seconds": 23.52721606520936,
+          "sklearn": "1.6.1",
+          "delta_vs_frequency": 0.06265803684827476,
+          "delta_vs_frequency_ci95": [
+            0.05563692345802239,
+            0.07124966895330646
+          ]
+        },
+        "plus_time_frequency": {
+          "dataset": "iiic",
+          "arm": "plus_time_frequency",
+          "metric": "cohen_kappa",
+          "columns": 162,
+          "n_train": 73637,
+          "n_val": 15778,
+          "C": 0.1,
+          "score": 0.4164489006408719,
+          "grid": [
+            {
+              "C": 0.1,
+              "validation_score": 0.4164489006408719,
+              "iterations": 556
+            }
+          ],
+          "fit_seconds": 19.132554434705526,
+          "sklearn": "1.6.1",
+          "delta_vs_frequency": 0.08037275534985999,
+          "delta_vs_frequency_ci95": [
+            0.07276794009597656,
+            0.0883661916039906
+          ]
+        },
+        "plus_complexity": {
+          "dataset": "iiic",
+          "arm": "plus_complexity",
+          "metric": "cohen_kappa",
+          "columns": 138,
+          "n_train": 73637,
+          "n_val": 15778,
+          "C": 0.1,
+          "score": 0.3766722515444062,
+          "grid": [
+            {
+              "C": 0.1,
+              "validation_score": 0.3766722515444062,
+              "iterations": 562
+            }
+          ],
+          "fit_seconds": 14.42578362300992,
+          "sklearn": "1.6.1",
+          "delta_vs_frequency": 0.04059610625339427,
+          "delta_vs_frequency_ci95": [
+            0.03302816505753371,
+            0.048448321312355755
+          ]
+        },
+        "plus_cross_frequency": {
+          "dataset": "iiic",
+          "arm": "plus_cross_frequency",
+          "metric": "cohen_kappa",
+          "columns": 126,
+          "n_train": 73637,
+          "n_val": 15778,
+          "C": 0.1,
+          "score": 0.3923243490814572,
+          "grid": [
+            {
+              "C": 0.1,
+              "validation_score": 0.3923243490814572,
+              "iterations": 526
+            }
+          ],
+          "fit_seconds": 8.638756527099758,
+          "sklearn": "1.6.1",
+          "delta_vs_frequency": 0.05624820379044526,
+          "delta_vs_frequency_ci95": [
+            0.04975156184764395,
+            0.06307975635158979
+          ]
+        },
+        "plus_cross_channel": {
+          "dataset": "iiic",
+          "arm": "plus_cross_channel",
+          "metric": "cohen_kappa",
+          "columns": 180,
+          "n_train": 73637,
+          "n_val": 15778,
+          "C": 0.1,
+          "score": 0.37259980165036,
+          "grid": [
+            {
+              "C": 0.1,
+              "validation_score": 0.37259980165036,
+              "iterations": 582
+            }
+          ],
+          "fit_seconds": 12.787868629209697,
+          "sklearn": "1.6.1",
+          "delta_vs_frequency": 0.03652365635934807,
+          "delta_vs_frequency_ci95": [
+            0.02926484165850994,
+            0.04379538414257847
+          ]
+        },
+        "all": {
+          "dataset": "iiic",
+          "arm": "all",
+          "metric": "cohen_kappa",
+          "columns": 378,
+          "n_train": 73637,
+          "n_val": 15778,
+          "C": 0.1,
+          "score": 0.476561740186189,
+          "grid": [
+            {
+              "C": 0.1,
+              "validation_score": 0.476561740186189,
+              "iterations": 685
+            }
+          ],
+          "fit_seconds": 30.26697648409754,
+          "sklearn": "1.6.1",
+          "delta_vs_frequency": 0.1404855948951771,
+          "delta_vs_frequency_ci95": [
+            0.13131932829525422,
+            0.1502005788746071
+          ]
+        },
+        "noise_time_domain_4311": {
+          "dataset": "iiic",
+          "arm": "noise_time_domain_4311",
+          "metric": "cohen_kappa",
+          "columns": 156,
+          "n_train": 73637,
+          "n_val": 15778,
+          "C": 0.1,
+          "score": 0.3338563270043372,
+          "grid": [
+            {
+              "C": 0.1,
+              "validation_score": 0.3338563270043372,
+              "iterations": 549
+            }
+          ],
+          "fit_seconds": 13.329434270970523,
+          "sklearn": "1.6.1",
+          "delta_vs_frequency": -0.002219818286674724,
+          "delta_vs_frequency_ci95": [
+            -0.005352750443607191,
+            0.0011788882997079042
+          ]
+        },
+        "noise_time_domain_4312": {
+          "dataset": "iiic",
+          "arm": "noise_time_domain_4312",
+          "metric": "cohen_kappa",
+          "columns": 156,
+          "n_train": 73637,
+          "n_val": 15778,
+          "C": 0.1,
+          "score": 0.3348387148000852,
+          "grid": [
+            {
+              "C": 0.1,
+              "validation_score": 0.3348387148000852,
+              "iterations": 568
+            }
+          ],
+          "fit_seconds": 16.87460408033803,
+          "sklearn": "1.6.1",
+          "delta_vs_frequency": -0.0012374304909267275,
+          "delta_vs_frequency_ci95": [
+            -0.004602223502713218,
+            0.0020873495512597623
+          ]
+        },
+        "noise_time_domain_4313": {
+          "dataset": "iiic",
+          "arm": "noise_time_domain_4313",
+          "metric": "cohen_kappa",
+          "columns": 156,
+          "n_train": 73637,
+          "n_val": 15778,
+          "C": 0.1,
+          "score": 0.33207202628854626,
+          "grid": [
+            {
+              "C": 0.1,
+              "validation_score": 0.33207202628854626,
+              "iterations": 527
+            }
+          ],
+          "fit_seconds": 12.564705898985267,
+          "sklearn": "1.6.1",
+          "delta_vs_frequency": -0.004004119002465667,
+          "delta_vs_frequency_ci95": [
+            -0.007120582263755499,
+            -0.00042237322430346315
+          ]
+        },
+        "noise_time_domain_4314": {
+          "dataset": "iiic",
+          "arm": "noise_time_domain_4314",
+          "metric": "cohen_kappa",
+          "columns": 156,
+          "n_train": 73637,
+          "n_val": 15778,
+          "C": 0.1,
+          "score": 0.3346747452063521,
+          "grid": [
+            {
+              "C": 0.1,
+              "validation_score": 0.3346747452063521,
+              "iterations": 559
+            }
+          ],
+          "fit_seconds": 14.435538379941136,
+          "sklearn": "1.6.1",
+          "delta_vs_frequency": -0.0014014000846598318,
+          "delta_vs_frequency_ci95": [
+            -0.00451314922602367,
+            0.0018024097356785186
+          ]
+        },
+        "noise_time_domain_4315": {
+          "dataset": "iiic",
+          "arm": "noise_time_domain_4315",
+          "metric": "cohen_kappa",
+          "columns": 156,
+          "n_train": 73637,
+          "n_val": 15778,
+          "C": 0.1,
+          "score": 0.33614374872821096,
+          "grid": [
+            {
+              "C": 0.1,
+              "validation_score": 0.33614374872821096,
+              "iterations": 576
+            }
+          ],
+          "fit_seconds": 492.33062510890886,
+          "sklearn": "1.6.1",
+          "delta_vs_frequency": 6.76034371990264e-05,
+          "delta_vs_frequency_ci95": [
+            -0.003067626829570562,
+            0.00318905069271413
+          ]
+        },
+        "noise_time_frequency_4311": {
+          "dataset": "iiic",
+          "arm": "noise_time_frequency_4311",
+          "metric": "cohen_kappa",
+          "columns": 162,
+          "n_train": 73637,
+          "n_val": 15778,
+          "C": 0.1,
+          "score": 0.3318003929097233,
+          "grid": [
+            {
+              "C": 0.1,
+              "validation_score": 0.3318003929097233,
+              "iterations": 546
+            }
+          ],
+          "fit_seconds": 11.967825073748827,
+          "sklearn": "1.6.1",
+          "delta_vs_frequency": -0.004275752381288633,
+          "delta_vs_frequency_ci95": [
+            -0.0074863864141594474,
+            -0.0010644981485510075
+          ]
+        },
+        "noise_time_frequency_4312": {
+          "dataset": "iiic",
+          "arm": "noise_time_frequency_4312",
+          "metric": "cohen_kappa",
+          "columns": 162,
+          "n_train": 73637,
+          "n_val": 15778,
+          "C": 0.1,
+          "score": 0.3330120750166684,
+          "grid": [
+            {
+              "C": 0.1,
+              "validation_score": 0.3330120750166684,
+              "iterations": 541
+            }
+          ],
+          "fit_seconds": 17.099559085909277,
+          "sklearn": "1.6.1",
+          "delta_vs_frequency": -0.003064070274343522,
+          "delta_vs_frequency_ci95": [
+            -0.006265116324502884,
+            0.00020353076615797295
+          ]
+        },
+        "noise_time_frequency_4313": {
+          "dataset": "iiic",
+          "arm": "noise_time_frequency_4313",
+          "metric": "cohen_kappa",
+          "columns": 162,
+          "n_train": 73637,
+          "n_val": 15778,
+          "C": 0.1,
+          "score": 0.33575602272964744,
+          "grid": [
+            {
+              "C": 0.1,
+              "validation_score": 0.33575602272964744,
+              "iterations": 558
+            }
+          ],
+          "fit_seconds": 14.62405069777742,
+          "sklearn": "1.6.1",
+          "delta_vs_frequency": -0.0003201225613644887,
+          "delta_vs_frequency_ci95": [
+            -0.0037604094913973067,
+            0.0031414339823471475
+          ]
+        },
+        "noise_time_frequency_4314": {
+          "dataset": "iiic",
+          "arm": "noise_time_frequency_4314",
+          "metric": "cohen_kappa",
+          "columns": 162,
+          "n_train": 73637,
+          "n_val": 15778,
+          "C": 0.1,
+          "score": 0.33209864415195656,
+          "grid": [
+            {
+              "C": 0.1,
+              "validation_score": 0.33209864415195656,
+              "iterations": 553
+            }
+          ],
+          "fit_seconds": 15.308320320211351,
+          "sklearn": "1.6.1",
+          "delta_vs_frequency": -0.003977501139055373,
+          "delta_vs_frequency_ci95": [
+            -0.00710558537494399,
+            -0.0007219973559139862
+          ]
+        },
+        "noise_time_frequency_4315": {
+          "dataset": "iiic",
+          "arm": "noise_time_frequency_4315",
+          "metric": "cohen_kappa",
+          "columns": 162,
+          "n_train": 73637,
+          "n_val": 15778,
+          "C": 0.1,
+          "score": 0.33243017255896634,
+          "grid": [
+            {
+              "C": 0.1,
+              "validation_score": 0.33243017255896634,
+              "iterations": 548
+            }
+          ],
+          "fit_seconds": 13.775524448603392,
+          "sklearn": "1.6.1",
+          "delta_vs_frequency": -0.003645972732045588,
+          "delta_vs_frequency_ci95": [
+            -0.006706664712563001,
+            -0.0002466595137151809
+          ]
+        },
+        "noise_complexity_4311": {
+          "dataset": "iiic",
+          "arm": "noise_complexity_4311",
+          "metric": "cohen_kappa",
+          "columns": 138,
+          "n_train": 73637,
+          "n_val": 15778,
+          "C": 0.1,
+          "score": 0.33672944134670957,
+          "grid": [
+            {
+              "C": 0.1,
+              "validation_score": 0.33672944134670957,
+              "iterations": 550
+            }
+          ],
+          "fit_seconds": 8.87198533071205,
+          "sklearn": "1.6.1",
+          "delta_vs_frequency": 0.0006532960556976386,
+          "delta_vs_frequency_ci95": [
+            -0.0023965862984573565,
+            0.0035774928685702047
+          ]
+        },
+        "noise_complexity_4312": {
+          "dataset": "iiic",
+          "arm": "noise_complexity_4312",
+          "metric": "cohen_kappa",
+          "columns": 138,
+          "n_train": 73637,
+          "n_val": 15778,
+          "C": 0.1,
+          "score": 0.3352709777515034,
+          "grid": [
+            {
+              "C": 0.1,
+              "validation_score": 0.3352709777515034,
+              "iterations": 544
+            }
+          ],
+          "fit_seconds": 10.678871957119554,
+          "sklearn": "1.6.1",
+          "delta_vs_frequency": -0.0008051675395085445,
+          "delta_vs_frequency_ci95": [
+            -0.0035719134752830034,
+            0.0022139099798502964
+          ]
+        },
+        "noise_complexity_4313": {
+          "dataset": "iiic",
+          "arm": "noise_complexity_4313",
+          "metric": "cohen_kappa",
+          "columns": 138,
+          "n_train": 73637,
+          "n_val": 15778,
+          "C": 0.1,
+          "score": 0.3343214355494769,
+          "grid": [
+            {
+              "C": 0.1,
+              "validation_score": 0.3343214355494769,
+              "iterations": 542
+            }
+          ],
+          "fit_seconds": 13.720271505881101,
+          "sklearn": "1.6.1",
+          "delta_vs_frequency": -0.001754709741535021,
+          "delta_vs_frequency_ci95": [
+            -0.0045421154656754515,
+            0.0012069773920380254
+          ]
+        },
+        "noise_complexity_4314": {
+          "dataset": "iiic",
+          "arm": "noise_complexity_4314",
+          "metric": "cohen_kappa",
+          "columns": 138,
+          "n_train": 73637,
+          "n_val": 15778,
+          "C": 0.1,
+          "score": 0.33550094115812124,
+          "grid": [
+            {
+              "C": 0.1,
+              "validation_score": 0.33550094115812124,
+              "iterations": 567
+            }
+          ],
+          "fit_seconds": 246.03427035128698,
+          "sklearn": "1.6.1",
+          "delta_vs_frequency": -0.0005752041328906943,
+          "delta_vs_frequency_ci95": [
+            -0.0032701638953391275,
+            0.0024111040172354074
+          ]
+        },
+        "noise_complexity_4315": {
+          "dataset": "iiic",
+          "arm": "noise_complexity_4315",
+          "metric": "cohen_kappa",
+          "columns": 138,
+          "n_train": 73637,
+          "n_val": 15778,
+          "C": 0.1,
+          "score": 0.3352743339453884,
+          "grid": [
+            {
+              "C": 0.1,
+              "validation_score": 0.3352743339453884,
+              "iterations": 538
+            }
+          ],
+          "fit_seconds": 15.342686651740223,
+          "sklearn": "1.6.1",
+          "delta_vs_frequency": -0.0008018113456235154,
+          "delta_vs_frequency_ci95": [
+            -0.0036236274559290887,
+            0.0020433813195412597
+          ]
+        },
+        "noise_cross_frequency_4311": {
+          "dataset": "iiic",
+          "arm": "noise_cross_frequency_4311",
+          "metric": "cohen_kappa",
+          "columns": 126,
+          "n_train": 73637,
+          "n_val": 15778,
+          "C": 0.1,
+          "score": 0.3357055526742715,
+          "grid": [
+            {
+              "C": 0.1,
+              "validation_score": 0.3357055526742715,
+              "iterations": 558
+            }
+          ],
+          "fit_seconds": 10.989569085184485,
+          "sklearn": "1.6.1",
+          "delta_vs_frequency": -0.0003705926167404394,
+          "delta_vs_frequency_ci95": [
+            -0.0029247109718985626,
+            0.0022857390640371946
+          ]
+        },
+        "noise_cross_frequency_4312": {
+          "dataset": "iiic",
+          "arm": "noise_cross_frequency_4312",
+          "metric": "cohen_kappa",
+          "columns": 126,
+          "n_train": 73637,
+          "n_val": 15778,
+          "C": 0.1,
+          "score": 0.3360727901049718,
+          "grid": [
+            {
+              "C": 0.1,
+              "validation_score": 0.3360727901049718,
+              "iterations": 537
+            }
+          ],
+          "fit_seconds": 10.518985209986567,
+          "sklearn": "1.6.1",
+          "delta_vs_frequency": -3.355186040110425e-06,
+          "delta_vs_frequency_ci95": [
+            -0.002577666178357518,
+            0.0025255205325155515
+          ]
+        },
+        "noise_cross_frequency_4313": {
+          "dataset": "iiic",
+          "arm": "noise_cross_frequency_4313",
+          "metric": "cohen_kappa",
+          "columns": 126,
+          "n_train": 73637,
+          "n_val": 15778,
+          "C": 0.1,
+          "score": 0.335044470457348,
+          "grid": [
+            {
+              "C": 0.1,
+              "validation_score": 0.335044470457348,
+              "iterations": 523
+            }
+          ],
+          "fit_seconds": 9.735074738040566,
+          "sklearn": "1.6.1",
+          "delta_vs_frequency": -0.0010316748336639536,
+          "delta_vs_frequency_ci95": [
+            -0.0033626760956529944,
+            0.0018318133864736975
+          ]
+        },
+        "noise_cross_frequency_4314": {
+          "dataset": "iiic",
+          "arm": "noise_cross_frequency_4314",
+          "metric": "cohen_kappa",
+          "columns": 126,
+          "n_train": 73637,
+          "n_val": 15778,
+          "C": 0.1,
+          "score": 0.3351241478876035,
+          "grid": [
+            {
+              "C": 0.1,
+              "validation_score": 0.3351241478876035,
+              "iterations": 554
+            }
+          ],
+          "fit_seconds": 9.783000331837684,
+          "sklearn": "1.6.1",
+          "delta_vs_frequency": -0.0009519974034084555,
+          "delta_vs_frequency_ci95": [
+            -0.003332003888915015,
+            0.0017435983808521854
+          ]
+        },
+        "noise_cross_frequency_4315": {
+          "dataset": "iiic",
+          "arm": "noise_cross_frequency_4315",
+          "metric": "cohen_kappa",
+          "columns": 126,
+          "n_train": 73637,
+          "n_val": 15778,
+          "C": 0.1,
+          "score": 0.33626175010613135,
+          "grid": [
+            {
+              "C": 0.1,
+              "validation_score": 0.33626175010613135,
+              "iterations": 544
+            }
+          ],
+          "fit_seconds": 8.660317672416568,
+          "sklearn": "1.6.1",
+          "delta_vs_frequency": 0.00018560481511942228,
+          "delta_vs_frequency_ci95": [
+            -0.0024177025292377585,
+            0.0027958908065895487
+          ]
+        },
+        "noise_cross_channel_4311": {
+          "dataset": "iiic",
+          "arm": "noise_cross_channel_4311",
+          "metric": "cohen_kappa",
+          "columns": 180,
+          "n_train": 73637,
+          "n_val": 15778,
+          "C": 0.1,
+          "score": 0.33375734442730987,
+          "grid": [
+            {
+              "C": 0.1,
+              "validation_score": 0.33375734442730987,
+              "iterations": 576
+            }
+          ],
+          "fit_seconds": 12.72750842710957,
+          "sklearn": "1.6.1",
+          "delta_vs_frequency": -0.002318800863702064,
+          "delta_vs_frequency_ci95": [
+            -0.005197865635013799,
+            0.0012446092067634332
+          ]
+        },
+        "noise_cross_channel_4312": {
+          "dataset": "iiic",
+          "arm": "noise_cross_channel_4312",
+          "metric": "cohen_kappa",
+          "columns": 180,
+          "n_train": 73637,
+          "n_val": 15778,
+          "C": 0.1,
+          "score": 0.3334789793857623,
+          "grid": [
+            {
+              "C": 0.1,
+              "validation_score": 0.3334789793857623,
+              "iterations": 547
+            }
+          ],
+          "fit_seconds": 11.601050985045731,
+          "sklearn": "1.6.1",
+          "delta_vs_frequency": -0.00259716590524961,
+          "delta_vs_frequency_ci95": [
+            -0.005682252203764624,
+            0.0008476391265933066
+          ]
+        },
+        "noise_cross_channel_4313": {
+          "dataset": "iiic",
+          "arm": "noise_cross_channel_4313",
+          "metric": "cohen_kappa",
+          "columns": 180,
+          "n_train": 73637,
+          "n_val": 15778,
+          "C": 0.1,
+          "score": 0.334689209338502,
+          "grid": [
+            {
+              "C": 0.1,
+              "validation_score": 0.334689209338502,
+              "iterations": 565
+            }
+          ],
+          "fit_seconds": 13.853473455645144,
+          "sklearn": "1.6.1",
+          "delta_vs_frequency": -0.0013869359525099378,
+          "delta_vs_frequency_ci95": [
+            -0.004730355619657915,
+            0.0019086311256428404
+          ]
+        },
+        "noise_cross_channel_4314": {
+          "dataset": "iiic",
+          "arm": "noise_cross_channel_4314",
+          "metric": "cohen_kappa",
+          "columns": 180,
+          "n_train": 73637,
+          "n_val": 15778,
+          "C": 0.1,
+          "score": 0.3345174771133256,
+          "grid": [
+            {
+              "C": 0.1,
+              "validation_score": 0.3345174771133256,
+              "iterations": 525
+            }
+          ],
+          "fit_seconds": 17.09203821187839,
+          "sklearn": "1.6.1",
+          "delta_vs_frequency": -0.001558668177686351,
+          "delta_vs_frequency_ci95": [
+            -0.0048962248248869845,
+            0.001731146667455639
+          ]
+        },
+        "noise_cross_channel_4315": {
+          "dataset": "iiic",
+          "arm": "noise_cross_channel_4315",
+          "metric": "cohen_kappa",
+          "columns": 180,
+          "n_train": 73637,
+          "n_val": 15778,
+          "C": 0.1,
+          "score": 0.33254274340610346,
+          "grid": [
+            {
+              "C": 0.1,
+              "validation_score": 0.33254274340610346,
+              "iterations": 535
+            }
+          ],
+          "fit_seconds": 12.631608909927309,
+          "sklearn": "1.6.1",
+          "delta_vs_frequency": -0.0035334018849084714,
+          "delta_vs_frequency_ci95": [
+            -0.007038405376365024,
+            -0.00016589654146995864
+          ]
+        }
+      }
+    },
+    "tusz": {
+      "metric": "trapezoidal_pr_auc",
+      "n_train": 326668,
+      "n_val": 156395,
+      "C": 0.01,
+      "frequency_standalone_score": 0.1087234130356057,
+      "predicted_best": "time_frequency",
+      "predicted_worst": "complexity",
+      "ranking": [
+        {
+          "family": "time_frequency",
+          "standalone_score": 0.05804223794763272,
+          "augmented_score": 0.1773664577230437,
+          "increment": 0.06864304468743801,
+          "increment_ci95": [
+            0.062104523101463575,
+            0.07605886243030656
+          ],
+          "placebo_mean_score": 0.10851169936464151,
+          "placebo_mean_increment": -0.00021171367096418925,
+          "placebo_mean_increment_ci95": [
+            -0.00036589811479611074,
+            -5.2570866734884276e-05
+          ],
+          "adjusted_increment": 0.0688547583584022,
+          "adjusted_ci95": [
+            0.06233759811440547,
+            0.07637144906079348
+          ]
+        },
+        {
+          "family": "time_domain",
+          "standalone_score": 0.06801733144066088,
+          "augmented_score": 0.1351588874134139,
+          "increment": 0.026435474377808188,
+          "increment_ci95": [
+            0.023229884566353057,
+            0.030179909640101477
+          ],
+          "placebo_mean_score": 0.10851746377664204,
+          "placebo_mean_increment": -0.0002059492589636669,
+          "placebo_mean_increment_ci95": [
+            -0.0003405815157699457,
+            -7.512525822440803e-05
+          ],
+          "adjusted_increment": 0.026641423636771855,
+          "adjusted_ci95": [
+            0.023393773742046316,
+            0.030358326771473605
+          ]
+        },
+        {
+          "family": "cross_frequency",
+          "standalone_score": 0.05786956148212366,
+          "augmented_score": 0.12652629973479115,
+          "increment": 0.01780288669918545,
+          "increment_ci95": [
+            0.01591776394383694,
+            0.019641692743971408
+          ],
+          "placebo_mean_score": 0.10868578557919373,
+          "placebo_mean_increment": -3.762745641197607e-05,
+          "placebo_mean_increment_ci95": [
+            -0.00012764236105043298,
+            4.6248481701231456e-05
+          ],
+          "adjusted_increment": 0.017840514155597426,
+          "adjusted_ci95": [
+            0.01593001353191009,
+            0.01972207638581252
+          ]
+        },
+        {
+          "family": "cross_channel",
+          "standalone_score": 0.07849136645774858,
+          "augmented_score": 0.12335918116309975,
+          "increment": 0.01463576812749405,
+          "increment_ci95": [
+            0.012004828847192393,
+            0.017107507927652053
+          ],
+          "placebo_mean_score": 0.10842874763911618,
+          "placebo_mean_increment": -0.0002946653964895213,
+          "placebo_mean_increment_ci95": [
+            -0.00046243672278329094,
+            -0.00013157866385075692
+          ],
+          "adjusted_increment": 0.014930433523983572,
+          "adjusted_ci95": [
+            0.012289503917774657,
+            0.017415804375876927
+          ]
+        },
+        {
+          "family": "complexity",
+          "standalone_score": 0.07525099064007694,
+          "augmented_score": 0.1229442182251502,
+          "increment": 0.014220805189544494,
+          "increment_ci95": [
+            0.011406882948486772,
+            0.017057838298485097
+          ],
+          "placebo_mean_score": 0.10867862383540164,
+          "placebo_mean_increment": -4.478920020406507e-05,
+          "placebo_mean_increment_ci95": [
+            -0.00015336902718556775,
+            5.945025332560677e-05
+          ],
+          "adjusted_increment": 0.01426559438974856,
+          "adjusted_ci95": [
+            0.011457438331797026,
+            0.017110165908269144
+          ]
+        }
+      ],
+      "all_six_score": 0.2110828458186884,
+      "arms": {
+        "frequency": {
+          "dataset": "tusz",
+          "arm": "frequency",
+          "metric": "trapezoidal_pr_auc",
+          "columns": 96,
+          "n_train": 326668,
+          "n_val": 156395,
+          "C": 0.01,
+          "score": 0.1087234130356057,
+          "grid": [
+            {
+              "C": 0.0001,
+              "validation_score": 0.09815301893385889,
+              "iterations": 41
+            },
+            {
+              "C": 0.001,
+              "validation_score": 0.10619395690212959,
+              "iterations": 108
+            },
+            {
+              "C": 0.01,
+              "validation_score": 0.1087234130356057,
+              "iterations": 256
+            },
+            {
+              "C": 0.1,
+              "validation_score": 0.10621537587187872,
+              "iterations": 458
+            }
+          ],
+          "fit_seconds": 22.01879078987986,
+          "sklearn": "1.6.1",
+          "delta_vs_frequency": 0.0,
+          "delta_vs_frequency_ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "time_domain": {
+          "dataset": "tusz",
+          "arm": "time_domain",
+          "metric": "trapezoidal_pr_auc",
+          "columns": 60,
+          "n_train": 326668,
+          "n_val": 156395,
+          "C": 0.01,
+          "score": 0.06801733144066088,
+          "grid": [
+            {
+              "C": 0.01,
+              "validation_score": 0.06801733144066088,
+              "iterations": 183
+            }
+          ],
+          "fit_seconds": 18.057911415118724,
+          "sklearn": "1.6.1",
+          "delta_vs_frequency": -0.04070608159494482,
+          "delta_vs_frequency_ci95": [
+            -0.04571044869153728,
+            -0.03549511183455788
+          ]
+        },
+        "time_frequency": {
+          "dataset": "tusz",
+          "arm": "time_frequency",
+          "metric": "trapezoidal_pr_auc",
+          "columns": 66,
+          "n_train": 326668,
+          "n_val": 156395,
+          "C": 0.01,
+          "score": 0.05804223794763272,
+          "grid": [
+            {
+              "C": 0.01,
+              "validation_score": 0.05804223794763272,
+              "iterations": 157
+            }
+          ],
+          "fit_seconds": 6.440913973841816,
+          "sklearn": "1.6.1",
+          "delta_vs_frequency": -0.050681175087972985,
+          "delta_vs_frequency_ci95": [
+            -0.05575306629254755,
+            -0.04572875079730204
+          ]
+        },
+        "complexity": {
+          "dataset": "tusz",
+          "arm": "complexity",
+          "metric": "trapezoidal_pr_auc",
+          "columns": 42,
+          "n_train": 326668,
+          "n_val": 156395,
+          "C": 0.01,
+          "score": 0.07525099064007694,
+          "grid": [
+            {
+              "C": 0.01,
+              "validation_score": 0.07525099064007694,
+              "iterations": 155
+            }
+          ],
+          "fit_seconds": 4.432336162310094,
+          "sklearn": "1.6.1",
+          "delta_vs_frequency": -0.033472422395528764,
+          "delta_vs_frequency_ci95": [
+            -0.0376042844559908,
+            -0.02843146139134811
+          ]
+        },
+        "cross_frequency": {
+          "dataset": "tusz",
+          "arm": "cross_frequency",
+          "metric": "trapezoidal_pr_auc",
+          "columns": 30,
+          "n_train": 326668,
+          "n_val": 156395,
+          "C": 0.01,
+          "score": 0.05786956148212366,
+          "grid": [
+            {
+              "C": 0.01,
+              "validation_score": 0.05786956148212366,
+              "iterations": 94
+            }
+          ],
+          "fit_seconds": 3.6919112810865045,
+          "sklearn": "1.6.1",
+          "delta_vs_frequency": -0.05085385155348204,
+          "delta_vs_frequency_ci95": [
+            -0.05672205915371309,
+            -0.04438269778958716
+          ]
+        },
+        "cross_channel": {
+          "dataset": "tusz",
+          "arm": "cross_channel",
+          "metric": "trapezoidal_pr_auc",
+          "columns": 84,
+          "n_train": 326668,
+          "n_val": 156395,
+          "C": 0.01,
+          "score": 0.07849136645774858,
+          "grid": [
+            {
+              "C": 0.01,
+              "validation_score": 0.07849136645774858,
+              "iterations": 192
+            }
+          ],
+          "fit_seconds": 11.307542334776372,
+          "sklearn": "1.6.1",
+          "delta_vs_frequency": -0.030232046577857122,
+          "delta_vs_frequency_ci95": [
+            -0.03625106162237408,
+            -0.02385235471735025
+          ]
+        },
+        "plus_time_domain": {
+          "dataset": "tusz",
+          "arm": "plus_time_domain",
+          "metric": "trapezoidal_pr_auc",
+          "columns": 156,
+          "n_train": 326668,
+          "n_val": 156395,
+          "C": 0.01,
+          "score": 0.1351588874134139,
+          "grid": [
+            {
+              "C": 0.01,
+              "validation_score": 0.1351588874134139,
+              "iterations": 281
+            }
+          ],
+          "fit_seconds": 14.059878868050873,
+          "sklearn": "1.6.1",
+          "delta_vs_frequency": 0.026435474377808188,
+          "delta_vs_frequency_ci95": [
+            0.023229884566353057,
+            0.030179909640101477
+          ]
+        },
+        "plus_time_frequency": {
+          "dataset": "tusz",
+          "arm": "plus_time_frequency",
+          "metric": "trapezoidal_pr_auc",
+          "columns": 162,
+          "n_train": 326668,
+          "n_val": 156395,
+          "C": 0.01,
+          "score": 0.1773664577230437,
+          "grid": [
+            {
+              "C": 0.01,
+              "validation_score": 0.1773664577230437,
+              "iterations": 272
+            }
+          ],
+          "fit_seconds": 15.703936591744423,
+          "sklearn": "1.6.1",
+          "delta_vs_frequency": 0.06864304468743801,
+          "delta_vs_frequency_ci95": [
+            0.062104523101463575,
+            0.07605886243030656
+          ]
+        },
+        "plus_complexity": {
+          "dataset": "tusz",
+          "arm": "plus_complexity",
+          "metric": "trapezoidal_pr_auc",
+          "columns": 138,
+          "n_train": 326668,
+          "n_val": 156395,
+          "C": 0.01,
+          "score": 0.1229442182251502,
+          "grid": [
+            {
+              "C": 0.01,
+              "validation_score": 0.1229442182251502,
+              "iterations": 274
+            }
+          ],
+          "fit_seconds": 16.109912748914212,
+          "sklearn": "1.6.1",
+          "delta_vs_frequency": 0.014220805189544494,
+          "delta_vs_frequency_ci95": [
+            0.011406882948486772,
+            0.017057838298485097
+          ]
+        },
+        "plus_cross_frequency": {
+          "dataset": "tusz",
+          "arm": "plus_cross_frequency",
+          "metric": "trapezoidal_pr_auc",
+          "columns": 126,
+          "n_train": 326668,
+          "n_val": 156395,
+          "C": 0.01,
+          "score": 0.12652629973479115,
+          "grid": [
+            {
+              "C": 0.01,
+              "validation_score": 0.12652629973479115,
+              "iterations": 263
+            }
+          ],
+          "fit_seconds": 10.743666904978454,
+          "sklearn": "1.6.1",
+          "delta_vs_frequency": 0.01780288669918545,
+          "delta_vs_frequency_ci95": [
+            0.01591776394383694,
+            0.019641692743971408
+          ]
+        },
+        "plus_cross_channel": {
+          "dataset": "tusz",
+          "arm": "plus_cross_channel",
+          "metric": "trapezoidal_pr_auc",
+          "columns": 180,
+          "n_train": 326668,
+          "n_val": 156395,
+          "C": 0.01,
+          "score": 0.12335918116309975,
+          "grid": [
+            {
+              "C": 0.01,
+              "validation_score": 0.12335918116309975,
+              "iterations": 328
+            }
+          ],
+          "fit_seconds": 20.801480959169567,
+          "sklearn": "1.6.1",
+          "delta_vs_frequency": 0.01463576812749405,
+          "delta_vs_frequency_ci95": [
+            0.012004828847192393,
+            0.017107507927652053
+          ]
+        },
+        "all": {
+          "dataset": "tusz",
+          "arm": "all",
+          "metric": "trapezoidal_pr_auc",
+          "columns": 378,
+          "n_train": 326668,
+          "n_val": 156395,
+          "C": 0.01,
+          "score": 0.2110828458186884,
+          "grid": [
+            {
+              "C": 0.01,
+              "validation_score": 0.2110828458186884,
+              "iterations": 352
+            }
+          ],
+          "fit_seconds": 46.798080381937325,
+          "sklearn": "1.6.1",
+          "delta_vs_frequency": 0.10235943278308271,
+          "delta_vs_frequency_ci95": [
+            0.09247332020414133,
+            0.1128840468799099
+          ]
+        },
+        "noise_time_domain_4311": {
+          "dataset": "tusz",
+          "arm": "noise_time_domain_4311",
+          "metric": "trapezoidal_pr_auc",
+          "columns": 156,
+          "n_train": 326668,
+          "n_val": 156395,
+          "C": 0.01,
+          "score": 0.10835365548117233,
+          "grid": [
+            {
+              "C": 0.01,
+              "validation_score": 0.10835365548117233,
+              "iterations": 256
+            }
+          ],
+          "fit_seconds": 17.74958801502362,
+          "sklearn": "1.6.1",
+          "delta_vs_frequency": -0.00036975755443337255,
+          "delta_vs_frequency_ci95": [
+            -0.0006820252948713787,
+            -7.388530021791956e-05
+          ]
+        },
+        "noise_time_domain_4312": {
+          "dataset": "tusz",
+          "arm": "noise_time_domain_4312",
+          "metric": "trapezoidal_pr_auc",
+          "columns": 156,
+          "n_train": 326668,
+          "n_val": 156395,
+          "C": 0.01,
+          "score": 0.10855341193398273,
+          "grid": [
+            {
+              "C": 0.01,
+              "validation_score": 0.10855341193398273,
+              "iterations": 251
+            }
+          ],
+          "fit_seconds": 22.764844717923552,
+          "sklearn": "1.6.1",
+          "delta_vs_frequency": -0.00017000110162297688,
+          "delta_vs_frequency_ci95": [
+            -0.0004634991484611196,
+            0.0001310294506316159
+          ]
+        },
+        "noise_time_domain_4313": {
+          "dataset": "tusz",
+          "arm": "noise_time_domain_4313",
+          "metric": "trapezoidal_pr_auc",
+          "columns": 156,
+          "n_train": 326668,
+          "n_val": 156395,
+          "C": 0.01,
+          "score": 0.10849229965247564,
+          "grid": [
+            {
+              "C": 0.01,
+              "validation_score": 0.10849229965247564,
+              "iterations": 233
+            }
+          ],
+          "fit_seconds": 13.139595897868276,
+          "sklearn": "1.6.1",
+          "delta_vs_frequency": -0.00023111338313006047,
+          "delta_vs_frequency_ci95": [
+            -0.0005218634200165065,
+            4.511559482883696e-05
+          ]
+        },
+        "noise_time_domain_4314": {
+          "dataset": "tusz",
+          "arm": "noise_time_domain_4314",
+          "metric": "trapezoidal_pr_auc",
+          "columns": 156,
+          "n_train": 326668,
+          "n_val": 156395,
+          "C": 0.01,
+          "score": 0.10874077723811246,
+          "grid": [
+            {
+              "C": 0.01,
+              "validation_score": 0.10874077723811246,
+              "iterations": 247
+            }
+          ],
+          "fit_seconds": 13.635193465277553,
+          "sklearn": "1.6.1",
+          "delta_vs_frequency": 1.73642025067533e-05,
+          "delta_vs_frequency_ci95": [
+            -0.0002529013880038129,
+            0.0002703747863975068
+          ]
+        },
+        "noise_time_domain_4315": {
+          "dataset": "tusz",
+          "arm": "noise_time_domain_4315",
+          "metric": "trapezoidal_pr_auc",
+          "columns": 156,
+          "n_train": 326668,
+          "n_val": 156395,
+          "C": 0.01,
+          "score": 0.108447174577467,
+          "grid": [
+            {
+              "C": 0.01,
+              "validation_score": 0.108447174577467,
+              "iterations": 252
+            }
+          ],
+          "fit_seconds": 37.79848567582667,
+          "sklearn": "1.6.1",
+          "delta_vs_frequency": -0.0002762384581387056,
+          "delta_vs_frequency_ci95": [
+            -0.0005909455664375458,
+            3.3469153216861196e-05
+          ]
+        },
+        "noise_time_frequency_4311": {
+          "dataset": "tusz",
+          "arm": "noise_time_frequency_4311",
+          "metric": "trapezoidal_pr_auc",
+          "columns": 162,
+          "n_train": 326668,
+          "n_val": 156395,
+          "C": 0.01,
+          "score": 0.1087211167349671,
+          "grid": [
+            {
+              "C": 0.01,
+              "validation_score": 0.1087211167349671,
+              "iterations": 264
+            }
+          ],
+          "fit_seconds": 13.385632774792612,
+          "sklearn": "1.6.1",
+          "delta_vs_frequency": -2.2963006386100826e-06,
+          "delta_vs_frequency_ci95": [
+            -0.00036442323660103824,
+            0.0003391669377947853
+          ]
+        },
+        "noise_time_frequency_4312": {
+          "dataset": "tusz",
+          "arm": "noise_time_frequency_4312",
+          "metric": "trapezoidal_pr_auc",
+          "columns": 162,
+          "n_train": 326668,
+          "n_val": 156395,
+          "C": 0.01,
+          "score": 0.10868255823738604,
+          "grid": [
+            {
+              "C": 0.01,
+              "validation_score": 0.10868255823738604,
+              "iterations": 254
+            }
+          ],
+          "fit_seconds": 16.021022907923907,
+          "sklearn": "1.6.1",
+          "delta_vs_frequency": -4.085479821966387e-05,
+          "delta_vs_frequency_ci95": [
+            -0.0003558302493701069,
+            0.0002893273105223914
+          ]
+        },
+        "noise_time_frequency_4313": {
+          "dataset": "tusz",
+          "arm": "noise_time_frequency_4313",
+          "metric": "trapezoidal_pr_auc",
+          "columns": 162,
+          "n_train": 326668,
+          "n_val": 156395,
+          "C": 0.01,
+          "score": 0.10869327700999293,
+          "grid": [
+            {
+              "C": 0.01,
+              "validation_score": 0.10869327700999293,
+              "iterations": 257
+            }
+          ],
+          "fit_seconds": 14.870925618801266,
+          "sklearn": "1.6.1",
+          "delta_vs_frequency": -3.013602561277584e-05,
+          "delta_vs_frequency_ci95": [
+            -0.0003512550818834316,
+            0.0003011137162258942
+          ]
+        },
+        "noise_time_frequency_4314": {
+          "dataset": "tusz",
+          "arm": "noise_time_frequency_4314",
+          "metric": "trapezoidal_pr_auc",
+          "columns": 162,
+          "n_train": 326668,
+          "n_val": 156395,
+          "C": 0.01,
+          "score": 0.10814171756728373,
+          "grid": [
+            {
+              "C": 0.01,
+              "validation_score": 0.10814171756728373,
+              "iterations": 256
+            }
+          ],
+          "fit_seconds": 18.977598885074258,
+          "sklearn": "1.6.1",
+          "delta_vs_frequency": -0.0005816954683219716,
+          "delta_vs_frequency_ci95": [
+            -0.000979464075244741,
+            -0.00018494350662111167
+          ]
+        },
+        "noise_time_frequency_4315": {
+          "dataset": "tusz",
+          "arm": "noise_time_frequency_4315",
+          "metric": "trapezoidal_pr_auc",
+          "columns": 162,
+          "n_train": 326668,
+          "n_val": 156395,
+          "C": 0.01,
+          "score": 0.1083198272735777,
+          "grid": [
+            {
+              "C": 0.01,
+              "validation_score": 0.1083198272735777,
+              "iterations": 247
+            }
+          ],
+          "fit_seconds": 15.09695860883221,
+          "sklearn": "1.6.1",
+          "delta_vs_frequency": -0.0004035857620280081,
+          "delta_vs_frequency_ci95": [
+            -0.000721754568272651,
+            -9.067416784241947e-05
+          ]
+        },
+        "noise_complexity_4311": {
+          "dataset": "tusz",
+          "arm": "noise_complexity_4311",
+          "metric": "trapezoidal_pr_auc",
+          "columns": 138,
+          "n_train": 326668,
+          "n_val": 156395,
+          "C": 0.01,
+          "score": 0.10862818948289313,
+          "grid": [
+            {
+              "C": 0.01,
+              "validation_score": 0.10862818948289313,
+              "iterations": 256
+            }
+          ],
+          "fit_seconds": 20.067428631242365,
+          "sklearn": "1.6.1",
+          "delta_vs_frequency": -9.522355271257554e-05,
+          "delta_vs_frequency_ci95": [
+            -0.00033151901544293817,
+            0.00012004885426085785
+          ]
+        },
+        "noise_complexity_4312": {
+          "dataset": "tusz",
+          "arm": "noise_complexity_4312",
+          "metric": "trapezoidal_pr_auc",
+          "columns": 138,
+          "n_train": 326668,
+          "n_val": 156395,
+          "C": 0.01,
+          "score": 0.10870955864306471,
+          "grid": [
+            {
+              "C": 0.01,
+              "validation_score": 0.10870955864306471,
+              "iterations": 239
+            }
+          ],
+          "fit_seconds": 10.596602274104953,
+          "sklearn": "1.6.1",
+          "delta_vs_frequency": -1.385439254099341e-05,
+          "delta_vs_frequency_ci95": [
+            -0.0002480447307712491,
+            0.00022215199427666122
+          ]
+        },
+        "noise_complexity_4313": {
+          "dataset": "tusz",
+          "arm": "noise_complexity_4313",
+          "metric": "trapezoidal_pr_auc",
+          "columns": 138,
+          "n_train": 326668,
+          "n_val": 156395,
+          "C": 0.01,
+          "score": 0.1088022809409712,
+          "grid": [
+            {
+              "C": 0.01,
+              "validation_score": 0.1088022809409712,
+              "iterations": 244
+            }
+          ],
+          "fit_seconds": 24.752849933691323,
+          "sklearn": "1.6.1",
+          "delta_vs_frequency": 7.886790536550115e-05,
+          "delta_vs_frequency_ci95": [
+            -0.0001586155920940871,
+            0.0003181244441123526
+          ]
+        },
+        "noise_complexity_4314": {
+          "dataset": "tusz",
+          "arm": "noise_complexity_4314",
+          "metric": "trapezoidal_pr_auc",
+          "columns": 138,
+          "n_train": 326668,
+          "n_val": 156395,
+          "C": 0.01,
+          "score": 0.1085270827547594,
+          "grid": [
+            {
+              "C": 0.01,
+              "validation_score": 0.1085270827547594,
+              "iterations": 250
+            }
+          ],
+          "fit_seconds": 14.283035162836313,
+          "sklearn": "1.6.1",
+          "delta_vs_frequency": -0.0001963302808462991,
+          "delta_vs_frequency_ci95": [
+            -0.0004403020835325844,
+            4.1761658690581465e-05
+          ]
+        },
+        "noise_complexity_4315": {
+          "dataset": "tusz",
+          "arm": "noise_complexity_4315",
+          "metric": "trapezoidal_pr_auc",
+          "columns": 138,
+          "n_train": 326668,
+          "n_val": 156395,
+          "C": 0.01,
+          "score": 0.10872600735531968,
+          "grid": [
+            {
+              "C": 0.01,
+              "validation_score": 0.10872600735531968,
+              "iterations": 252
+            }
+          ],
+          "fit_seconds": 13.269861510023475,
+          "sklearn": "1.6.1",
+          "delta_vs_frequency": 2.5943197139721708e-06,
+          "delta_vs_frequency_ci95": [
+            -0.00024547596479969764,
+            0.0002718307346625499
+          ]
+        },
+        "noise_cross_frequency_4311": {
+          "dataset": "tusz",
+          "arm": "noise_cross_frequency_4311",
+          "metric": "trapezoidal_pr_auc",
+          "columns": 126,
+          "n_train": 326668,
+          "n_val": 156395,
+          "C": 0.01,
+          "score": 0.10860200745989566,
+          "grid": [
+            {
+              "C": 0.01,
+              "validation_score": 0.10860200745989566,
+              "iterations": 243
+            }
+          ],
+          "fit_seconds": 12.315643738023937,
+          "sklearn": "1.6.1",
+          "delta_vs_frequency": -0.00012140557571004018,
+          "delta_vs_frequency_ci95": [
+            -0.00031650221406742153,
+            8.265744045638749e-05
+          ]
+        },
+        "noise_cross_frequency_4312": {
+          "dataset": "tusz",
+          "arm": "noise_cross_frequency_4312",
+          "metric": "trapezoidal_pr_auc",
+          "columns": 126,
+          "n_train": 326668,
+          "n_val": 156395,
+          "C": 0.01,
+          "score": 0.10874927518040986,
+          "grid": [
+            {
+              "C": 0.01,
+              "validation_score": 0.10874927518040986,
+              "iterations": 248
+            }
+          ],
+          "fit_seconds": 12.405907452106476,
+          "sklearn": "1.6.1",
+          "delta_vs_frequency": 2.5862144804156273e-05,
+          "delta_vs_frequency_ci95": [
+            -0.00013338888982858087,
+            0.00018721775351211373
+          ]
+        },
+        "noise_cross_frequency_4313": {
+          "dataset": "tusz",
+          "arm": "noise_cross_frequency_4313",
+          "metric": "trapezoidal_pr_auc",
+          "columns": 126,
+          "n_train": 326668,
+          "n_val": 156395,
+          "C": 0.01,
+          "score": 0.10873763750987313,
+          "grid": [
+            {
+              "C": 0.01,
+              "validation_score": 0.10873763750987313,
+              "iterations": 252
+            }
+          ],
+          "fit_seconds": 15.591896956786513,
+          "sklearn": "1.6.1",
+          "delta_vs_frequency": 1.4224474267424125e-05,
+          "delta_vs_frequency_ci95": [
+            -0.00016892167540819464,
+            0.0002011116086400474
+          ]
+        },
+        "noise_cross_frequency_4314": {
+          "dataset": "tusz",
+          "arm": "noise_cross_frequency_4314",
+          "metric": "trapezoidal_pr_auc",
+          "columns": 126,
+          "n_train": 326668,
+          "n_val": 156395,
+          "C": 0.01,
+          "score": 0.10861100795638763,
+          "grid": [
+            {
+              "C": 0.01,
+              "validation_score": 0.10861100795638763,
+              "iterations": 240
+            }
+          ],
+          "fit_seconds": 16.954162661917508,
+          "sklearn": "1.6.1",
+          "delta_vs_frequency": -0.00011240507921807252,
+          "delta_vs_frequency_ci95": [
+            -0.0003529134116095192,
+            0.00011103606810318876
+          ]
+        },
+        "noise_cross_frequency_4315": {
+          "dataset": "tusz",
+          "arm": "noise_cross_frequency_4315",
+          "metric": "trapezoidal_pr_auc",
+          "columns": 126,
+          "n_train": 326668,
+          "n_val": 156395,
+          "C": 0.01,
+          "score": 0.10872899978940236,
+          "grid": [
+            {
+              "C": 0.01,
+              "validation_score": 0.10872899978940236,
+              "iterations": 250
+            }
+          ],
+          "fit_seconds": 18.67524332785979,
+          "sklearn": "1.6.1",
+          "delta_vs_frequency": 5.5867537966519665e-06,
+          "delta_vs_frequency_ci95": [
+            -0.00021285810997517042,
+            0.00020777135983728967
+          ]
+        },
+        "noise_cross_channel_4311": {
+          "dataset": "tusz",
+          "arm": "noise_cross_channel_4311",
+          "metric": "trapezoidal_pr_auc",
+          "columns": 180,
+          "n_train": 326668,
+          "n_val": 156395,
+          "C": 0.01,
+          "score": 0.1083523291994991,
+          "grid": [
+            {
+              "C": 0.01,
+              "validation_score": 0.1083523291994991,
+              "iterations": 251
+            }
+          ],
+          "fit_seconds": 20.89674056461081,
+          "sklearn": "1.6.1",
+          "delta_vs_frequency": -0.0003710838361066088,
+          "delta_vs_frequency_ci95": [
+            -0.0007841201619971018,
+            -8.013433894881097e-06
+          ]
+        },
+        "noise_cross_channel_4312": {
+          "dataset": "tusz",
+          "arm": "noise_cross_channel_4312",
+          "metric": "trapezoidal_pr_auc",
+          "columns": 180,
+          "n_train": 326668,
+          "n_val": 156395,
+          "C": 0.01,
+          "score": 0.10827115572471492,
+          "grid": [
+            {
+              "C": 0.01,
+              "validation_score": 0.10827115572471492,
+              "iterations": 263
+            }
+          ],
+          "fit_seconds": 17.33110109018162,
+          "sklearn": "1.6.1",
+          "delta_vs_frequency": -0.0004522573108907829,
+          "delta_vs_frequency_ci95": [
+            -0.000824944530709476,
+            -6.835364810212978e-05
+          ]
+        },
+        "noise_cross_channel_4313": {
+          "dataset": "tusz",
+          "arm": "noise_cross_channel_4313",
+          "metric": "trapezoidal_pr_auc",
+          "columns": 180,
+          "n_train": 326668,
+          "n_val": 156395,
+          "C": 0.01,
+          "score": 0.108607899242284,
+          "grid": [
+            {
+              "C": 0.01,
+              "validation_score": 0.108607899242284,
+              "iterations": 250
+            }
+          ],
+          "fit_seconds": 14.777163687162101,
+          "sklearn": "1.6.1",
+          "delta_vs_frequency": -0.00011551379332169764,
+          "delta_vs_frequency_ci95": [
+            -0.0004622297147388162,
+            0.00021437292090280518
+          ]
+        },
+        "noise_cross_channel_4314": {
+          "dataset": "tusz",
+          "arm": "noise_cross_channel_4314",
+          "metric": "trapezoidal_pr_auc",
+          "columns": 180,
+          "n_train": 326668,
+          "n_val": 156395,
+          "C": 0.01,
+          "score": 0.10834555606053188,
+          "grid": [
+            {
+              "C": 0.01,
+              "validation_score": 0.10834555606053188,
+              "iterations": 254
+            }
+          ],
+          "fit_seconds": 14.380141402129084,
+          "sklearn": "1.6.1",
+          "delta_vs_frequency": -0.0003778569750738231,
+          "delta_vs_frequency_ci95": [
+            -0.0007622964170307687,
+            3.959562634650783e-05
+          ]
+        },
+        "noise_cross_channel_4315": {
+          "dataset": "tusz",
+          "arm": "noise_cross_channel_4315",
+          "metric": "trapezoidal_pr_auc",
+          "columns": 180,
+          "n_train": 326668,
+          "n_val": 156395,
+          "C": 0.01,
+          "score": 0.1085667979685511,
+          "grid": [
+            {
+              "C": 0.01,
+              "validation_score": 0.1085667979685511,
+              "iterations": 248
+            }
+          ],
+          "fit_seconds": 19.107313728891313,
+          "sklearn": "1.6.1",
+          "delta_vs_frequency": -0.0001566150670546107,
+          "delta_vs_frequency_ci95": [
+            -0.0005080822458191729,
+            0.0001943933459481701
+          ]
+        }
+      }
+    }
+  }
+}
