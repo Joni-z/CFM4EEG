@@ -1,0 +1,52 @@
+batch_size: 32
+data_root: $PACLOCK_PROC/processed/tusz
+dataset: tusz
+device: cuda
+epochs: 20
+eval_every_steps: 200
+grad_clip: 1.0
+group: feature_priors_20261209
+loss: bce_with_logits
+lr: 0.0001
+max_hours: 11.0
+model: paclock
+model_kwargs:
+  arch: triaxial
+  augmentations:
+  - flip0.5
+  - jitter0.05
+  - mask0.2
+  - channel0.2
+  - frequency0.2
+  band_pe: index
+  d_model: 64
+  depth: 2
+  dropout: 0.35
+  filter_range:
+  - 0.5
+  - 75.0
+  freq_mixer: none
+  interaction_mode: rotation
+  kernel_size: 201
+  n_bands: 16
+  n_heads: 4
+  pac_patch_len: 50
+  pac_token_mode: identity
+  patch_len: 50
+  space_over_bands: true
+  spatial_pe: xyz
+  tokenizer_mode: pac_interaction
+  waveform_modulation: quadrature
+  head: mean
+  prior_injection: none
+name: tusz-prior-none
+num_classes: 2
+num_workers: 4
+optimizer: adamw
+patience: 20
+sample_rate: 200
+scheduler: cosine
+seed: 0
+val_subsample: 20000
+weight_decay: 0.05
+save_checkpoint: true

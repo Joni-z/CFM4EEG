@@ -129,10 +129,14 @@ class ClassificationHead(nn.Module):
         else:
             self.proj = nn.Linear(d_model, num_classes)
 
-    def forward(self, x: torch.Tensor, grid: tuple[int, int, int] | None = None):
+    def forward(self, x: torch.Tensor, grid: tuple[int, int, int] | None = None, *,
+                pooled_prior: torch.Tensor | None = None):
         """``x`` is (B, N, D) with N = C*n_bands*P; ``grid`` is (C, n_bands, P)."""
         if self.mode == "mean":
-            return self.proj(self.norm(x.mean(dim=1)))
+            pooled = self.norm(x.mean(dim=1))
+            if pooled_prior is not None:
+                pooled = pooled + pooled_prior
+            return self.proj(pooled)
 
         if self.mode == "band":
             if grid is None:

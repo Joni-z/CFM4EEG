@@ -86,17 +86,23 @@ def amp_context(cfg: dict, device):
     return torch.autocast(device_type=dev, dtype=torch.bfloat16)
 
 
+def batch_to_device(batch, device):
+    """Window loaders may also supply channel-wise priors for the model."""
+    x, y, *features = batch
+    kwargs = {"prior": features[0].to(device, non_blocking=True)} if features else {}
+    return x.to(device, non_blocking=True), y.to(device, non_blocking=True).long(), kwargs
+
+
 @torch.no_grad()
 def evaluate(model, loader: DataLoader, device, criterion, num_classes: int,
              cfg: dict | None = None, return_raw: bool = False):
     model.eval()
     cfg = cfg or {}
     losses, logits_all, y_all = [], [], []
-    for X, y in loader:
-        X = X.to(device, non_blocking=True)
-        y = y.to(device, non_blocking=True).long()
+    for batch in loader:
+        X, y, prior = batch_to_device(batch, device)
         with amp_context(cfg, device):
-            logits = model(X)
+            logits = model(X, **prior)
         logits, y = _flatten_seq(logits, y)
         losses.append(criterion(logits.float(), y).item())
         logits_all.append(logits.float().cpu().numpy())
@@ -171,6 +177,10 @@ def main():
         print(f"  val subsampled {len(idx)} / {len(val_loader.dataset) if False else val_cap} "
               f"windows for checkpoint selection (test split untouched)", flush=True)
 
+    if "prior_dim" in info:
+        if cfg.get("model_kwargs", {}).get("prior_injection") not in ("early", "late"):
+            raise ValueError("prior_features requires early or late prior_injection")
+        cfg["model_kwargs"]["prior_dim"] = info["prior_dim"]
     model = build_model(cfg, info["input_shape"]).to(device)
     if cfg.get("freeze_backbone"):
         # Linear-probe protocol: the (pretrained or control) backbone stays
@@ -262,12 +272,16 @@ def main():
         trainable = [p for p in model.parameters() if p.requires_grad]
         smoke = {"config": cfg, "seed": seed, "n_params_M": n_params,
                  "train_steps": [], "test_evaluated": False}
-        for step, (X, y) in enumerate(itertools.islice(train_loader, args.smoke_steps)):
+        if str(device).startswith("cuda"):
+            torch.cuda.reset_peak_memory_stats()
+        loop_started = time.monotonic()
+        for step, batch in enumerate(itertools.islice(train_loader, args.smoke_steps)):
             started = time.monotonic()
             optimizer.zero_grad(set_to_none=True)
+            X, y, prior = batch_to_device(batch, device)
             with amp_context(cfg, device):
-                pred = model(X.to(device))
-            pred, y = _flatten_seq(pred.float(), y.to(device).long())
+                pred = model(X, **prior)
+            pred, y = _flatten_seq(pred.float(), y)
             loss = criterion(pred, y)
             if not torch.isfinite(loss):
                 raise FloatingPointError("Nonfinite smoke loss")
@@ -286,11 +300,21 @@ def main():
                 torch.cuda.synchronize()
             smoke["train_steps"].append({"step": step, "loss": loss.item(),
                                         "seconds": time.monotonic()-started})
+        smoke["train_wall_seconds"] = time.monotonic() - loop_started
+        if str(device).startswith("cuda"):
+            smoke["peak_allocated_bytes"] = torch.cuda.max_memory_allocated()
+            smoke["peak_reserved_bytes"] = torch.cuda.max_memory_reserved()
+            smoke["gpu"] = torch.cuda.get_device_name()
         model.eval()
-        vx, vy = next(iter(val_loader))
-        vx, vy = vx.to(device), vy.to(device).long()
+        vx, vy, vprior = batch_to_device(next(iter(val_loader)), device)
+        if str(device).startswith("cuda"):
+            torch.cuda.synchronize()
+        val_started = time.monotonic()
         with torch.no_grad(), amp_context(cfg, device):
-            reference_logits = model(vx).float()
+            reference_logits = model(vx, **vprior).float()
+        if str(device).startswith("cuda"):
+            torch.cuda.synchronize()
+        smoke["validation_forward_seconds"] = time.monotonic() - val_started
         vp, vy = _flatten_seq(reference_logits, vy)
         vloss = criterion(vp, vy)
         if not torch.isfinite(vloss):
@@ -311,7 +335,7 @@ def main():
                                            weights_only=False)["model"], strict=True)
         restored.eval()
         with torch.no_grad(), amp_context(cfg, device):
-            restored_logits = restored(vx).float()
+            restored_logits = restored(vx, **vprior).float()
         torch.testing.assert_close(restored_logits, reference_logits, rtol=1e-5, atol=1e-6)
         smoke.update(validation_loss=vloss.item(), checkpoint_reload="passed",
                      status="passed", full_test_not_used=True)
@@ -427,19 +451,18 @@ def main():
                 raise ValueError("No full effective batch for native LaBraM recipe")
         accumulated_examples = 0
         optimizer.zero_grad(set_to_none=True)
-        for step, (X, y) in enumerate(train_loader):
+        for step, batch in enumerate(train_loader):
             if step >= train_batch_limit:
                 break
             if prof_n:
                 torch.cuda.synchronize(); prof["wait"] += time.time() - _mark
                 _mark = time.time()
-            X = X.to(device, non_blocking=True)
-            y = y.to(device, non_blocking=True).long()
+            X, y, prior = batch_to_device(batch, device)
             if prof_n:
                 torch.cuda.synchronize(); prof["h2d"] += time.time() - _mark
                 _mark = time.time()
             with amp_context(cfg, device):
-                logits = model(X)
+                logits = model(X, **prior)
             # loss in fp32: bf16 cross-entropy over many classes loses enough
             # precision in the log-sum-exp to change the gradient direction
             logits, y = _flatten_seq(logits.float(), y)

@@ -12,6 +12,7 @@ import os
 
 from ..paths import expand
 from .contracts import verify_arrays, describe_contract, labram_divisor, resolve_signal_transform
+from .priors import PriorRows
 import numpy as np
 import torch
 from torch.utils.data import DataLoader, Dataset, Subset
@@ -45,7 +46,8 @@ class WindowDataset(Dataset):
     """
 
     def __init__(self, root: str, split: str, *, flatten_sequences: bool = False,
-                 preload: bool | None = None, normalization_scales=None, input_multiplier: float = 1.0):
+                 preload: bool | None = None, normalization_scales=None, input_multiplier: float = 1.0,
+                 prior_features=None, dataset=None):
         sig_path = os.path.join(root, f"{split}_signals.npy")
         lab_path = os.path.join(root, f"{split}_labels.npy")
         for p in (sig_path, lab_path):
@@ -79,6 +81,9 @@ class WindowDataset(Dataset):
             self.signals = self.signals.reshape(n * s, *self.signals.shape[2:])
             self.labels = self.labels.reshape(-1)
 
+        self.priors = (PriorRows(prior_features, dataset, split, self.signals.shape)
+                       if prior_features is not None else None)
+
     def __len__(self) -> int:
         return len(self.labels)
 
@@ -92,6 +97,8 @@ class WindowDataset(Dataset):
         x = torch.from_numpy((x * self.input_multiplier).astype(np.float32))
         y = self.labels[i]
         y = torch.from_numpy(np.array(y, dtype=np.int64)) if np.ndim(y) else int(y)
+        if self.priors is not None:
+            return x, y, self.priors[i]
         return x, y
 
     @property
@@ -179,9 +186,12 @@ def build_dataloaders(cfg: dict, *, include_test: bool = True) -> tuple[DataLoad
     contract["loader_signal_mode"] = cfg.get("loader_signal_mode","stored")
     sets = {
         s: WindowDataset(root, s, flatten_sequences=flatten, preload=preload,
-            normalization_scales=transforms[s][0], input_multiplier=transforms[s][1])
+            normalization_scales=transforms[s][0], input_multiplier=transforms[s][1],
+            prior_features=cfg.get("prior_features"), dataset=cfg.get("dataset"))
         for s in splits
     }
+
+    prior_dim = sets["train"].priors.width if sets["train"].priors is not None else None
 
     # Sample-size ablation (docs/FINDINGS.md): the tier boundary in this
     # benchmark coincides with training-set size -- every corpus we lead has
@@ -217,4 +227,6 @@ def build_dataloaders(cfg: dict, *, include_test: bool = True) -> tuple[DataLoad
         "class_counts": {s: _counts(d) for s, d in sets.items()},
         "n_samples": {s: len(d) for s, d in sets.items()},
     }
+    if prior_dim is not None:
+        info["prior_dim"] = prior_dim
     return (*loaders, info)

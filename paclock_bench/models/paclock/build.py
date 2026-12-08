@@ -207,6 +207,16 @@ class TriAxialPACLock(nn.Module):
                                       n_channels=cfg["n_channels"],
                                       n_patches=cfg["seq_len"] // cfg.get("patch_len", 200))
 
+        self.prior_injection = cfg.get("prior_injection", "none")
+        if self.prior_injection not in ("none", "early", "late"):
+            raise ValueError("prior_injection must be none, early or late")
+        if self.prior_injection != "none":
+            if cfg.get("duplex_routing") or (self.prior_injection == "late" and cfg.get("head", "mean") != "mean"):
+                raise ValueError("Prior injection requires a single encoder path and late injection a mean head")
+            if cfg.get("prior_dim", 0) < 1:
+                raise ValueError("prior_injection requires a positive prior_dim from the feature array")
+            self.prior_weight = nn.Parameter(torch.zeros(d, cfg["prior_dim"]))
+
         self.duplex_routing = bool(cfg.get("duplex_routing", False))
         if self.duplex_routing:
             if (cfg.get("tokenizer_mode") != "duplex" or self.freq_mixer != "attention"
@@ -381,7 +391,8 @@ class TriAxialPACLock(nn.Module):
                 ((pp - tgt) ** 2) * w).sum() / denom
         return loss
 
-    def forward(self, x: torch.Tensor, phase_mode: str = "normal") -> torch.Tensor:
+    def forward(self, x: torch.Tensor, phase_mode: str = "normal", *,
+                prior: torch.Tensor | None = None) -> torch.Tensor:
         x = self.augment(x)
         if self.learned_montage:
             eye = torch.eye(x.shape[1], device=x.device, dtype=x.dtype)
@@ -406,13 +417,24 @@ class TriAxialPACLock(nn.Module):
         # physics positional encodings: band by center-freq, electrode by position
         tokens = tokens + self.band_pe(band_hz).view(1, 1, nb, 1, D)
         tokens = tokens + self.spatial_pe(C, tokens.device).view(1, C, 1, 1, D)
+        if self.prior_injection != "none":
+            if prior is None or prior.shape != (B, C, self.prior_weight.shape[1]):
+                raise ValueError("prior must have shape (batch, channels, prior_dim)")
+            projected = F.linear(prior, self.prior_weight)
+            if self.prior_injection == "early":
+                tokens = tokens + projected[:, :, None, None, :]
+        elif prior is not None:
+            raise ValueError("Received prior features with prior_injection=none")
         if self.duplex_routing:
             from .duplex_routing import encode_sources
             wave, cpl = encode_sources(self.encoder, tokens, coupling, pac_vector)
             return self.head(wave, cpl)
         h = self.encoder(tokens, coupling, pac_vector)   # (B,C,nb,P,D)
         # the grid shape travels with the tokens so a readout can use the axes
-        return self.head(h.reshape(B, C * nb * P, D), (C, nb, P))
+        h = h.reshape(B, C * nb * P, D)
+        if self.prior_injection == "late":
+            return self.head(h, (C, nb, P), pooled_prior=projected.mean(dim=1))
+        return self.head(h, (C, nb, P))
 
 
 def build_model(cfg: dict) -> nn.Module:

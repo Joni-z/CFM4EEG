@@ -69,5 +69,9 @@
   "configs/model/tuev-pac5s.yaml": "59eaf9076945c7e4ce8210197020d5802ce331ae878429a8502535b4035d966f",
   "configs/model/chbmit-pac5s.yaml": "db01182c5f11c0bbfdf26ab3a0d28e6eba762698295cdd9ab1764b9dccaadfe5",
   "configs/model/tuev-inject-identity.yaml": "a82e8f70ca8e8ecf47ea5b5cf13718b67aa17f2d0116cf5422dcd69edb74d59a",
-  "configs/model/tuev-inject-add.yaml": "b62cdc75e50a08b2672686abb952b68857afd5da2456bc29e3b5538a6712aad8"
+  "configs/model/tuev-inject-add.yaml": "b62cdc75e50a08b2672686abb952b68857afd5da2456bc29e3b5538a6712aad8",
+  "configs/model/tuev-prior-tiny.yaml": "f1ab802cec35684f54b8308fb8b7860ff0c1ea001dbc2633f63faf47812c9068",
+  "configs/model/isruc-prior-tiny.yaml": "1baeece8473e14daa8b2067d19cb4b8802efd3c5f60589fbf1c01fff0381705e",
+  "configs/model/iiic-prior-tiny.yaml": "8a3800217e432684d0fa87bc2f583496518b7e3c087fecb1fb22b478366d7713",
+  "configs/model/tusz-prior-tiny.yaml": "a5dcdf128dd83292055d04d606b2ab870139341efa6279fbe2c0a8c50814e9a1"
 }
