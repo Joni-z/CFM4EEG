@@ -114,16 +114,16 @@ def make_architecture_figure():
              fc="#DBEAFE", ec="#1D4ED8")
     ax.text(6.55, 1.33, "Conjugate-Aligned Ref.", ha="center", va="center",
             fontsize=8.5, fontweight="bold", color="#0F172A", zorder=4)
-    ax.text(6.55, 1.03, r"$\alpha_{ij} \propto |Z_{ij}|,\;\; \eta_{ij} = Z_{ij}^*/|Z_{ij}|$",
+    ax.text(6.55, 1.03, r"$\eta_{ij} = Z_{ij}^*/\max(|Z_{ij}|,10^{-8})$",
             ha="center", va="center", fontsize=6.6, color="#334155", zorder=4)
     ax.text(6.55, 0.77, r"$\mathbf{u}_j = \Sigma_{i<j}\,\alpha_{ij}\eta_{ij}\tilde{\mathbf{p}}_i$",
             ha="center", va="center", fontsize=6.8, color="#1E3A8A", zorder=4)
-    ax.text(6.55, 0.54, r"(root $\mathbf{u}_0 = \tilde{\mathbf{p}}_0$)",
+    ax.text(6.55, 0.54, r"Nonfallback, $j>0$; $\alpha_{ij}\propto |Z_{ij}|$",
             ha="center", va="center", fontsize=6.3, color="#475569", zorder=4)
 
     draw_box(ax, 5.56, 1.90, 1.98, 0.96, "",
              fc="#1D4ED8", ec="#1E3A8A")
-    ax.text(6.55, 2.66, "Unit Planar Rotation", ha="center", va="center",
+    ax.text(6.55, 2.66, "Guarded Planar Rotation", ha="center", va="center",
             fontsize=8.5, fontweight="bold", color="#FFFFFF", zorder=4)
     ax.text(6.55, 2.34, r"$\mathbf{h}_j = \mathbf{q}_j \odot \mathbf{u}_j / \max(|\mathbf{u}_j|, 10^{-6})$",
             ha="center", va="center", fontsize=6.5, color="#EFF6FF", zorder=4)
@@ -145,7 +145,7 @@ def make_architecture_figure():
     draw_arrow(ax, 5.22, 2.50, 5.54, 2.42, color="#2563EB", lw=1.35)
 
     # Stage 3 boxes
-    draw_box(ax, 8.10, 2.10, 2.10, 0.74, "Token Grid + PEs",
+    draw_box(ax, 8.10, 2.10, 2.10, 0.74, "TUEV Token Grid + PEs",
              r"$(C, n_b, P, d)$ + BandPE + XYZ", fc="#FFFFFF", ec="#15803D", subsize=6.7)
     draw_box(ax, 8.10, 1.14, 2.10, 0.78, "6 Two-Axis Blocks",
              "1. Time Attn (RoPE, over $P$)\n2. Joint Attn (over $C \\times n_b$) + FFN",

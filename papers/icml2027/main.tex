@@ -5,6 +5,7 @@
 \usepackage{graphicx}
 \usepackage{subcaption}
 \usepackage{booktabs}
+\usepackage{placeins}
 \usepackage{multirow}
 \usepackage{array}
 \usepackage{enumitem}
@@ -14,8 +15,8 @@
 
 \newcommand{\theHalgorithm}{\arabic{algorithm}}
 
-% Anonymous ICML 2027 submission (omit [accepted] and [preprint])
-\usepackage{icml2027}
+% Anonymous arXiv preprint
+\usepackage[preprint]{icml2027}
 
 \usepackage{amsmath}
 \usepackage{amssymb}
@@ -66,6 +67,7 @@
 \input{sections/2_related_work}
 \input{sections/3_method}
 \input{sections/4_experiments}
+\FloatBarrier
 \input{sections/5_conclusion}
 
 \clearpage
@@ -73,7 +75,7 @@
 This paper develops a cross-frequency tokenization method for clinical electroencephalography (EEG). Automated EEG decoding models can assist clinicians with event triage, seizure screening, and sleep staging, but performance varies across cohorts, recording protocols, and label prevalence. Any clinical deployment requires prospective validation and expert oversight rather than standalone automated diagnosis.
 
 \section*{AI Disclosure Statement}
-\openpoint{Required by ICML 2027: confirm the exact author-level disclosure before submission. Generative AI tools assisted with code engineering, experiment record verification, and manuscript drafting in this project.}
+\openpoint{Generative AI tools assisted with code engineering, experiment record verification, and manuscript drafting in this project.}
 
 \bibliography{references}
 \bibliographystyle{icml2027}

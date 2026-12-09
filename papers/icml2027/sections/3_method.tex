@@ -1,20 +1,20 @@
 \section{Method}
 \label{sec:method}
 
-CfFT converts a multi-channel EEG segment $x \in \R^{C \times T}$ into a 3D token grid of shape $(C, n_b, P, d)$ over $C$ electrodes, $n_b$ learned frequency bands, and $P$ non-overlapping time patches (\cref{fig:architecture}). Rather than asking downstream attention layers to infer cross-band relationships solely from raw or spectral embeddings, CfFT computes a patch-local phase--amplitude statistic in the mean-vector family and applies it as a norm-preserving planar rotation to paired envelope and waveform features before a compact two-axis Transformer.
+CfFT maps a multichannel EEG segment $x \in \R^{C \times T}$ to $(C,n_b,P,d)$ tokens over electrodes, learned bands and non-overlapping patches (\cref{fig:architecture}). A patch-local phase--amplitude moment sets a coordinate-wise guarded rotation of paired envelope and waveform content. The rotation preserves the pair's norm for $|u_{jk}|\geq\epsilon$.
 
 \begin{figure*}[t]
 \centering
 \includegraphics[width=0.84\textwidth]{figures/cfft_architecture.pdf}
 \vspace{-6pt}
-\caption{\textbf{Overview of CfFT and its two-axis encoder.} \textbf{(1)} Each electrode passes through $n_b=16$ learnable 201-tap Sinc bandpass filters and a full-record FFT Hilbert transform to produce waveforms $x_b$, envelopes $A_b$, and unit phases $p_b$. \textbf{(2)} On each $0.25$\,s patch, CfFT computes the local phase--amplitude moment $Z_{ij}$ ($i<j$), builds a conjugate-aligned phase reference $\vu_j$, and rotates paired log-envelope and waveform content $\vq_j = \va_j + i\vw_j$ with zero fusion parameters. \textbf{(3)} Six two-axis Transformer blocks alternate temporal RoPE attention over $P$ patches with joint attention over $C \times n_b$ rows ($1.22\text{M}$ total parameters).}
+\caption{\textbf{CfFT and its two-axis encoder on TUEV.} \textbf{(1)} Each electrode passes through $n_b=16$ learnable 201-tap Sinc bandpass filters and a full-record FFT Hilbert transform to produce waveforms $x_b$, envelopes $A_b$, and guarded phase vectors $p_b$. \textbf{(2)} On each $0.25$\,s patch, CfFT computes the local phase--amplitude moment $Z_{ij}$ ($i<j$), builds a conjugate-aligned phase reference $\vu_j$, and applies a guarded rotation to paired log-envelope and waveform content $\vq_j = \va_j + i\vw_j$ with zero fusion parameters. \textbf{(3)} Six two-axis Transformer blocks alternate temporal RoPE attention over $P$ patches with joint attention over $C \times n_b$ rows ($1.22\text{M}$ total parameters).}
 \label{fig:architecture}
 \end{figure*}
 
 \subsection{Learnable Sinc Filterbank and Analytic Split}
 \label{sec:filterbank}
 
-Each electrode channel is filtered independently by $n_b = 16$ learnable band-pass FIR filters parameterized following SincNet \citep{ravanelli2018sincnet}. Each filter has $201$ taps, a Hamming window, symmetric zero padding of $100$ samples per side, and two trainable scalars controlling its lower cutoff $f_{\mathrm{low}, b}$ and bandwidth $\Delta f_b$ (constrained by $f_{\mathrm{low}, b} \ge 0.1$\,Hz and $\Delta f_b \ge 0.05$\,Hz, upper-clamped at Nyquist). At sampling rate $f_s = 200$\,Hz, filter edges are initialized logarithmically across $[0.5, 75]$\,Hz so low-frequency bands stay narrow for phase extraction while higher-frequency bands stay wide enough to pass modulation sidebands.
+Each electrode passes through $n_b=16$ learnable 201-tap Hamming-windowed Sinc filters with symmetric zero padding of 100 samples \citep{ravanelli2018sincnet}. The learned scalars $\ell,b$ give $f_{\rm low}=0.1+|\ell|$ and $f_{\rm high}=\min(f_s/2,f_{\rm low}+0.05+|b|)$ in Hz. At $f_s=200$\,Hz, the initial edges are log-spaced from 0.5 to 75\,Hz. Higher bands start wider, which can help pass modulation sidebands. Training does not enforce a joint ordering of the lower cutoffs.
 
 Let $x_b \in \R^T$ denote the filtered signal for a given electrode and band $b \in \{0, \dots, n_b - 1\}$. An FFT-based Hilbert transform applied over the full input record $T$ in \texttt{float32} precision zeroes negative frequencies, doubles positive frequencies, and preserves DC and even-length Nyquist bins to yield the complex analytic signal $z_b(t) \in \C$. We decompose $z_b(t)$ directly without trigonometric angles (\texttt{atan2}):
 \begin{equation}
@@ -26,17 +26,17 @@ where $\epsilon_a = 10^{-6}$ prevents division by zero on flat channels.
 \subsection{Local Phase--Amplitude Moment}
 \label{sec:moment}
 
-We partition the $T$-sample record into $P = \lfloor T / L \rfloor$ non-overlapping content patches of length $L = 50$ samples ($0.25$\,s at $200$\,Hz). Over each non-overlapping estimation window $\cW_p$ of length $L_{\mathrm{pac}}$ (by default $L_{\mathrm{pac}} = L = 50$; when $L_{\mathrm{pac}}$ is a multiple of $L$, each window's statistic is repeated across its $L_{\mathrm{pac}} / L$ constituent content patches), CfFT computes the directed complex moment for every electrode and band pair $(i, j)$:
+All reported inputs have $T$ divisible by $L_{\mathrm{pac}}$, a multiple of the content-patch length $L=50$ samples. Each estimation window $\cW_p$ provides a statistic for its $L_{\mathrm{pac}}/L$ content patches. By default $L_{\mathrm{pac}}=L$ ($0.25$\,s at $200$\,Hz). For each electrode and directed band pair $(i,j)$ the moment is
 \begin{equation}
 Z_{ij}^{(p)} = \frac{1}{c_Z L_{\mathrm{pac}}} \sum_{t \in \cW_p} \bigl(A_j(t) - \bar{A}_j^{(p)}\bigr)\, p_i(t),
 \label{eq:local-moment}
 \end{equation}
 where $\bar{A}_j^{(p)} = L_{\mathrm{pac}}^{-1} \sum_{t \in \cW_p} A_j(t)$ centers the target envelope within $\cW_p$ and $c_Z = 100$ is a fixed scaling constant. Centering the envelope implements mean-vector debiasing against nonuniform phase distributions \citep{vandriel2015phase}, while dividing by a constant avoids instability on silent channels.
 
-We emphasize what $Z_{ij}^{(p)}$ is and is not: it is a \emph{local phase--amplitude statistic in the mean-vector family} computed at token resolution. At $0.25$\,s, low-frequency rhythms span less than one full oscillation cycle, so $Z_{ij}^{(p)}$ is a fast, differentiable coupling-sensitive representation primitive rather than an accurate physiological PAC estimator. We characterize its finite-window behavior directly on synthetic signals and in our $5$\,s design-study comparison (\cref{sec:design-study} and \cref{app:synthetic}).
+A $0.25$\,s window spans less than one cycle below 4\,Hz and 1.5 cycles at 6\,Hz. We therefore use $Z_{ij}^{(p)}$ as a local feature for token construction. Synthetic signals quantify its finite-window behavior (\cref{sec:design-study,app:synthetic}).
 
 \paragraph{Matched AAC control.}
-To test whether phase alignment specifically matters relative to envelope covariation, our amplitude--amplitude control replaces $p_i(t)$ in \cref{eq:local-moment} with the centered, unit-RMS source envelope $a_i(t) = (A_i(t) - \bar{A}_i^{(p)}) / \max(\mathrm{rms}_i^{(p)}, 10^{-6})$, yielding a real-valued tensor $R_{ij}^{(p)} = (c_Z L_{\mathrm{pac}})^{-1} \sum_{t \in \cW_p} (A_j(t) - \bar{A}_j^{(p)}) a_i(t)$ embedded with zero imaginary part. Because $\E[|a_i|^2] = \E[|p_i|^2] = 1$, $|R_{ij}|$ equals the Pearson envelope correlation times the target envelope standard deviation, matching $|Z_{ij}|$'s scale while restricting orientation to $\operatorname{sign}(R_{ij}) \in \{-1, +1\}$ with identical parameter count and initialization.
+Let $\sigma_i$ and $\sigma_j$ denote the patch population standard deviations of the two envelopes. The AAC control replaces $p_i(t)$ in \cref{eq:local-moment} with $a_i(t)=(A_i(t)-\bar A_i)/\max(\sigma_i,10^{-6})$, yielding a real moment $R_{ij}$. For positive variances, $R_{ij}=\rho_{ij}\sigma_i\sigma_j/[100\max(\sigma_i,10^{-6})]$, where $\rho_{ij}$ is the Pearson correlation. Hence $|R_{ij}|=|\rho_{ij}|\sigma_j/100$ when $\sigma_i\geq10^{-6}$. A constant envelope gives $R_{ij}=0$ and undefined correlation. Both sources have mean squared magnitude at most one. Equality requires $\sigma_i\geq10^{-6}$ for AAC and every source amplitude at least $\epsilon_a$ for PAC. By Cauchy--Schwarz, $|R_{ij}|$ and $|Z_{ij}|$ are bounded by $\sigma_j/100$. AAC supplies the sign of each nonzero edge and zero at $R_{ij}=0$. The edge guard attenuates subthreshold coefficients.
 
 \subsection{Conjugate-Aligned Quadrature Content Rotation}
 \label{sec:rotation}
@@ -52,7 +52,7 @@ For each electrode, band $j$, and content patch $p$ of length $L$, CfFT extracts
 \end{equation}
 where $L_a$ is an affine projection, $\vs_a \in \R^K$ is a learned diagonal scale initialized to $\mathbf{1}$, $L_w$ is a bias-free linear map zero-initialized so training begins from pure envelope content, and $L_p$ is a single real, bias-free linear map applied identically to real and imaginary phase components (making $\vp_i$ exactly phase-equivariant: $L_p(e^{i\delta} p_i) = e^{i\delta} L_p(p_i)$).
 
-For each non-root target band $j > 0$, only strictly lower-index source bands $i < j$ contribute to the phase reference. Writing $D_j = \sum_{i < j} |Z_{ij}|$, we define normalized magnitude weights and conjugate unit directions:
+For each non-root target band $j > 0$, only strictly lower-index source bands $i < j$ contribute to the phase reference. Writing $D_j = \sum_{i < j} |Z_{ij}|$, we define normalized magnitude weights and guarded conjugate directions:
 \begin{equation}
 \alpha_{ij} = \frac{|Z_{ij}|}{\max(D_j, \epsilon_z)}, \qquad \eta_{ij} = \frac{Z_{ij}^*}{\max(|Z_{ij}|, \epsilon_z)},
 \label{eq:weights}
@@ -67,7 +67,7 @@ with $\epsilon_z = 10^{-8}$. The coupling-aligned phase reference $\vu_j \in \C^
 \end{cases}
 \label{eq:reference}
 \end{equation}
-Pairing the envelope and waveform coordinates as $\vq_j = \va_j + i\vw_j \in \C^K$, CfFT applies a coordinate-wise unit planar rotation:
+Pairing the envelope and waveform coordinates as $\vq_j = \va_j + i\vw_j \in \C^K$, CfFT applies a coordinate-wise guarded planar rotation:
 \begin{equation}
 \vh_j = \vq_j \odot \frac{\vu_j}{\max(|\vu_j|, \epsilon)}, \qquad \epsilon = 10^{-6},
 \label{eq:rotation}
@@ -82,9 +82,11 @@ Let $j \in \{0,\dots,n_b-1\}$ and $k \in \{1,\dots,K\}$.
 (i) \emph{Norm bound and preservation:} \cref{eq:rotation} satisfies $|h_{jk}|^2 \le a_{jk}^2 + w_{jk}^2$, with equality $|h_{jk}|^2 = a_{jk}^2 + w_{jk}^2$ (planar orthogonal rotation of $(a_{jk}, w_{jk})$) whenever $|u_{jk}| \ge \epsilon$.
 (ii) \emph{Source-phase reference invariance:} For any non-root band $j > 0$ outside fallback ($D_j > \epsilon_z$) on a patch $p \subset \cW_p$, holding the target envelope $A_j$ fixed on $\cW_p$, independent real constant phase shifts $p_i(t) \mapsto e^{i\delta_i} p_i(t)$ ($\delta_i \in \R$) applied across $\cW_p$ for source bands $i < j$ leave $\vu_j$ invariant, and therefore leave $\vh_j$ invariant for fixed target content $\vq_j$.
 \end{proposition}
-Two scope boundaries follow directly from \cref{eq:reference,eq:projections}: invariance does not apply to the root band ($j=0$) or the fallback branch ($D_j \le \epsilon_z$), and a signal-level phase shift on target band $j$ itself alters its waveform coordinate $\vw_j = L_w(x_j)$ even while $\va_j$ and $\vu_j$ remain unchanged. Within that scope, norm preservation prevents noisy phase cancellations from randomly rescaling band amplitude, and conjugate alignment cancels arbitrary constant slow-band phase offsets before rotating target content.
+Above the coordinate guard, the map preserves the paired content norm. Below it, cancellation attenuates the pair by $|u_{jk}|/\epsilon$. On measured nonroot, nonfallback rows, the aligned reference is invariant to independent constant source phase offsets under the stated hypotheses. Rephasing the target can change its projected waveform $\vw_j$ and rephasing the root can change its own reference.
 
 \subsection{Compact Two-Axis Transformer Encoder}
 \label{sec:encoder}
 
-The tokenizer outputs shape $(C, n_b, P, d)$ ($16 \times 16 \times 20 = 5{,}120$ tokens on 5\,s TUEV), to which we add a learned band-index embedding (\texttt{band\_pe="index"}) and a two-layer GELU MLP over 3D/6D electrode coordinates (\texttt{spatial\_pe="xyz"}). Six pre-LayerNorm Transformer blocks \citep{vaswani2017attention} ($d = 128$, $4$ heads, GELU FFN width $256$, dropout $0.35$, \texttt{freq\_mixer="none"}) alternate \textbf{temporal attention} with RoPE \citep{su2024roformer} along $P$ patches per $(c, b)$ fiber and \textbf{joint electrode--band attention} across all $C \cdot n_b$ rows per patch (\texttt{space\_over\_bands=true}), followed by the FFN. Global mean pooling feeds a linear head; on 6-class TUEV, trainable parameters total $1{,}224{,}486$ ($9{,}760$ tokenizer, $2{,}048$ band PE, $17{,}408$ spatial PE, $1{,}194{,}240$ encoder, $1{,}030$ head). CfFT trains from scratch in \texttt{float32} with AdamW \citep{loshchilov2019decoupled} (lr $10^{-4}$, weight decay $0.05$, cosine decay, grad clip $1.0$, batch $32$, label smoothing $0.1$ multiclass / BCE binary, up to $20$ epochs, validation primary-metric selection), sampling one of five input augmentations per batch (time flip $p{=}0.5$, Gaussian jitter $0.05$, or $20\%$ sample, channel, or real-FFT masking; off at evaluation).
+On TUEV the token grid has $16\times16\times20=5{,}120$ tokens. We add learned band-index embeddings and a two-layer GELU MLP embedding of electrode coordinates. Each of six Transformer blocks \citep{vaswani2017attention} uses pre-layer normalization in our implementation, temporal RoPE attention \citep{su2024roformer}, joint electrode--band attention, then a GELU feedforward layer ($d=128$, four heads, feedforward width 256, dropout 0.35). We mean-pool all tokens, apply LayerNorm(128), then a $128$-to-$6$ affine classifier. Of $1{,}224{,}486$ trainable parameters, $9{,}760$ belong to the tokenizer, $2{,}048$ to band embeddings, $17{,}408$ to spatial embeddings, $1{,}194{,}240$ to the encoder and $1{,}030$ to the head (\cref{app:impl}).
+
+The reference TUEV recipe trains from scratch in float32 with AdamW \citep{loshchilov2019decoupled}, learning rate $10^{-4}$, weight decay $0.05$, cosine decay, gradient clipping at $1.0$, batch size 32 and cross-entropy with 0.1 label smoothing. We select by validation $\kappa$ over up to 20 epochs. Each training batch draws one augmentation: time reversal ($p=0.5$), Gaussian jitter ($0.05$), masking $\lfloor0.2T\rfloor$ samples or $\lfloor0.2C\rfloor$ channels, or masking each real-FFT bin with probability 0.2. Dataset-specific settings appear in \cref{app:impl}.
