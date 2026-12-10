@@ -1,8 +1,0 @@
-\section{Limitations and Conclusion}
-\label{sec:conclusion}
-
-\paragraph{Limitations.}
-TUEV's $29{,}421$ test windows come from $3{,}243$ waveforms, so window bootstraps omit between-recording and between-subject uncertainty. Enriched CHB-MIT adds seizure-centered positives and cannot estimate natural-prevalence performance. A $0.25$\,s moment spans less than one cycle below 4\,Hz. The short-window seed-0 model distinguished synthetic coupling from independent envelope fluctuations only weakly (clean AUC $0.525$--$0.723$). Linear readout does not establish physiological PAC, and frozen erasure did not resolve PAC-specific mediation on TUEV or enriched CHB-MIT (\cref{app:diagnostics-ci}). Hardware, preprocessing and selection differences limit attribution across clinical configurations (\cref{app:data}).
-
-\paragraph{Conclusion.}
-CfFT uses a local phase--amplitude moment to rotate paired envelope and waveform coordinates before a compact two-axis Transformer. With $1.2$M parameters trained from scratch, one run per dataset exceeded the available author-reported $\kappa$ on TUEV and ISRUC, but trailed several models on TUEV balanced accuracy and TUAB. Rotation raised frozen tokenizer PAC readability on TUEV and enriched CHB-MIT. Its observed clinical advantage over identity varied across tasks and encoders. In the matched TUEV A100 seed-2 block, additive injection led at $\kappa=0.7041$. The separate readout comparison covered rotation and identity. Additive readability remains unmeasured.
