@@ -441,6 +441,65 @@ def source_map():
     save(fig, "14_source_map")
 
 
+def mechanism_grid():
+    # Read from the committed audit JSON (experiments/audits/tuev-mechanism-grid-20261214.json); delta-beta pair.
+    audit = json.load(open(HERE.parents[1] / "experiments/audits/tuev-mechanism-grid-20261214.json"))
+    grid = audit["grid"]
+    rows = [("N", "nested"), ("W", "waveform"), ("T", "transient"), ("unassigned", "none of\nthe three")]
+    sources = ["pathological", "normal", "non-brain"]
+    color = {"pathological": NEG, "normal": GRAY, "non-brain": ACC}
+    pair = "delta-beta"
+    fig, axes = plt.subplots(1, 3, figsize=(12.5, 3.9), gridspec_kw=dict(width_ratios=[1, 1, 1.15]))
+
+    def cells(ax, get, title, vmax):
+        values = np.array([[get(r, s)["value"] for s in sources] for r, _ in rows])
+        ax.imshow(values, cmap="Blues", vmin=0, vmax=vmax, aspect="auto")
+        for i, (r, _) in enumerate(rows):
+            for j, s in enumerate(sources):
+                v = get(r, s)
+                dark = v["value"] > 0.6 * vmax
+                ax.text(j, i - 0.1, f"{100 * v['value']:.0f}%", ha="center", va="center", fontsize=15,
+                        color="white" if dark else INK)
+                ax.text(j, i + 0.26, f"{100 * v['ci'][0]:.0f}–{100 * v['ci'][1]:.0f}", ha="center", va="center",
+                        fontsize=9.5, color="white" if dark else "#5F6368")
+        ax.set_xticks(range(3), sources); ax.set_yticks(range(len(rows)), [name for _, name in rows])
+        ax.axhline(2.5, color="white", lw=3)
+        for label in ax.get_xticklabels():
+            label.set_color(color[label.get_text()])
+        ax.tick_params(length=0)
+        for spine in ax.spines.values():
+            spine.set_visible(False)
+        ax.set_title(title, fontsize=12, color=INK)
+
+    cells(axes[0], lambda r, s: grid["occupancy"][pair][s]["rows"][r],
+          "Share of each source's\ncoupled δ→β units", 0.85)
+    cells(axes[1], lambda r, s: grid["pac_share"][pair][s]["of_test_total"][r],
+          "Share of all δ→β PAC\n(Tort MI) on the test set", 0.3)
+
+    ax = axes[2]
+    targets = [("pathological", NEG), ("non-brain", ACC)]
+    names = [("all-windows", "all windows")] + [(r, name) for r, name in rows] + [("uncoupled", "no coupled\nchannel")]
+    for t, (target, c) in enumerate(targets):
+        for i, (r, _) in enumerate(names):
+            entry = grid["label_information"][pair]["auc"][target][r]
+            if not entry["reported"]:
+                if t == 0:
+                    ax.text(0.52, len(names) - 1 - i, "too few windows", fontsize=9.5, color=GRAY, va="center")
+                continue
+            v = entry["auc"]
+            ax.errorbar(v["value"], len(names) - 1 - i + (0.14 if t == 0 else -0.14),
+                        xerr=[[v["value"] - v["ci"][0]], [v["ci"][1] - v["value"]]], fmt="o", ms=6.5, lw=1.6,
+                        capsize=3, color=c, label=target if i == 0 else None)
+    ax.axvline(0.5, color="#5F6368", lw=0.8)
+    ax.axhline(len(names) - 1.5, color=LIGHT, lw=0.8)
+    ax.set_yticks(range(len(names)), [name for _, name in names][::-1])
+    ax.tick_params(axis="y", length=0)
+    ax.set_xlabel("PAC label information within the row\n(AUC against background, cross-fitted)")
+    ax.legend(frameon=False, fontsize=10, loc="lower center", bbox_to_anchor=(0.5, 1.0), ncol=2, handletextpad=0.2)
+    fig.tight_layout(w_pad=1.5)
+    save(fig, "15_mechanism_grid")
+
+
 if __name__ == "__main__":
     pac_concept(); tang_grid(); tokenizers(); why_pac(); algorithm(); encoder()
-    bench(); readtok(); readenc(); rotclin(); inject(); feature_profile(); source_map()
+    bench(); readtok(); readenc(); rotclin(); inject(); feature_profile(); source_map(); mechanism_grid()
