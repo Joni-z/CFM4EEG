@@ -349,6 +349,98 @@ def inject():
     save(fig, "12_inject")
 
 
+# 13. Feature-profile readout: what rotation adds and what it leaves alone
+def feature_profile():
+    # feature_profile_tables.json holds the group tables of the two compare.json
+    # files of experiments/audits/feature-profile-tuev-20261213.md.
+    table = json.load(open(HERE / "feature_profile_tables.json"))
+    names = {"PAC (X001-X003)": "PAC", "AAC (X004-X005)": "AAC", "frequency": "frequency",
+             "time_domain": "time\ndomain", "time_frequency": "time–\nfrequency",
+             "complexity": "complexity", "cross_channel": "cross-\nchannel"}
+    fig, ax = plt.subplots(figsize=(9.5, 3.8))
+    x = np.arange(len(names))
+    for seed, offset, color in (("s0", -0.14, ACC), ("s2", 0.14, ACC2)):
+        groups = table["seeds"][seed]["tokenizer"]
+        delta = np.array([groups[g]["delta"] for g in names])
+        low = np.array([groups[g]["ci"][0] for g in names])
+        high = np.array([groups[g]["ci"][1] for g in names])
+        ax.errorbar(x + offset, delta, yerr=[delta - low, high - delta], fmt="o", color=color, ms=7,
+                    lw=1.8, capsize=3.5, label=f"seed {seed[1:]}")
+    ax.axhline(0, color="#5F6368", lw=0.8)
+    ax.axhline(-table["margin"], color=NEG, lw=1.1, ls="--")
+    ax.text(len(names) - 0.45, -table["margin"], f"−{table['margin']:.2f} margin", color=NEG, fontsize=10.5,
+            va="bottom", ha="right")
+    ax.axvline(1.5, color=LIGHT, lw=0.8)
+    ax.set_xticks(x, list(names.values()))
+    ax.tick_params(axis="x", length=0)
+    ax.set_xlim(-0.5, len(names) - 0.5)
+    ax.set_ylabel("ΔR², rotation − no rotation\n(tokenizer, 95% CI)")
+    ax.legend(frameon=False, ncol=2, loc="upper right", fontsize=10.5)
+    save(fig, "13_feature_profile")
+
+
+# 14. Source map: PAC in the signal, in the tokens and in use, per TUEV class
+def source_map():
+    # Read from the committed audit JSON (experiments/audits/tuev-source-attribution-20261213.json).
+    audit = json.load(open(HERE.parents[1] / "experiments/audits/tuev-source-attribution-20261213.json"))
+    order = ["SPSW", "GPED", "PLED", "BCKG", "EYEM", "ARTF"]
+    source = {c: s for s, members in audit["sources"].items() for c in members}
+    color = {"pathological": NEG, "normal": GRAY, "non-brain": ACC}
+    y = {c: i for i, c in enumerate(order[::-1])}
+    fig, axes = plt.subplots(1, 3, figsize=(12.5, 3.9), sharey=True)
+
+    def bar(ax, c, value, dy=0.0, marker="o", filled=True):
+        ax.errorbar(value["value"], y[c] + dy, xerr=[[value["value"] - value["ci"][0]], [value["ci"][1] - value["value"]]],
+                    fmt=marker, ms=6.5, lw=1.6, capsize=3, color=color[source[c]],
+                    mfc=color[source[c]] if filled else "white")
+
+    ax = axes[0]
+    for c in order:
+        if c == "BCKG":
+            ax.plot(1, y[c], "o", ms=6.5, color=color["normal"])
+            continue
+        bar(ax, c, audit["signal"]["strength"]["delta-beta"][c]["ratio"], 0.14)
+        bar(ax, c, audit["signal"]["strength"]["theta-gamma"][c]["ratio"], -0.14, filled=False)
+    ax.axvline(1, color="#5F6368", lw=0.8)
+    ax.set_xscale("log")
+    ax.set_xticks([1, 2, 4], ["1", "2", "4"]); ax.minorticks_off()
+    ax.set_xlabel("PAC in the signal\n(median Tort MI ÷ background)")
+    ax.plot([], [], "o", color=INK, label="δ→β"); ax.plot([], [], "o", color=INK, mfc="white", label="θ→γ")
+    ax.legend(frameon=False, fontsize=10, loc="lower center", bbox_to_anchor=(0.5, 1.0), ncol=2, handletextpad=0.2)
+
+    ax = axes[1]
+    for seed, marker, dy in (("s0", "o", 0.2), ("s2", "s", -0.2)):
+        for c in order:
+            row = audit["token"][seed]["tokenizer"][c]
+            bar(ax, c, row["rotation"], dy + 0.07, marker)
+            bar(ax, c, row["identity"], dy - 0.07, marker, filled=False)
+    ax.set_xlabel("PAC readable from tokens\n(readout R², tokenizer)")
+    ax.plot([], [], "o", color=INK, label="rotation"); ax.plot([], [], "o", color=INK, mfc="white", label="no rotation")
+    ax.legend(frameon=False, fontsize=10, loc="lower center", bbox_to_anchor=(0.5, 1.0), ncol=2, handletextpad=0.2)
+
+    ax = axes[2]
+    for seed, marker, dy in (("s0", "o", 0.14), ("s2", "s", -0.14)):
+        for c in order:
+            bar(ax, c, audit["use"][seed]["classes"][c]["recall"]["real_minus_shuffled"], dy, marker)
+    ax.axvline(0, color="#5F6368", lw=0.8)
+    ax.set_xlabel("PAC in use\n(recall, real − shuffled coupling)")
+    ax.plot([], [], "o", color=INK, label="seed 0"); ax.plot([], [], "s", color=INK, label="seed 2")
+    ax.legend(frameon=False, fontsize=10, loc="lower center", bbox_to_anchor=(0.5, 1.0), ncol=2, handletextpad=0.2)
+
+    axes[0].set_yticks(list(y.values()), list(y.keys()))
+    for label in axes[0].get_yticklabels():
+        label.set_color(color[source[label.get_text()]])
+    for ax in axes:
+        ax.tick_params(axis="y", length=0)
+        for edge in (1.5, 2.5):
+            ax.axhline(edge, color=LIGHT, lw=0.8)
+    for name, at in (("pathological", 4), ("normal", 2), ("non-brain", 0.5)):
+        axes[0].text(-0.3, at, name, transform=axes[0].get_yaxis_transform(), rotation=90, ha="center", va="center",
+                     fontsize=10.5, color=color[name])
+    fig.tight_layout(w_pad=1.5)
+    save(fig, "14_source_map")
+
+
 if __name__ == "__main__":
     pac_concept(); tang_grid(); tokenizers(); why_pac(); algorithm(); encoder()
-    bench(); readtok(); readenc(); rotclin(); inject()
+    bench(); readtok(); readenc(); rotclin(); inject(); feature_profile(); source_map()
