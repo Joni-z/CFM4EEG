@@ -8,6 +8,12 @@ each window the coupling tensor Z of the preceding window of its batch. The
 logits are stored in the original window order. Before shuffling, the first
 windows of that order are also run with the real coupling so the order change
 alone can be checked against a natural-order run.
+
+`--coupling same_class` (post hoc control, plan
+experiments/audits/mechanism-grid-plan-20261214.md): the same mechanism, but
+every batch holds windows of one class only, so each window receives the
+coupling tensor of a different test window of its own class. Each class's
+windows are permuted with the fixed seed and cut into batches of `--batch`.
 """
 import argparse
 import hashlib
@@ -44,6 +50,28 @@ def run(model, signals, order, batch):
     return logits
 
 
+def run_batches(model, signals, batches):
+    """Logits for explicit batches, concatenated in batch order."""
+    out = []
+    for index in batches:
+        x = torch.from_numpy(np.stack([signals[i] for i in index]).astype(np.float32))
+        out.append(model.task_logits(x).float().cpu().numpy())
+    return np.concatenate(out)
+
+
+def class_batches(labels, batch):
+    """Single-class batches: each class permuted with SEED, cut into chunks."""
+    rng = np.random.default_rng(SEED)
+    batches = []
+    for value in np.unique(labels):
+        rows = rng.permutation(np.flatnonzero(labels == value))
+        chunks = [rows[start:start + batch] for start in range(0, len(rows), batch)]
+        if min(len(c) for c in chunks) < 2:
+            raise ValueError(f"Class {value} leaves a batch with a single window")
+        batches.extend(chunks)
+    return batches
+
+
 def model_classes(model) -> int:
     return model.spec_classes
 
@@ -51,7 +79,7 @@ def model_classes(model) -> int:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("job", type=Path, help="feature-profile job JSON (checkpoint, data_root)")
-    parser.add_argument("--coupling", choices=["real", "shuffled"], required=True)
+    parser.add_argument("--coupling", choices=["real", "shuffled", "same_class"], required=True)
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--device", default="cpu", choices=["cuda", "cpu"])
     parser.add_argument("--batch", type=int, default=32)
@@ -76,6 +104,31 @@ def main() -> None:
                    device=args.device, n=n, threads=torch.get_num_threads())
     if args.coupling == "real":
         logits = run(model, signals, np.arange(n), args.batch)
+    elif args.coupling == "same_class":
+        if trained_mode != "measured":
+            raise ValueError("Swapped coupling is defined for the rotation checkpoint only")
+        labels = np.load(root / "test_labels.npy").astype(int)
+        batches = class_batches(labels, args.batch)
+        order = np.concatenate(batches)
+        if len(order) != n or len(np.unique(order)) != n:
+            raise ValueError("Batches do not cover the test set once")
+        donor = np.concatenate([np.roll(b, 1) for b in batches])
+        if not (labels[donor] == labels[order]).all() or (donor == order).any():
+            raise ValueError("A window would not receive another same-class window's coupling")
+        # Real coupling on five batches per class, to check the batching alone.
+        firsts = {}
+        for b in batches:
+            firsts.setdefault(int(labels[b[0]]), []).append(b)
+        check = [b for group in firsts.values() for b in group[:5]]
+        np.save(args.out / "order_check_logits.npy", run_batches(model, signals, check))
+        np.save(args.out / "order_check_rows.npy", np.concatenate(check))
+        frontend.pac_token_mode = "sample_shuffle"
+        permuted = run_batches(model, signals, batches)
+        frontend.pac_token_mode = trained_mode
+        logits = np.empty_like(permuted)
+        logits[order] = permuted
+        receipt.update(permutation_seed=SEED, batches=len(batches),
+                       order_sha256=hashlib.sha256(order.astype(np.int64).tobytes()).hexdigest())
     else:
         if trained_mode != "measured":
             raise ValueError("Shuffled coupling is defined for the rotation checkpoint only")
