@@ -106,6 +106,20 @@ class TriAxialPACLock(nn.Module):
             frontend_extra["relation_injection"] = cfg["relation_injection"]
         if cfg.get("coupling_measure", "pac") != "pac":
             frontend_extra["coupling_measure"] = cfg["coupling_measure"]
+        if cfg.get("pac_scale_init", "default") != "default":
+            frontend_extra["pac_scale_init"] = cfg["pac_scale_init"]
+        if cfg.get("pair_gate", "none") != "none" or cfg.get("broadband_alignment", "none") != "none":
+            if cfg.get("tokenizer_mode") != "pac_interaction":
+                raise ValueError("pair_gate/broadband_alignment require the pac_interaction tokenizer")
+            frontend_extra.update(
+                pair_gate=cfg.get("pair_gate", "none"),
+                broadband_alignment=cfg.get("broadband_alignment", "none"),
+                source_gate_hidden=cfg.get("source_gate_hidden", 32),
+                source_gate_groups=len(set(cfg.get("source_groups", (0, 1, 2)))),
+            )
+        # Label index -> source group, and per-group loss weights (train split).
+        self.source_groups = cfg.get("source_groups")
+        self.source_group_weights = cfg.get("source_group_weights")
         if (cfg.get("content_view", "both") != "both" or cfg.get("band_mix_seed") is not None
                 or cfg.get("envelope_pool", "none") != "none"):
             if (cfg.get("tokenizer_mode") != "pac_interaction"
@@ -390,6 +404,22 @@ class TriAxialPACLock(nn.Module):
             loss = loss + self.aux_pac_weight * (
                 ((pp - tgt) ** 2) * w).sum() / denom
         return loss
+
+    def source_aux_loss(self, labels: torch.Tensor) -> torch.Tensor:
+        """Cross-entropy of the source-gate posterior against the window's source group.
+
+        Uses the logits of the latest forward pass; every (electrode, patch)
+        cell is scored against the group of its window's label.
+        """
+        logits = getattr(self.frontend, "last_source_logits", None)
+        if logits is None or self.source_groups is None:
+            raise ValueError("source_aux_loss needs pair_gate=source and source_groups")
+        groups = torch.as_tensor(self.source_groups, device=labels.device)[labels]
+        target = groups.view(-1, 1, 1).expand(logits.shape[:-1])
+        weight = None
+        if self.source_group_weights is not None:
+            weight = torch.as_tensor(self.source_group_weights, dtype=logits.dtype, device=logits.device)
+        return F.cross_entropy(logits.reshape(-1, logits.shape[-1]), target.reshape(-1), weight=weight)
 
     def forward(self, x: torch.Tensor, phase_mode: str = "normal", *,
                 prior: torch.Tensor | None = None) -> torch.Tensor:

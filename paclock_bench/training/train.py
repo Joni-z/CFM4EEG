@@ -283,6 +283,8 @@ def main():
                 pred = model(X, **prior)
             pred, y = _flatten_seq(pred.float(), y)
             loss = criterion(pred, y)
+            if cfg.get("source_aux_weight"):
+                loss = loss + cfg["source_aux_weight"] * model.source_aux_loss(y)
             if not torch.isfinite(loss):
                 raise FloatingPointError("Nonfinite smoke loss")
             loss.backward()
@@ -467,6 +469,9 @@ def main():
             # precision in the log-sum-exp to change the gradient direction
             logits, y = _flatten_seq(logits.float(), y)
             loss = criterion(logits, y)
+            if cfg.get("source_aux_weight"):
+                # Auxiliary source-group loss of the coupling gate (off by default).
+                loss = loss + cfg["source_aux_weight"] * model.source_aux_loss(y)
             if not torch.isfinite(loss):
                 raise FloatingPointError(f"Nonfinite loss at epoch {epoch}, batch {step}")
             if prof_n:

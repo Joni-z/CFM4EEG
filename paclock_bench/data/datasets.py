@@ -212,8 +212,15 @@ def build_dataloaders(cfg: dict, *, include_test: bool = True) -> tuple[DataLoad
     common = dict(num_workers=nw, pin_memory=True,
                   persistent_workers=nw > 0)
 
+    train_set = sets["train"]
+    if cfg.get("artifact_mix"):
+        # Opt-in training augmentation; counts and shapes below stay those of the base split.
+        from .artifact_mix import ArtifactMix, load_bank
+        mix = cfg["artifact_mix"]
+        train_set = ArtifactMix(train_set, load_bank(expand(mix["root"]), "train", mix["labels"]),
+                                mix["probability"], mix["scale"])
     loaders = (
-        DataLoader(sets["train"], batch_size=bs, shuffle=True,
+        DataLoader(train_set, batch_size=bs, shuffle=True,
                    drop_last=bool(cfg.get("train_drop_last", False)), **common),
         DataLoader(sets["val"], batch_size=bs, shuffle=False, drop_last=False, **common),
         DataLoader(sets["test"], batch_size=bs, shuffle=False, drop_last=False, **common) if include_test else None,

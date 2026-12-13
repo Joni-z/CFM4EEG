@@ -39,6 +39,20 @@ def build_model(cfg: dict, input_shape: tuple[int, ...]) -> nn.Module:
         print(f"[CfFT] loaded {len(report['loaded'])} tensors from {checkpoint}; "
               f"skipped shapes: {report['skipped_shape']}; "
               f"excluded: {report['skipped_excluded']}")
+    source_gate = cfg.get("source_gate_checkpoint")
+    if source_gate:
+        # Transfer a trained source gate (network and tables) and keep it fixed.
+        import torch
+        state = torch.load(expand(source_gate), map_location="cpu", weights_only=False)["model"]
+        gate = {k: v for k, v in state.items() if k.startswith("frontend.source_gate_")}
+        own = {k for k in model.state_dict() if k.startswith("frontend.source_gate_")}
+        if not gate or set(gate) != own:
+            raise ValueError("source_gate_checkpoint does not match this model's source gate")
+        model.load_state_dict(gate, strict=False)
+        for name, parameter in model.named_parameters():
+            if name in gate:
+                parameter.requires_grad_(False)
+        print(f"[CfFT] frozen source gate ({len(gate)} tensors) from {source_gate}")
     return model
 
 

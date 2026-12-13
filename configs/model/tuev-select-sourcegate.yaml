@@ -1,0 +1,63 @@
+# T3 source-supervised gate: T0 plus pair_gate=source and the auxiliary source-group loss (0 pathological, 1 normal, 2 non-brain; weights = N / (3 n_group) on the train split). Plan: experiments/audits/coupling-selection-plan-20261214.md.
+batch_size: 32
+data_root: $PACLOCK_PROC/processed/tuev
+dataset: tuev
+device: cuda
+epochs: 20
+eval_every_steps: 0
+grad_clip: 1.0
+group: coupling_select_20261214
+label_smoothing: 0.1
+loss: cross_entropy
+lr: 0.0001
+max_hours: 5.5
+model: paclock
+model_kwargs:
+  arch: triaxial
+  augmentations:
+  - flip0.5
+  - jitter0.05
+  - mask0.2
+  - channel0.2
+  - frequency0.2
+  band_pe: index
+  d_model: 128
+  depth: 6
+  dropout: 0.35
+  filter_range:
+  - 0.5
+  - 75.0
+  freq_mixer: none
+  interaction_mode: rotation
+  kernel_size: 201
+  n_bands: 16
+  n_heads: 4
+  pac_patch_len: 50
+  pac_token_mode: measured
+  pair_gate: source
+  patch_len: 50
+  source_group_weights:
+  - 1.3417
+  - 0.5717
+  - 1.9776
+  source_groups:
+  - 0
+  - 0
+  - 0
+  - 2
+  - 2
+  - 1
+  space_over_bands: true
+  spatial_pe: xyz
+  tokenizer_mode: pac_interaction
+  waveform_modulation: quadrature
+name: tuev-select_sourcegate_torch_20261214
+num_classes: 6
+num_workers: 4
+optimizer: adamw
+patience: 20
+sample_rate: 200
+scheduler: cosine
+seed: 2
+source_aux_weight: 1.0
+weight_decay: 0.05

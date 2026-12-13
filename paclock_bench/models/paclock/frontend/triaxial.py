@@ -154,6 +154,11 @@ class TriAxialFrontend(nn.Module):
         envelope_pool: str = "none",
         coupling_measure: str = "pac",
         relation_injection: str = "none",
+        pair_gate: str = "none",
+        broadband_alignment: str = "none",
+        pac_scale_init: str = "default",
+        source_gate_groups: int = 3,
+        source_gate_hidden: int = 32,
         **_,
     ):
         super().__init__()
@@ -410,7 +415,25 @@ class TriAxialFrontend(nn.Module):
             self.amplitude_scale = nn.Parameter(torch.ones(complex_dim))
             # Only allocated for multi-scale, so single-scale configs keep
             # their exact parameter count and their exact RNG consumption.
-            if len(self.pac_patch_lens) > 1:
+            if pac_scale_init not in ("default", "first"):
+                raise ValueError("pac_scale_init must be default/first")
+            if pac_scale_init == "first" and len(self.pac_patch_lens) < 2:
+                raise ValueError("pac_scale_init=first needs several PAC windows")
+            if pac_scale_init == "first":
+                # Coupling selection (2026-12-14), opt-in: the projection starts
+                # as "pass the first window, ignore the others", so the model
+                # starts as its single-window counterpart. Built on a forked
+                # stream: every other tensor keeps the single-window
+                # initialization.
+                with torch.random.fork_rng(devices=[]):
+                    self.scale_proj = nn.Linear(
+                        hidden_dim * len(self.pac_patch_lens), hidden_dim
+                    )
+                with torch.no_grad():
+                    self.scale_proj.weight.zero_()
+                    self.scale_proj.weight[:, :hidden_dim].copy_(torch.eye(hidden_dim))
+                    self.scale_proj.bias.zero_()
+            elif len(self.pac_patch_lens) > 1:
                 self.scale_proj = nn.Linear(
                     hidden_dim * len(self.pac_patch_lens), hidden_dim
                 )
@@ -450,6 +473,75 @@ class TriAxialFrontend(nn.Module):
                     1, hidden_dim, kernel_size=patch_len, stride=patch_len, bias=False
                 )
             nn.init.zeros_(self.local_projection.weight)
+
+        # Coupling selection (2026-12-14). Both options are off by default and
+        # allocate nothing then. Zero tensors consume no RNG and the gate
+        # network is built on a forked stream, so every other tensor of the
+        # model keeps the initialization of the ungated configuration.
+        if pair_gate not in ("none", "learned", "source"):
+            raise ValueError("pair_gate must be none/learned/source")
+        if broadband_alignment not in ("none", "add"):
+            raise ValueError("broadband_alignment must be none/add")
+        if (pair_gate != "none" or broadband_alignment != "none") and (
+            (tokenizer_mode, interaction_mode, pac_token_mode)
+            != ("pac_interaction", "rotation", "measured") or coupling_measure != "pac"
+        ):
+            raise ValueError("pair_gate/broadband_alignment require measured pac_interaction/rotation")
+        self.pair_gate = pair_gate
+        self.broadband_alignment = broadband_alignment
+        self.last_source_logits = None
+        if pair_gate == "learned":
+            # log-gain per [target band j, source band i]; exp(0) = 1 is neutral.
+            self.pair_gate_logit = nn.Parameter(torch.zeros(n_bands, n_bands))
+        if pair_gate == "source":
+            # One log-gain table per source group, mixed by the group posterior
+            # that a small network reads from the local coupling magnitudes.
+            self.source_gate_table = nn.Parameter(
+                torch.zeros(int(source_gate_groups), n_bands, n_bands))
+            with torch.random.fork_rng(devices=[]):
+                self.source_gate_net = nn.Sequential(
+                    nn.Linear(n_bands * n_bands, int(source_gate_hidden)), nn.GELU(),
+                    nn.Linear(int(source_gate_hidden), int(source_gate_groups)),
+                )
+        if broadband_alignment == "add":
+            if self.pac_patch_lens[0] != patch_len:
+                raise ValueError("broadband_alignment needs the first PAC window to equal patch_len")
+            self.alignment_weight = nn.Parameter(torch.zeros(n_bands, hidden_dim))
+
+    def _pair_gain(self, mag):
+        """Multiplicative gain on |Z| per [target, source] pair, or None when off.
+
+        ``learned``: one global gain per pair. ``source``: a gain per electrode
+        and patch, the posterior-weighted mixture of one table per source
+        group. The posterior is read from detached magnitudes and is itself
+        detached, so only the auxiliary source loss trains the network and
+        only the task loss trains the tables.
+        """
+        mode = getattr(self, "pair_gate", "none")
+        if mode == "none":
+            return None
+        if mode == "learned":
+            return self.pair_gate_logit.exp()
+        logits = self.source_gate_net(torch.log1p(1e3 * mag.detach()).flatten(-2))
+        self._source_logits.append(logits)                  # (B,C,P,G)
+        posterior = logits.softmax(dim=-1).detach()
+        return torch.einsum("bcpg,gji->bcpji", posterior, self.source_gate_table).exp()
+
+    def _broadband_alignment(self, amplitude, pac_vector, P):
+        """Mean normalized coupling over all slow-to-fast pairs, per electrode and patch.
+
+        c_ij = |Z_ij| / std_t(A_j) lies in [0, 1] (Cauchy-Schwarz with a unit
+        phasor), so the mean over the i < j pairs is large only when many
+        pairs are strongly coupled at once. Returned detached, shape (B, C, P).
+        """
+        B, C, nb, T = amplitude.shape
+        L = T // P
+        am = amplitude[..., : P * L].reshape(B, C, nb, P, L)
+        spread = am.var(dim=-1, unbiased=False).clamp_min(1e-12).sqrt()    # (B,C,nb,P)
+        scale = NORM_CONST if self.normalize else 1.0
+        ratio = pac_vector.abs() * scale / spread.permute(0, 1, 3, 2).unsqueeze(-2)
+        valid = torch.ones(nb, nb, dtype=torch.bool, device=ratio.device).triu(diagonal=1)
+        return ((ratio * valid).sum(dim=(-2, -1)) / valid.sum()).detach()
 
     @property
     def n_token_bands(self) -> int:
@@ -561,6 +653,9 @@ class TriAxialFrontend(nn.Module):
             diagonal=0 if getattr(self, "coupling_self", False) else -1,
         )
         mag = edge.abs() * valid
+        gain = self._pair_gain(mag)
+        if gain is not None:
+            mag = mag * gain
         unit = edge / edge.abs().clamp_min(1e-8)
 
         if self.pac_token_mode == "uniform":
@@ -731,6 +826,7 @@ class TriAxialFrontend(nn.Module):
         if waveform_feat is not None and not self.waveform_content:
             waveform_feat = waveform_feat * 0.0
         per_scale = []
+        self._source_logits = []
         for pac_vector in pac_vectors:
             interaction = self._pac_interaction(
                 phase_feat, amplitude_feat, pac_vector, waveform_feat=waveform_feat
@@ -756,6 +852,9 @@ class TriAxialFrontend(nn.Module):
                 per_scale.append(content)
             else:
                 per_scale.append(interaction)   # concat_proj already real (B,C,P,nb,D)
+        # Source-gate logits of the first PAC window, for the auxiliary loss.
+        self.last_source_logits = self._source_logits[0] if self._source_logits else None
+        self._source_logits = []
         if len(per_scale) == 1:
             tokens = per_scale[0]                           # (B,C,P,nb,D)
         else:
@@ -826,6 +925,12 @@ class TriAxialFrontend(nn.Module):
             tokens = self._interaction_tokens(
                 phase_unit, amplitude, pac_vectors, filtered=filtered
             )
+            if getattr(self, "broadband_alignment", "none") == "add":
+                alignment = self._broadband_alignment(amplitude, pac_vector, P)
+                if self.pac_token_mode == "sample_shuffle":
+                    # Same exchange as the moment tensor in _pac_interaction.
+                    alignment = alignment.roll(1, dims=0)
+                tokens = tokens + alignment[:, :, None, :, None] * self.alignment_weight[:, None, :]
             if self.local_residual:
                 local = _patch_project(
                     self.local_projection, filtered.reshape(B * C * self.n_bands, T)

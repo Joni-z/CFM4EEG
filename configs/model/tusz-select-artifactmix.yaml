@@ -1,0 +1,59 @@
+# S1 artifact augmentation: S0 plus a scaled TUEV EYEM/ARTF train window added to 30% of training windows. Plan: experiments/audits/coupling-selection-plan-20261214.md.
+artifact_mix:
+  labels:
+  - 3
+  - 4
+  probability: 0.3
+  root: $PACLOCK_PROC/processed/tuev
+  scale:
+  - 0.5
+  - 1.5
+batch_size: 32
+data_root: $PACLOCK_PROC/processed/tusz
+dataset: tusz
+device: cuda
+epochs: 20
+eval_every_steps: 200
+grad_clip: 1.0
+group: coupling_select_20261214
+loss: bce_with_logits
+lr: 0.0001
+max_hours: 8.0
+model: paclock
+model_kwargs:
+  arch: triaxial
+  augmentations:
+  - flip0.5
+  - jitter0.05
+  - mask0.2
+  - channel0.2
+  - frequency0.2
+  band_pe: index
+  d_model: 128
+  depth: 6
+  dropout: 0.35
+  filter_range:
+  - 0.5
+  - 75.0
+  freq_mixer: none
+  interaction_mode: rotation
+  kernel_size: 201
+  n_bands: 16
+  n_heads: 4
+  pac_patch_len: 50
+  pac_token_mode: measured
+  patch_len: 50
+  space_over_bands: true
+  spatial_pe: xyz
+  tokenizer_mode: pac_interaction
+  waveform_modulation: quadrature
+name: tusz-select_artifactmix_torch_20261214
+num_classes: 2
+num_workers: 4
+optimizer: adamw
+patience: 20
+sample_rate: 200
+scheduler: cosine
+seed: 2
+val_subsample: 20000
+weight_decay: 0.05
