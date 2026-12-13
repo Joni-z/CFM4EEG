@@ -12,6 +12,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.collections import LineCollection
+from matplotlib.colors import LinearSegmentedColormap, hsv_to_rgb
 
 INK, GRAY, LIGHT, ACC, ACC2 = "#202124", "#9AA0A6", "#E8EAED", "#2F5597", "#9DB4DC"
 plt.rcParams.update({"font.family": "Arial", "font.size": 11, "axes.spines.top": False,
@@ -37,13 +38,109 @@ def clean(ax, label, ylabel=None):
                 fontsize=10, color=GRAY)
 
 
+def slide(d, meta, out, view):
+    """16:9 version for one slide. The last two rows show all 64 complex
+    coordinates of the fast-band token before and after the rotation.
+
+    view="phase": colour = phase of each coordinate, darkness = magnitude.
+    view="real":  the 128 real numbers the encoder receives (Re above, Im below).
+    """
+    big = 15
+    ch = meta["event"]["channel"]
+    lo, hi = d["event_band_low"], d["event_band_high"]
+    t = np.arange(1000) / FS
+    n_patch = 1000 // PATCH
+    centers = (np.arange(n_patch) + 0.5) * PATCH / FS
+    fig, axes = plt.subplots(6, 1, figsize=(13.333, 7.5), sharex=True,
+                             gridspec_kw=dict(height_ratios=[1.0, 0.75, 0.75, 0.7, 1.05, 1.05], hspace=0.22,
+                                              left=0.135, right=0.815, top=0.985, bottom=0.085))
+
+    def label(ax, text, note=None):
+        ax.set_yticks([])
+        ax.spines["left"].set_visible(False)
+        ax.text(-0.015, 0.5, text, transform=ax.transAxes, ha="right", va="center", fontsize=big, color=INK)
+        if note:
+            ax.text(1.012, 0.5, note, transform=ax.transAxes, ha="left", va="center", fontsize=12, color=GRAY)
+
+    ax = axes[0]
+    ax.plot(t, d["event_raw"][ch], color=INK, lw=1.0)
+    label(ax, "EEG", "real TUEV window\n(spike / sharp wave,\npicked for high PAC)")
+    ax = axes[1]
+    slow, phase = d["event_filtered"][ch, SOURCE], d["event_phase"][ch, SOURCE]
+    points = np.stack([t, slow], 1)[:, None]
+    lc = LineCollection(np.concatenate([points[:-1], points[1:]], 1), cmap="hsv",
+                        norm=plt.Normalize(-np.pi, np.pi), lw=2.6)
+    lc.set_array(phase[:-1])
+    ax.add_collection(lc)
+    ax.set_ylim(slow.min() * 1.15, slow.max() * 1.15)
+    label(ax, f"slow phase\n{lo[SOURCE]:.0f}–{hi[SOURCE]:.0f} Hz")
+    cax = ax.inset_axes([1.014, 0.36, 0.085, 0.16])
+    cb = fig.colorbar(plt.cm.ScalarMappable(norm=plt.Normalize(-np.pi, np.pi), cmap="hsv"), cax=cax,
+                      orientation="horizontal")
+    cb.set_ticks([-np.pi, 0, np.pi], labels=["−π", "0", "π"])
+    cb.ax.tick_params(labelsize=11, length=2, colors=GRAY)
+    cb.outline.set_visible(False)
+    ax.text(1.012, 0.78, "colour = phase", transform=ax.transAxes, ha="left", va="center", fontsize=12, color=GRAY)
+    ax = axes[2]
+    ax.plot(t, d["event_filtered"][ch, TARGET], color=ACC2, lw=0.7)
+    ax.plot(t, d["event_amplitude"][ch, TARGET], color=ACC, lw=2.0)
+    label(ax, f"fast envelope\n{lo[TARGET]:.0f}–{hi[TARGET]:.0f} Hz")
+    ax = axes[3]
+    Z = d["event_Z"][ch, :, SOURCE, TARGET]
+    scale = np.abs(Z).max()
+    ax.quiver(centers, np.zeros(n_patch), Z.real / scale, Z.imag / scale, angles="uv", scale_units="y",
+              scale=2.2, width=0.004, color=ACC, headwidth=4, headlength=4.5)
+    ax.axhline(0, color=LIGHT, lw=0.6, zorder=0)
+    ax.set_ylim(-0.55, 0.55)
+    label(ax, "PAC moment $Z$\nper 0.25 s patch", "length = strength\nangle = preferred phase\n(this band pair only)")
+    for a in axes[:4]:
+        patch_grid(a, n_patch)
+
+    # All 64 coordinates of the fast-band token, 20 patches on the shared time axis.
+    q, h = d["event_q"][ch, :, TARGET], d["event_h"][ch, :, TARGET]      # (patch, 64) complex
+    gain = np.abs(np.abs(h) - np.abs(q)).max()
+    if view == "phase":
+        peak = np.abs(q).max()
+        for ax, z in ((axes[4], q), (axes[5], h)):
+            value = np.sqrt(np.abs(z.T) / peak)
+            rgb = hsv_to_rgb(np.stack([(np.angle(z.T) + np.pi) / (2 * np.pi), np.ones_like(value),
+                                       np.ones_like(value)], -1))
+            ax.imshow(1 - value[..., None] * (1 - rgb), aspect="auto", extent=(0, 5, 0, 64),
+                      interpolation="nearest", origin="lower")
+        notes = ("64 coordinates\ncolour = phase\ndarkness = √magnitude", "magnitudes unchanged\nphases set by $Z$\n(all slower bands)")
+    else:
+        cmap = LinearSegmentedColormap.from_list("ga", ["#5F6368", "white", ACC])
+        limit = np.percentile(np.abs(np.concatenate([q.real, q.imag, h.real, h.imag])), 99)
+        for ax, z in ((axes[4], q), (axes[5], h)):
+            ax.imshow(np.concatenate([z.real.T, z.imag.T]), aspect="auto", extent=(0, 5, 0, 128), cmap=cmap,
+                      vmin=-limit, vmax=limit, interpolation="nearest", origin="lower")
+            ax.axhline(64, color="white", lw=1.5)
+            for y, part in ((32, "Re"), (96, "Im")):
+                ax.text(5.03, y, part, ha="left", va="center", fontsize=11, color=GRAY)
+        notes = ("     all 64 complex\n     coordinates", "     same magnitudes,\n     rotated by $Z$\n     (all slower bands)")
+    for ax, text, note in ((axes[4], "token\nbefore rotation", notes[0]), (axes[5], "token\nafter rotation", notes[1])):
+        label(ax, text, note)
+        for side in ("bottom",):
+            ax.spines[side].set_visible(True)
+    axes[5].set_xlabel("time (s)", fontsize=big)
+    axes[5].tick_params(axis="x", labelsize=13)
+    axes[5].set_xlim(0, 5)
+    with plt.rc_context({"savefig.bbox": "standard"}):   # keep the exact 16:9 canvas
+        fig.savefig(out, facecolor="white")
+    print(out, "max ||h|-|q||", float(gain), "mean |angle(h/q)|", float(np.abs(np.angle(h * q.conj())).mean()))
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--trace", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--layout", choices=["rows", "slide-phase", "slide-real"], default="rows")
     args = parser.parse_args()
     d = np.load(args.trace)
     meta = json.loads(args.trace.with_suffix(".json").read_text())
+    if args.layout != "rows":
+        slide(d, meta, args.out, args.layout.split("-")[1])
+        return
     ch, bch = meta["event"]["channel"], meta["background"]["channel"]
     lo, hi = d["event_band_low"], d["event_band_high"]
     t = np.arange(1000) / FS
