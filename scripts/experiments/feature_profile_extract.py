@@ -72,13 +72,17 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("job", type=Path)
     parser.add_argument("--smoke", action="store_true")
+    parser.add_argument("--device", default="cuda", choices=["cuda", "cpu"])
     args = parser.parse_args()
     job = json.loads(args.job.read_text())
     out = Path(job["out"])
     out.mkdir(parents=True, exist_ok=True)
     if not args.smoke and (out / "result.json").exists():
         raise FileExistsError("Preserving completed extraction " + str(out))
-    device = "cuda"
+    device = args.device
+
+    def cuda_peak():
+        return torch.cuda.max_memory_allocated() / 2**30 if device == "cuda" else None
     root = Path(job["data_root"])
     started = time.monotonic()
     data = {} if args.smoke else verify_data(root)
@@ -95,9 +99,9 @@ def main() -> None:
                    shapes={k: list(v.shape) for k, v in first.items()},
                    checkpoint_sha256=job["checkpoint_sha256"],
                    training_mode=model.training_config["model_kwargs"].get("pac_token_mode"),
-                   cuda_peak_GiB=torch.cuda.max_memory_allocated() / 2**30))
+                   cuda_peak_GiB=cuda_peak()))
         return
-    receipt = dict(job=job, endpoints=endpoints, data=data, files={}, rows={})
+    receipt = dict(job=job, device=device, endpoints=endpoints, data=data, files={}, rows={})
     batch = job.get("batch_size", 32)
     for split in SPLITS:
         rows = Rows(root / f"{split}_signals.npy")
@@ -116,14 +120,14 @@ def main() -> None:
             if start % (batch * 200) == 0 or stop == n:
                 write_json(out / "progress.json", dict(status="running", split=split,
                            completed=stop, total=n, elapsed_sec=time.monotonic() - started,
-                           cuda_peak_GiB=torch.cuda.max_memory_allocated() / 2**30))
+                           cuda_peak_GiB=cuda_peak()))
         store.flush()
         del store
         partial.replace(path)
         receipt["files"][path.name] = sha256(path)
         receipt["rows"][split] = n
     receipt.update(status="completed", elapsed_sec=time.monotonic() - started,
-                   cuda_peak_GiB=torch.cuda.max_memory_allocated() / 2**30,
+                   cuda_peak_GiB=cuda_peak(),
                    source_hashes=model.source_hashes,
                    training_mode=model.training_config["model_kwargs"].get("pac_token_mode"))
     write_json(out / "result.json", receipt)
