@@ -1,31 +1,31 @@
 # CFM4EEG: CFM operator line
 
-EEG 不同频段之间的相位对齐（phase–amplitude coupling，PAC）是以功率为主的 EEG tokenizer 表示不了的结构，而且来源混杂：病理、正常脑活动、非脑干扰。本线用 CfFT 把它显式写进 token，并拆清楚它的来源和用处。所有模型都接两轴编码器（时间 / 电极×频带）。
+Phase alignment between EEG frequency bands (phase–amplitude coupling, PAC) is structure that power-based EEG tokenizers cannot represent, and its sources are mixed: pathological activity, normal brain activity and non-brain interference. This line uses CfFT to write PAC explicitly into tokens and to separate where it comes from and what it is used for. All models use a two-axis encoder (time / electrode × band).
 
-## 五个核心文档
+## Five core documents
 
-| 文档 | 内容 |
+| Document | Contents |
 |---|---|
-| [1 背景与目标](docs/1-motivation.md) | 为什么做、要回答什么、九宫格框架、不做什么 |
-| [2 方法与数据](docs/2-method-data.md) | CfFT 算法与全部配置开关、编码器与训练配方、数据集、预处理、基线比较方式 |
-| [3 实验](docs/3-experiments.md) | 每个实验的配置、结果、结论和原始记录链接 |
-| [4 决策](docs/4-decisions.md) | 走过的路、每个决定的理由、放弃的思路和重开条件 |
-| [5 进度](docs/5-progress.md) | 现在做到哪、在跑什么、下一步、等决定的事 |
+| [1 Motivation and goals](docs/1-motivation.md) | Why we do this, the questions to answer, the mechanism × source grid, what is out of scope |
+| [2 Method and data](docs/2-method-data.md) | The CfFT algorithm and every configuration switch, encoder and training recipe, datasets, preprocessing, how baselines are compared |
+| [3 Experiments](docs/3-experiments.md) | Configuration, results, conclusions and links to raw records for every experiment |
+| [4 Decisions](docs/4-decisions.md) | The path taken, the reason for each decision, abandoned ideas and the conditions for reopening them |
+| [5 Progress](docs/5-progress.md) | Where we are, what is running, next steps, open decisions |
 
-## 原始记录
+## Raw records
 
-- 实验台账：[按数据集浏览](experiments/README.md) · [runs.csv](experiments/runs.csv) · [工作簿](experiments/Experiment-Records.xlsx)。页面由脚本从 `runs.csv` 生成，不手改。
-- 单个实验的报告和预注册：[experiments/audits/](experiments/audits/README.md)。写完不改。
-- 论文：[ICML 2027 稿](papers/icml2027/README.md)；汇报：[presentations](presentations/README.md)。
-- 其他参考页和已归档页面：[docs/README.md](docs/README.md)。
+- Experiment ledger: [browse by dataset](experiments/README.md) · [runs.csv](experiments/runs.csv) · [workbook](experiments/Experiment-Records.xlsx). The pages are generated from `runs.csv` by scripts; do not edit them by hand.
+- Reports and preregistrations of individual experiments: [experiments/audits/](experiments/audits/README.md). They are not changed once written.
+- Paper: [ICML 2027 draft](papers/icml2027/README.md); talks: [presentations](presentations/README.md).
+- Other reference pages and archived pages: [docs/README.md](docs/README.md).
 
-## 运行代码
+## Running the code
 
 ```bash
 python -m pytest -q
 python -m tests.check_preprocessing
 ```
 
-训练入口和配置见 [2 方法与数据](docs/2-method-data.md)；基线复现的操作手册是 [docs/UPSTREAM.md](docs/UPSTREAM.md)。设置 `PACLOCK_PROC` 为 `processed/` 的上级目录，`CFM_REBUILD_ROOT` 为运行输出目录。Python 包仍叫 `paclock_bench`，以兼容已有的导入和 checkpoint。原始 EEG、权重和环境不进 Git，放在本机 `.local/` 或集群上。
+Training entry points and configurations are described in [2 Method and data](docs/2-method-data.md); the runbook for reproducing baselines is [docs/UPSTREAM.md](docs/UPSTREAM.md). Set `PACLOCK_PROC` to the parent directory of `processed/` and `CFM_REBUILD_ROOT` to the run output directory. The Python package is still named `paclock_bench` to stay compatible with existing imports and checkpoints. Raw EEG, weights and environments are not tracked in Git; they live under the local `.local/` or on the cluster.
 
-三轴编码器的 waveform + envelope 线是独立仓库 [Joni-z/Demodulation](https://github.com/Joni-z/Demodulation)；拆分前的共同历史在 [`1f1cc1d`](https://github.com/Joni-z/CFM4EEG/tree/1f1cc1d)。
+The waveform + envelope line with the three-axis encoder is a separate repository, [Joni-z/Demodulation](https://github.com/Joni-z/Demodulation); the shared history before the split is at [`1f1cc1d`](https://github.com/Joni-z/CFM4EEG/tree/1f1cc1d).
