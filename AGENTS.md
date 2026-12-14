@@ -45,9 +45,22 @@
   shared baselines, as assigned in `experiments/ownership/`. Before comparing
   results, check protocol, initialization, recipe and metric definitions.
 - After importing completed results, rebuild with the four scripts documented
-  in `docs/EXPERIMENTS.md`, verify record preservation, and commit the result
+  in `experiments/README.md`, verify record preservation, and commit the result
   metadata. Never upload raw EEG, checkpoint binaries, environments or
   credentials to Git.
 - The 1,384 shared baseline rows are frozen at `1f1cc1d`. Before adding or
   correcting a baseline, or changing code both repositories carry (such as
   `paclock_bench`), tell the Demodulation coordinator.
+
+## Documentation
+
+- Five core documents in `docs/` are the entry points: `1-motivation.md`,
+  `2-method-data.md`, `3-experiments.md`, `4-decisions.md`, `5-progress.md`.
+  Keep them current instead of creating new top-level pages.
+- A new result gets its raw report in `experiments/audits/`, a card in
+  `3-experiments.md` (data, config, seed, hardware, checkpoint or record_id,
+  metric definition, numbers copied from the source) and an update in
+  `5-progress.md`. A new decision or dropped idea goes into `4-decisions.md`
+  with its evidence and a reopen condition.
+- Other pages in `docs/` are reference or archived pages kept for existing
+  links; see `docs/README.md`.

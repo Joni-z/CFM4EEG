@@ -1,5 +1,7 @@
 # Paper Plan: CfFT (ICML 2027 v2 — Revised 2026-12-06)
 
+> **已过时（2026-12-14）**：本计划是 2026-12-06 的定位。现在的故事见 [1 背景与目标](../../docs/1-motivation.md)，进度和改稿计划见 [5 进度](../../docs/5-progress.md)。
+
 - **Title**: CfFT: Cross-Frequency Fusion for EEG Tokenization
 - **Venue**: ICML 2027 (anonymous submission format, official `icml2027.sty` / `icml2027.bst`, compiled with `tectonic main.tex`)
 - **Page count**: **8 pages main body** (Abstract through Limitations & Conclusion: pp. 1--8; Impact Statement, AI Disclosure Statement, References: pp. 9--11; Appendices A--E: pp. 12--18; **18 pages total**).

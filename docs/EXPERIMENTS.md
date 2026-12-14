@@ -1,5 +1,7 @@
 # Experiment records
 
+> **已归档（2026-12-14）**：本页不再维护。实验见 [3 实验](3-experiments.md)；台账与重建命令见 [experiments/README.md](../experiments/README.md)。
+
 This line's ledger is versioned in this repository:
 
 - **[Two-axis index](../experiments/two-axis.md)**: main model, ablations, operator variants, earlier variants and host transplants.

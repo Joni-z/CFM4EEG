@@ -1,5 +1,7 @@
 # CFC operator: PAC measurement
 
+> **已归档（2026-12-14）**：本页不再维护。现行算子见 [2 方法与数据](2-method-data.md) A6.5、A8；这个独立算子的来龙去脉见 [4 决策](4-decisions.md)。
+
 `CFCOperator` measures first/second-harmonic phase–amplitude dependence from raw
 EEG. It returns coefficients, physical support, validity and uncertainty without
 trainable parameters. Token construction is a separate step, described in the

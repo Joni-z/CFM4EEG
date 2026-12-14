@@ -1,5 +1,7 @@
 # Baseline reproduction
 
+> **参考页**：基线复现的操作手册，仍维护。比较方式和可比性见 [2 方法与数据](2-method-data.md) B4。
+
 ## Sources and entrypoints
 
 [upstream/sources.json](../upstream/sources.json) records author repositories,

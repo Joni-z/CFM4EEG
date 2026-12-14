@@ -1,5 +1,7 @@
 # PAC representation readout
 
+> **已归档（2026-12-14）**：本页是 2026 年 10–11 月的实验流水账，不再维护，部分内容属于三轴模型。整理后的实验见 [3 实验](3-experiments.md)，当时的取舍见 [4 决策](4-decisions.md)。
+
 The current attribution test restores the original **16-band quadrature +
 three-axis CfFT**. Four clinical checkpoints have completed frozen synthetic
 probes. No model weights or token dimensions were changed. Earlier candidate

@@ -1,5 +1,7 @@
 # Experiment audit
 
+> **参考页**：数据验收、配置审查和 checkpoint 检查的流程，仍维护。核心文档见 [docs/README.md](README.md)。
+
 For the model-specific CHB-MIT enriched/natural-grid score review, see
 [CHB-MIT score audit](CHBMIT_SCORE_AUDIT.md). It separates numerical integrity,
 checkpoint rescoring, completed training and comparison eligibility.

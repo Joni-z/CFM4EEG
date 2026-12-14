@@ -1,5 +1,7 @@
 # Dataset contracts
 
+> **已归档（2026-12-14）**：本页不再维护，内容已并入 [2 方法与数据](2-method-data.md) 的 B 部分。保留原路径是因为预处理代码和历史记录引用了它。
+
 The comparison inputs are TUEV, IIIC, TUSZ, CHB-MIT, TUAB, ISRUC, Sleep-EDF and
 ADFD. Other clinical readers remain available independently of this matrix.
 

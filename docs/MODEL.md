@@ -1,5 +1,7 @@
 # Model and tokenizer
 
+> **已归档（2026-12-14）**：本页不再维护，内容已并入 [2 方法与数据](2-method-data.md) 的 A 部分。保留原路径是因为代码和历史记录引用了它。
+
 CfFT uses a learnable 16-band Sinc bank, envelope/waveform patch projections,
 full complex rotation and a six-layer two-axis Transformer. The CFC-reference
 variant keeps this model and replaces supported rotation references with the

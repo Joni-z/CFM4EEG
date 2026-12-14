@@ -1,5 +1,7 @@
 # CHB-MIT score audit: historical CfFT and three-axis E+W
 
+> **记录页**：CHB-MIT 两套测试集的审计记录，不再改动。结论见 [3 实验](3-experiments.md) 1.3。
+
 2026-11-08. **Disposition: qualified use, not an unconditional benchmark pass.**
 The retained predictions reproduce the recorded scores. No evidence was found
 in the inspected paths of labels being supplied as model inputs, fabricated
