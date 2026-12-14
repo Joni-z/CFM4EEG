@@ -83,7 +83,7 @@
 
 \begin{abstract}
 % ===== begin sections/0_abstract.tex =====
-In an audit of three EEG foundation models, cross-frequency features were linearly encoded only moderately, yet erasing them caused the largest family-level performance drop in 6 of 15 model--task pairs. Coupling also carries label information on its own: whole-epoch phase--amplitude coupling (PAC) features reach Cohen's $\kappa=0.344$ on TUEV (Gaussian controls $-0.001$) and AUC-PR $0.187$ on enriched CHB-MIT ($0.017$). We introduce the Cross-Frequency Fusion Tokenizer (CfFT), which estimates a local PAC statistic over $0.25$\,s patches from 16 learnable Sinc bands and uses its preferred phase to rotate each band's envelope and waveform features, adding no fusion parameters. With a $1.2\text{M}$-parameter Transformer trained from scratch, a single CfFT run exceeds the author-reported $\kappa$ of every compared pretrained model on TUEV ($0.7134$) and ISRUC ($0.7680$), while trailing several of them on TUEV balanced accuracy and on TUAB. Rotation makes coupling readable from frozen tokens: relative to no rotation, tokenizer-level $\delta$--$\beta$ PAC readout rises from $R^2=0.154$ to $0.444$ on TUEV and from $0.087$ to $0.220$ on enriched CHB-MIT (seed 0). Its clinical effect depends on task and encoder, and in a matched TUEV comparison, adding the same coupling coefficients to unrotated tokens scored best ($\kappa=0.7041$ vs.\ $0.6736$ for rotation and $0.6608$ without coupling). Explicit coupling thus makes EEG tokens interpretable, and how it is injected matters for prediction.
+In an audit of three EEG foundation models, cross-frequency features were linearly encoded only moderately, yet erasing them caused the largest family-level performance drop in 6 of 15 model--task pairs. Coupling also carries label information on its own: whole-epoch phase--amplitude coupling (PAC) features reach Cohen's $\kappa=0.344$ on TUEV (Gaussian controls $-0.001$) and AUC-PR $0.187$ on enriched CHB-MIT ($0.017$). We introduce the Cross-Frequency Fusion Tokenizer (CfFT), which estimates a local PAC statistic over $0.25$\,s patches from 16 learnable Sinc bands and uses its preferred phase to rotate each band's envelope and waveform features, adding no fusion parameters. With a $1.2\text{M}$-parameter Transformer trained from scratch, a single CfFT run exceeds the author-reported $\kappa$ of every compared pretrained model on TUEV ($0.7134$) and ISRUC ($0.7680$), while trailing several of them on TUEV balanced accuracy and on TUAB. Rotation makes coupling readable from frozen tokens: relative to no rotation, tokenizer-level $\delta$--$\beta$ PAC readout rises from $R^2=0.154$ to $0.444$ on TUEV and from $0.087$ to $0.220$ on enriched CHB-MIT (seed 0). Its clinical effect depends on task and encoder, and in a matched TUEV comparison, adding the same coupling coefficients to unrotated tokens scored best ($\kappa=0.7041$ vs.\ $0.6736$ for rotation and $0.6608$ without coupling). On TUEV, measured $\delta$--$\beta$ coupling is strongest in periodic discharges ($4.37\times$ background in GPED), uninformative for non-brain classes, and almost never of the nested-rhythm type ($0.1\%$ of coupled units), pointing to broadband discharge morphology. Explicit coupling thus makes EEG tokens interpretable, and how it is injected matters for prediction.
 % ===== end sections/0_abstract.tex =====
 \end{abstract}
 
@@ -98,7 +98,7 @@ Brain rhythms interact across frequencies: the phase of slower rhythms modulates
 EEG tokenizers embed each channel patch from its waveform or spectrum \citep{yang2023biot,jiang2024labram,wang2025cbramod,elouahidi2025reve}, and TFM-Tokenizer learns cross-frequency dependencies inside a frequency Transformer \citep{pradeepkumar2026tfm}. None computes a coupling statistic, so coupling must be assembled by the encoder. Two observations suggest that this is hard. In an audit of three frozen foundation models, cross-frequency features were linearly encoded only moderately (spectral features reached median probe $R^2$ of $0.70$--$0.85$), yet erasing them caused the largest family-median performance drop in six of 15 model--task cells \citep{tang2026capture,tang2026conference}. A foundation model pretrained to predict per-patch neurodynamic statistics reports a low correlation for its coupling statistic, against $r=0.82$ for alpha power \citep{wang2026deeperbrain}. We therefore treat coupling as a prior to compute in the tokenizer rather than a relation left for the encoder to discover.
 
 \paragraph{Which coupling, and with what caution.}
-PAC supplies a preferred phase angle between two bands, whereas AAC supplies only the sign of an envelope correlation, so PAC is the form of coupling that can steer a rotation. Estimated PAC can also reflect non-sinusoidal waveform shape, harmonics and shared non-stationarity \citep{aru2015untangling,cole2017brain,giehl2021dissociating}; we therefore describe our short-window statistic as phase-conditioned amplitude structure, not as evidence of physiological coupling. On scalp EEG, coupling carries label information on its own: a linear classifier on 18 whole-epoch PAC summaries reaches $\kappa = 0.344$ versus $-0.001$ for Gaussian features on TUEV and AUC-PR $0.187$ versus $0.017$ on enriched CHB-MIT, and adding PAC to 30 coarse five-band power features raises $\kappa$ from $0.374$ to $0.476$, ahead of AAC ($0.453$).
+PAC supplies a preferred phase angle between two bands, whereas AAC supplies only the sign of an envelope correlation, so PAC is the form of coupling that can steer a rotation. Measured PAC is a mixture over mechanism (nested rhythms, non-sinusoidal waveforms and their harmonics, sharp transients) and over source (pathological, normal and non-brain activity) \citep{aru2015untangling,cole2017brain,vaz2017dual,dellavale2020two,siebenhuhner2020genuine,giehl2021dissociating}. We therefore describe our short-window statistic as phase-conditioned amplitude structure, not as evidence of physiological coupling, and measure where TUEV coupling falls on this mechanism-by-source grid (\cref{new:sec:origins}). On scalp EEG, coupling carries label information on its own: a linear classifier on 18 whole-epoch PAC summaries reaches $\kappa = 0.344$ versus $-0.001$ for Gaussian features on TUEV and AUC-PR $0.187$ versus $0.017$ on enriched CHB-MIT, and adding PAC to 30 coarse five-band power features raises $\kappa$ from $0.374$ to $0.476$, ahead of AAC ($0.453$).
 
 \paragraph{Injecting coupling by rotation.}
 The \textbf{Cross-Frequency Fusion Tokenizer (CfFT)} computes a local complex phase--amplitude moment $Z_{ij}$ from 16 learnable Sinc bands and a full-record Hilbert transform. Over each $0.25$\,s patch, a coordinate-wise guarded rotation fuses paired envelope and waveform content without learned fusion weights. It preserves their norm when the phase reference clears the coordinate guard. 
@@ -109,6 +109,7 @@ The \textbf{Cross-Frequency Fusion Tokenizer (CfFT)} computes a local complex ph
 \item \textbf{Explicit rotation makes coupling readable (\cref{sec:represent}).} Measured rotation raises tokenizer-level PAC readout on TUEV ($\delta$--$\beta$ $R^2$ $0.154 \to 0.444$) and both CHB-MIT seeds ($0.087 \to 0.220$, $0.089 \to 0.184$). In a separate comparison, the $0.25$\,s seed-0 CfFT encoder led the seven TUEV checkpoints in \cref{tab:readout-ablation} (right).
 \item \textbf{Clinical differences across tasks and encoders (\cref{sec:rotation-effect}).} The observed measured-minus-identity difference is positive on TUEV, TUSZ, and ISRUC and negative on IIIC and CHB-MIT in the native encoder, and large and positive on TUEV ($+0.201$) and IIIC ($+0.118$) but negative on CHB-MIT ($-0.164$) in a BIOT host.
 \item \textbf{Coupling injection (\cref{sec:design-study}).} We compare rotation, additive PAC features, and alternative references on TUEV. Additive injection led the matched A100 seed-2 block ($\kappa=0.7041$).
+\item \textbf{Where the coupling comes from (\cref{new:sec:origins}).} On the TUEV test set, $\delta$--$\beta$ PAC is strongest in periodic discharges ($4.37\times$ background in GPED) and at chance for non-brain classes. Only $0.1\%$ of coupled units fit nested rhythms, and $69.5\%$ fit none of three synthetic mechanism classes.
 \end{enumerate}
 % ===== end sections/1_introduction.tex =====
 % ===== begin sections/2_related_work.tex =====
@@ -262,6 +263,58 @@ Before training any neural model, we evaluate standalone raw PAC on TUEV ($68{,}
 
 On TUEV (\cref{fig:motivation-readout}a), raw PAC alone reaches $\kappa = 0.344$ against $-0.001$ over five Gaussian controls ($49.6\%$ Closure relative to frozen two-axis CfFT at $\kappa=0.6932$). Adding PAC to 30 band-power features lifts test $\kappa$ from $0.374$ to $0.476$ ($+0.102$, 95\% CI $[0.097, 0.108]$), ahead of 12 AAC features ($0.453$, $+0.078$, CI $[0.074, 0.083]$; PAC$-$AAC $+0.024$, CI $[0.019, 0.029]$), while Gaussian features add nothing ($0.374 \pm 0.002$). With matched $\theta$--$\gamma$ pairs PAC still leads ($0.456$ vs.\ $0.449$). On enriched CHB-MIT, the same 18 raw PAC features reach trapezoidal AUC-PR $0.187$ versus $0.017$ for five Gaussian controls (paired recording-level diff $+0.170$, 95\% CI $[0.075, 0.310]$ across 31 test recordings), giving $28.9\%$ and $28.0\%$ Closure on measured two-axis CfFT seeds 0 and 2 (\cref{tab:app-chbmit-readout}). In a separate validation analysis, adding three PAC and two AAC descriptors to 16 spectral descriptors gave placebo-adjusted gains of $-0.0069$ on TUEV and $+0.0567$ on IIIC (\cref{app:feature-families}).
 
+\subsection{Where Clinical Scalp-EEG Coupling Comes From}
+\label{new:sec:origins}
+
+\begin{table*}[t]
+\centering\TableStyle
+\caption{\textbf{Source and mechanism of $\delta$--$\beta$ PAC on the TUEV test set} ($29{,}421$ windows; 95\% block-bootstrap intervals). Left: class-to-background ratio of the median channel-mean Tort MI, one-vs-background AUC of 18 PAC summaries, and the AUC added to 96 frequency summaries. Right: share of each source's coupled units per mechanism row, and share of all test-set MI.}
+\label{new:tab:origins}
+\begin{minipage}[t]{0.58\linewidth}
+\centering\setlength{\tabcolsep}{1.5pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrccc@{}}
+\toprule
+Class / source & $n$ & PAC $\div$ BCKG & PAC-only AUC & PAC over freq. \\
+\midrule
+SPSW & 567 & 1.20 {\scriptsize[1.10, 1.67]} & 0.767 {\scriptsize[0.648, 0.848]} & $+0.001$ {\scriptsize[$-0.007$, $+0.007$]} \\
+GPED & 4,677 & 4.37 {\scriptsize[3.25, 5.49]} & 0.934 {\scriptsize[0.896, 0.960]} & $+0.021$ {\scriptsize[$+0.009$, $+0.036$]} \\
+PLED & 1,998 & 1.89 {\scriptsize[1.71, 2.08]} & 0.889 {\scriptsize[0.846, 0.923]} & $+0.024$ {\scriptsize[$+0.011$, $+0.039$]} \\
+EYEM & 329 & 1.15 {\scriptsize[1.09, 1.22]} & 0.581 {\scriptsize[0.515, 0.655]} & $+0.007$ {\scriptsize[$+0.002$, $+0.013$]} \\
+ARTF & 2,204 & 0.98 {\scriptsize[0.89, 1.14]} & 0.519 {\scriptsize[0.417, 0.605]} & $+0.002$ {\scriptsize[$-0.002$, $+0.006$]} \\
+\midrule
+Pathological & 7,242 & -- & 0.909 {\scriptsize[0.874, 0.936]} & $+0.018$ {\scriptsize[$+0.008$, $+0.030$]} \\
+Non-brain & 2,533 & -- & 0.538 {\scriptsize[0.453, 0.616]} & $+0.002$ {\scriptsize[$-0.001$, $+0.007$]} \\
+\bottomrule
+\end{tabular*}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.40\linewidth}
+\centering\setlength{\tabcolsep}{2pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+ & \multicolumn{4}{c}{\% of coupled units} & \% MI \\
+\cmidrule(lr){2-5}
+Row & All & Path. & Normal & Non-br. & All \\
+\midrule
+Nested & 0.1 & 0.2 & 0.0 & 0.0 & 0.0 \\
+Waveform & 4.9 & 6.5 & 0.0 & 0.0 & 2.2 \\
+Transient & 25.5 & 9.9 & 79.6 & 32.6 & 14.1 \\
+Unassigned & 69.5 & 83.5 & 20.4 & 67.4 & 30.1 \\
+Below gate & -- & -- & -- & -- & 53.6 \\
+\midrule
+Coupled units & 52,202 & 39,489 & 11,222 & 1,491 & \\
+\bottomrule
+\end{tabular*}
+\end{minipage}
+\end{table*}
+
+We place TUEV test coupling on the mechanism-by-source grid of \cref{sec:intro} \citep{vaz2017dual,giehl2021dissociating} (\cref{new:tab:origins}, \cref{new:app:origins}), with class labels as sources and three indicators (persistence, carrier locking, broadband alignment) as mechanisms. Indicators were fixed before any test statistic; they separated synthetic mechanisms only for $\delta$--$\beta$, the pair reported.
+
+\textbf{Source.} Median $\delta$--$\beta$ PAC is $4.37\times$ background in GPED and $1.89\times$ in PLED, against $1.20$, $1.15$ and $0.98$ in SPSW, EYEM and ARTF. PAC alone separates pooled pathological windows from background (AUC $0.909$) and adds $+0.018$ to frequency features; for pooled non-brain windows it is at chance ($0.538$, increment $+0.002$).
+
+\textbf{Mechanism.} Of the (window, channel) units above the coupling gate, $0.1\%$ are nested, $4.9\%$ waveform (pathological windows only) and $25.5\%$ transient. The remaining $69.5\%$, including $83.5\%$ of pathological units, fit no row: they are sustained or intermediate in duration, broadband-aligned and not carrier-locked. Label information is not concentrated in one row (\cref{new:tab:app-origins-label}).
+
+On TUEV, coupling is thus of the broadband, waveform/transient kind rather than nested rhythms, and sustained repeated complexes mark periodic discharges. The operator therefore captures phase structure of discharge morphology that power-based tokens do not express.
+
 \subsection{Explicit Rotation Makes Coupling Readable}
 \label{sec:represent}
 
@@ -313,6 +366,31 @@ TFM-Tokenizer (released) & 0.537 & 0.333 & 0.342 \\
 \end{table*}
 
 \cref{tab:readout-ablation} (left) and \cref{fig:motivation-readout}b show that measured rotation raises frozen-token PAC readability on both TUEV and CHB-MIT. On TUEV (seed 2), measured rotation achieves the highest test $R^2$ on all three pairs ($0.444/0.257/0.231$), nearly tripling $\delta$--$\beta$ and more than quadrupling $\theta$--$\gamma$ over no rotation ($0.154/0.059/0.113$); dropping edge angles (magnitude only: $0.332/0.220/0.192$) or using own-band phase ($0.058/0.000/0.149$) degrades readability. On two-axis CHB-MIT$_{\text{enr}}$, measured rotation raises tokenizer $R^2$ on both seeds for $\delta$--$\beta$ ($0.087 \to 0.220$ s0; $0.089 \to 0.184$ s2) and $\theta$--$\gamma$ ($0.060 \to 0.150$; $0.058 \to 0.184$), while $\alpha$--$\gamma$ is $0.000$ across all five models at the tokenizer (validation $R^2$ is $0.153$--$0.180$ on measured $\delta$--$\beta$/$\theta$--$\gamma$, with shuffled/Gaussian sanity controls $\le 7.2 \times 10^{-5}$; \cref{tab:app-chbmit-readout}). At the encoder level on TUEV (\cref{tab:readout-ablation}, right), the $0.25$\,s seed-0 CfFT encoder has the highest readout among the seven checkpoints in that panel ($0.589/0.378/0.414$). Cross-model tokenizer readouts on TUEV (where TFM-Tokenizer and scratch LaBraM exceed CfFT on several pairs), validation-split $R^2$, and frozen erasure diagnostics on TUEV and CHB-MIT appear in \cref{app:diagnostics-ci}.
+
+\paragraph{Preregistered feature profile.}
+Does rotation cost other information? We read all 63 descriptors of \citet{tang2026capture} from TUEV rotation and identity tokens (seeds 0 and 2). Two hypotheses were fixed before extraction: H1, the tokenizer PAC difference (rotation minus identity) has a 95\% lower bound above zero; H2, each of five other families has a lower bound above $-0.02$. H1 held in both seeds (\cref{new:tab:profile}). H2 held for every family in seed 2 and for all but complexity in seed 0 (lower bound $-0.024$, point estimate $+0.043$). Within each event class, however, tokenizer PAC readout is near zero (at most $0.068$), so the pooled gain comes mainly from background windows and between-class variance; encoder-layer differences reverse sign (\cref{new:app:use}).
+
+\begin{table}[t]
+\centering\TableStyle\setlength{\tabcolsep}{2.2pt}
+\caption{\textbf{Preregistered TUEV feature profile (tokenizer; test $\Delta R^2$, rotation minus identity).} Paired block-bootstrap 95\% intervals (blocks of 368 windows, $2{,}000$ resamples). PAC (descriptors X001--X003) tests H1; the last five families test H2 (margin $0.02$); AAC (X004--X005) is exploratory.}
+\label{new:tab:profile}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrcrc@{}}
+\toprule
+ & \multicolumn{2}{c}{Seed 0} & \multicolumn{2}{c}{Seed 2} \\
+\cmidrule(lr){2-3}\cmidrule(l){4-5}
+Family & $\Delta R^2$ & 95\% CI & $\Delta R^2$ & 95\% CI \\
+\midrule
+PAC & $+0.156$ & $[0.053,\,0.242]$ & $+0.142$ & $[0.083,\,0.190]$ \\
+AAC & $+0.038$ & $[-0.036,\,0.148]$ & $+0.061$ & $[0.006,\,0.134]$ \\
+\midrule
+Frequency & $+0.072$ & $[-0.016,\,0.249]$ & $+0.170$ & $[0.076,\,0.250]$ \\
+Time domain & $+0.109$ & $[0.071,\,0.163]$ & $+0.171$ & $[0.127,\,0.211]$ \\
+Time--frequency & $+0.031$ & $[-0.000,\,0.115]$ & $+0.034$ & $[0.010,\,0.090]$ \\
+Complexity & $+0.043$ & $[-0.024,\,0.219]$ & $+0.087$ & $[0.012,\,0.195]$ \\
+Cross-channel & $+0.104$ & $[0.056,\,0.156]$ & $+0.104$ & $[0.067,\,0.140]$ \\
+\bottomrule
+\end{tabular*}
+\end{table}
 
 \subsection{Clinical Benchmarks: Published Protocols and Same-Pipeline Comparison}
 \label{sec:clinical}
@@ -462,41 +540,8 @@ CHB-MIT$_{\text{enr}}$ (BAcc) & 0.5524 & \textbf{0.5778} & BAcc \\
 \item \textbf{Estimation window ($0.25$\,s vs.\ $5$\,s) and WavePatch.} The separately trained seed-0 models, each evaluated with its own learned filters, differ in synthetic recovery (\cref{tab:design-study}, bottom right; clean AUC $0.525/0.662/0.723 \to 0.909/0.981/0.994$, phase MAE $27.4^\circ/3.3^\circ/2.2^\circ \to 1.7^\circ/0.3^\circ/0.5^\circ$; $10$\,dB in \cref{app:synthetic}), with a small difference in TUEV $\kappa$ ($0.6932 \to 0.6964$, BAcc $0.6124 \to 0.5885$) and lower 5\,s CHB-MIT$_{\text{enr}}$ AUC-PR ($0.6047 \to 0.5829$); $L_{\mathrm{pac}}=200$ ($1$\,s) similarly raises three and lowers four of seven datasets (\cref{tab:app-window-200}). Separately, CfFT beats raw-waveform WavePatch on the same two-axis encoder both with augmentation ($0.6932$ vs.\ $0.6378$) and without ($0.6846$ vs.\ $0.6387$, \cref{tab:app-tuev-controls}).
 \end{itemize}
 
-\subsection{Audited Frontend Transplants into BIOT and CBraMod}
-\label{sec:transplants}
+Frontend transplants into BIOT and CBraMod hosts are reported in \cref{sec:transplants}.
 
-Attaching the 16-band, width-128 measured CfFT frontend via a patch-averaging adapter to scratch BIOT (width 256, hop 100) and CBraMod (width 200, hop 200) tests reuse outside the two-axis encoder. \cref{tab:transplants} reports only cells backed by verified completed test records (per-seed records and recipe-mismatched historical references appear in \cref{tab:app-hosts}).
-
-\begin{table}[t]
-\centering\TableStyle\setlength{\tabcolsep}{1.5pt}
-\caption{\textbf{Audited frontend transplants into BIOT and CBraMod hosts.} Only verified completed test records are shown: mean $\pm$ SD across $n=3$ seeds unless noted ($^{(2)}$: $n=2$; $^{(1)}$: single run, $n=1$). Metrics: $\kappa$ on TUEV/IIIC; AUC-PR on TUSZ and CHB-MIT$_{\text{enr}}$. Dashes mark cells without a recipe-matched completed record (\cref{tab:app-hosts}). CBraMod has no TFM host adapter.}
-\label{tab:transplants}
-\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lcccc@{}}
-\toprule
-\multicolumn{5}{l}{\textbf{BIOT host}} \\
-Dataset & Native & TFM & CfFT-Id & CfFT-Meas \\
-\midrule
-TUEV ($\kappa$) & 0.532{\scriptsize$\pm$.025} & 0.449{\scriptsize$\pm$.020} & 0.409{\scriptsize$\pm$.030} & \textbf{0.611}{\scriptsize$\pm$.037} \\
-IIIC ($\kappa$) & 0.356{\scriptsize$\pm$.014} & 0.354{\scriptsize$\pm$.012}$^{(2)}$ & 0.268{\scriptsize$\pm$.020} & \textbf{0.385}{\scriptsize$\pm$.017} \\
-TUSZ (PR) & -- & -- & 0.391$^{(1)}$ & \textbf{0.396}$^{(1)}$ \\
-CHB$_{\text{enr}}$ (PR) & -- & -- & \textbf{0.629}{\scriptsize$\pm$.067} & 0.464{\scriptsize$\pm$.010} \\
-\bottomrule
-\end{tabular*}
-
-\vspace{3pt}
-\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lcc@{}}
-\toprule
-\multicolumn{3}{l}{\textbf{CBraMod host}} \\
-Dataset & Native & CfFT-Meas \\
-\midrule
-TUEV ($\kappa$) & 0.564{\scriptsize$\pm$.024} & \textbf{0.587}{\scriptsize$\pm$.043} \\
-IIIC ($\kappa$) & \textbf{0.393}{\scriptsize$\pm$.006} & 0.382{\scriptsize$\pm$.004} \\
-CHB$_{\text{enr}}$ (PR) & \textbf{0.415}$^{(1)}$ & 0.274$^{(1)}$ \\
-\bottomrule
-\end{tabular*}
-\end{table}
-
-Within BIOT, measured CfFT led on TUEV ($0.611$ vs.\ native $0.532$, TFM $0.449$). On IIIC it scored $0.3854$ across three seeds and $0.3830$ on the two shared with TFM ($0.3538$). It exceeded identity on TUSZ and trailed it on enriched CHB-MIT. Inside CBraMod, measured CfFT scored above the native stem on TUEV and below it on IIIC and enriched CHB-MIT. The reverse swap, a scratch CBraMod stem with the two-axis attention blocks, reached TUEV $\kappa=0.7381$ (seed 0). The frontend, row embedding, parameter count and grid changed together (\cref{tab:app-tuev-controls}). The ranking differed across these observed configurations.
 % ===== end sections/4_experiments.tex =====
 \FloatBarrier
 % ===== begin sections/5_conclusion.tex =====
@@ -504,11 +549,10 @@ Within BIOT, measured CfFT led on TUEV ($0.611$ vs.\ native $0.532$, TFM $0.449$
 \label{sec:conclusion}
 
 \paragraph{Limitations.}
-TUEV's $29{,}421$ test windows come from $3{,}243$ waveforms, so window bootstraps omit between-recording and between-subject uncertainty. Enriched CHB-MIT adds seizure-centered positives and cannot estimate natural-prevalence performance. A $0.25$\,s moment spans less than one cycle below 4\,Hz. The short-window seed-0 model distinguished synthetic coupling from independent envelope fluctuations only weakly (clean AUC $0.525$--$0.723$). Linear readout does not establish physiological PAC, and frozen erasure did not resolve PAC-specific mediation on TUEV or enriched CHB-MIT (\cref{app:diagnostics-ci}). Hardware, preprocessing and selection differences limit attribution across clinical configurations (\cref{app:data}).
+TUEV's $29{,}421$ test windows come from $3{,}243$ waveforms, so window bootstraps omit between-recording and between-subject uncertainty, and enriched CHB-MIT cannot estimate natural-prevalence performance. A $0.25$\,s moment spans less than one cycle below 4\,Hz and separated synthetic coupling from independent envelope fluctuations only weakly (clean AUC $0.525$--$0.723$). Readout does not establish physiological PAC; erasure and coupling-swap tests show dependence on a window-matched coupling tensor, not use of coupling as label information (\cref{app:diagnostics-ci,new:app:use}). Within-class tokenizer PAC readout is near zero, and coupling-selection gains (at most $+0.032$ $\kappa$, single runs) lie within the run-to-run spread of the unchanged recipe. Hardware and preprocessing differences limit cross-configuration attribution (\cref{app:data}).
 
 \paragraph{Conclusion.}
-CfFT uses a local phase--amplitude moment to rotate paired envelope and waveform coordinates before a compact two-axis Transformer. With $1.2$M parameters trained from scratch, one run per dataset exceeded the available author-reported $\kappa$ on TUEV and ISRUC, but trailed several models on TUEV balanced accuracy and TUAB. Rotation raised frozen tokenizer PAC readability on TUEV and enriched CHB-MIT. Its observed clinical advantage over identity varied across tasks and encoders. In the matched TUEV A100 seed-2 block, additive injection led at $\kappa=0.7041$. The separate readout comparison covered rotation and identity. Additive readability remains unmeasured.
-% ===== end sections/5_conclusion.tex =====
+With $1.2$M parameters trained from scratch, one CfFT run per dataset exceeded the available author-reported $\kappa$ on TUEV and ISRUC but trailed on TUEV balanced accuracy and TUAB. Rotation wrote PAC into tokens without costing other descriptors, with task-dependent clinical effects; additive injection led the matched TUEV block. TUEV coupling reflects discharge morphology, not nested rhythms.
 
 \clearpage
 \section*{Impact Statement}
@@ -904,6 +948,327 @@ Host & Dataset (metric) & Frontend & Seed 0 & Seed 1 & Seed 2 & Mean $\pm$ SD ($
 \end{table}
 
 \FloatBarrier
+\section{Audited Frontend Transplants into BIOT and CBraMod}
+\label{sec:transplants}
+
+Attaching the 16-band, width-128 measured CfFT frontend via a patch-averaging adapter to scratch BIOT (width 256, hop 100) and CBraMod (width 200, hop 200) tests reuse outside the two-axis encoder. \cref{tab:transplants} reports only cells backed by verified completed test records (per-seed records and recipe-mismatched historical references appear in \cref{tab:app-hosts}).
+
+\begin{table}[htbp]
+\centering\TableStyle\setlength{\tabcolsep}{1.5pt}
+\caption{\textbf{Audited frontend transplants into BIOT and CBraMod hosts.} Only verified completed test records are shown: mean $\pm$ SD across $n=3$ seeds unless noted ($^{(2)}$: $n=2$; $^{(1)}$: single run, $n=1$). Metrics: $\kappa$ on TUEV/IIIC; AUC-PR on TUSZ and CHB-MIT$_{\text{enr}}$. Dashes mark cells without a recipe-matched completed record (\cref{tab:app-hosts}). CBraMod has no TFM host adapter.}
+\label{tab:transplants}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lcccc@{}}
+\toprule
+\multicolumn{5}{l}{\textbf{BIOT host}} \\
+Dataset & Native & TFM & CfFT-Id & CfFT-Meas \\
+\midrule
+TUEV ($\kappa$) & 0.532{\scriptsize$\pm$.025} & 0.449{\scriptsize$\pm$.020} & 0.409{\scriptsize$\pm$.030} & \textbf{0.611}{\scriptsize$\pm$.037} \\
+IIIC ($\kappa$) & 0.356{\scriptsize$\pm$.014} & 0.354{\scriptsize$\pm$.012}$^{(2)}$ & 0.268{\scriptsize$\pm$.020} & \textbf{0.385}{\scriptsize$\pm$.017} \\
+TUSZ (PR) & -- & -- & 0.391$^{(1)}$ & \textbf{0.396}$^{(1)}$ \\
+CHB$_{\text{enr}}$ (PR) & -- & -- & \textbf{0.629}{\scriptsize$\pm$.067} & 0.464{\scriptsize$\pm$.010} \\
+\bottomrule
+\end{tabular*}
+
+\vspace{3pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lcc@{}}
+\toprule
+\multicolumn{3}{l}{\textbf{CBraMod host}} \\
+Dataset & Native & CfFT-Meas \\
+\midrule
+TUEV ($\kappa$) & 0.564{\scriptsize$\pm$.024} & \textbf{0.587}{\scriptsize$\pm$.043} \\
+IIIC ($\kappa$) & \textbf{0.393}{\scriptsize$\pm$.006} & 0.382{\scriptsize$\pm$.004} \\
+CHB$_{\text{enr}}$ (PR) & \textbf{0.415}$^{(1)}$ & 0.274$^{(1)}$ \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+Within BIOT, measured CfFT led on TUEV ($0.611$ vs.\ native $0.532$, TFM $0.449$). On IIIC it scored $0.3854$ across three seeds and $0.3830$ on the two shared with TFM ($0.3538$). It exceeded identity on TUSZ and trailed it on enriched CHB-MIT. Inside CBraMod, measured CfFT scored above the native stem on TUEV and below it on IIIC and enriched CHB-MIT. The reverse swap, a scratch CBraMod stem with the two-axis attention blocks, reached TUEV $\kappa=0.7381$ (seed 0). The frontend, row embedding, parameter count and grid changed together (\cref{tab:app-tuev-controls}). The ranking differed across these observed configurations.
+
+\FloatBarrier
+\section{Source and Mechanism of TUEV Coupling: Methods, Full Tables and Caveats}
+\label{new:app:origins}
+
+This section supports \cref{new:sec:origins}. Both analyses use the $29{,}421$ TUEV test windows and no training. Classes, statistics and reading rules of each analysis were written and committed before its test-set statistics were computed. Every interval is a 95\% percentile interval from a block bootstrap over contiguous blocks of 368 test windows ($2{,}000$ resamples, one draw shared by all statistics). Coupling strength is the whole-window Tort modulation index \citep{tort2010measuring} of the $\delta$--$\beta$, $\theta$--$\gamma$ and $\alpha$--$\gamma$ pairs (bands $[0.5,4)$, $[4,8)$, $[8,13)$, $[13,30)$ and $[30,45)$\,Hz).
+
+\paragraph{Sources.}
+TUEV labels one event class per window. We group SPSW, GPED and PLED as pathological, BCKG as normal, and EYEM and ARTF as non-brain. Strength is the median over a class's test windows of the channel-mean MI, divided by the same median over BCKG windows (\cref{new:tab:app-origins-strength}). Label information is the one-vs-BCKG test AUC of a class-weighted $L_2$ logistic regression fit on the training windows of the two classes, with inputs $z$-scored by training statistics and $C\in\{0.001,0.01,0.1,1\}$ chosen by validation AUC. Inputs are the 18 PAC summaries (six channel summaries of each pair), the 96 frequency-family summaries, or both (\cref{new:tab:app-origins-auc}). For a source the positive class pools its classes.
+
+\begin{table}[htbp]
+\centering\small\setlength{\tabcolsep}{5pt}
+\caption{\textbf{PAC strength by class on the TUEV test set.} Ratio of the class median to the background median of the channel-mean Tort MI, with 95\% block-bootstrap intervals.}
+\label{new:tab:app-origins-strength}
+\begin{tabular}{lccc}
+\toprule
+Class & $\delta$--$\beta$ & $\theta$--$\gamma$ & $\alpha$--$\gamma$ \\
+\midrule
+SPSW & 1.20 {\scriptsize[1.10, 1.67]} & 1.49 {\scriptsize[1.10, 1.73]} & 1.24 {\scriptsize[1.10, 1.52]} \\
+GPED & 4.37 {\scriptsize[3.25, 5.49]} & 5.02 {\scriptsize[1.99, 5.84]} & 2.25 {\scriptsize[1.72, 2.59]} \\
+PLED & 1.89 {\scriptsize[1.71, 2.08]} & 1.27 {\scriptsize[1.18, 1.38]} & 1.13 {\scriptsize[1.08, 1.19]} \\
+EYEM & 1.15 {\scriptsize[1.09, 1.22]} & 1.08 {\scriptsize[1.02, 1.17]} & 1.12 {\scriptsize[1.05, 1.24]} \\
+ARTF & 0.98 {\scriptsize[0.89, 1.14]} & 1.06 {\scriptsize[0.95, 1.15]} & 1.04 {\scriptsize[0.96, 1.19]} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering\small\setlength{\tabcolsep}{5pt}
+\caption{\textbf{One-vs-background test AUC on TUEV} for 18 PAC summaries, 96 frequency summaries, and the increment of both over frequency alone.}
+\label{new:tab:app-origins-auc}
+\begin{tabular}{lrccc}
+\toprule
+Positive class & $n$ & PAC (18) & Frequency (96) & Both $-$ frequency \\
+\midrule
+SPSW & 567 & 0.767 {\scriptsize[0.648, 0.848]} & 0.965 {\scriptsize[0.891, 0.994]} & $+0.001$ {\scriptsize[$-0.007$, $+0.007$]} \\
+GPED & 4,677 & 0.934 {\scriptsize[0.896, 0.960]} & 0.964 {\scriptsize[0.942, 0.981]} & $+0.021$ {\scriptsize[$+0.009$, $+0.036$]} \\
+PLED & 1,998 & 0.889 {\scriptsize[0.846, 0.923]} & 0.932 {\scriptsize[0.894, 0.962]} & $+0.024$ {\scriptsize[$+0.011$, $+0.039$]} \\
+EYEM & 329 & 0.581 {\scriptsize[0.515, 0.655]} & 0.964 {\scriptsize[0.945, 0.980]} & $+0.007$ {\scriptsize[$+0.002$, $+0.013$]} \\
+ARTF & 2,204 & 0.519 {\scriptsize[0.417, 0.605]} & 0.905 {\scriptsize[0.861, 0.940]} & $+0.002$ {\scriptsize[$-0.002$, $+0.006$]} \\
+\midrule
+Pathological & 7,242 & 0.909 {\scriptsize[0.874, 0.936]} & 0.951 {\scriptsize[0.929, 0.970]} & $+0.018$ {\scriptsize[$+0.008$, $+0.030$]} \\
+Non-brain & 2,533 & 0.538 {\scriptsize[0.453, 0.616]} & 0.897 {\scriptsize[0.859, 0.930]} & $+0.002$ {\scriptsize[$-0.001$, $+0.007$]} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+PAC is strongest in GPED and PLED. Frequency summaries alone reach $0.90$--$0.97$ for every class. Adding PAC raises AUC with an interval excluding zero for GPED, PLED and EYEM, and not for SPSW or ARTF.
+
+\paragraph{Mechanism indicators.}
+A unit is a (window, channel, band pair). A unit is \emph{coupled} when its MI is at least the 90th percentile of the training split over windows and channels ($0.02387$, $0.003612$ and $0.001480$ for the three pairs); a 75th-percentile gate is a sensitivity check. Three indicators are computed on each coupled unit. \emph{Persistence} is the participation ratio of the positive contributions of the 20 $0.25$\,s patches to the window's mean-vector coupling \citep{canolty2006high}, the effective number of patches that carry the coupling. \emph{Broadband alignment} uses seven narrow sub-bands from 2 to 45\,Hz: a sub-band is elevated when its amplitude is at least twice its window median, and the indicator is the length of the summed unit phasors of the elevated sub-bands, averaged with the positive instantaneous coupling contribution as weight \citep{kovach2018bispectrum,aru2015untangling}. \emph{Harmonicity} is carrier-envelope phase locking: once per slow cycle we take the fast-band phase at its largest amplitude and compute the Rayleigh statistic over cycles. It asks the question of the time-locked index of \citet{dellavale2020two} and of the phase--phase criterion of \citet{giehl2021dissociating}, and is our adaptation; units with fewer than four slow cycles have no harmonicity. A unit is \emph{transient} (T) when persistence $\le 6$ and broadband alignment $\ge 1.2$, \emph{waveform} (W) when persistence $\ge 10$ and Rayleigh $\ge 4.6$, \emph{nested} (N) when persistence $\ge 10$, Rayleigh $\le 3.0$ and broadband alignment $\le 0.6$, and \emph{unassigned} otherwise. Periodic sharp waves are sustained and locked and therefore count as W.
+
+\paragraph{Thresholds and synthetic validation.}
+Raw TUEV training and validation signals were not available for this analysis, so the indicator thresholds come from synthetic signals only and the gate from training-split features. Synthetic signals are 5\,s at 200\,Hz on $1/f$ noise at SNR 0--20\,dB, 600 per class: N (a slow phase modulating a separate fast oscillation), W (sawtooth, arch-shaped or periodic sharp waves without a fast oscillation), T (one or two spikes, biphasic sharp waves or decaying steps) and noise. Thresholds were set on a calibration split and frozen before the evaluation split of \cref{new:tab:app-origins-synth} was generated. For $\delta$--$\beta$ all three rows separate (accuracy among assigned units $0.96$ on both splits); W recall is $0.63$ and its misses are unassigned, not placed in another row. For $\theta$--$\gamma$ and $\alpha$--$\gamma$ the harmonicity indicator fails: most coupled W units are not detected as locked and fall into N (N precision $0.65$ and $0.55$). Coupled noise is assigned to N in every pair, so N occupancy is an upper bound on nested coupling.
+
+\begin{table}[htbp]
+\centering\small\setlength{\tabcolsep}{5pt}
+\caption{\textbf{Synthetic validation of the mechanism rows} (evaluation split, coupled units only). Counts per assigned row, recall of the true class and precision of its row.}
+\label{new:tab:app-origins-synth}
+\begin{tabular}{llrrrrrr}
+\toprule
+Pair & True class & N & W & T & Unassigned & Recall & Precision \\
+\midrule
+$\delta$--$\beta$ & N & 133 & 1 & 0 & 14 & 0.90 & 0.94 \\
+$\delta$--$\beta$ & W & 5 & 44 & 1 & 20 & 0.63 & 0.98 \\
+$\delta$--$\beta$ & T & 0 & 0 & 111 & 5 & 0.96 & 0.99 \\
+$\delta$--$\beta$ & Noise & 4 & 0 & 0 & 1 &  &  \\
+\midrule
+$\theta$--$\gamma$ & N & 204 & 2 & 0 & 8 & 0.95 & 0.65 \\
+$\theta$--$\gamma$ & W & 97 & 35 & 0 & 52 & 0.19 & 0.95 \\
+$\theta$--$\gamma$ & T & 4 & 0 & 34 & 18 & 0.61 & 1.00 \\
+$\theta$--$\gamma$ & Noise & 8 & 0 & 0 & 4 &  &  \\
+\midrule
+$\alpha$--$\gamma$ & N & 83 & 1 & 0 & 2 & 0.97 & 0.55 \\
+$\alpha$--$\gamma$ & W & 61 & 74 & 0 & 55 & 0.39 & 0.99 \\
+$\alpha$--$\gamma$ & T & 3 & 0 & 19 & 19 & 0.46 & 1.00 \\
+$\alpha$--$\gamma$ & Noise & 3 & 0 & 0 & 0 &  &  \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Grid on the test set.}
+\Cref{new:tab:app-origins-occ} gives the share of coupled $\delta$--$\beta$ units per row and \cref{new:tab:app-origins-share} the share of the test-set sum of MI. Nested coupling is essentially absent ($0.1\%$ of coupled units), although N was recovered with recall $0.90$ on synthetic signals. Background coupling is transient ($79.6\%$ of its coupled units), and W appears only in pathological windows, almost all GPED. $53.6\%$ of $\delta$--$\beta$ MI lies below the gate. With the 75th-percentile gate, $22.5\%$ of units are coupled and the rows hold $1.1\%$ (N), $3.0\%$ (W), $19.0\%$ (T) and $76.9\%$ (unassigned).
+
+\begin{table}[htbp]
+\centering\small\setlength{\tabcolsep}{4pt}
+\caption{\textbf{Row occupancy of coupled $\delta$--$\beta$ units on the TUEV test set} (\% of the class's or source's coupled units; $29{,}421$ windows $\times$ 16 channels).}
+\label{new:tab:app-origins-occ}
+\begin{tabular}{lrccccc}
+\toprule
+Class / source & Coupled units & Coupled, \% of units & N & W & T & Unassigned \\
+\midrule
+SPSW & 165 & 1.8 {\scriptsize[0.0, 4.7]} & 0.0 {\scriptsize[0.0, 0.0]} & 0.0 {\scriptsize[0.0, 0.0]} & 48.5 {\scriptsize[0.0, 100.0]} & 51.5 {\scriptsize[0.0, 100.0]} \\
+GPED & 35,496 & 47.4 {\scriptsize[36.1, 57.1]} & 0.2 {\scriptsize[0.0, 0.5]} & 7.1 {\scriptsize[3.6, 11.4]} & 10.1 {\scriptsize[5.7, 14.2]} & 82.6 {\scriptsize[79.7, 85.8]} \\
+PLED & 3,828 & 12.0 {\scriptsize[9.2, 14.6]} & 0.0 {\scriptsize[0.0, 0.0]} & 1.1 {\scriptsize[0.2, 2.1]} & 5.9 {\scriptsize[2.6, 9.6]} & 92.9 {\scriptsize[89.7, 95.9]} \\
+BCKG & 11,222 & 3.6 {\scriptsize[1.9, 5.6]} & 0.0 {\scriptsize[0.0, 0.0]} & 0.0 {\scriptsize[0.0, 0.0]} & 79.6 {\scriptsize[68.1, 87.8]} & 20.4 {\scriptsize[12.2, 31.9]} \\
+EYEM & 22 & 0.4 {\scriptsize[0.2, 0.7]} & 0.0 {\scriptsize[0.0, 0.0]} & 0.0 {\scriptsize[0.0, 0.0]} & 50.0 {\scriptsize[22.2, 76.5]} & 50.0 {\scriptsize[23.5, 77.8]} \\
+ARTF & 1,469 & 4.2 {\scriptsize[1.1, 9.4]} & 0.0 {\scriptsize[0.0, 0.0]} & 0.0 {\scriptsize[0.0, 0.0]} & 32.3 {\scriptsize[16.3, 73.2]} & 67.7 {\scriptsize[26.8, 83.7]} \\
+\midrule
+Pathological & 39,489 & 34.1 {\scriptsize[24.2, 43.3]} & 0.2 {\scriptsize[0.0, 0.5]} & 6.5 {\scriptsize[3.3, 10.3]} & 9.9 {\scriptsize[5.8, 13.4]} & 83.5 {\scriptsize[81.0, 86.6]} \\
+Normal & 11,222 & 3.6 {\scriptsize[1.9, 5.6]} & 0.0 {\scriptsize[0.0, 0.0]} & 0.0 {\scriptsize[0.0, 0.0]} & 79.6 {\scriptsize[68.1, 87.8]} & 20.4 {\scriptsize[12.2, 31.9]} \\
+Non-brain & 1,491 & 3.7 {\scriptsize[1.0, 8.2]} & 0.0 {\scriptsize[0.0, 0.0]} & 0.0 {\scriptsize[0.0, 0.0]} & 32.6 {\scriptsize[16.6, 72.3]} & 67.4 {\scriptsize[27.7, 83.4]} \\
+\midrule
+All & 52,202 & 11.1 {\scriptsize[7.1, 15.4]} & 0.1 {\scriptsize[0.0, 0.3]} & 4.9 {\scriptsize[2.4, 7.9]} & 25.5 {\scriptsize[17.6, 35.6]} & 69.5 {\scriptsize[60.4, 76.4]} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering\small\setlength{\tabcolsep}{4pt}
+\caption{\textbf{Share of $\delta$--$\beta$ PAC per cell} (\% of the test-set sum of Tort MI).}
+\label{new:tab:app-origins-share}
+\begin{tabular}{lccccc}
+\toprule
+Class / source & N & W & T & Unassigned & Below the gate \\
+\midrule
+SPSW & 0.0 {\scriptsize[0.0, 0.0]} & 0.0 {\scriptsize[0.0, 0.0]} & 0.0 {\scriptsize[0.0, 0.1]} & 0.0 {\scriptsize[0.0, 0.1]} & 1.2 {\scriptsize[0.4, 2.4]} \\
+GPED & 0.0 {\scriptsize[0.0, 0.1]} & 2.1 {\scriptsize[1.0, 3.3]} & 3.7 {\scriptsize[1.5, 5.8]} & 25.3 {\scriptsize[15.3, 34.2]} & 8.4 {\scriptsize[5.6, 11.3]} \\
+PLED & 0.0 {\scriptsize[0.0, 0.0]} & 0.0 {\scriptsize[0.0, 0.1]} & 0.2 {\scriptsize[0.1, 0.3]} & 2.6 {\scriptsize[1.3, 4.2]} & 4.3 {\scriptsize[2.5, 6.3]} \\
+BCKG & 0.0 {\scriptsize[0.0, 0.0]} & 0.0 {\scriptsize[0.0, 0.0]} & 9.9 {\scriptsize[4.8, 15.7]} & 1.5 {\scriptsize[0.8, 2.5]} & 35.1 {\scriptsize[26.9, 45.8]} \\
+EYEM & 0.0 {\scriptsize[0.0, 0.0]} & 0.0 {\scriptsize[0.0, 0.0]} & 0.0 {\scriptsize[0.0, 0.0]} & 0.0 {\scriptsize[0.0, 0.0]} & 0.7 {\scriptsize[0.4, 1.0]} \\
+ARTF & 0.0 {\scriptsize[0.0, 0.0]} & 0.0 {\scriptsize[0.0, 0.0]} & 0.3 {\scriptsize[0.1, 0.6]} & 0.7 {\scriptsize[0.1, 1.8]} & 3.9 {\scriptsize[2.4, 6.1]} \\
+\midrule
+Pathological & 0.0 {\scriptsize[0.0, 0.1]} & 2.2 {\scriptsize[1.1, 3.3]} & 3.8 {\scriptsize[1.7, 5.9]} & 27.9 {\scriptsize[18.4, 36.2]} & 13.8 {\scriptsize[10.6, 17.4]} \\
+Normal & 0.0 {\scriptsize[0.0, 0.0]} & 0.0 {\scriptsize[0.0, 0.0]} & 9.9 {\scriptsize[4.8, 15.7]} & 1.5 {\scriptsize[0.8, 2.5]} & 35.1 {\scriptsize[26.9, 45.8]} \\
+Non-brain & 0.0 {\scriptsize[0.0, 0.0]} & 0.0 {\scriptsize[0.0, 0.0]} & 0.3 {\scriptsize[0.1, 0.6]} & 0.7 {\scriptsize[0.1, 1.8]} & 4.6 {\scriptsize[3.0, 6.9]} \\
+\midrule
+All & 0.0 {\scriptsize[0.0, 0.1]} & 2.2 {\scriptsize[1.1, 3.3]} & 14.1 {\scriptsize[9.0, 19.6]} & 30.1 {\scriptsize[21.1, 38.4]} & 53.6 {\scriptsize[44.5, 64.9]} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Unassigned units (post hoc).}
+Most coupled units fit none of the three rows: $69.5\%$ overall and $83.5\%$ of pathological units, holding $30.1\%$ of all $\delta$--$\beta$ MI against $16.3\%$ for N, W and T together. The rule was not changed after seeing this. \Cref{new:tab:app-origins-posthoc} shows which conditions these sources meet: pathological coupled units are sustained or intermediate in duration, broadband-aligned, and mostly not carrier-locked from cycle to cycle, consistent with repeated broadband events whose waveform is not identical in every slow cycle. The synthetic set had no such class (its W repeats one waveform exactly and its T has one or two events), so the split between W and T is unresolved for most TUEV coupling. Only $0.3\%$ of coupled units have low broadband alignment.
+
+\begin{table}[htbp]
+\centering\small\setlength{\tabcolsep}{5pt}
+\caption{\textbf{Conditions met by coupled $\delta$--$\beta$ units (\%, post hoc).}}
+\label{new:tab:app-origins-posthoc}
+\begin{tabular}{lcccr}
+\toprule
+ & Persistence: & Locking: not locked / ambiguous / & Broadband: & Median \\
+Source & brief / interm.\ / sustained & locked / too few cycles & low / interm.\ / high & slow cycles \\
+\midrule
+Pathological & 10.4 / 33.7 / 55.9 & 77.1 / 11.5 / 7.3 / 4.1 & 0.2 / 40.0 / 59.8 & 9 \\
+Normal & 81.8 / 16.1 / 2.1 & 23.5 / 1.2 / 0.2 / 75.1 & 0.8 / 8.5 / 90.7 & 2 \\
+Non-brain & 35.1 / 52.7 / 12.2 & 43.0 / 3.2 / 0.0 / 53.9 & 0.2 / 47.1 / 52.7 & 3 \\
+All & 26.4 / 30.5 / 43.1 & 64.6 / 9.0 / 5.6 / 20.8 & 0.3 / 33.4 / 66.2 & 7 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Label information per row.}
+A window takes the row that holds at least half of the MI of its coupled channels; other windows with a coupled channel are mixed, and windows without one are uncoupled. Within each row we report the one-vs-BCKG AUC of a class-weighted $L_2$ logistic regression ($C=0.1$) on the 18 PAC summaries, cross-fitted inside the test set over five contiguous fifths, when the row holds at least 50 positive and 50 BCKG windows (\cref{new:tab:app-origins-label}). Pathological windows are separated from background inside T windows, inside unassigned windows and among windows with no coupled channel, so label information is not concentrated in one row. N and W hold too few windows to report (W: 91 pathological windows and no background window). For non-brain against background no row is above chance. These AUCs differ in design from \cref{new:tab:app-origins-auc}, which is fit on the training split; the all-window values ($0.904$ and $0.427$ here, $0.909$ and $0.538$ there) are therefore not identical.
+
+\begin{table}[htbp]
+\centering\small\setlength{\tabcolsep}{5pt}
+\caption{\textbf{One-vs-background AUC of the 18 PAC summaries within $\delta$--$\beta$ window rows} (cross-fitted inside the test set; n/r: fewer than 50 positive or 50 BCKG windows). No class reaches the reporting threshold in N or W. For the pathological source the rows hold 377 / 1,575 (T), 5,063 / 817 (unassigned) and 1,711 / 17,254 (no coupled channel) positive / BCKG windows.}
+\label{new:tab:app-origins-label}
+\begin{tabular}{lcccc}
+\toprule
+Positive & All windows & T & Unassigned & No coupled channel \\
+\midrule
+SPSW & 0.760 {\scriptsize[0.542, 0.889]} & n/r & 0.842 {\scriptsize[0.724, 1.000]} & 0.718 {\scriptsize[0.495, 0.846]} \\
+GPED & 0.916 {\scriptsize[0.864, 0.951]} & 0.832 {\scriptsize[0.642, 0.940]} & 0.894 {\scriptsize[0.828, 0.939]} & 0.872 {\scriptsize[0.837, 0.913]} \\
+PLED & 0.881 {\scriptsize[0.841, 0.916]} & 0.581 {\scriptsize[0.427, 0.725]} & 0.790 {\scriptsize[0.687, 0.865]} & 0.867 {\scriptsize[0.823, 0.911]} \\
+EYEM & 0.558 {\scriptsize[0.494, 0.621]} & n/r & n/r & 0.662 {\scriptsize[0.590, 0.735]} \\
+ARTF & 0.401 {\scriptsize[0.328, 0.497]} & 0.630 {\scriptsize[0.454, 0.806]} & 0.546 {\scriptsize[0.341, 0.736]} & 0.451 {\scriptsize[0.393, 0.520]} \\
+\midrule
+Pathological & 0.904 {\scriptsize[0.872, 0.931]} & 0.763 {\scriptsize[0.605, 0.872]} & 0.852 {\scriptsize[0.778, 0.906]} & 0.857 {\scriptsize[0.815, 0.896]} \\
+Non-brain & 0.427 {\scriptsize[0.359, 0.508]} & 0.648 {\scriptsize[0.473, 0.815]} & 0.472 {\scriptsize[0.333, 0.655]} & 0.460 {\scriptsize[0.407, 0.518]} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering\small\setlength{\tabcolsep}{4pt}
+\caption{\textbf{Share of windows per $\delta$--$\beta$ row (\%)} and \textbf{row occupancy for the two pairs whose N row failed validation} (\% of coupled units). For $\theta$--$\gamma$ and $\alpha$--$\gamma$ the N column reads ``sustained, not locked (N or undetected W)''.}
+\label{new:tab:app-origins-other}
+\begin{tabular}{lccccc}
+\toprule
+Source & N & W & T & Unassigned & No coupled channel \\
+\midrule
+Pathological & 0.0 & 1.3 & 5.2 & 69.9 & 23.6 \\
+Normal & 0.0 & 0.0 & 8.0 & 4.2 & 87.8 \\
+Non-brain & 0.0 & 0.0 & 7.5 & 8.3 & 84.2 \\
+All & 0.0 & 0.3 & 7.3 & 20.7 & 71.7 \\
+\bottomrule
+\end{tabular}
+
+\vspace{4pt}
+\begin{tabular}{llrccccc}
+\toprule
+Pair & Source & Coupled units & Coupled, \% of units & N & W & T & Unassigned \\
+\midrule
+$\theta$--$\gamma$ & Pathological & 42,755 & 36.9 {\scriptsize[25.3, 47.4]} & 1.0 {\scriptsize[0.5, 1.8]} & 0.3 {\scriptsize[0.1, 0.5]} & 21.3 {\scriptsize[11.1, 31.0]} & 77.4 {\scriptsize[67.8, 87.3]} \\
+$\theta$--$\gamma$ & Normal & 17,082 & 5.4 {\scriptsize[4.3, 6.7]} & 14.5 {\scriptsize[10.1, 19.3]} & 0.4 {\scriptsize[0.1, 0.9]} & 39.8 {\scriptsize[26.5, 51.6]} & 45.3 {\scriptsize[36.3, 55.4]} \\
+$\theta$--$\gamma$ & Non-brain & 2,296 & 5.7 {\scriptsize[4.1, 7.4]} & 20.6 {\scriptsize[9.8, 30.9]} & 0.1 {\scriptsize[0.0, 0.3]} & 9.6 {\scriptsize[4.3, 17.6]} & 69.7 {\scriptsize[61.4, 78.5]} \\
+$\theta$--$\gamma$ & All & 62,133 & 13.2 {\scriptsize[9.1, 17.9]} & 5.4 {\scriptsize[3.5, 8.5]} & 0.3 {\scriptsize[0.2, 0.5]} & 26.0 {\scriptsize[17.8, 34.2]} & 68.3 {\scriptsize[59.3, 76.4]} \\
+\midrule
+$\alpha$--$\gamma$ & Pathological & 28,386 & 24.5 {\scriptsize[18.6, 30.1]} & 2.9 {\scriptsize[1.6, 5.1]} & 0.4 {\scriptsize[0.2, 0.6]} & 21.2 {\scriptsize[11.5, 28.8]} & 75.5 {\scriptsize[68.2, 84.5]} \\
+$\alpha$--$\gamma$ & Normal & 23,850 & 7.6 {\scriptsize[6.4, 9.0]} & 22.5 {\scriptsize[17.6, 28.1]} & 0.1 {\scriptsize[0.0, 0.2]} & 27.6 {\scriptsize[16.0, 38.1]} & 49.8 {\scriptsize[42.5, 57.4]} \\
+$\alpha$--$\gamma$ & Non-brain & 2,922 & 7.2 {\scriptsize[5.4, 9.1]} & 25.8 {\scriptsize[18.4, 32.8]} & 1.0 {\scriptsize[0.0, 2.3]} & 4.8 {\scriptsize[1.9, 8.8]} & 68.4 {\scriptsize[61.6, 75.8]} \\
+$\alpha$--$\gamma$ & All & 55,158 & 11.7 {\scriptsize[9.3, 14.4]} & 12.6 {\scriptsize[9.1, 17.1]} & 0.3 {\scriptsize[0.2, 0.5]} & 23.1 {\scriptsize[15.8, 29.8]} & 64.0 {\scriptsize[57.7, 70.1]} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Caveats.}
+(i) Only $\delta$--$\beta$ supports a statement about nested against waveform coupling. For $\theta$--$\gamma$ and $\alpha$--$\gamma$ harmonicity failed on synthetic signals, the N row ($5.4\%$ and $12.6\%$ of coupled units, mostly in background and non-brain windows) also collects undetected W units and coupled noise, and we draw no nested reading from it; the $\alpha$--$\gamma$ pair cannot represent a full nested coupling because its $\gamma$ band is 15\,Hz wide. (ii) Thresholds were set by eye on one synthetic calibration split and were not tuned on TUEV signals; the synthetic classes do not cover repeated, non-identical broadband events, which is where most TUEV coupling falls. (iii) Intervals are wide for small classes: SPSW and EYEM contribute 165 and 22 coupled $\delta$--$\beta$ units, and the SPSW row shares have intervals spanning $0$--$100\%$. (iv) The per-row AUCs are fit on test data, the fifths can share subjects at their borders, and the row assignment depends on the signal; they are descriptive. The tables of unassigned-unit conditions were not planned in advance. (v) The block bootstrap resamples windows and does not capture between-subject uncertainty. (vi) The grid describes the signal, with one dataset and one set of band definitions. It does not show that the tokenizer separates mechanisms or that a trained model uses any of them.
+
+\section{Within-Class Readout, Coupling-Dependence Tests, and Coupling Selection}
+\label{new:app:use}
+
+\paragraph{Within-class PAC readout.}
+The ridge predictions of the preregistered feature profile (\cref{new:tab:profile}) were re-scored within the test windows of each TUEV class without refitting. At the tokenizer, the rotation model reads the three PAC descriptors with mean $R^2$ of $0.166$ (seed 0) and $0.214$ (seed 2) within background, but only $0.014/0.013$ within SPSW, $0.018/0.004$ within GPED, $0.007/0.004$ within PLED, $0.005/0.002$ within EYEM and $0.048/0.068$ within ARTF. The pooled values ($0.224$ and $0.239$) therefore come mostly from background windows and from differences between classes, not from window-to-window PAC variation inside the event classes. At the validation-selected encoder layer (exploratory scope) the sign reverses: rotation minus identity PAC $\Delta R^2$ is $-0.029$ $[-0.107,+0.056]$ (seed 0) and $-0.087$ $[-0.108,-0.058]$ (seed 2), and identity reads every family at least as well. The within-class rotation-minus-identity difference has a block-bootstrap interval excluding zero in both seeds only for ARTF ($+0.047$ $[+0.006,+0.175]$ and $+0.066$ $[+0.001,+0.142]$).
+
+\paragraph{Dependence tests on frozen rotation models.}
+On the frozen TUEV rotation checkpoints of seeds 0 and 2, we replaced each test window's coupling tensor $Z$ at inference, leaving the signal unchanged. In the \emph{random swap}, a fixed permutation assigns each window the coupling tensor of another test window. In the \emph{same-class swap}, each window receives the coupling tensor of another test window of its own class; this control was added after the random swap had been read and was specified before its own results were read. \Cref{new:tab:swap} compares both with the unmodified model and with the separately trained identity model.
+
+Random swapping lowers $\kappa$ from $0.685$ to $0.173$ (seed 0) and from $0.713$ to $0.182$ (seed 2), and most windows are then predicted as background. The same-class swap restores little: $\kappa$ is $0.245$ and $0.253$, which is $+0.072$ $[+0.051,+0.096]$ and $+0.071$ $[+0.039,+0.104]$ above the random swap, $0.440$ $[0.353,0.512]$ and $0.460$ $[0.378,0.530]$ below the unmodified model, and far below the identity model ($0.616$ and $0.699$). Pooled recall of the three pathological classes is $0.037$ and $0.050$ with same-class coupling against $0.498$ and $0.547$ with the window's own coupling.
+
+Both swaps are out of distribution. A coupling tensor taken from another window no longer matches the phase features it rotates, so every rotated token changes, and the model never saw such inputs in training. The tests therefore show that the trained model depends on a coupling tensor matched to the window; they do not show that it uses coupling as label information, and they do not measure how much of the dependence reflects a class's own PAC. Under the preregistered rule of the random-swap test (a positive real-minus-swapped difference in recall or AUC in both seeds), all six classes qualified, so the rule did not separate sources and we do not use it for attribution. The in-distribution comparison is the identity model: $\kappa$ differences of $+0.068$ $[+0.002,+0.138]$ and $+0.014$ $[-0.018,+0.050]$.
+
+\begin{table}[htbp]
+\centering\TableStyle
+\caption{\textbf{Coupling-swap dependence tests on frozen TUEV rotation checkpoints ($29{,}421$ test windows, no retraining).} Real: unmodified model. Same-class and random: coupling tensor taken from another test window of the same class or from a randomly assigned test window; both are out-of-distribution inputs. Identity: the separately trained model without rotation.}
+\label{new:tab:swap}
+\begin{tabular}{lcccccccc}
+\toprule
+ & \multicolumn{4}{c}{Seed 0} & \multicolumn{4}{c}{Seed 2} \\
+\cmidrule(lr){2-5}\cmidrule(l){6-9}
+ & Real & Same-class & Random & Identity & Real & Same-class & Random & Identity \\
+\midrule
+Cohen's $\kappa$ & 0.685 & 0.245 & 0.173 & 0.616 & 0.713 & 0.253 & 0.182 & 0.699 \\
+\midrule
+Recall SPSW ($n=567$) & 0.042 & 0.002 & 0.000 & 0.143 & 0.210 & 0.009 & 0.004 & 0.048 \\
+Recall GPED ($n=4{,}677$) & 0.770 & 0.080 & 0.017 & 0.602 & 0.790 & 0.130 & 0.034 & 0.887 \\
+Recall PLED ($n=1{,}998$) & 0.681 & 0.031 & 0.006 & 0.697 & 0.640 & 0.012 & 0.003 & 0.625 \\
+Recall BCKG ($n=19{,}646$) & 0.913 & 0.972 & 0.972 & 0.885 & 0.940 & 0.993 & 0.993 & 0.922 \\
+Recall EYEM ($n=329$) & 0.805 & 0.362 & 0.006 & 0.565 & 0.663 & 0.103 & 0.003 & 0.356 \\
+Recall ARTF ($n=2{,}204$) & 0.608 & 0.498 & 0.494 & 0.623 & 0.599 & 0.434 & 0.447 & 0.545 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Coupling-selection study.}
+Measured PAC can arise from several signal mechanisms and from pathological, normal and non-brain sources, and CfFT rotates by one local $0.25$\,s moment whatever its origin. We tested whether training can treat kinds of coupling differently. The plan (arms, metrics, intervals and predictions) was fixed before any arm was trained. Each arm is a single run at seed 2 of two-axis CfFT with measured rotation, compared with a reference trained in the same environment (one L40S per run). Every added parameter is initialized so that the arm initially computes its reference.
+
+On TUEV the non-brain classes are targets, so nothing is suppressed. T0 is the reference. T1 adds a learned pair gate: one log-gain per (target band, source band) multiplies $|Z_{ij}|$ before the alignment weights are normalized. T2 (mechanism-resolved, no labels) changes two components at once: a second moment window of $5$\,s whose rotated tokens are concatenated with the $0.25$\,s tokens and projected, and a broadband-alignment scalar per electrode and patch, the mean over all 120 band pairs of $|Z_{ij}|$ divided by the temporal standard deviation of $A_j$, added to the tokens through a learned per-band vector. T3 adds a source-supervised gate: a small network predicts the window's source group (pathological, normal, non-brain) from the coupling magnitudes under an auxiliary cross-entropy loss, and its posterior mixes three pair-gain tables. On TUSZ, where coupling from eye movement and artifacts is a possible shortcut, S0 is the reference, S1 adds one TUEV training-split EYEM or ARTF window to each training window with probability $0.3$ (label unchanged), and S2 loads the T3 gate frozen. The robustness test adds one TUEV test-split EYEM or ARTF window to a fixed 30\% of the TUSZ test windows ($13{,}664$ of $46{,}091$), identically for every arm; the drop is clean minus injected PR-AUC.
+
+Three predictions were preregistered and judged on point estimates: (1) T1, T2 and T3 do not lower TUEV $\kappa$ by more than $0.01$; (2) S1 and S2 reduce the injection drop of S0; (3) S1 and S2 do not lower clean PR-AUC by more than $0.01$. Intervals are paired block bootstraps over test windows (80 blocks, $2{,}000$ resamples) and exclude training noise.
+
+Prediction 1 held for all three arms (\cref{new:tab:select}); the interval includes the threshold for T1 and T3. T2 scored $+0.032$ $\kappa$ above T0, with higher recall on SPSW ($0.215$ vs.\ $0.028$), EYEM ($0.833$ vs.\ $0.736$) and PLED ($0.666$ vs.\ $0.599$). Prediction 2 held for S1 ($-0.016$) and, with an interval including zero, for S2 ($-0.003$). Prediction 3 did not hold: S1 lost $0.090$ clean PR-AUC and remained below S0 on the injected test set ($0.5791$ vs.\ $0.6532$), and S2 lost $0.023$. The reference itself lost only $0.0256$ PR-AUC under injection. With coupling exchanged between test windows, $\kappa$ fell to $0.193$--$0.197$ in every TUEV arm.
+
+\begin{table}[htbp]
+\centering\TableStyle
+\caption{\textbf{Coupling-selection arms ($n=1$ per arm, seed 2).} Differences are against the same-environment reference (T0 or S0) with paired block-bootstrap 95\% intervals over test windows, which exclude training noise. Top: TUEV ($29{,}421$ test windows). Bottom: TUSZ ($46{,}091$ test windows, $2{,}727$ seizure); Drop is clean minus artifact-injected PR-AUC. Preregistered predictions, judged on point estimates: P1, $\Delta\kappa\ge-0.01$; P2, $\Delta$ drop $<0$; P3, $\Delta$ clean $\ge-0.01$. $^\dagger$ The interval includes the threshold.}
+\label{new:tab:select}
+\begin{tabular}{llcccl}
+\toprule
+TUEV arm & Change against T0 & $\kappa$ [95\% CI] & Bal.\ acc. & $\Delta\kappa$ [95\% CI] & P1 \\
+\midrule
+T0 & Reference & 0.6706 [0.601, 0.732] & 0.6245 & -- & -- \\
+T1 & Learned pair gate & 0.6669 [0.610, 0.721] & 0.6133 & $-0.004$ [$-0.033$, $0.028$] & held$^\dagger$ \\
+T2 & $5$\,s second window + broadband alignment & 0.7022 [0.641, 0.758] & 0.6796 & $+0.032$ [$0.001$, $0.065$] & held \\
+T3 & Source-supervised gate & 0.6839 [0.623, 0.741] & 0.6378 & $+0.013$ [$-0.017$, $0.047$] & held$^\dagger$ \\
+\bottomrule
+\end{tabular}
+
+\vspace{4pt}
+{\setlength{\tabcolsep}{1.4pt}%
+\begin{tabular}{llccccclcl}
+\toprule
+TUSZ arm & Change & Clean PR-AUC [95\% CI] & Injected & Drop & $\Delta$ clean [95\% CI] & P3 & $\Delta$ drop [95\% CI] & P2 \\
+\midrule
+S0 & Reference & 0.6787 [0.578, 0.751] & 0.6532 & 0.0256 & -- & -- & -- & -- \\
+S1 & Artifact augmentation & 0.5885 [0.472, 0.680] & 0.5791 & 0.0094 & $-0.090$ [$-0.145$, $-0.042$] & not held & $-0.016$ [$-0.025$, $-0.008$] & held \\
+S2 & Frozen T3 gate & 0.6556 [0.555, 0.731] & 0.6335 & 0.0221 & $-0.023$ [$-0.044$, $-0.003$] & not held$^\dagger$ & $-0.003$ [$-0.008$, $0.001$] & held$^\dagger$ \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\paragraph{Run-to-run spread and attribution.}
+The unchanged TUEV recipe at seed 2 has been trained three times with identical configuration (only run name, group label and wall-clock cap differ), on MI210, A100 and L40S hardware, giving $\kappa=0.7134$, $0.6736$ and $0.6706$ (the last is T0). The $+0.032$ of T2 lies within this spread, its interval measures test-set sampling only, and T2 changes two components at once. We therefore do not attribute the gain to either component, and we do not claim that the tokenizer separates coupling mechanisms. No arm of this study enters the main model.
+
 \section{Feature-Family Increments Beyond a Spectral Baseline}
 \label{app:feature-families}
 We adapted the 63 descriptors in the arXiv v2 analysis of \citet{tang2026capture}: 16 frequency, 10 time-domain, 11 time--frequency, seven complexity, five cross-frequency and 14 cross-channel descriptors. For each descriptor we pooled channel values by mean, standard deviation, minimum, maximum, median and interquartile range. For cross-channel features we used per-channel partner summaries, including two averaged pairwise $2\times2$ eigenspectrum metrics. We fit class-weighted $L_2$ logistic regression on training data. Validation data determined regularization on the frequency-only baseline and supplied all reported comparisons. We used test signals only for feature extraction and quality checks. \Cref{tab:app-feature-families} subtracts the mean validation gain of five equal-dimension Gaussian placebo draws. The metric is Cohen's $\kappa$ on TUEV, ISRUC and IIIC, and trapezoidal AUC-PR on TUSZ.
