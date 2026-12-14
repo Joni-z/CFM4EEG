@@ -80,3 +80,21 @@ None. The macro and all 13 placeholders were removed with the add-on test.
 - `PAPER_PLAN.md`, `PAPER_ACCEPTANCE_CONTRACT.md`, `PAPER_IMPROVEMENT_LOG.md`, `WRITER_NOTES.md`, `NARRATIVE_REPORT.md`.
 - `PROOF_AUDIT`, `PAPER_CLAIM_AUDIT`, `CITATION_AUDIT`, `KILL_ARGUMENT` (`.md` and `.json`); `.aris/audit-verifier-report.json`; `.aris/traces/` (every reviewer response verbatim); `.aris/writer/` (the six writer briefs).
 - `main_v2_source.tex`: the previous manuscript, kept as the source of carried-over floats and numbers.
+
+## Commits
+
+- Repository (`origin/main`): `0980cf1`, manuscript in `papers/icml2027/` plus this pipeline record.
+- Overleaf clone: `07ab94f`, pushed to its `origin`.
+
+## How the story and the paper changed (ten lines)
+
+1. The paper now opens with a measurement of what coupling is in clinical scalp EEG, and the method follows from it; before, it opened with the tokenizer.
+2. Section 3 ends with three design consequences, each with its evidence chain: keep the coupling phase; estimate locally over all lower bands; do not assume the source.
+3. Consequence (ii) is stated as a two-scale reading: events are local and broadband, repetition is an epoch-scale property that a 0.25 s moment does not register.
+4. CfFT is presented as an explicit, parameter-free handle on cross-band phase alignment at events, implementing the first two consequences.
+5. Experiments are ordered by duty: compact and competitive; coupling written into the tokens; phase matters; the effect of rotation depends on task and encoder.
+6. The T2 extension moved from the appendix to its own main-body section, derived from the two axes on which TUEV coupling differs (duration and broadband alignment), with its result +0.032 κ [+0.001, +0.065].
+7. The source-directed arms and the TUSZ artifact trade-off are reported beside it as results of the same study.
+8. The wrong sentence about the run-to-run spread is gone; the three environment values remain as one protocol sentence in the appendix.
+9. By the owner's decisions during the run: the headline is the single best TUEV run 0.7134; the frozen add-on test is not in the paper; there is no Limitations section and no defensive caveat in prose, while every number stays in its table.
+10. Audit-driven corrections made several claims exact: named rotation references instead of "every alternative", "little cost" instead of "no cost", "raises the linear readout" instead of "makes readable", and the Tang numbers cited to the arXiv version.
