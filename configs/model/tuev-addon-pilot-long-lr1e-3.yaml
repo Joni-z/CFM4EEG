@@ -1,0 +1,61 @@
+# Frozen add-on pilot, validation split only (A: second 5 s PAC window mixed by scale_proj (starts as the 0.25 s window alone); lr 0.001, 5 epochs). T0 weights frozen. Plan: experiments/audits/frozen-addon-plan-20261215.md.
+batch_size: 32
+data_root: $PACLOCK_PROC/processed/tuev
+dataset: tuev
+device: cuda
+epochs: 5
+eval_every_steps: 0
+evaluate_test: false
+grad_clip: 1.0
+group: frozen_addon_20261215
+init_checkpoint: $COUPLING_SELECT_RUNS/tuev-select_reference_torch_20261214/seed2/best.pt
+init_new_parameters:
+- frontend.scale_proj.weight
+- frontend.scale_proj.bias
+label_smoothing: 0.1
+loss: cross_entropy
+lr: 0.001
+max_hours: 2.0
+model: paclock
+model_kwargs:
+  arch: triaxial
+  augmentations:
+  - flip0.5
+  - jitter0.05
+  - mask0.2
+  - channel0.2
+  - frequency0.2
+  band_pe: index
+  d_model: 128
+  depth: 6
+  dropout: 0.35
+  filter_range:
+  - 0.5
+  - 75.0
+  freq_mixer: none
+  interaction_mode: rotation
+  kernel_size: 201
+  n_bands: 16
+  n_heads: 4
+  pac_patch_len:
+  - 50
+  - 1000
+  pac_scale_init: first
+  pac_token_mode: measured
+  patch_len: 50
+  space_over_bands: true
+  spatial_pe: xyz
+  tokenizer_mode: pac_interaction
+  waveform_modulation: quadrature
+name: tuev-addon-pilot_long_lr1e-3_torch_20261215
+num_classes: 6
+num_workers: 4
+optimizer: adamw
+patience: 20
+sample_rate: 200
+scheduler: cosine
+seed: 2
+trainable_parameters:
+- frontend.scale_proj.*
+validate_at_start: true
+weight_decay: 0.0

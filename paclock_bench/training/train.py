@@ -153,7 +153,7 @@ def main():
         train_loader, val_loader, test_loader, info = build_labram_dataloaders(cfg)
     else:
         train_loader, val_loader, test_loader, info = build_dataloaders(
-            cfg, include_test=not bool(args.smoke_steps))
+            cfg, include_test=not bool(args.smoke_steps) and cfg.get("evaluate_test", True))
     # Checkpoint selection needs a *dense* validation curve -- hard rule 3 asks
     # whether the peak sits at the first evaluation, which is unanswerable when
     # one epoch is thousands of steps and only one point is recorded. But TUSZ's
@@ -196,6 +196,19 @@ def main():
                 n_frozen += 1
         print(f"  freeze_backbone: {n_frozen} tensors frozen; "
               f"training head/spatial_pe only", flush=True)
+    if cfg.get("init_checkpoint"):
+        # Add-on training (off by default): start from a trained reference;
+        # only the declared new parameters may be absent from it.
+        from ..paths import expand
+        from .addon import load_init_checkpoint
+        report = load_init_checkpoint(model, expand(cfg["init_checkpoint"]),
+                                      cfg.get("init_new_parameters", ()))
+        print(f"  init_checkpoint: {report['loaded']} tensors loaded and verified; "
+              f"new: {report['new']}", flush=True)
+    if cfg.get("trainable_parameters"):
+        from .addon import freeze_except
+        trainable_names = freeze_except(model, cfg["trainable_parameters"])
+        print(f"  trainable_parameters: {trainable_names}; all other tensors frozen", flush=True)
     if cfg.get("compile"):
         # The tri-axial block is a chain of permute/reshape/LayerNorm around three
         # short attentions, so most of its kernels move memory rather than do
@@ -427,6 +440,13 @@ def main():
         print(f"  stage 1: {n_frz} checkpoint-loaded tensors frozen for "
               f"{freeze_loaded_epochs} epoch(s); fresh tensors train", flush=True)
 
+    if cfg.get("validate_at_start"):
+        # Add-on training: record the starting model's validation scores (they
+        # must equal the reference's). It is not a selection candidate.
+        validate("init |")
+        best, best_state, since_best = -np.inf, None, 0
+        best_val_metrics, best_val_tag, best_val_index = None, None, None
+
     epoch = 0
     for epoch in range(epochs):
         model.train()
@@ -592,6 +612,19 @@ def main():
         os.replace(path + ".tmp", path)
     elif best_state is not None:
         model.load_state_dict(best_state)
+    if not cfg.get("evaluate_test", True):
+        # Validation-only run (pilot): the test split is neither loaded nor scored.
+        atomic_json(os.path.join(out_dir, "validation_result.json"), {
+            "name": cfg["name"], "seed": seed, "best_val": float(best),
+            "selection_metric": select_key, "best_val_tag": best_val_tag,
+            "best_val_index": best_val_index, "best_val_metrics": best_val_metrics,
+            "val_curve": [float(v) for v in val_curve], "epochs_run": epoch + 1,
+            "stopped_by": stopped_by, "wall_time_sec": time.time() - t0,
+            "test_evaluated": False, "config": cfg})
+        print(f"-> {out_dir}/validation_result.json (test not evaluated)", flush=True)
+        if control is not None:
+            control.restore_handlers()
+        return
     _, test_m, test_logits, test_y = evaluate(
         model, test_loader, device, criterion, cfg["num_classes"], cfg,
         return_raw=True)

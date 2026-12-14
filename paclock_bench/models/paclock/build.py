@@ -117,6 +117,11 @@ class TriAxialPACLock(nn.Module):
                 source_gate_hidden=cfg.get("source_gate_hidden", 32),
                 source_gate_groups=len(set(cfg.get("source_groups", (0, 1, 2)))),
             )
+        # Frozen add-on controls (2026-12-15); absent keys leave the frontend call unchanged.
+        if cfg.get("alignment_affine") is not None:
+            frontend_extra["alignment_affine"] = cfg["alignment_affine"]
+        if cfg.get("pac_window_surrogate", "none") != "none":
+            frontend_extra["pac_window_surrogate"] = cfg["pac_window_surrogate"]
         # Label index -> source group, and per-group loss weights (train split).
         self.source_groups = cfg.get("source_groups")
         self.source_group_weights = cfg.get("source_group_weights")

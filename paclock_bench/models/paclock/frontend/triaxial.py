@@ -159,6 +159,8 @@ class TriAxialFrontend(nn.Module):
         pac_scale_init: str = "default",
         source_gate_groups: int = 3,
         source_gate_hidden: int = 32,
+        alignment_affine: tuple[float, float] | None = None,
+        pac_window_surrogate: str = "none",
         **_,
     ):
         super().__init__()
@@ -480,8 +482,8 @@ class TriAxialFrontend(nn.Module):
         # model keeps the initialization of the ungated configuration.
         if pair_gate not in ("none", "learned", "source"):
             raise ValueError("pair_gate must be none/learned/source")
-        if broadband_alignment not in ("none", "add"):
-            raise ValueError("broadband_alignment must be none/add")
+        if broadband_alignment not in ("none", "add", "power"):
+            raise ValueError("broadband_alignment must be none/add/power")
         if (pair_gate != "none" or broadband_alignment != "none") and (
             (tokenizer_mode, interaction_mode, pac_token_mode)
             != ("pac_interaction", "rotation", "measured") or coupling_measure != "pac"
@@ -503,10 +505,35 @@ class TriAxialFrontend(nn.Module):
                     nn.Linear(n_bands * n_bands, int(source_gate_hidden)), nn.GELU(),
                     nn.Linear(int(source_gate_hidden), int(source_gate_groups)),
                 )
-        if broadband_alignment == "add":
+        if broadband_alignment in ("add", "power"):
             if self.pac_patch_lens[0] != patch_len:
                 raise ValueError("broadband_alignment needs the first PAC window to equal patch_len")
             self.alignment_weight = nn.Parameter(torch.zeros(n_bands, hidden_dim))
+        # Frozen add-on controls (2026-12-15), off by default; no parameters, no RNG.
+        # "power": the band-power twin of the alignment scalar. The same
+        # zero-initialized weight reads a broadband power statistic instead of
+        # coupling; alignment_affine = (scale, shift) matches its mean and
+        # spread to the coupling scalar's (constants measured on train windows).
+        if alignment_affine is not None and broadband_alignment != "power":
+            raise ValueError("alignment_affine belongs to broadband_alignment=power")
+        self.alignment_affine = (tuple(float(v) for v in alignment_affine)
+                                 if alignment_affine is not None else (1.0, 0.0))
+        if len(self.alignment_affine) != 2:
+            raise ValueError("alignment_affine must be (scale, shift)")
+        # "circular_shift": the coupling-destroyed twin of a second, whole-window
+        # PAC moment. Every band's envelope is rotated in time against the
+        # phases by one offset per sample before that moment is taken, so each
+        # band's phase series and envelope distribution are those of the real
+        # window and only their alignment in time is broken. The first window
+        # (the reference model's) is never touched.
+        if pac_window_surrogate not in ("none", "circular_shift"):
+            raise ValueError("pac_window_surrogate must be none/circular_shift")
+        if pac_window_surrogate != "none" and (
+            len(self.pac_patch_lens) != 2 or tokenizer_mode != "pac_interaction"
+            or coupling_measure != "pac"
+        ):
+            raise ValueError("pac_window_surrogate needs two PAC windows of measured pac_interaction")
+        self.pac_window_surrogate = pac_window_surrogate
 
     def _pair_gain(self, mag):
         """Multiplicative gain on |Z| per [target, source] pair, or None when off.
@@ -542,6 +569,26 @@ class TriAxialFrontend(nn.Module):
         ratio = pac_vector.abs() * scale / spread.permute(0, 1, 3, 2).unsqueeze(-2)
         valid = torch.ones(nb, nb, dtype=torch.bool, device=ratio.device).triu(diagonal=1)
         return ((ratio * valid).sum(dim=(-2, -1)) / valid.sum()).detach()
+
+    def _band_power(self, amplitude, P):
+        """Band-power twin of ``_broadband_alignment``: mean over bands of the
+        log mean envelope, per electrode and patch, after the fixed affine map.
+        No phase enters. Returned detached, shape (B, C, P)."""
+        B, C, nb, T = amplitude.shape
+        L = T // P
+        am = amplitude[..., : P * L].reshape(B, C, nb, P, L)
+        power = torch.log1p(am.mean(dim=-1)).mean(dim=2)                   # (B,C,P)
+        scale, shift = self.alignment_affine
+        return (power * scale + shift).detach()
+
+    @staticmethod
+    def _surrogate_offsets(batch, length, device):
+        """One circular offset per sample, from a fixed table indexed by the
+        position in the batch: between a quarter and three quarters of the
+        window, so an unshuffled loader gives every window a fixed offset."""
+        generator = torch.Generator().manual_seed(20261215)
+        table = torch.randint(length // 4, 3 * length // 4 + 1, (64,), generator=generator)
+        return table[torch.arange(batch) % 64].to(device)
 
     @property
     def n_token_bands(self) -> int:
@@ -907,6 +954,14 @@ class TriAxialFrontend(nn.Module):
             P_pac = T // win
             if getattr(self, "coupling_measure", "pac") == "aac":
                 pv = patch_aac_vector(amplitude, P_pac, self.normalize)
+            elif (getattr(self, "pac_window_surrogate", "none") == "circular_shift"
+                  and win != self.pac_patch_lens[0]):
+                if P_pac != 1 or win != T:
+                    raise ValueError("circular_shift surrogate needs one PAC window over the whole input")
+                offsets = self._surrogate_offsets(B, T, amplitude.device)
+                index = (torch.arange(T, device=amplitude.device)[None, :] - offsets[:, None]) % T
+                shifted = amplitude.gather(-1, index[:, None, None, :].expand_as(amplitude))
+                pv = patch_pac_vector(phase_unit, shifted, P_pac, self.normalize)
             else:
                 pv = patch_pac_vector(phase_unit, amplitude, P_pac, self.normalize)
             if P_pac != P:
@@ -925,8 +980,11 @@ class TriAxialFrontend(nn.Module):
             tokens = self._interaction_tokens(
                 phase_unit, amplitude, pac_vectors, filtered=filtered
             )
-            if getattr(self, "broadband_alignment", "none") == "add":
-                alignment = self._broadband_alignment(amplitude, pac_vector, P)
+            if getattr(self, "broadband_alignment", "none") in ("add", "power"):
+                if self.broadband_alignment == "power":
+                    alignment = self._band_power(amplitude, P)
+                else:
+                    alignment = self._broadband_alignment(amplitude, pac_vector, P)
                 if self.pac_token_mode == "sample_shuffle":
                     # Same exchange as the moment tensor in _pac_interaction.
                     alignment = alignment.roll(1, dims=0)
