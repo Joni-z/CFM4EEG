@@ -44,7 +44,8 @@ def reference(run: Path, device):
 @torch.no_grad()
 def calibrate(args) -> None:
     model, cfg = reference(args.reference, args.device)
-    cfg = dict(cfg, num_workers=0)
+    # Memory-mapped reads: only the sampled windows are loaded.
+    cfg = dict(cfg, num_workers=0, preload=False)
     train_loader, _, _, _ = build_dataloaders(cfg, include_test=False)
     dataset = train_loader.dataset
     rows = np.sort(np.random.default_rng(SEED).choice(len(dataset), SAMPLE, replace=False))
@@ -77,7 +78,7 @@ def calibrate(args) -> None:
 @torch.no_grad()
 def check(args) -> None:
     base, cfg = reference(args.reference, args.device)
-    _, _, test_loader, _ = build_dataloaders(dict(cfg, num_workers=0))
+    _, _, test_loader, _ = build_dataloaders(dict(cfg, num_workers=0, preload=False))
     batches = [x for (x, *_), _ in zip(test_loader, range(args.batches))]
     expected = torch.cat([base(x.to(args.device)).float().cpu() for x in batches])
     recorded = torch.from_numpy(np.load(args.reference / "test_scores.npz")["logits"][:len(expected)])
