@@ -83,7 +83,7 @@
 
 \begin{abstract}
 % ===== begin sections/0_abstract.tex =====
-In an audit of three EEG foundation models, cross-frequency features were linearly encoded only moderately, yet erasing them caused the largest family-level performance drop in 6 of 15 model--task pairs. Coupling also carries label information on its own: whole-epoch phase--amplitude coupling (PAC) features reach Cohen's $\kappa=0.344$ on TUEV (Gaussian controls $-0.001$) and AUC-PR $0.187$ on enriched CHB-MIT ($0.017$). We introduce the Cross-Frequency Fusion Tokenizer (CfFT), which estimates a local PAC statistic over $0.25$\,s patches from 16 learnable Sinc bands and uses its preferred phase to rotate each band's envelope and waveform features, adding no fusion parameters. With a $1.2\text{M}$-parameter Transformer trained from scratch, a single CfFT run exceeds the author-reported $\kappa$ of every compared pretrained model on TUEV ($0.7134$) and ISRUC ($0.7680$), while trailing several of them on TUEV balanced accuracy and on TUAB. Rotation makes coupling readable from frozen tokens: relative to no rotation, tokenizer-level $\delta$--$\beta$ PAC readout rises from $R^2=0.154$ to $0.444$ on TUEV and from $0.087$ to $0.220$ on enriched CHB-MIT (seed 0). Its clinical effect depends on task and encoder, and in a matched TUEV comparison, adding the same coupling coefficients to unrotated tokens scored best ($\kappa=0.7041$ vs.\ $0.6736$ for rotation and $0.6608$ without coupling). On TUEV, measured $\delta$--$\beta$ coupling is strongest in periodic discharges ($4.37\times$ background in GPED), near chance for non-brain classes, and almost never of the nested-rhythm type ($0.1\%$ of coupled units), pointing to broadband discharge morphology. Explicit coupling thus makes EEG tokens interpretable, and how it is injected matters for prediction.
+In an audit of three EEG foundation models, cross-frequency features were linearly encoded only moderately, yet erasing them caused the largest family-level performance drop in 6 of 15 model--task pairs. Coupling also carries label information on its own: whole-epoch phase--amplitude coupling (PAC) features reach Cohen's $\kappa=0.344$ on TUEV (Gaussian controls $-0.001$) and AUC-PR $0.187$ on enriched CHB-MIT ($0.017$). We introduce the Cross-Frequency Fusion Tokenizer (CfFT), which estimates a local PAC statistic over $0.25$\,s patches from 16 learnable Sinc bands and uses its preferred phase to rotate each band's envelope and waveform features, adding no fusion parameters. With a $1.2\text{M}$-parameter Transformer trained from scratch, a single CfFT run exceeds the author-reported $\kappa$ of every compared pretrained model on TUEV ($0.7134$) and ISRUC ($0.7680$), while trailing several of them on TUEV balanced accuracy and on TUAB. Rotation makes coupling readable from frozen tokens: relative to no rotation, tokenizer-level $\delta$--$\beta$ PAC readout rises from $R^2=0.154$ to $0.444$ on TUEV and from $0.087$ to $0.220$ on enriched CHB-MIT (seed 0), with little cost to 58 non-coupling EEG descriptors in a preregistered readout. Its clinical effect depends on task and encoder, and in a matched TUEV comparison, adding the same coupling coefficients to unrotated tokens scored best ($\kappa=0.7041$ vs.\ $0.6736$ for rotation and $0.6608$ without coupling). On TUEV, measured $\delta$--$\beta$ coupling is strongest in periodic discharges ($4.37\times$ background in GPED), near chance for non-brain classes, and almost never of the nested-rhythm type ($0.1\%$ of coupled units), pointing to broadband discharge morphology. Explicit coupling thus makes EEG tokens interpretable, and how it is injected matters for prediction.
 % ===== end sections/0_abstract.tex =====
 \end{abstract}
 
@@ -266,48 +266,163 @@ On TUEV (\cref{fig:motivation-readout}a), raw PAC alone reaches $\kappa = 0.344$
 \subsection{Where Clinical Scalp-EEG Coupling Comes From}
 \label{new:sec:origins}
 
-\begin{table*}[t]
-\centering\TableStyle
-\caption{\textbf{Source and mechanism of $\delta$--$\beta$ PAC on the TUEV test set} ($29{,}421$ windows; 95\% block-bootstrap intervals). Left: class-to-background ratio of the median channel-mean Tort MI, one-vs-background AUC of 18 PAC summaries, and the AUC added to 96 frequency summaries. Right: share of each source's coupled units per mechanism row, and share of all test-set MI.}
-\label{new:tab:origins}
-\begin{minipage}[t]{0.58\linewidth}
-\centering\setlength{\tabcolsep}{1.5pt}
-\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrccc@{}}
-\toprule
-Class / source & $n$ & PAC $\div$ BCKG & PAC-only AUC & PAC over freq. \\
-\midrule
-SPSW & 567 & 1.20 {\scriptsize[1.10, 1.67]} & 0.767 {\scriptsize[0.648, 0.848]} & $+0.001$ {\scriptsize[$-0.007$, $+0.007$]} \\
-GPED & 4,677 & 4.37 {\scriptsize[3.25, 5.49]} & 0.934 {\scriptsize[0.896, 0.960]} & $+0.021$ {\scriptsize[$+0.009$, $+0.036$]} \\
-PLED & 1,998 & 1.89 {\scriptsize[1.71, 2.08]} & 0.889 {\scriptsize[0.846, 0.923]} & $+0.024$ {\scriptsize[$+0.011$, $+0.039$]} \\
-EYEM & 329 & 1.15 {\scriptsize[1.09, 1.22]} & 0.581 {\scriptsize[0.515, 0.655]} & $+0.007$ {\scriptsize[$+0.002$, $+0.013$]} \\
-ARTF & 2,204 & 0.98 {\scriptsize[0.89, 1.14]} & 0.519 {\scriptsize[0.417, 0.605]} & $+0.002$ {\scriptsize[$-0.002$, $+0.006$]} \\
-\midrule
-Pathological & 7,242 & -- & 0.909 {\scriptsize[0.874, 0.936]} & $+0.018$ {\scriptsize[$+0.008$, $+0.030$]} \\
-Non-brain & 2,533 & -- & 0.538 {\scriptsize[0.453, 0.616]} & $+0.002$ {\scriptsize[$-0.001$, $+0.007$]} \\
-\bottomrule
-\end{tabular*}
-\end{minipage}\hfill
-\begin{minipage}[t]{0.40\linewidth}
-\centering\setlength{\tabcolsep}{2pt}
-\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
-\toprule
- & \multicolumn{4}{c}{\% of coupled units} & \% MI \\
-\cmidrule(lr){2-5}
-Row & All & Path. & Normal & Non-br. & All \\
-\midrule
-Nested & 0.1 & 0.2 & 0.0 & 0.0 & 0.0 \\
-Waveform & 4.9 & 6.5 & 0.0 & 0.0 & 2.2 \\
-Transient & 25.5 & 9.9 & 79.6 & 32.6 & 14.1 \\
-Unassigned & 69.5 & 83.5 & 20.4 & 67.4 & 30.1 \\
-Below gate & -- & -- & -- & -- & 53.6 \\
-\midrule
-Coupled units & 52,202 & 39,489 & 11,222 & 1,491 & \\
-\bottomrule
-\end{tabular*}
-\end{minipage}
-\end{table*}
+\begin{figure*}[t]
+\centering
+\definecolor{oiBlue}{HTML}{0072B2}
+\definecolor{oiVermilion}{HTML}{D55E00}
+\definecolor{oiTeal}{HTML}{009E73}
+\definecolor{oiOrange}{HTML}{E69F00}
+\definecolor{oiPurple}{HTML}{CC79A7}
+\definecolor{oiLightGray}{HTML}{D9D9D9}
+\definecolor{oiGray}{HTML}{555555}
+\begin{tikzpicture}
+\begin{groupplot}[
+  group style={group size=2 by 1, horizontal sep=2.55cm},
+  height=3.00cm,
+  tick label style={font=\scriptsize},
+  label style={font=\scriptsize},
+  xlabel style={yshift=2pt},
+  title style={font=\scriptsize\bfseries, yshift=-3pt},
+  unbounded coords=jump,
+]
 
-We place TUEV test coupling on the mechanism-by-source grid of \cref{sec:intro} \citep{vaz2017dual,giehl2021dissociating} (\cref{new:tab:origins}, \cref{new:app:origins}), with class labels as sources and three indicators (persistence, carrier locking, broadband alignment) as mechanisms. Indicators were fixed before any test statistic; they separated synthetic mechanisms only for $\delta$--$\beta$, the pair reported.
+% Panel (a): Per-class delta-beta PAC relative to background
+\nextgroupplot[
+  width=0.45\textwidth,
+  axis lines*=left,
+  xmajorgrids,
+  grid style={dotted, gray!45},
+  xmin=0.5, xmax=6.55,
+  xtick={1, 2, 3, 4, 5, 6},
+  xlabel={$\delta$--$\beta$ PAC ratio (class median $\div$ BCKG median)},
+  ymin=0.4, ymax=5.6,
+  ytick={1, 2, 3, 4, 5},
+  yticklabels={ARTF {\tiny(2,204)}, EYEM {\tiny(329)}, SPSW {\tiny(567)}, PLED {\tiny(1,998)}, GPED {\tiny(4,677)}},
+  title={(a) $\delta$--$\beta$ PAC strength by class},
+  legend style={
+    font=\scriptsize,
+    at={(0.98,0.06)},
+    anchor=south east,
+    draw=gray!45,
+    fill=white,
+    fill opacity=0.92,
+    inner sep=1.8pt,
+  },
+  legend cell align=left,
+]
+\draw[oiGray, dashed, line width=0.75pt] (axis cs:1,0.4) -- (axis cs:1,5.6);
+\draw[gray!55, densely dotted, line width=0.6pt] (axis cs:0.5,2.5) -- (axis cs:6.55,2.5);
+
+% Pathological CI bars (GPED, PLED, SPSW)
+\addplot[oiVermilion, line width=1.1pt, forget plot] coordinates {
+  (3.25, 5) (5.49, 5)
+  (nan, nan)
+  (1.71, 4) (2.08, 4)
+  (nan, nan)
+  (1.10, 3) (1.67, 3)
+};
+\addplot[only marks, mark=*, mark size=2.0pt, color=oiVermilion] coordinates {
+  (4.37, 5)
+  (1.89, 4)
+  (1.20, 3)
+};
+\addlegendentry{Pathological}
+
+% Non-brain CI bars (EYEM, ARTF)
+\addplot[oiBlue, line width=1.1pt, forget plot] coordinates {
+  (1.09, 2) (1.22, 2)
+  (nan, nan)
+  (0.89, 1) (1.14, 1)
+};
+\addplot[only marks, mark=square*, mark size=1.85pt, color=oiBlue] coordinates {
+  (1.15, 2)
+  (0.98, 1)
+};
+\addlegendentry{Non-brain}
+
+\node[font=\tiny, anchor=west, text=oiVermilion!85!black] at (axis cs:5.55,5) {4.37};
+\node[font=\tiny, anchor=west, text=oiVermilion!85!black] at (axis cs:2.14,4) {1.89};
+\node[font=\tiny, anchor=west, text=oiVermilion!85!black] at (axis cs:1.73,3) {1.20};
+\node[font=\tiny, anchor=west, text=oiBlue!85!black] at (axis cs:1.28,2) {1.15};
+\node[font=\tiny, anchor=west, text=oiBlue!85!black] at (axis cs:1.20,1) {0.98};
+
+% Panel (b): Mechanism-by-source occupancy (stacked horizontal bars)
+\nextgroupplot[
+  width=0.45\textwidth,
+  xbar stacked,
+  bar width=8.5pt,
+  axis lines*=left,
+  xmajorgrids,
+  grid style={dotted, gray!45},
+  xmin=0, xmax=101,
+  xtick={0, 25, 50, 75, 100},
+  xlabel={Share of coupled $\delta$--$\beta$ units (\%)},
+  ymin=0.4, ymax=4.6,
+  ytick={1, 2, 3, 4},
+  yticklabels={All {\tiny(52,202)}, Non-brain {\tiny(1,491)}, Normal {\tiny(11,222)}, Pathological {\tiny(39,489)}},
+  title={(b) Mechanism occupancy of coupled units},
+  legend style={
+    font=\scriptsize,
+    at={(0.5,-0.42)},
+    anchor=north,
+    legend columns=4,
+    draw=none,
+    fill=none,
+    /tikz/every even column/.style={column sep=4pt},
+  },
+  legend cell align=left,
+  after end axis/.code={
+    \node[font=\tiny, text=black] at (axis cs:11.6,4) {9.9};
+    \node[font=\tiny, text=black] at (axis cs:58.3,4) {83.5};
+    \node[font=\tiny, text=black] at (axis cs:39.8,3) {79.6};
+    \node[font=\tiny, text=black] at (axis cs:89.8,3) {20.4};
+    \node[font=\tiny, text=black] at (axis cs:16.3,2) {32.6};
+    \node[font=\tiny, text=black] at (axis cs:66.3,2) {67.4};
+    \node[font=\tiny, text=black] at (axis cs:17.8,1) {25.5};
+    \node[font=\tiny, text=black] at (axis cs:65.2,1) {69.5};
+  },
+]
+\addplot[fill=oiTeal, draw=black!60, line width=0.35pt] coordinates {
+  (0.2, 4)
+  (0.0, 3)
+  (0.0, 2)
+  (0.1, 1)
+};
+\addlegendentry{Nested}
+
+\addplot[fill=oiPurple, draw=black!60, line width=0.35pt] coordinates {
+  (6.5, 4)
+  (0.0, 3)
+  (0.0, 2)
+  (4.9, 1)
+};
+\addlegendentry{Waveform}
+
+\addplot[fill=oiOrange, draw=black!60, line width=0.35pt] coordinates {
+  (9.9, 4)
+  (79.6, 3)
+  (32.6, 2)
+  (25.5, 1)
+};
+\addlegendentry{Transient}
+
+\addplot[fill=oiLightGray, draw=black!60, line width=0.35pt] coordinates {
+  (83.5, 4)
+  (20.4, 3)
+  (67.4, 2)
+  (69.5, 1)
+};
+\addlegendentry{Unassigned}
+\end{groupplot}
+\end{tikzpicture}
+\vspace{-9pt}
+\caption{\textbf{Source and mechanism of $\delta$--$\beta$ PAC on the TUEV test set ($29{,}421$ windows; 95\% block-bootstrap CIs).} \textbf{(a)} Ratio of class median to BCKG median channel-mean Tort MI (dashed line at $1$; window counts in parentheses): strongest in GPED ($4.37\times$) and PLED ($1.89\times$), near chance in non-brain classes (EYEM $1.15\times$, ARTF $0.98\times$; AUCs in \cref{new:tab:app-origins-auc}). \textbf{(b)} Mechanism-row share of coupled $\delta$--$\beta$ units above the 90th-percentile gate ($53.6\%$ of MI lies below): Nested is $0.1\%$ ($0.2\%$ pathological), Waveform ($4.9\%$) occurs only in pathological windows, Normal is $79.6\%$ Transient, and $69.5\%$ ($83.5\%$ pathological) are Unassigned.}
+\label{new:fig:origins}
+\vspace{-4pt}
+\end{figure*}
+
+
+We place TUEV test coupling on the mechanism-by-source grid of \cref{sec:intro} \citep{vaz2017dual,giehl2021dissociating} (\cref{new:fig:origins}, \cref{new:app:origins}), with class labels as sources and three indicators (persistence, carrier locking, broadband alignment) as mechanisms. Indicators were fixed before any test statistic; they separated synthetic mechanisms only for $\delta$--$\beta$, the pair reported.
 
 \textbf{Source.} Median $\delta$--$\beta$ PAC is $4.37\times$ background in GPED and $1.89\times$ in PLED, against $1.20$, $1.15$ and $0.98$ in SPSW, EYEM and ARTF. PAC alone separates pooled pathological windows from background (AUC $0.909$) and adds $+0.018$ to frequency features; for pooled non-brain windows it is at chance ($0.538$, increment $+0.002$).
 
@@ -368,29 +483,115 @@ TFM-Tokenizer (released) & 0.537 & 0.333 & 0.342 \\
 \cref{tab:readout-ablation} (left) and \cref{fig:motivation-readout}b show that measured rotation raises frozen-token PAC readability on both TUEV and CHB-MIT. On TUEV (seed 2), measured rotation achieves the highest test $R^2$ on all three pairs ($0.444/0.257/0.231$), nearly tripling $\delta$--$\beta$ and more than quadrupling $\theta$--$\gamma$ over no rotation ($0.154/0.059/0.113$); dropping edge angles (magnitude only: $0.332/0.220/0.192$) or using own-band phase ($0.058/0.000/0.149$) degrades readability. On two-axis CHB-MIT$_{\text{enr}}$, measured rotation raises tokenizer $R^2$ on both seeds for $\delta$--$\beta$ ($0.087 \to 0.220$ s0; $0.089 \to 0.184$ s2) and $\theta$--$\gamma$ ($0.060 \to 0.150$; $0.058 \to 0.184$), while $\alpha$--$\gamma$ is $0.000$ across all five models at the tokenizer (validation $R^2$ is $0.153$--$0.180$ on measured $\delta$--$\beta$/$\theta$--$\gamma$, with shuffled/Gaussian sanity controls $\le 7.2 \times 10^{-5}$; \cref{tab:app-chbmit-readout}). At the encoder level on TUEV (\cref{tab:readout-ablation}, right), the $0.25$\,s seed-0 CfFT encoder has the highest readout among the seven checkpoints in that panel ($0.589/0.378/0.414$). Cross-model tokenizer readouts on TUEV (where TFM-Tokenizer and scratch LaBraM exceed CfFT on several pairs), validation-split $R^2$, and frozen erasure diagnostics on TUEV and CHB-MIT appear in \cref{app:diagnostics-ci}.
 
 \paragraph{Preregistered feature profile.}
-Does rotation cost other information? We read all 63 descriptors of \citet{tang2026capture} from TUEV rotation and identity tokens (seeds 0 and 2). Two hypotheses were fixed before extraction: H1, the tokenizer PAC difference (rotation minus identity) has a 95\% lower bound above zero; H2, each of five other families has a lower bound above $-0.02$. H1 held in both seeds (\cref{new:tab:profile}). H2 held for every family in seed 2 and for all but complexity in seed 0 (lower bound $-0.024$, point estimate $+0.043$). Within each event class, however, tokenizer PAC readout is near zero (at most $0.068$), so the pooled readout comes mainly from background windows and between-class variance; encoder-layer differences reverse sign (\cref{new:app:use}).
+Does rotation cost other information? We read all 63 descriptors of \citet{tang2026capture} from TUEV rotation and identity tokens (seeds 0 and 2). Two hypotheses were fixed before extraction: H1, the tokenizer PAC difference (rotation minus identity) has a 95\% lower bound above zero; H2, each of five other families has a lower bound above $-0.02$. H1 held in both seeds (\cref{new:fig:profile}; exact values in \cref{new:tab:profile}). H2 held for every family in seed 2 and for all but complexity in seed 0 (lower bound $-0.024$, point estimate $+0.043$). Within each event class, however, tokenizer PAC readout is near zero (at most $0.068$), so the pooled readout comes mainly from background windows and between-class variance; encoder-layer differences reverse sign (\cref{new:app:use}).
 
-\begin{table}[t]
-\centering\TableStyle\setlength{\tabcolsep}{2.2pt}
-\caption{\textbf{Preregistered TUEV feature profile (tokenizer; test $\Delta R^2$, rotation minus identity).} Paired block-bootstrap 95\% intervals (blocks of 368 windows, $2{,}000$ resamples). PAC (descriptors X001--X003) tests H1; the last five families test H2 (margin $0.02$); AAC (X004--X005) is exploratory.}
-\label{new:tab:profile}
-\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrcrc@{}}
-\toprule
- & \multicolumn{2}{c}{Seed 0} & \multicolumn{2}{c}{Seed 2} \\
-\cmidrule(lr){2-3}\cmidrule(l){4-5}
-Family & $\Delta R^2$ & 95\% CI & $\Delta R^2$ & 95\% CI \\
-\midrule
-PAC & $+0.156$ & $[0.053,\,0.242]$ & $+0.142$ & $[0.083,\,0.190]$ \\
-AAC & $+0.038$ & $[-0.036,\,0.148]$ & $+0.061$ & $[0.006,\,0.134]$ \\
-\midrule
-Frequency & $+0.072$ & $[-0.016,\,0.249]$ & $+0.170$ & $[0.076,\,0.250]$ \\
-Time domain & $+0.109$ & $[0.071,\,0.163]$ & $+0.171$ & $[0.127,\,0.211]$ \\
-Time--frequency & $+0.031$ & $[-0.000,\,0.115]$ & $+0.034$ & $[0.010,\,0.090]$ \\
-Complexity & $+0.043$ & $[-0.024,\,0.219]$ & $+0.087$ & $[0.012,\,0.195]$ \\
-Cross-channel & $+0.104$ & $[0.056,\,0.156]$ & $+0.104$ & $[0.067,\,0.140]$ \\
-\bottomrule
-\end{tabular*}
-\end{table}
+\begin{figure}[t]
+\centering
+\definecolor{oiBlue}{HTML}{0072B2}
+\definecolor{oiVermilion}{HTML}{D55E00}
+\definecolor{oiGray}{HTML}{666666}
+\begin{tikzpicture}
+\begin{axis}[
+  width=\linewidth,
+  height=3.25cm,
+  axis lines*=left,
+  xmajorgrids,
+  grid style={dotted, gray!45},
+  xmin=-0.055, xmax=0.270,
+  xtick={0, 0.05, 0.10, 0.15, 0.20, 0.25},
+  xticklabels={$0$, $0.05$, $0.10$, $0.15$, $0.20$, $0.25$},
+  xlabel={Tokenizer $\Delta R^2$ (rotation $-$ identity)},
+  ymin=0.4, ymax=7.6,
+  ytick={1, 2, 3, 4, 5, 6, 7},
+  yticklabels={Cross-chan., Complexity, Time--freq., Time domain, Frequency, AAC {\tiny(expl.)}, \textbf{PAC (H1)}},
+  tick label style={font=\scriptsize},
+  label style={font=\scriptsize},
+  xlabel style={yshift=2pt},
+  legend style={
+    font=\scriptsize,
+    at={(0.46,1.02)},
+    anchor=south,
+    legend columns=3,
+    draw=none,
+    fill=none,
+    /tikz/every even column/.style={column sep=3pt},
+  },
+  legend cell align=left,
+  unbounded coords=jump,
+  clip=false,
+]
+% Non-inferiority shaded zone (below -0.02 margin)
+\fill[oiVermilion!8] (axis cs:-0.055,0.4) rectangle (axis cs:-0.02,7.6);
+% Reference lines: 0 (solid) and -0.02 H2 margin (dashed)
+\draw[oiGray, line width=0.7pt] (axis cs:0,0.4) -- (axis cs:0,7.6);
+\draw[oiVermilion!80!black, dashed, line width=0.7pt] (axis cs:-0.02,0.4) -- (axis cs:-0.02,7.6);
+% Separator between cross-frequency (PAC/AAC) and five H2 families
+\draw[gray!55, densely dotted, line width=0.6pt] (axis cs:-0.055,5.5) -- (axis cs:0.270,5.5);
+
+% Seed 0 (y + 0.16): exact 95% CI segments (lo to hi)
+\addplot[oiBlue, line width=1.0pt, forget plot] coordinates {
+  (0.053, 7.16) (0.242, 7.16)
+  (nan, nan)
+  (-0.036, 6.16) (0.148, 6.16)
+  (nan, nan)
+  (-0.016, 5.16) (0.249, 5.16)
+  (nan, nan)
+  (0.071, 4.16) (0.163, 4.16)
+  (nan, nan)
+  (-0.000, 3.16) (0.115, 3.16)
+  (nan, nan)
+  (-0.024, 2.16) (0.219, 2.16)
+  (nan, nan)
+  (0.056, 1.16) (0.156, 1.16)
+};
+\addplot[only marks, mark=*, mark size=1.75pt, color=oiBlue] coordinates {
+  (0.156, 7.16)
+  (0.038, 6.16)
+  (0.072, 5.16)
+  (0.109, 4.16)
+  (0.031, 3.16)
+  (0.043, 2.16)
+  (0.104, 1.16)
+};
+\addlegendentry{Seed 0}
+
+% Seed 2 (y - 0.16): exact 95% CI segments (lo to hi)
+\addplot[oiVermilion, line width=1.0pt, forget plot] coordinates {
+  (0.083, 6.84) (0.190, 6.84)
+  (nan, nan)
+  (0.006, 5.84) (0.134, 5.84)
+  (nan, nan)
+  (0.076, 4.84) (0.250, 4.84)
+  (nan, nan)
+  (0.127, 3.84) (0.211, 3.84)
+  (nan, nan)
+  (0.010, 2.84) (0.090, 2.84)
+  (nan, nan)
+  (0.012, 1.84) (0.195, 1.84)
+  (nan, nan)
+  (0.067, 0.84) (0.140, 0.84)
+};
+\addplot[only marks, mark=square*, mark size=1.6pt, color=oiVermilion] coordinates {
+  (0.142, 6.84)
+  (0.061, 5.84)
+  (0.170, 4.84)
+  (0.171, 3.84)
+  (0.034, 2.84)
+  (0.087, 1.84)
+  (0.104, 0.84)
+};
+\addlegendentry{Seed 2}
+
+\addlegendimage{oiVermilion!80!black, dashed, line width=0.7pt}
+\addlegendentry{H2 ($-0.02$)}
+\end{axis}
+\end{tikzpicture}
+\vspace{-9pt}
+\caption{\textbf{Preregistered TUEV tokenizer feature profile ($\Delta R^2$, rotation minus identity; $29{,}421$ windows).} Paired block-bootstrap 95\% CIs (368-window blocks, $2{,}000$ resamples) across the 63 descriptors of \citet{tang2026capture}. PAC (H1) clears zero in both seeds ($+0.156$, $+0.142$); H2 clears $-0.02$ for all five families in seed 2 and four of five in seed 0 (Complexity CI $-0.024$).}
+\label{new:fig:profile}
+\vspace{-4pt}
+\end{figure}
+
 
 \subsection{Clinical Benchmarks: Published Protocols and Same-Pipeline Comparison}
 \label{sec:clinical}
@@ -552,14 +753,14 @@ Frontend transplants into BIOT and CBraMod hosts are reported in \cref{sec:trans
 TUEV's $29{,}421$ test windows come from $3{,}243$ waveforms, so window bootstraps omit between-recording and between-subject uncertainty, and enriched CHB-MIT cannot estimate natural-prevalence performance. A $0.25$\,s moment spans less than one cycle below 4\,Hz and separated synthetic coupling from independent envelope fluctuations only weakly (clean AUC $0.525$--$0.723$). Readout does not establish physiological PAC; erasure and coupling-swap tests show dependence on a window-matched coupling tensor, not use of coupling as label information (\cref{app:diagnostics-ci,new:app:use}). Event-class tokenizer PAC readout is near zero, and coupling-selection gains (at most $+0.032$ $\kappa$, single runs) lie within the unchanged recipe's run-to-run spread. Hardware and preprocessing differences limit cross-configuration attribution (\cref{app:data}).
 
 \paragraph{Conclusion.}
-With $1.2$M parameters trained from scratch, one CfFT run per dataset exceeded the available author-reported $\kappa$ on TUEV and ISRUC but trailed on TUEV balanced accuracy and TUAB. Rotation wrote PAC into tokens without costing other descriptors, with task-dependent clinical effects; additive injection led the matched TUEV block. TUEV $\delta$--$\beta$ coupling points to discharge morphology, not nested rhythms.
+With $1.2$M parameters trained from scratch, one CfFT run per dataset exceeded the available author-reported $\kappa$ on TUEV and ISRUC but trailed on TUEV balanced accuracy and TUAB. Rotation wrote PAC into tokens with little cost to other descriptors, with task-dependent clinical effects; additive injection led the matched TUEV block. TUEV $\delta$--$\beta$ coupling points to discharge morphology, not nested rhythms.
 
 \clearpage
 \section*{Impact Statement}
 This paper develops a cross-frequency tokenization method for clinical electroencephalography (EEG). Automated EEG decoding models can assist clinicians with event triage, seizure screening, and sleep staging, but performance varies across cohorts, recording protocols, and label prevalence. Any clinical deployment requires prospective validation and expert oversight rather than standalone automated diagnosis.
 
 \section*{AI Use Statement}
-\openpoint{Generative AI tools assisted with code engineering, experiment record verification, and manuscript drafting in this project.}
+Generative AI tools assisted with code engineering, experiment-record verification, figure preparation and manuscript drafting. The authors designed the study, checked every reported number against the experiment records, and take full responsibility for the content.
 
 \bibliography{references}
 \bibliographystyle{icml2027}
@@ -640,7 +841,7 @@ Our preprocessing follows the CBraMod convention \citep{wang2025cbramod} with th
 \end{itemize}
 
 \paragraph{All three TUEV CfFT seeds and native single-seed baselines.}
-\cref{tab:app-tuev-seeds} lists every recorded seed of the main TUEV CfFT family. Seed 2 (highest validation $\kappa = 0.6387$) is the single run shown in \cref{tab:published}. For completeness, single-seed ($n=1$, seed 0) native TUEV runs outside the three-seed shared-pipeline rule score: LaBraM scratch $\kappa=0.5685$ (BA $0.3798$, wF1 $0.7656$), LaBraM pretrained $\kappa=0.6020$ (BA $0.6547$, wF1 $0.7966$), EEGPT scratch $\kappa=0.5779$ (BA $0.5298$, wF1 $0.7832$), and EEGPT pretrained $\kappa=0.6343$ (BA $0.5943$, wF1 $0.8121$). On TUSZ, separate-cohort 23-channel LaBraM ($42{,}960$ test windows) scores $0.4752$ (scratch, $n=3$) and $0.4754$ (pretrained, $n=3$) and is excluded from \cref{tab:same-pipeline}.
+\cref{tab:app-tuev-seeds} and \cref{new:fig:published} lists every recorded seed of the main TUEV CfFT family. Seed 2 (highest validation $\kappa = 0.6387$) is the single run shown in \cref{tab:published}. For completeness, single-seed ($n=1$, seed 0) native TUEV runs outside the three-seed shared-pipeline rule score: LaBraM scratch $\kappa=0.5685$ (BA $0.3798$, wF1 $0.7656$), LaBraM pretrained $\kappa=0.6020$ (BA $0.6547$, wF1 $0.7966$), EEGPT scratch $\kappa=0.5779$ (BA $0.5298$, wF1 $0.7832$), and EEGPT pretrained $\kappa=0.6343$ (BA $0.5943$, wF1 $0.8121$). On TUSZ, separate-cohort 23-channel LaBraM ($42{,}960$ test windows) scores $0.4752$ (scratch, $n=3$) and $0.4754$ (pretrained, $n=3$) and is excluded from \cref{tab:same-pipeline}.
 
 \begin{table}[htbp]
 \centering\TableStyle
@@ -658,6 +859,120 @@ Seed 2 (single run in \cref{tab:published}) & 0.6387 & 0.6404 & 0.7134 & 0.8513 
 \bottomrule
 \end{tabular}
 \end{table}
+\begin{figure}[htbp]
+\centering
+\definecolor{oiBlue}{HTML}{0072B2}
+\definecolor{oiVermilion}{HTML}{D55E00}
+\definecolor{oiGray}{HTML}{555555}
+\begin{tikzpicture}
+\begin{groupplot}[
+  group style={group size=2 by 1, horizontal sep=1.7cm},
+  height=5.2cm,
+  xmode=log,
+  xmin=0.8, xmax=650,
+  xtick={1, 3, 10, 30, 100, 300},
+  xticklabels={1, 3, 10, 30, 100, 300},
+  axis lines*=left,
+  grid=major,
+  grid style={dotted, gray!45},
+  xlabel={Model parameters (M, log scale)},
+  tick label style={font=\scriptsize},
+  label style={font=\scriptsize},
+  title style={font=\scriptsize\bfseries, yshift=-2pt},
+]
+
+% Panel (a): TUEV kappa vs parameters
+\nextgroupplot[
+  width=0.46\linewidth,
+  ymin=0.50, ymax=0.745,
+  ytick={0.50, 0.55, 0.60, 0.65, 0.70},
+  ylabel={TUEV test Cohen's $\kappa$},
+  title={(a) TUEV (6-class clinical events)},
+  legend style={
+    font=\tiny,
+    at={(0.98,0.04)},
+    anchor=south east,
+    draw=gray!45,
+    fill=white,
+    fill opacity=0.92,
+    inner sep=2pt,
+  },
+  legend cell align=left,
+]
+% Pretrained author-reported baselines
+\addplot[only marks, mark=*, mark size=2.3pt, color=oiBlue] coordinates {
+  (3.3, 0.5273)
+  (1.9, 0.6189)
+  (25, 0.6351)
+  (5.8, 0.6637)
+  (369, 0.6745)
+  (4.0, 0.6772)
+  (69, 0.6783)
+  (4.9, 0.6833)
+};
+\addlegendentry{Pretrained baselines (reported mean)}
+
+% CfFT 3-seed range bar (0.6846 to 0.7134) and 3-seed mean (0.6988)
+\addplot[oiVermilion, line width=1.0pt, forget plot] coordinates {
+  (1.2, 0.6846) (1.2, 0.7134)
+};
+\addplot[only marks, mark=diamond, mark size=2.7pt, color=oiVermilion, line width=0.8pt] coordinates {
+  (1.2, 0.6988)
+};
+\addlegendentry{CfFT scratch (3-seed mean \& range)}
+
+% CfFT single run in Table 4 (seed 2: 0.7134)
+\addplot[only marks, mark=diamond*, mark size=3.1pt, color=oiVermilion] coordinates {
+  (1.2, 0.7134)
+};
+\addlegendentry{CfFT scratch (single run, Table~\ref{tab:published})}
+
+% Non-overlapping direct labels
+\node[font=\tiny\bfseries, text=oiVermilion!85!black, anchor=west] at (axis cs:1.38,0.718) {CfFT (1.2M, 0.7134)};
+\node[font=\tiny, text=oiGray, anchor=south] at (axis cs:3.3,0.534) {BIOT (3.3M)};
+\node[font=\tiny, text=oiGray, anchor=west] at (axis cs:2.15,0.6189) {TFM (1.9M)};
+\node[font=\tiny, text=oiGray, anchor=north] at (axis cs:25,0.630) {EEGPT (25M)};
+\node[font=\tiny, text=oiGray, anchor=west] at (axis cs:6.8,0.659) {LaBraM-B (5.8M)};
+\node[font=\tiny, text=oiGray, anchor=east] at (axis cs:3.45,0.6772) {CBraMod};
+\node[font=\tiny, text=oiGray, anchor=south west] at (axis cs:5.2,0.686) {CSBrain (4.9M)};
+\node[font=\tiny, text=oiGray, anchor=south] at (axis cs:69,0.683) {REVE-B (69M)};
+\node[font=\tiny, text=oiGray, anchor=north east] at (axis cs:369,0.669) {LaBraM-H (369M)};
+
+% Panel (b): ISRUC kappa vs parameters
+\nextgroupplot[
+  width=0.46\linewidth,
+  ymin=0.705, ymax=0.782,
+  ytick={0.71, 0.73, 0.75, 0.77},
+  ylabel={ISRUC test Cohen's $\kappa$},
+  title={(b) ISRUC (5-class sleep staging)},
+]
+% Pretrained author-reported baselines
+\addplot[only marks, mark=*, mark size=2.3pt, color=oiBlue] coordinates {
+  (3.3, 0.7192)
+  (5.8, 0.7231)
+  (4.9, 0.7406)
+  (4.0, 0.7442)
+  (69, 0.7500)
+};
+% CfFT single run (seed 0: 0.7680)
+\addplot[only marks, mark=diamond*, mark size=3.1pt, color=oiVermilion] coordinates {
+  (1.2, 0.7680)
+};
+
+% Non-overlapping direct labels
+\node[font=\tiny\bfseries, text=oiVermilion!85!black, anchor=west] at (axis cs:1.38,0.7680) {CfFT (1.2M, 0.7680)};
+\node[font=\tiny, text=oiGray, anchor=north] at (axis cs:3.3,0.716) {BIOT (3.3M)};
+\node[font=\tiny, text=oiGray, anchor=west] at (axis cs:6.8,0.7231) {LaBraM-Base (5.8M)};
+\node[font=\tiny, text=oiGray, anchor=west] at (axis cs:5.6,0.7400) {CSBrain (4.9M)};
+\node[font=\tiny, text=oiGray, anchor=south west] at (axis cs:4.4,0.745) {CBraMod (4.0M)};
+\node[font=\tiny, text=oiGray, anchor=south] at (axis cs:69,0.753) {REVE-Base (69M)};
+\end{groupplot}
+\end{tikzpicture}
+\vspace{-4pt}
+\caption{\textbf{Published-protocol benchmark Cohen's $\kappa$ versus parameter count (log scale; data from \cref{tab:published,tab:app-tuev-seeds}).} \textbf{(a)} TUEV: single-run scratch CfFT ($1.2\text{M}$, seed 2: $0.7134$; 3-seed mean $0.6988$, range $0.6846$--$0.7134$) exceeds all compared author-reported pretrained means ($1.9\text{M}$--$369\text{M}$) on $\kappa$, though it trails several on TUEV balanced accuracy and TUAB (\cref{tab:published}). \textbf{(b)} ISRUC: single-run scratch CfFT ($1.2\text{M}$, seed 0: $0.7680$, single 30\,s epochs) exceeds all five available author-reported pretrained means (CBraMod, REVE-Base, and CSBrain classify 20-epoch sequences). Baselines are multi-seed author-reported pretrained means under their native preprocessing (\cref{app:data}); CfFT is trained from scratch.}
+\label{new:fig:published}
+\end{figure}
+
 
 \paragraph{Shared-protocol results and reproduced versus reported baselines.}
 \Cref{tab:same-pipeline} summarizes 14 baseline families on TUSZ, IIIC and enriched CHB-MIT. \Cref{tab:app-repro-vs-reported} compares the seven pretrained families on the other tasks. On ISRUC the three rows with both values (BIOT, LaBraM-Base and CBraMod) exceed their reported comparators. CBraMod and LaBraM-Base are lower on TUEV and TUAB, as is REVE-Base on TUAB. \citet[Table~19]{zhou2025csbrain} list $0.8606$ TUAB AUROC for CBraMod, while \citet[Table~14]{wang2025cbramod} report $0.9227$.
@@ -909,7 +1224,7 @@ On TUEV ($29{,}421$ test windows), the standalone 18-feature PAC logistic classi
 
 \paragraph{Audited per-seed host transplant results.}
 
-\cref{tab:app-hosts} reports every per-seed score backing \cref{tab:transplants}. Only verified completed test records are included; CBraMod has no TFM adapter, and BIOT TUSZ has a single completed seed ($n=1$). Within BIOT on TUEV, all three measured runs peaked at epoch 1 and stopped after six epochs (patience 5). Identity peaked at epochs 3, 13 and 1 for seeds 0, 1 and 2. On IIIC and CHB-MIT, all BIOT runs trained beyond the first evaluation. Within CBraMod, two of three TUEV measured runs peaked at the first evaluation, while all IIIC runs peaked later. Historical recipe-mismatched references omitted from \cref{tab:transplants}: BIOT native TUSZ ($0.3475 \pm 0.0258$, $n=3$, uses a BIOT-specific TUSZ cache without a 20k validation cap), BIOT native CHB-MIT ($0.5661 \pm 0.0722$, $n=3$, batch 512 vs.\ 128), and BIOT TFM CHB-MIT ($0.6177$, seed 0, cross-entropy vs.\ focal loss). On CHB-MIT CBraMod native scratch, the descriptive 3-seed mean is $0.3169 \pm 0.2050$ ($0.4148, 0.4546, 0.0813$); \cref{tab:transplants} pairs seed 0 ($0.4148$) with measured seed 0 ($0.2738$).
+\cref{tab:app-hosts} reports every per-seed score backing \cref{tab:transplants} and \cref{new:fig:rotation}. Only verified completed test records are included; CBraMod has no TFM adapter, and BIOT TUSZ has a single completed seed ($n=1$). Within BIOT on TUEV, all three measured runs peaked at epoch 1 and stopped after six epochs (patience 5). Identity peaked at epochs 3, 13 and 1 for seeds 0, 1 and 2. On IIIC and CHB-MIT, all BIOT runs trained beyond the first evaluation. Within CBraMod, two of three TUEV measured runs peaked at the first evaluation, while all IIIC runs peaked later. Historical recipe-mismatched references omitted from \cref{tab:transplants}: BIOT native TUSZ ($0.3475 \pm 0.0258$, $n=3$, uses a BIOT-specific TUSZ cache without a 20k validation cap), BIOT native CHB-MIT ($0.5661 \pm 0.0722$, $n=3$, batch 512 vs.\ 128), and BIOT TFM CHB-MIT ($0.6177$, seed 0, cross-entropy vs.\ focal loss). On CHB-MIT CBraMod native scratch, the descriptive 3-seed mean is $0.3169 \pm 0.2050$ ($0.4148, 0.4546, 0.0813$); \cref{tab:transplants} pairs seed 0 ($0.4148$) with measured seed 0 ($0.2738$).
 
 \begin{table}[htbp]
 \centering\TableStyle
@@ -981,6 +1296,135 @@ CHB$_{\text{enr}}$ (PR) & \textbf{0.415}$^{(1)}$ & 0.274$^{(1)}$ \\
 \bottomrule
 \end{tabular*}
 \end{table}
+\begin{figure}[htbp]
+\centering
+\definecolor{oiBlue}{HTML}{0072B2}
+\definecolor{oiVermilion}{HTML}{D55E00}
+\definecolor{oiGray}{HTML}{555555}
+\begin{tikzpicture}
+\begin{groupplot}[
+  group style={group size=2 by 1, horizontal sep=2.55cm},
+  height=5.0cm,
+  area legend,
+  axis lines*=left,
+  xmajorgrids,
+  grid style={dotted, gray!45},
+  xmin=-0.295, xmax=0.345,
+  xtick={-0.20, -0.10, 0, 0.10, 0.20},
+  xticklabels={$-0.20$, $-0.10$, $0$, $+0.10$, $+0.20$},
+  xlabel={Measured $-$ Identity ($\Delta$)},
+  tick label style={font=\scriptsize},
+  label style={font=\scriptsize},
+  title style={font=\scriptsize\bfseries, yshift=-2pt},
+]
+
+% Panel (a): Native two-axis CfFT encoder (n=1 per row)
+\nextgroupplot[
+  width=0.43\linewidth,
+  xbar,
+  bar width=9.5pt,
+  bar shift=0pt,
+  ymin=0.4, ymax=7.6,
+  ytick={1, 2, 3, 4, 5, 6, 7},
+  yticklabels={
+    {CHB$_{\text{enr}}$ (PR, s0)},
+    {CHB$_{\text{enr}}$ (PR, s2)$^\S$},
+    {IIIC ($\kappa$, s0)$^\ddagger$},
+    {TUSZ (PR, s0)$^\ddagger$},
+    {ISRUC ($\kappa$, s0)$^\ddagger$},
+    {TUEV ($\kappa$, s2)},
+    {TUEV ($\kappa$, s0)}
+  },
+  title={(a) Native two-axis encoder ($n{=}1$ per row)},
+]
+\draw[oiGray, line width=0.75pt] (axis cs:0,0.4) -- (axis cs:0,7.6);
+
+% Same-environment positive (solid blue)
+\addplot[fill=oiBlue!82, draw=oiBlue!90!black, line width=0.5pt] coordinates {
+  (0.0682, 7)
+  (0.0143, 6)
+};
+% Cross-environment positive (light blue, dashed border)
+\addplot[fill=oiBlue!28, draw=oiBlue!90!black, densely dashed, line width=0.7pt] coordinates {
+  (0.0100, 5)
+  (0.0054, 4)
+};
+% Cross-environment / capped negative (light vermilion, dashed border)
+\addplot[fill=oiVermilion!28, draw=oiVermilion!90!black, densely dashed, line width=0.7pt] coordinates {
+  (-0.0266, 3)
+  (-0.0266, 2)
+};
+% Same-environment negative (solid vermilion)
+\addplot[fill=oiVermilion!82, draw=oiVermilion!90!black, line width=0.5pt] coordinates {
+  (-0.0599, 1)
+};
+
+\node[font=\tiny, anchor=west, text=oiBlue!85!black] at (axis cs:0.073,7) {$+0.0682$};
+\node[font=\tiny, anchor=west, text=oiBlue!85!black] at (axis cs:0.020,6) {$+0.0143$};
+\node[font=\tiny, anchor=west, text=oiBlue!85!black] at (axis cs:0.016,5) {$+0.0100$};
+\node[font=\tiny, anchor=west, text=oiBlue!85!black] at (axis cs:0.012,4) {$+0.0054$};
+\node[font=\tiny, anchor=east, text=oiVermilion!85!black] at (axis cs:-0.032,3) {$-0.0266$};
+\node[font=\tiny, anchor=east, text=oiVermilion!85!black] at (axis cs:-0.032,2) {$-0.0266$};
+\node[font=\tiny, anchor=east, text=oiVermilion!85!black] at (axis cs:-0.065,1) {$-0.0599$};
+
+% Panel (b): BIOT host with CfFT adapter
+\nextgroupplot[
+  width=0.43\linewidth,
+  xbar,
+  bar width=11pt,
+  bar shift=0pt,
+  ymin=0.4, ymax=4.6,
+  ytick={1, 2, 3, 4},
+  yticklabels={
+    {CHB$_{\text{enr}}$ (PR, $n{=}3$)},
+    {TUSZ (PR, s0, $n{=}1$)},
+    {IIIC ($\kappa$, $n{=}3$)},
+    {TUEV ($\kappa$, $n{=}3$)}
+  },
+  title={(b) BIOT host with CfFT adapter},
+  legend style={
+    font=\scriptsize,
+    at={(-0.22,-0.28)},
+    anchor=north,
+    legend columns=4,
+    draw=none,
+    fill=none,
+    /tikz/every even column/.style={column sep=6pt},
+  },
+  legend cell align=left,
+]
+\draw[oiGray, line width=0.75pt] (axis cs:0,0.4) -- (axis cs:0,4.6);
+
+\addplot[fill=oiBlue!82, draw=oiBlue!90!black, line width=0.5pt] coordinates {
+  (0.2012, 4)
+  (0.1175, 3)
+};
+\addlegendentry{Positive (matched / $n{=}3$)}
+
+\addplot[fill=oiBlue!28, draw=oiBlue!90!black, densely dashed, line width=0.7pt] coordinates {
+  (0.0044, 2)
+};
+\addlegendentry{Positive (cross-env.$^\ddagger$ / $n{=}1$)}
+
+\addplot[fill=oiVermilion!82, draw=oiVermilion!90!black, line width=0.5pt] coordinates {
+  (-0.1645, 1)
+};
+\addlegendentry{Negative (matched / $n{=}3$)}
+
+\addlegendimage{fill=oiVermilion!28, draw=oiVermilion!90!black, densely dashed, line width=0.7pt}
+\addlegendentry{Negative (cross-env.$^{\ddagger/\S}$)}
+
+\node[font=\tiny, anchor=west, text=oiBlue!85!black] at (axis cs:0.206,4) {$+0.2012$};
+\node[font=\tiny, anchor=west, text=oiBlue!85!black] at (axis cs:0.123,3) {$+0.1175$};
+\node[font=\tiny, anchor=west, text=oiBlue!85!black] at (axis cs:0.011,2) {$+0.0044$};
+\node[font=\tiny, anchor=east, text=oiVermilion!85!black] at (axis cs:-0.170,1) {$-0.1645$};
+\end{groupplot}
+\end{tikzpicture}
+\vspace{-4pt}
+\caption{\textbf{Measured rotation minus no rotation (identity) across clinical tasks and encoders (data from \cref{tab:rotation-effect,tab:transplants}).} \textbf{(a)} Native two-axis CfFT encoder ($n=1$ per bar): solid bars denote same-environment pairs (MI210 on TUEV; environment B on CHB-MIT$_{\text{enr}}$ seed 0), whereas light dashed bars denote pairs spanning environments ($^\ddagger$MI210 vs.\ H100; $^\S$environment B vs.\ MI210 at 11\,h cap). \textbf{(b)} BIOT host with CfFT adapter ($n=3$ mean differences on TUEV, IIIC, and CHB-MIT$_{\text{enr}}$; $n=1$ on TUSZ). Metrics differ across tasks (Cohen's $\kappa$ on TUEV, IIIC, ISRUC; trapezoidal AUC-PR on TUSZ and CHB-MIT$_{\text{enr}}$); rotation helps on TUEV and hurts on enriched CHB-MIT in both encoders, while IIIC reverses sign across host configurations.}
+\label{new:fig:rotation}
+\end{figure}
+
 
 Within BIOT, measured CfFT led on TUEV ($0.611$ vs.\ native $0.532$, TFM $0.449$). On IIIC it scored $0.3854$ across three seeds and $0.3830$ on the two shared with TFM ($0.3538$). It exceeded identity on TUSZ and trailed it on enriched CHB-MIT. Inside CBraMod, measured CfFT scored above the native stem on TUEV and below it on IIIC and enriched CHB-MIT. The reverse swap, a scratch CBraMod stem with the two-axis attention blocks, reached TUEV $\kappa=0.7381$ (seed 0). The frontend, row embedding, parameter count and grid changed together (\cref{tab:app-tuev-controls}). The ranking differed across these observed configurations.
 
@@ -1036,7 +1480,7 @@ PAC is strongest in GPED and PLED. Frequency summaries alone reach $0.90$--$0.97
 A unit is a (window, channel, band pair). A unit is \emph{coupled} when its MI is at least the 90th percentile of the training split over windows and channels ($0.02387$, $0.003612$ and $0.001480$ for the three pairs); a 75th-percentile gate is a sensitivity check. Three indicators are computed on each coupled unit. \emph{Persistence} is the participation ratio of the positive contributions of the 20 $0.25$\,s patches to the window's mean-vector coupling \citep{canolty2006high}, the effective number of patches that carry the coupling. \emph{Broadband alignment} uses seven narrow sub-bands from 2 to 45\,Hz: a sub-band is elevated when its amplitude is at least twice its window median, and the indicator is the length of the summed unit phasors of the elevated sub-bands, averaged with the positive instantaneous coupling contribution as weight \citep{kovach2018bispectrum,aru2015untangling}. \emph{Harmonicity} is carrier-envelope phase locking: once per slow cycle we take the fast-band phase at its largest amplitude and compute the Rayleigh statistic over cycles. It asks the question of the time-locked index of \citet{dellavale2020two} and of the phase--phase criterion of \citet{giehl2021dissociating}, and is our adaptation; units with fewer than four slow cycles have no harmonicity. A unit is \emph{transient} (T) when persistence $\le 6$ and broadband alignment $\ge 1.2$, \emph{waveform} (W) when persistence $\ge 10$ and Rayleigh $\ge 4.6$, \emph{nested} (N) when persistence $\ge 10$, Rayleigh $\le 3.0$ and broadband alignment $\le 0.6$, and \emph{unassigned} otherwise. Periodic sharp waves are sustained and locked and therefore count as W.
 
 \paragraph{Thresholds and synthetic validation.}
-Raw TUEV training and validation signals were not available for this analysis, so the indicator thresholds come from synthetic signals only and the gate from training-split features. Synthetic signals are 5\,s at 200\,Hz on $1/f$ noise at SNR 0--20\,dB, 600 per class: N (a slow phase modulating a separate fast oscillation), W (sawtooth, arch-shaped or periodic sharp waves without a fast oscillation), T (one or two spikes, biphasic sharp waves or decaying steps) and noise. Thresholds were set on a calibration split and frozen before the evaluation split of \cref{new:tab:app-origins-synth} was generated. For $\delta$--$\beta$ all three rows separate (accuracy among assigned units $0.96$ on both splits); W recall is $0.63$ and its misses are unassigned, not placed in another row. For $\theta$--$\gamma$ and $\alpha$--$\gamma$ the harmonicity indicator fails: most coupled W units are not detected as locked and fall into N (N precision $0.65$ and $0.55$). Coupled noise is assigned to N in every pair, so N occupancy is an upper bound on nested coupling.
+Raw TUEV training and validation signals were not available for this analysis, so the indicator thresholds come from synthetic signals only and the gate from training-split features. Synthetic signals are 5\,s at 200\,Hz on $1/f$ noise at SNR 0--20\,dB, 600 per class: N (a slow phase modulating a separate fast oscillation), W (sawtooth, arch-shaped or periodic sharp waves without a fast oscillation), T (one or two spikes, biphasic sharp waves or decaying steps) and noise. Thresholds were set on a calibration split and frozen before the evaluation split of \cref{new:tab:app-origins-synth} and \cref{new:fig:synth-confusion} was generated. For $\delta$--$\beta$ all three rows separate (accuracy among assigned units $0.96$ on both splits); W recall is $0.63$ and its misses are unassigned, not placed in another row. For $\theta$--$\gamma$ and $\alpha$--$\gamma$ the harmonicity indicator fails: most coupled W units are not detected as locked and fall into N (N precision $0.65$ and $0.55$). Coupled noise is assigned to N in every pair, so N occupancy is an upper bound on nested coupling.
 
 \begin{table}[htbp]
 \centering\small\setlength{\tabcolsep}{5pt}
@@ -1063,6 +1507,136 @@ $\alpha$--$\gamma$ & Noise & 3 & 0 & 0 & 0 &  &  \\
 \bottomrule
 \end{tabular}
 \end{table}
+\begin{figure}[htbp]
+\centering
+\definecolor{oiDark}{HTML}{222222}
+\begin{tikzpicture}
+\begin{groupplot}[
+  group style={group size=3 by 1, horizontal sep=0.95cm},
+  width=4.65cm,
+  height=4.65cm,
+  enlargelimits=false,
+  axis on top,
+  xtick={0, 1, 2, 3},
+  xticklabels={N, W, T, Unass.},
+  ytick={0, 1, 2, 3},
+  yticklabels={N, W, T, Noise},
+  y dir=reverse,
+  xlabel={Assigned row},
+  tick label style={font=\scriptsize},
+  label style={font=\scriptsize},
+  title style={font=\scriptsize\bfseries, yshift=-2pt},
+  colormap={oiBlues}{
+    rgb255=(247,251,255)
+    rgb255=(198,219,239)
+    rgb255=(107,174,214)
+    rgb255=(33,113,181)
+    rgb255=(8,69,148)
+  },
+  point meta min=0,
+  point meta max=204,
+]
+
+% Panel (a): delta-beta (validated)
+\nextgroupplot[
+  ylabel={True synthetic class},
+  title={(a) $\delta$--$\beta$ (validated)},
+]
+\addplot[matrix plot*, mesh/cols=4, point meta=explicit, draw=white, line width=0.6pt] coordinates {
+  (0,0) [133] (1,0) [1]  (2,0) [0]   (3,0) [14]
+  (0,1) [5]   (1,1) [44] (2,1) [1]   (3,1) [20]
+  (0,2) [0]   (1,2) [0]  (2,2) [111] (3,2) [5]
+  (0,3) [4]   (1,3) [0]  (2,3) [0]   (3,3) [1]
+};
+% Cell counts (white on dark cells >= 100, dark otherwise)
+\node[font=\scriptsize\bfseries, text=white]  at (axis cs:0,0) {133};
+\node[font=\scriptsize, text=oiDark]          at (axis cs:1,0) {1};
+\node[font=\scriptsize, text=oiDark!55]       at (axis cs:2,0) {0};
+\node[font=\scriptsize, text=oiDark]          at (axis cs:3,0) {14};
+\node[font=\scriptsize, text=oiDark]          at (axis cs:0,1) {5};
+\node[font=\scriptsize\bfseries, text=oiDark] at (axis cs:1,1) {44};
+\node[font=\scriptsize, text=oiDark]          at (axis cs:2,1) {1};
+\node[font=\scriptsize, text=oiDark]          at (axis cs:3,1) {20};
+\node[font=\scriptsize, text=oiDark!55]       at (axis cs:0,2) {0};
+\node[font=\scriptsize, text=oiDark!55]       at (axis cs:1,2) {0};
+\node[font=\scriptsize\bfseries, text=white]  at (axis cs:2,2) {111};
+\node[font=\scriptsize, text=oiDark]          at (axis cs:3,2) {5};
+\node[font=\scriptsize, text=oiDark]          at (axis cs:0,3) {4};
+\node[font=\scriptsize, text=oiDark!55]       at (axis cs:1,3) {0};
+\node[font=\scriptsize, text=oiDark!55]       at (axis cs:2,3) {0};
+\node[font=\scriptsize, text=oiDark]          at (axis cs:3,3) {1};
+
+% Panel (b): theta-gamma (harmonicity fails)
+\nextgroupplot[
+  yticklabels={},
+  title={(b) $\theta$--$\gamma$ (W leaks into N)},
+]
+\addplot[matrix plot*, mesh/cols=4, point meta=explicit, draw=white, line width=0.6pt] coordinates {
+  (0,0) [204] (1,0) [2]  (2,0) [0]  (3,0) [8]
+  (0,1) [97]  (1,1) [35] (2,1) [0]  (3,1) [52]
+  (0,2) [4]   (1,2) [0]  (2,2) [34] (3,2) [18]
+  (0,3) [8]   (1,3) [0]  (2,3) [0]  (3,3) [4]
+};
+\node[font=\scriptsize\bfseries, text=white]  at (axis cs:0,0) {204};
+\node[font=\scriptsize, text=oiDark]          at (axis cs:1,0) {2};
+\node[font=\scriptsize, text=oiDark!55]       at (axis cs:2,0) {0};
+\node[font=\scriptsize, text=oiDark]          at (axis cs:3,0) {8};
+\node[font=\scriptsize\bfseries, text=white]  at (axis cs:0,1) {97};
+\node[font=\scriptsize\bfseries, text=oiDark] at (axis cs:1,1) {35};
+\node[font=\scriptsize, text=oiDark!55]       at (axis cs:2,1) {0};
+\node[font=\scriptsize, text=oiDark]          at (axis cs:3,1) {52};
+\node[font=\scriptsize, text=oiDark]          at (axis cs:0,2) {4};
+\node[font=\scriptsize, text=oiDark!55]       at (axis cs:1,2) {0};
+\node[font=\scriptsize\bfseries, text=oiDark] at (axis cs:2,2) {34};
+\node[font=\scriptsize, text=oiDark]          at (axis cs:3,2) {18};
+\node[font=\scriptsize, text=oiDark]          at (axis cs:0,3) {8};
+\node[font=\scriptsize, text=oiDark!55]       at (axis cs:1,3) {0};
+\node[font=\scriptsize, text=oiDark!55]       at (axis cs:2,3) {0};
+\node[font=\scriptsize, text=oiDark]          at (axis cs:3,3) {4};
+
+% Panel (c): alpha-gamma (harmonicity fails) + shared colorbar
+\nextgroupplot[
+  yticklabels={},
+  title={(c) $\alpha$--$\gamma$ (W leaks into N)},
+  colorbar,
+  colorbar style={
+    width=0.28cm,
+    y dir=normal,
+    ytick={0, 50, 100, 150, 200},
+    ylabel={Coupled units (count)},
+    ylabel style={font=\scriptsize},
+    tick label style={font=\scriptsize},
+  },
+]
+\addplot[matrix plot*, mesh/cols=4, point meta=explicit, draw=white, line width=0.6pt] coordinates {
+  (0,0) [83] (1,0) [1]  (2,0) [0]  (3,0) [2]
+  (0,1) [61] (1,1) [74] (2,1) [0]  (3,1) [55]
+  (0,2) [3]  (1,2) [0]  (2,2) [19] (3,2) [19]
+  (0,3) [3]  (1,3) [0]  (2,3) [0]  (3,3) [0]
+};
+\node[font=\scriptsize\bfseries, text=oiDark] at (axis cs:0,0) {83};
+\node[font=\scriptsize, text=oiDark]           at (axis cs:1,0) {1};
+\node[font=\scriptsize, text=oiDark!55]        at (axis cs:2,0) {0};
+\node[font=\scriptsize, text=oiDark]           at (axis cs:3,0) {2};
+\node[font=\scriptsize\bfseries, text=oiDark]  at (axis cs:0,1) {61};
+\node[font=\scriptsize\bfseries, text=oiDark]  at (axis cs:1,1) {74};
+\node[font=\scriptsize, text=oiDark!55]        at (axis cs:2,1) {0};
+\node[font=\scriptsize, text=oiDark]           at (axis cs:3,1) {55};
+\node[font=\scriptsize, text=oiDark]           at (axis cs:0,2) {3};
+\node[font=\scriptsize, text=oiDark!55]        at (axis cs:1,2) {0};
+\node[font=\scriptsize\bfseries, text=oiDark]  at (axis cs:2,2) {19};
+\node[font=\scriptsize, text=oiDark]           at (axis cs:3,2) {19};
+\node[font=\scriptsize, text=oiDark]           at (axis cs:0,3) {3};
+\node[font=\scriptsize, text=oiDark!55]        at (axis cs:1,3) {0};
+\node[font=\scriptsize, text=oiDark!55]        at (axis cs:2,3) {0};
+\node[font=\scriptsize, text=oiDark!55]        at (axis cs:3,3) {0};
+\end{groupplot}
+\end{tikzpicture}
+\vspace{-4pt}
+\caption{\textbf{Synthetic validation confusion matrices for the mechanism-row rule (evaluation split, coupled units only; 600 synthetic 5\,s signals per class on $1/f$ noise, SNR 0--20\,dB).} Cell entries show exact counts of gated units assigned to Nested (N), Waveform (W), Transient (T), or Unassigned (Unass.). \textbf{(a)} On $\delta$--$\beta$, all three mechanisms separate cleanly (recall N $0.90$, W $0.63$, T $0.96$; row precision $0.94$, $0.98$, $0.99$; W misses go to Unassigned rather than another row). \textbf{(b--c)} On $\theta$--$\gamma$ and $\alpha$--$\gamma$, carrier-envelope harmonicity fails: 97 and 61 coupled W units leak into the N row (lowering N precision to $0.65$ and $0.55$; W recall $0.19$ and $0.39$), so only $\delta$--$\beta$ supports the main-text mechanism-grid claims. Coupled noise lands in N in all three pairs, making N an upper bound on nested coupling.}
+\label{new:fig:synth-confusion}
+\end{figure}
+
 
 \paragraph{Grid on the test set.}
 \Cref{new:tab:app-origins-occ} gives the share of coupled $\delta$--$\beta$ units per row and \cref{new:tab:app-origins-share} the share of the test-set sum of MI. Nested coupling is essentially absent ($0.1\%$ of coupled units), although N was recovered with recall $0.90$ on synthetic signals. Background coupling is transient ($79.6\%$ of its coupled units), and W appears only in pathological windows, almost all GPED. $53.6\%$ of $\delta$--$\beta$ MI lies below the gate. With the 75th-percentile gate, $22.5\%$ of units are coupled and the rows hold $1.1\%$ (N), $3.0\%$ (W), $19.0\%$ (T) and $76.9\%$ (unassigned).
@@ -1198,12 +1772,204 @@ $\alpha$--$\gamma$ & All & 55,158 & 11.7 {\scriptsize[9.3, 14.4]} & 12.6 {\scrip
 \label{new:app:use}
 
 \paragraph{Within-class PAC readout.}
-The ridge predictions of the preregistered feature profile (\cref{new:tab:profile}) were re-scored within the test windows of each TUEV class without refitting. At the tokenizer, the rotation model reads the three PAC descriptors with mean $R^2$ of $0.166$ (seed 0) and $0.214$ (seed 2) within background, but only $0.014/0.013$ within SPSW, $0.018/0.004$ within GPED, $0.007/0.004$ within PLED, $0.005/0.002$ within EYEM and $0.048/0.068$ within ARTF. The pooled values ($0.224$ and $0.239$) therefore come mostly from background windows and from differences between classes, not from window-to-window PAC variation inside the event classes. At the validation-selected encoder layer (exploratory scope) the sign reverses: rotation minus identity PAC $\Delta R^2$ is $-0.029$ $[-0.107,+0.056]$ (seed 0) and $-0.087$ $[-0.108,-0.058]$ (seed 2), and identity reads every family at least as well. The within-class rotation-minus-identity difference has a block-bootstrap interval excluding zero in both seeds only for ARTF ($+0.047$ $[+0.006,+0.175]$ and $+0.066$ $[+0.001,+0.142]$).
+The ridge predictions of the preregistered feature profile (\cref{new:tab:profile}) were re-scored within the test windows of each TUEV class without refitting. At the tokenizer, the rotation model reads the three PAC descriptors with mean $R^2$ of $0.166$ (seed 0) and $0.214$ (seed 2) within background, but only $0.014/0.013$ within SPSW, $0.018/0.004$ within GPED, $0.007/0.004$ within PLED, $0.005/0.002$ within EYEM and $0.048/0.068$ within ARTF. The pooled values ($0.224$ and $0.239$) therefore come mostly from background windows and from differences between classes, not from window-to-window PAC variation inside the event classes. At the validation-selected encoder layer (exploratory scope) the sign reverses: rotation minus identity PAC $\Delta R^2$ is $-0.029$ $[-0.107,+0.056]$ (seed 0) and $-0.087$ $[-0.108,-0.058]$ (seed 2), and identity reads every family at least as well. The within-class rotation-minus-identity difference has a block-bootstrap interval excluding zero in both seeds only for ARTF ($+0.047$ $[+0.006,+0.175]$ and $+0.066$ $[+0.001,+0.142]$). \Cref{new:fig:within-class} plots these values.
+
+\begin{table}[htbp]
+\centering\TableStyle\setlength{\tabcolsep}{2.2pt}
+\caption{\textbf{Preregistered TUEV feature profile (tokenizer; test $\Delta R^2$, rotation minus identity).} Paired block-bootstrap 95\% intervals (blocks of 368 windows, $2{,}000$ resamples). PAC (descriptors X001--X003) tests H1; the last five families test H2 (margin $0.02$); AAC (X004--X005) is exploratory.}
+\label{new:tab:profile}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrcrc@{}}
+\toprule
+ & \multicolumn{2}{c}{Seed 0} & \multicolumn{2}{c}{Seed 2} \\
+\cmidrule(lr){2-3}\cmidrule(l){4-5}
+Family & $\Delta R^2$ & 95\% CI & $\Delta R^2$ & 95\% CI \\
+\midrule
+PAC & $+0.156$ & $[0.053,\,0.242]$ & $+0.142$ & $[0.083,\,0.190]$ \\
+AAC & $+0.038$ & $[-0.036,\,0.148]$ & $+0.061$ & $[0.006,\,0.134]$ \\
+\midrule
+Frequency & $+0.072$ & $[-0.016,\,0.249]$ & $+0.170$ & $[0.076,\,0.250]$ \\
+Time domain & $+0.109$ & $[0.071,\,0.163]$ & $+0.171$ & $[0.127,\,0.211]$ \\
+Time--frequency & $+0.031$ & $[-0.000,\,0.115]$ & $+0.034$ & $[0.010,\,0.090]$ \\
+Complexity & $+0.043$ & $[-0.024,\,0.219]$ & $+0.087$ & $[0.012,\,0.195]$ \\
+Cross-channel & $+0.104$ & $[0.056,\,0.156]$ & $+0.104$ & $[0.067,\,0.140]$ \\
+\bottomrule
+\end{tabular*}
+\end{table}
+\begin{figure}[htbp]
+\centering
+\definecolor{oiBlue}{HTML}{0072B2}
+\definecolor{oiVermilion}{HTML}{D55E00}
+\definecolor{oiGray}{HTML}{555555}
+\begin{tikzpicture}
+\begin{groupplot}[
+  group style={group size=2 by 1, horizontal sep=1.25cm},
+  width=0.45\linewidth,
+  height=5.0cm,
+  axis lines*=left,
+  xmajorgrids,
+  grid style={dotted, gray!45},
+  xmin=-0.012, xmax=0.295,
+  xtick={0, 0.05, 0.10, 0.15, 0.20, 0.25},
+  xticklabels={$0$, $0.05$, $0.10$, $0.15$, $0.20$, $0.25$},
+  xlabel={Within-class tokenizer PAC readout (test $R^2$)},
+  ymin=0.4, ymax=6.6,
+  ytick={1, 2, 3, 4, 5, 6},
+  tick label style={font=\scriptsize},
+  label style={font=\scriptsize},
+  title style={font=\scriptsize\bfseries, yshift=11pt},
+  unbounded coords=jump,
+  clip=false,
+]
+
+% Panel (a): Seed 0
+\nextgroupplot[
+  yticklabels={
+    {ARTF {\tiny(2,204)}},
+    {EYEM {\tiny(329)}},
+    {BCKG {\tiny(19,646)}},
+    {PLED {\tiny(1,998)}},
+    {GPED {\tiny(4,677)}},
+    {SPSW {\tiny(567)}}
+  },
+  title={(a) Seed 0},
+]
+% Source group separators (Pathological | Normal | Non-brain)
+\draw[gray!55, densely dotted, line width=0.6pt] (axis cs:-0.012,3.5) -- (axis cs:0.295,3.5);
+\draw[gray!55, densely dotted, line width=0.6pt] (axis cs:-0.012,2.5) -- (axis cs:0.295,2.5);
+% Pooled reference lines (feature-profile tokenizer PAC R^2: rot 0.224, id 0.068)
+\draw[oiBlue!75!black, dashed, line width=0.7pt] (axis cs:0.224,0.4) -- (axis cs:0.224,6.6);
+\draw[oiVermilion!75!black, dotted, line width=0.8pt] (axis cs:0.068,0.4) -- (axis cs:0.068,6.6);
+\node[font=\tiny, text=oiBlue!80!black, anchor=south] at (axis cs:0.224,6.62) {Pooled rot.\ (0.224)};
+\node[font=\tiny, text=oiVermilion!80!black, anchor=south] at (axis cs:0.068,6.62) {Pooled id.\ (0.068)};
+
+% Rotation s0 (y + 0.16): exact 95% CI segments
+\addplot[oiBlue, line width=1.05pt, forget plot] coordinates {
+  (0.000, 6.16) (0.030, 6.16)
+  (nan, nan)
+  (0.000, 5.16) (0.060, 5.16)
+  (nan, nan)
+  (0.000, 4.16) (0.032, 4.16)
+  (nan, nan)
+  (0.103, 3.16) (0.257, 3.16)
+  (nan, nan)
+  (0.000, 2.16) (0.013, 2.16)
+  (nan, nan)
+  (0.006, 1.16) (0.199, 1.16)
+};
+\addplot[only marks, mark=*, mark size=1.9pt, color=oiBlue] coordinates {
+  (0.014, 6.16)
+  (0.018, 5.16)
+  (0.007, 4.16)
+  (0.166, 3.16)
+  (0.005, 2.16)
+  (0.048, 1.16)
+};
+
+% Identity s0 (y - 0.16): exact 95% CI segments
+\addplot[oiVermilion, line width=1.05pt, forget plot] coordinates {
+  (0.000, 5.84) (0.126, 5.84)
+  (nan, nan)
+  (0.000, 4.84) (0.000, 4.84)
+  (nan, nan)
+  (0.000, 3.84) (0.014, 3.84)
+  (nan, nan)
+  (0.031, 2.84) (0.197, 2.84)
+  (nan, nan)
+  (0.000, 1.84) (0.012, 1.84)
+  (nan, nan)
+  (0.000, 0.84) (0.044, 0.84)
+};
+\addplot[only marks, mark=square*, mark size=1.75pt, color=oiVermilion] coordinates {
+  (0.000, 5.84)
+  (0.000, 4.84)
+  (0.000, 3.84)
+  (0.130, 2.84)
+  (0.000, 1.84)
+  (0.001, 0.84)
+};
+
+% Panel (b): Seed 2
+\nextgroupplot[
+  yticklabels={},
+  title={(b) Seed 2},
+  legend style={
+    font=\scriptsize,
+    at={(0.98,0.04)},
+    anchor=south east,
+    draw=gray!45,
+    fill=white,
+    fill opacity=0.92,
+    inner sep=2pt,
+  },
+  legend cell align=left,
+]
+\draw[gray!55, densely dotted, line width=0.6pt] (axis cs:-0.012,3.5) -- (axis cs:0.295,3.5);
+\draw[gray!55, densely dotted, line width=0.6pt] (axis cs:-0.012,2.5) -- (axis cs:0.295,2.5);
+% Pooled reference lines (feature-profile tokenizer PAC R^2: rot 0.239, id 0.097)
+\draw[oiBlue!75!black, dashed, line width=0.7pt] (axis cs:0.239,0.4) -- (axis cs:0.239,6.6);
+\draw[oiVermilion!75!black, dotted, line width=0.8pt] (axis cs:0.097,0.4) -- (axis cs:0.097,6.6);
+\node[font=\tiny, text=oiBlue!80!black, anchor=south] at (axis cs:0.239,6.62) {Pooled rot.\ (0.239)};
+\node[font=\tiny, text=oiVermilion!80!black, anchor=south] at (axis cs:0.097,6.62) {Pooled id.\ (0.097)};
+
+% Rotation s2 (y + 0.16): exact 95% CI segments
+\addplot[oiBlue, line width=1.05pt, forget plot] coordinates {
+  (0.000, 6.16) (0.035, 6.16)
+  (nan, nan)
+  (0.000, 5.16) (0.043, 5.16)
+  (nan, nan)
+  (0.000, 4.16) (0.028, 4.16)
+  (nan, nan)
+  (0.141, 3.16) (0.268, 3.16)
+  (nan, nan)
+  (0.000, 2.16) (0.010, 2.16)
+  (nan, nan)
+  (0.002, 1.16) (0.232, 1.16)
+};
+\addplot[only marks, mark=*, mark size=1.9pt, color=oiBlue] coordinates {
+  (0.013, 6.16)
+  (0.004, 5.16)
+  (0.004, 4.16)
+  (0.214, 3.16)
+  (0.002, 2.16)
+  (0.068, 1.16)
+};
+\addlegendentry{Rotation (measured)}
+
+% Identity s2 (y - 0.16): exact 95% CI segments
+\addplot[oiVermilion, line width=1.05pt, forget plot] coordinates {
+  (0.000, 5.84) (0.110, 5.84)
+  (nan, nan)
+  (0.000, 4.84) (0.000, 4.84)
+  (nan, nan)
+  (0.000, 3.84) (0.025, 3.84)
+  (nan, nan)
+  (0.051, 2.84) (0.195, 2.84)
+  (nan, nan)
+  (0.000, 1.84) (0.012, 1.84)
+  (nan, nan)
+  (0.000, 0.84) (0.120, 0.84)
+};
+\addplot[only marks, mark=square*, mark size=1.75pt, color=oiVermilion] coordinates {
+  (0.009, 5.84)
+  (0.000, 4.84)
+  (0.000, 3.84)
+  (0.136, 2.84)
+  (0.004, 1.84)
+  (0.002, 0.84)
+};
+\addlegendentry{Identity (no rotation)}
+\end{groupplot}
+\end{tikzpicture}
+\vspace{-4pt}
+\caption{\textbf{Per-class within-class tokenizer PAC readout on TUEV ($29{,}421$ test windows, seeds 0 and 2; 95\% block-bootstrap CIs).} Mean clipped test $R^2$ across X001--X003 when the ridge predictions of \cref{new:fig:profile} are re-scored within each class without refitting (window counts in parentheses; dotted horizontal lines separate pathological, normal, and non-brain classes). Vertical lines mark pooled tokenizer PAC $R^2$ for rotation ($0.224$ s0, $0.239$ s2) and identity ($0.068$ s0, $0.097$ s2). Within-class readout is substantial only inside BCKG ($0.166/0.214$ rotation; $0.130/0.136$ identity) and stays near zero ($\le 0.068$) in all five event classes, showing that pooled readout comes mostly from background and between-class variance.}
+\label{new:fig:within-class}
+\end{figure}
+
 
 \paragraph{Dependence tests on frozen rotation models.}
 On the frozen TUEV rotation checkpoints of seeds 0 and 2, we replaced each test window's coupling tensor $Z$ at inference, leaving the signal unchanged. In the \emph{random swap}, a fixed permutation assigns each window the coupling tensor of another test window. In the \emph{same-class swap}, each window receives the coupling tensor of another test window of its own class; this control was added after the random swap had been read and was specified before its own results were read. \Cref{new:tab:swap} compares both with the unmodified model and with the separately trained identity model.
 
-Random swapping lowers $\kappa$ from $0.685$ to $0.173$ (seed 0) and from $0.713$ to $0.182$ (seed 2), and most windows are then predicted as background. The same-class swap restores little: $\kappa$ is $0.245$ and $0.253$, which is $+0.072$ $[+0.051,+0.096]$ and $+0.071$ $[+0.039,+0.104]$ above the random swap, $0.440$ $[0.353,0.512]$ and $0.460$ $[0.378,0.530]$ below the unmodified model, and far below the identity model ($0.616$ and $0.699$). Pooled recall of the three pathological classes is $0.037$ and $0.050$ with same-class coupling against $0.498$ and $0.547$ with the window's own coupling.
+\Cref{new:tab:swap,new:fig:swap} summarize the results. Random swapping lowers $\kappa$ from $0.685$ to $0.173$ (seed 0) and from $0.713$ to $0.182$ (seed 2), and most windows are then predicted as background. The same-class swap restores little: $\kappa$ is $0.245$ and $0.253$, which is $+0.072$ $[+0.051,+0.096]$ and $+0.071$ $[+0.039,+0.104]$ above the random swap, $0.440$ $[0.353,0.512]$ and $0.460$ $[0.378,0.530]$ below the unmodified model, and far below the identity model ($0.616$ and $0.699$). Pooled recall of the three pathological classes is $0.037$ and $0.050$ with same-class coupling against $0.498$ and $0.547$ with the window's own coupling.
 
 Both swaps are out of distribution. A coupling tensor taken from another window no longer matches the phase features it rotates, so every rotated token changes, and the model never saw such inputs in training. The tests therefore show that the trained model depends on a coupling tensor matched to the window; they do not show that it uses coupling as label information, and they do not measure how much of the dependence reflects a class's own PAC. Under the preregistered rule of the random-swap test (a positive real-minus-swapped difference in recall or AUC in both seeds), all six classes qualified, so the rule did not separate sources and we do not use it for attribution. The in-distribution comparison is the identity model: $\kappa$ differences of $+0.068$ $[+0.002,+0.138]$ and $+0.014$ $[-0.018,+0.050]$.
 
@@ -1228,6 +1994,101 @@ Recall ARTF ($n=2{,}204$) & 0.608 & 0.498 & 0.494 & 0.623 & 0.599 & 0.434 & 0.44
 \bottomrule
 \end{tabular}
 \end{table}
+\begin{figure}[htbp]
+\centering
+\definecolor{oiBlue}{HTML}{0072B2}
+\definecolor{oiVermilion}{HTML}{D55E00}
+\definecolor{oiGray}{HTML}{555555}
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.74\linewidth,
+  height=5.3cm,
+  area legend,
+  axis lines*=left,
+  ymajorgrids,
+  grid style={dotted, gray!45},
+  xmin=0.4, xmax=4.6,
+  xtick={1, 2, 3, 4},
+  xticklabels={{Real\\(unmodified)}, {Identity\\(no rotation)}, {Same-class\\swap (OOD)}, {Random\\swap (OOD)}},
+  xticklabel style={align=center, font=\scriptsize},
+  ymin=0, ymax=0.95,
+  ytick={0, 0.2, 0.4, 0.6, 0.8},
+  ylabel={TUEV test Cohen's $\kappa$},
+  tick label style={font=\scriptsize},
+  label style={font=\scriptsize},
+  legend style={
+    font=\scriptsize,
+    at={(0.5,1.03)},
+    anchor=south,
+    legend columns=2,
+    draw=none,
+    fill=none,
+    /tikz/every even column/.style={column sep=10pt},
+  },
+  legend cell align=left,
+  unbounded coords=jump,
+]
+% Light background shading for OOD swap region
+\fill[gray!8] (axis cs:2.5,0) rectangle (axis cs:4.6,0.95);
+\draw[oiGray, dashed, line width=0.7pt] (axis cs:2.5,0) -- (axis cs:2.5,0.95);
+\node[font=\scriptsize\itshape, text=oiGray, anchor=north] at (axis cs:1.5,0.935) {In-distribution};
+\node[font=\scriptsize\itshape, text=oiGray, anchor=north] at (axis cs:3.55,0.935) {Out-of-distribution coupling swap};
+
+% Seed 0 bars
+\addplot[ybar, bar width=13pt, bar shift=-7.5pt, fill=oiBlue!80, draw=black!75, line width=0.45pt] coordinates {
+  (1, 0.685)
+  (2, 0.616)
+  (3, 0.245)
+  (4, 0.173)
+};
+\addlegendentry{Seed 0}
+
+% Seed 2 bars
+\addplot[ybar, bar width=13pt, bar shift=7.5pt, fill=oiVermilion!80, draw=black!75, line width=0.45pt] coordinates {
+  (1, 0.713)
+  (2, 0.699)
+  (3, 0.253)
+  (4, 0.182)
+};
+\addlegendentry{Seed 2}
+
+% Exact 95% block-bootstrap CI segments for Seed 0
+\addplot[black, line width=0.9pt, forget plot] coordinates {
+  (0.855, 0.623) (0.855, 0.738)
+  (nan, nan)
+  (1.855, 0.554) (1.855, 0.678)
+  (nan, nan)
+  (2.855, 0.183) (2.855, 0.315)
+  (nan, nan)
+  (3.855, 0.108) (3.855, 0.251)
+};
+% Exact 95% block-bootstrap CI segments for Seed 2
+\addplot[black, line width=0.9pt, forget plot] coordinates {
+  (1.145, 0.664) (1.145, 0.759)
+  (nan, nan)
+  (2.145, 0.633) (2.145, 0.754)
+  (nan, nan)
+  (3.145, 0.181) (3.145, 0.325)
+  (nan, nan)
+  (4.145, 0.108) (4.145, 0.265)
+};
+
+% Value annotations above upper CI bounds
+\node[font=\tiny, anchor=south] at (axis cs:0.855,0.742) {0.685};
+\node[font=\tiny, anchor=south] at (axis cs:1.145,0.763) {0.713};
+\node[font=\tiny, anchor=south] at (axis cs:1.855,0.682) {0.616};
+\node[font=\tiny, anchor=south] at (axis cs:2.145,0.758) {0.699};
+\node[font=\tiny, anchor=south] at (axis cs:2.855,0.319) {0.245};
+\node[font=\tiny, anchor=south] at (axis cs:3.145,0.329) {0.253};
+\node[font=\tiny, anchor=south] at (axis cs:3.855,0.255) {0.173};
+\node[font=\tiny, anchor=south] at (axis cs:4.145,0.269) {0.182};
+\end{axis}
+\end{tikzpicture}
+\vspace{-4pt}
+\caption{\textbf{Coupling-swap dependence tests on frozen TUEV rotation models ($29{,}421$ test windows, seeds 0 and 2).} Bars show test Cohen's $\kappa$ with 95\% block-bootstrap CIs (368-window blocks, $2{,}000$ resamples). Replacing each test window's coupling tensor $Z$ with a random window's tensor collapses $\kappa$ from $0.685/0.713$ to $0.173/0.182$; swapping within the same class restores only $+0.072/+0.071$ ($0.245/0.253$), far below the separately trained in-distribution identity model ($0.616/0.699$). Both swap arms are out-of-distribution inputs, so the collapse reflects dependence on a window-matched coupling tensor rather than class-level PAC attribution.}
+\label{new:fig:swap}
+\end{figure}
+
 
 \paragraph{Coupling-selection study.}
 Measured PAC can arise from several signal mechanisms and from pathological, normal and non-brain sources, and CfFT rotates by one local $0.25$\,s moment whatever its origin. We tested whether training can treat kinds of coupling differently. The plan (arms, metrics, intervals and predictions) was fixed before any arm was trained. Each arm is a single run at seed 2 of two-axis CfFT with measured rotation, compared with a reference trained in the same environment (one L40S per run). Every added parameter is initialized so that the arm initially computes its reference.
@@ -1236,7 +2097,7 @@ On TUEV the non-brain classes are targets, so nothing is suppressed. T0 is the r
 
 Three predictions were preregistered and judged on point estimates: (1) T1, T2 and T3 do not lower TUEV $\kappa$ by more than $0.01$; (2) S1 and S2 reduce the injection drop of S0; (3) S1 and S2 do not lower clean PR-AUC by more than $0.01$. Intervals are paired block bootstraps over test windows (80 blocks, $2{,}000$ resamples) and exclude training noise.
 
-Prediction 1 held for all three arms (\cref{new:tab:select}); the interval includes the threshold for T1 and T3. T2 scored $+0.032$ $\kappa$ above T0, with higher recall on SPSW ($0.215$ vs.\ $0.028$), EYEM ($0.833$ vs.\ $0.736$) and PLED ($0.666$ vs.\ $0.599$). Prediction 2 held for S1 ($-0.016$) and, with an interval including zero, for S2 ($-0.003$). Prediction 3 did not hold: S1 lost $0.090$ clean PR-AUC and remained below S0 on the injected test set ($0.5791$ vs.\ $0.6532$), and S2 lost $0.023$. The reference itself lost only $0.0256$ PR-AUC under injection. With coupling exchanged between test windows, $\kappa$ fell to $0.193$--$0.197$ in every TUEV arm.
+Prediction 1 held for all three arms (\cref{new:tab:select} and \cref{new:fig:select}); the interval includes the threshold for T1 and T3. T2 scored $+0.032$ $\kappa$ above T0, with higher recall on SPSW ($0.215$ vs.\ $0.028$), EYEM ($0.833$ vs.\ $0.736$) and PLED ($0.666$ vs.\ $0.599$). Prediction 2 held for S1 ($-0.016$) and, with an interval including zero, for S2 ($-0.003$). Prediction 3 did not hold: S1 lost $0.090$ clean PR-AUC and remained below S0 on the injected test set ($0.5791$ vs.\ $0.6532$), and S2 lost $0.023$. The reference itself lost only $0.0256$ PR-AUC under injection. With coupling exchanged between test windows, $\kappa$ fell to $0.193$--$0.197$ in every TUEV arm.
 
 \begin{table}[htbp]
 \centering\TableStyle
@@ -1265,6 +2126,168 @@ S2 & Frozen T3 gate & 0.6556 [0.555, 0.731] & 0.6335 & 0.0221 & $-0.023$ [$-0.04
 \bottomrule
 \end{tabular}}
 \end{table}
+\begin{figure}[htbp]
+\centering
+\definecolor{oiBlue}{HTML}{0072B2}
+\definecolor{oiVermilion}{HTML}{D55E00}
+\definecolor{oiTeal}{HTML}{009E73}
+\definecolor{oiSky}{HTML}{56B4E9}
+\definecolor{oiGray}{HTML}{555555}
+\begin{tikzpicture}
+\begin{groupplot}[
+  group style={group size=2 by 1, horizontal sep=2.9cm},
+  height=5.4cm,
+  tick label style={font=\scriptsize},
+  label style={font=\scriptsize},
+  title style={font=\scriptsize\bfseries, yshift=6pt},
+  unbounded coords=jump,
+]
+
+% Panel (a): TUEV absolute kappa vs unchanged seed-2 hardware spread
+\nextgroupplot[
+  width=0.38\linewidth,
+  axis lines*=left,
+  xmajorgrids,
+  grid style={dotted, gray!45},
+  xmin=0.585, xmax=0.775,
+  xtick={0.60, 0.65, 0.70, 0.75},
+  xlabel={TUEV test Cohen's $\kappa$},
+  ymin=0.4, ymax=4.95,
+  ytick={1, 2, 3, 4},
+  yticklabels={T3 Source gate, T2 Mech.-resolved, T1 Pair gate, T0 Reference (L40S)},
+  title={(a) TUEV $\kappa$ vs.\ unchanged seed-2 spread},
+  clip=false,
+]
+% Band showing the three unchanged seed-2 kappas (0.6706, 0.6736, 0.7134)
+\fill[oiSky!24] (axis cs:0.6706,0.4) rectangle (axis cs:0.7134,4.50);
+\draw[oiBlue!70!black, dotted, line width=0.75pt] (axis cs:0.6706,0.4) -- (axis cs:0.6706,4.50);
+\draw[oiBlue!70!black, densely dashed, line width=0.75pt] (axis cs:0.6736,0.4) -- (axis cs:0.6736,4.50);
+\draw[oiBlue!70!black, dotted, line width=0.75pt] (axis cs:0.7134,0.4) -- (axis cs:0.7134,4.50);
+\node[font=\tiny, text=oiBlue!80!black, anchor=south, align=center] at (axis cs:0.692,4.50) {Unchanged s2 spread\\(0.6706, 0.6736, 0.7134)};
+
+% 95% CIs for T0..T3
+\addplot[oiGray, line width=1.1pt, forget plot] coordinates {
+  (0.601, 4) (0.732, 4)
+};
+\addplot[oiBlue, line width=1.1pt, forget plot] coordinates {
+  (0.610, 3) (0.721, 3)
+  (nan, nan)
+  (0.641, 2) (0.758, 2)
+  (nan, nan)
+  (0.623, 1) (0.741, 1)
+};
+% Point estimates
+\addplot[only marks, mark=diamond*, mark size=2.4pt, color=oiGray] coordinates {
+  (0.6706, 4)
+};
+\addplot[only marks, mark=*, mark size=2.1pt, color=oiBlue] coordinates {
+  (0.6669, 3)
+  (0.7022, 2)
+  (0.6839, 1)
+};
+% Direct labels
+\node[font=\tiny, anchor=south, text=oiGray] at (axis cs:0.642,4.08) {0.6706};
+\node[font=\tiny, anchor=south, text=oiBlue!85!black] at (axis cs:0.642,3.08) {0.6669};
+\node[font=\tiny, anchor=south, text=oiBlue!85!black] at (axis cs:0.736,2.08) {0.7022};
+\node[font=\tiny, anchor=south, text=oiBlue!85!black] at (axis cs:0.652,1.08) {0.6839};
+
+% Panel (b): Forest plot of arm minus same-environment reference
+\nextgroupplot[
+  width=0.45\linewidth,
+  axis lines*=left,
+  xmajorgrids,
+  grid style={dotted, gray!45},
+  xmin=-0.16, xmax=0.125,
+  xtick={-0.15, -0.10, -0.05, 0, 0.05, 0.10},
+  xticklabels={$-0.15$, $-0.10$, $-0.05$, $0$, $+0.05$, $+0.10$},
+  xlabel={Arm $-$ same-environment reference ($\Delta$)},
+  ymin=0.4, ymax=7.7,
+  ytick={1, 2, 3, 4, 5, 6, 7},
+  yticklabels={
+    {S2 Frozen T3 gate (drop)},
+    {S1 Artifact aug.\ (drop)},
+    {S2 Frozen T3 gate (clean)},
+    {S1 Artifact aug.\ (clean)},
+    {T3 Source gate ($\kappa$)},
+    {T2 Mech.-resolved ($\kappa$)},
+    {T1 Pair gate ($\kappa$)}
+  },
+  title={(b) Differences vs.\ reference (95\% paired CI)},
+  legend style={
+    font=\scriptsize,
+    at={(0.22,-0.27)},
+    anchor=north,
+    legend columns=2,
+    draw=none,
+    fill=none,
+    /tikz/every even column/.style={column sep=8pt},
+  },
+  legend cell align=left,
+]
+% Reference lines: 0 (solid) and -0.01 (dashed, P1/P3 threshold)
+\draw[oiGray, line width=0.75pt] (axis cs:0,0.4) -- (axis cs:0,7.7);
+\draw[oiVermilion!80!black, dashed, line width=0.7pt] (axis cs:-0.01,0.4) -- (axis cs:-0.01,7.7);
+% Group separators
+\draw[gray!55, densely dotted, line width=0.6pt] (axis cs:-0.16,4.5) -- (axis cs:0.125,4.5);
+\draw[gray!55, densely dotted, line width=0.6pt] (axis cs:-0.16,2.5) -- (axis cs:0.125,2.5);
+
+% TUEV delta kappa (T1, T2, T3)
+\addplot[oiBlue, line width=1.1pt, forget plot] coordinates {
+  (-0.033, 7) (0.028, 7)
+  (nan, nan)
+  (0.001, 6) (0.065, 6)
+  (nan, nan)
+  (-0.017, 5) (0.047, 5)
+};
+\addplot[only marks, mark=*, mark size=2.1pt, color=oiBlue] coordinates {
+  (-0.004, 7)
+  (0.032, 6)
+  (0.013, 5)
+};
+\addlegendentry{TUEV $\Delta\kappa$ (P1 $\ge -0.01$)}
+
+% TUSZ delta clean PR-AUC (S1, S2)
+\addplot[oiVermilion, line width=1.1pt, forget plot] coordinates {
+  (-0.145, 4) (-0.042, 4)
+  (nan, nan)
+  (-0.044, 3) (-0.003, 3)
+};
+\addplot[only marks, mark=square*, mark size=1.95pt, color=oiVermilion] coordinates {
+  (-0.090, 4)
+  (-0.023, 3)
+};
+\addlegendentry{TUSZ $\Delta$ clean PR-AUC (P3 $\ge -0.01$)}
+
+% TUSZ delta injection drop (S1, S2; negative = smaller drop)
+\addplot[oiTeal, line width=1.1pt, forget plot] coordinates {
+  (-0.025, 2) (-0.008, 2)
+  (nan, nan)
+  (-0.008, 1) (0.001, 1)
+};
+\addplot[only marks, mark=diamond*, mark size=2.4pt, color=oiTeal] coordinates {
+  (-0.016, 2)
+  (-0.003, 1)
+};
+\addlegendentry{TUSZ $\Delta$ inj.\ drop (P2 $< 0$)}
+
+\addlegendimage{oiVermilion!80!black, dashed, line width=0.7pt}
+\addlegendentry{P1/P3 margin ($-0.01$)}
+
+% Exact value annotations
+\node[font=\tiny, anchor=west, text=oiBlue!85!black] at (axis cs:0.032,7) {$-0.004$};
+\node[font=\tiny, anchor=west, text=oiBlue!85!black] at (axis cs:0.068,6) {$+0.032$};
+\node[font=\tiny, anchor=west, text=oiBlue!85!black] at (axis cs:0.050,5) {$+0.013$};
+\node[font=\tiny, anchor=south, text=oiVermilion!85!black] at (axis cs:-0.090,4.10) {$-0.090$};
+\node[font=\tiny, anchor=west, text=oiVermilion!85!black] at (axis cs:0.004,3) {$-0.023$};
+\node[font=\tiny, anchor=west, text=oiTeal!80!black] at (axis cs:0.004,2) {$-0.016$};
+\node[font=\tiny, anchor=west, text=oiTeal!80!black] at (axis cs:0.006,1) {$-0.003$};
+\end{groupplot}
+\end{tikzpicture}
+\vspace{-4pt}
+\caption{\textbf{Coupling-selection study ($n=1$ per arm, seed 2; 95\% paired block-bootstrap CIs over test windows, 80 blocks, $2{,}000$ resamples).} \textbf{(a)} Absolute TUEV test $\kappa$ ($29{,}421$ windows) for T0--T3 overlaid on the shaded run-to-run spread of the unchanged seed-2 recipe across L40S (T0, $0.6706$), A100 ($0.6736$), and MI210 ($0.7134$). T2 ($0.7022$) lies within this hardware spread. \textbf{(b)} Arm minus same-environment reference (T0 on TUEV; S0 on TUSZ, $46{,}091$ windows). Dashed line marks the $-0.01$ preregistered threshold for P1 and P3; solid line marks $0$ (P2 threshold, where $\Delta\text{drop}<0$ means less sensitivity to injected artifacts). On TUSZ, artifact augmentation (S1) trims the injection drop by $-0.016$ but costs $-0.090$ clean PR-AUC; the frozen T3 gate (S2) shifts clean PR-AUC by $-0.023$ and drop by $-0.003$.}
+\label{new:fig:select}
+\end{figure}
+
 
 \paragraph{Run-to-run spread and attribution.}
 The unchanged TUEV recipe at seed 2 has been trained three times with identical configuration (only run name, group label and wall-clock cap differ), on MI210, A100 and L40S hardware, giving $\kappa=0.7134$, $0.6736$ and $0.6706$ (the last is T0). The $+0.032$ of T2 lies within this spread, its interval measures test-set sampling only, and T2 changes two components at once. We therefore do not attribute the gain to either component, and we do not claim that the tokenizer separates coupling mechanisms. No arm of this study enters the main model.
