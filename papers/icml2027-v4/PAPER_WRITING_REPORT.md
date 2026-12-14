@@ -87,7 +87,8 @@ The "magnitude only" row was added at the proof auditor's request: scrambled pha
 
 ## Commits
 
-COMMITS_PLACEHOLDER
+- Repository (`origin/main`): `e29d960`, manuscript in `papers/icml2027/` plus this pipeline record in `papers/icml2027-v4/`.
+- Overleaf clone: `f7efe0b`, pushed to its `origin`; the old `cfft_*` figure files were renamed there.
 
 ## The story as it now reads (ten lines)
 
