@@ -1,0 +1,36 @@
+{
+ "audited_input_hashes": {
+  "main.tex": "sha256:2bd6d3a3739930c9d279a1f4099d3b0c648dd085c01badb359053828980018ed",
+  "references.bib": "sha256:d3b5ea28643e4a5b073866c5d11fa93b7bbb261a8f8eb79d3ab1ce40990e1b1f"
+ },
+ "executor_model": "claude-fable-5-2",
+ "executor_family": "anthropic",
+ "reviewer_model": "claude-fable-5-2",
+ "reviewer_family": "anthropic",
+ "review_independence": "same-family",
+ "acceptance_status": "provisional",
+ "reviewer_reasoning": null,
+ "generated_at": "2026-12-14T19:31:24Z",
+ "audit_skill": "proof-checker",
+ "verdict": "PASS",
+ "reason_code": "proof_sound_minor_notation_only",
+ "summary": "Proposition 1 (norm bound/preservation above the guard; invariance of the phase reference to constant source phase shifts) and its appendix proof are correct; boundary counterexamples (root band, fallback rows, guard equality, time-varying or partial shifts) are all excluded by the stated hypotheses. Only MINOR notation items remain; the one overclaiming sentence was fixed and confirmed on the final text.",
+ "trace_path": ".aris/traces/proof-checker/",
+ "agent_id": "a3b96348ad934a011",
+ "details": {
+  "note": "Route: fresh subagent via the Agent tool with model override 'fable' (user-selected; Codex not used). After the reviewer's last pass on the text, seven sentences were reworded to implement the kill-argument adjudicator's recommended fixes (diff in .aris/traces/kill-argument/2026-12-15_run02/post_defense_rewordings.diff); they change no number, citation key, equation or proof line. ",
+  "issues": {
+   "fatal": 0,
+   "critical": 0,
+   "major": 0,
+   "minor": 9
+  },
+  "minor_left_on_purpose": [
+   "symbol i as band index and imaginary unit",
+   "symbol p as patch index and phase",
+   "suppressed window index",
+   "coordinatewise modulus not stated",
+   "'parameter-free handle' in the Conclusion is looser than 'zero fusion parameters'"
+  ]
+ }
+}
