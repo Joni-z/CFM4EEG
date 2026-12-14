@@ -1,0 +1,1167 @@
+# 3. 实验
+
+> 五个核心文档之一：[1 背景与目标](1-motivation.md) · [2 方法与数据](2-method-data.md) · [3 实验](3-experiments.md) · [4 决策](4-decisions.md) · [5 进度](5-progress.md)
+>
+> 本页列出 CFM Operator 这条线的全部实验，每个实验写清配置，保证任何一个数字都能查到它是怎么来的。原始审计（`experiments/audits/`）和台账（`experiments/runs.csv`）保持原样，本页是它们的整理入口。所有数字照抄来源，没有重算；来源之间不一致的地方在 [第 4 节](#inconsistencies) 集中列出。最后核对：2026-12-14。
+
+## 总表
+
+状态：done 已完成并有审计；running 正在跑；paused 暂停；partial 部分完成。
+
+| # | 实验 | 回答的问题 | 数据集 | 主要结果 | 状态 | 卡片 |
+|---|---|---|---|---|---|---|
+| A1 | 原始 EEG 的 Power / PAC / AAC 特征增量 | 功率之外 PAC 还有信息吗，比 AAC 多吗 | TUEV | Power 0.374 → Power+PAC 0.476（κ）；Power+AAC 0.453 | done | [A1](#a1) |
+| A2 | PAC-only Closure | 18 维 PAC 单独能预测多少 | TUEV；CHB-MIT enriched | TUEV κ 0.3437，Closure 49.6%；CHB-MIT enriched PR-AUC 0.18675，Closure 28.9% | done | [A2](#a2) |
+| A3 | 别的模型里读得出 PAC 吗 | 耦合是否在现有模型的 token 里缺失 | TUEV | tokenizer δ–β R²：CBraMod 0.151，LaBraM 0.083，TFM 0.421，CfFT 0.391 | done | [A3](#a3) |
+| A4 | Tang 六类特征的验证集增量 | 哪一类手工特征对哪个数据集有用 | TUEV、ISRUC、IIIC、TUSZ | 四个数据集最优都是时频；跨频在 TUEV 为 −0.0069 | done（见 [I1](#i1)） | [I1](#i1) |
+| B1 | 已知 PAC 合成测量（0.25 s） | 算子能否恢复设定的耦合 | 合成信号 | 区分耦合 AUC 0.526 / 0.661 / 0.652；整段参照 0.913 / 0.983 / 0.987 | done | [B1](#b1) |
+| B2 | 0.25 s 与 5 s 窗口 | 窗口加长能否测得更准，代价多少 | 合成；TUEV；CHB-MIT enriched | 合成 AUC 0.909 / 0.981 / 0.994；TUEV κ 0.6964 对 0.6932；CHB-MIT 0.5829 对 0.6047 | done | [B2](#b2) |
+| B3 | 新 CFC 算子和早期合成探针系列 | 算子开发期的验证 | 合成 | 见各自记录 | done（历史） | [B3](#b3) |
+| C1 | tokenizer 消融的 PAC 读出 | 旋转是否把 PAC 写进 token | TUEV | δ–β R²：旋转 0.4444，不旋转 0.1539 | done | [C1](#c1) |
+| C2 | 固定参考读出（旋转 / 不旋转，seed 0） | 同上，另一组 checkpoint，含 encoder | TUEV | token δ–β 0.391 对 0.118；encoder 0.589 对 0.689 | done | [C2](#c2) |
+| C3 | CHB-MIT 双轴读出 | 旋转在 CHB-MIT 上是否也让 PAC 可读 | CHB-MIT enriched | tokenizer δ–β：旋转 0.220 / 0.184，不旋转 0.087 / 0.089 | done | [C3](#c3) |
+| C4 | ISRUC 读出 | 睡眠数据上的可读性 | ISRUC | tokenizer 0.228 / 0.153 / 0.140 | done；五特征扩展未核实 | [C4](#c4) |
+| C5 | TUEV feature profile | 旋转写入 PAC 的同时是否损失其他特征 | TUEV | H1 两个 seed 成立（Δ +0.156，+0.142）；H2 seed 0 复杂度一项未过 | done | [C5](#c5) |
+| D1 | 冻结模型擦除 | 去掉可读的 PAC 后预测是否变化 | TUEV；CHB-MIT enriched | TUEV tokenizer 0.6932 → 0.6924；encoder → 0.4629，打乱对照 0.4711 | done | [D1](#d1) |
+| D2 | 打乱耦合（跨窗口） | 模型是否依赖本窗口的耦合 | TUEV | κ 0.685 → 0.173，0.713 → 0.182 | done | [D2](#d2) |
+| D3 | 同类内替换耦合 | 依赖的是类别层面的 PAC 还是本窗口的 | TUEV | κ 0.685 → 0.245，0.713 → 0.253 | done | [D3](#d3) |
+| E1 | 主模型临床结果 | 主模型在各数据集的分数 | 11 个数据集 | TUEV κ 0.7134（seed 2），三 seed 0.6988 ± 0.0144 | done | [E1](#e1) |
+| E2 | 与复现基线比较 | 同一流程内与基线相比如何 | TUEV、TUSZ、IIIC、ISRUC、CHB-MIT | 相对最强基线 +0.0287 / +0.1132 / +0.0303 / +0.0140 / −0.0127 | done | [E2](#e2) |
+| E3 | 与原文数字比较 | 与已发表数字相比如何 | TUEV、TUAB、ISRUC | TUEV κ 0.7134 对 CSBrain 0.6833；TUAB AUROC 0.8843 对 REVE 0.9245 | done | [E3](#e3) |
+| F1 | 旋转与不旋转 | 旋转本身的临床收益 | 5 个数据集 | TUEV +0.0682 / +0.0143；CHB-MIT −0.0599 / −0.0266 | done | [F1](#f1) |
+| F2 | 旋转规则与内容消融（2026-09） | 哪一部分起作用 | TUEV；CHB-MIT enriched | measured 0.7134，weight 0.6618，own 0.6005，envelope 0.7036 | done | [F2](#f2) |
+| F3 | AAC 对照 | 必须是 PAC 吗 | 5 个数据集 | TUEV PAC 0.6736 对 AAC 0.6421；IIIC AAC 更高 | done | [F3](#f3) |
+| F4 | 注入方式 | 旋转还是直接加到 token | TUEV | 线性加 0.7040；旋转 0.6735；不旋转 0.6607 | done | [F4](#f4) |
+| F5 | 算子替换（CFC、显式 PAC、copula、几何融合） | 换一种测量方式是否更好 | TUEV；CHB-MIT natural | CFC reference 0.7040；CFC H1/H2 0.6126；direct 0.6601 | done（历史） | [F5](#f5) |
+| F6 | 前端互换和宿主迁移 | CfFT 前端换到别的编码器，或别的前端换进来 | TUEV、IIIC、TUSZ、CHB-MIT | CBraMod 前端 + 双轴编码器 0.7381；BIOT + CfFT 0.6105 ± 0.0371 | done（历史） | [F6](#f6) |
+| F7 | 输入增强和波形 patch 对照 | 分数来自前端还是编码器和配方 | TUEV | CfFT 0.6932；波形 patch 0.6378 | done | [F7](#f7) |
+| F8 | 早期 Duplex / CF2 变体 | 早期设计探索 | 12 个数据集 | 153 条记录，见汇总表 | done（历史） | [F8](#f8) |
+| G1 | TUEV 来源归因 | 哪些类别带 PAC、token 里有、模型用到 | TUEV | GPED 的 δ→β PAC 是背景的 4.37 倍；PAC 区分病理与背景 AUC 0.909 | done | [G1](#g1) |
+| G2 | TUEV 机制图 | PAC 来自节律嵌套、波形形状还是尖锐瞬态 | 合成；TUEV | δ→β 耦合单元 0.1% 属嵌套，69.5% 不属于三行 | done | [G2](#g2) |
+| H1 | 耦合选择（第二步） | 训练时能否区别对待不同来源的耦合 | TUEV、TUSZ | 方案已冻结；结果审计未入库 | running | [H1](#h1) |
+| I1 | 特征先验研究 | 手工特征先验能否预测哪个数据集受益 | TUEV、ISRUC、IIIC、TUSZ | 第一步完成并冻结预测；第二步结果未入库 | paused | [I1](#i1) |
+
+## 1. 怎么读这一页
+
+### 1.1 台账字段
+
+所有训练和评估记录在 [`experiments/runs.csv`](../experiments/runs.csv)（2026-12-07 生成，1,770 条；说明见 [experiments/README.md](../experiments/README.md)）。分数据集的可读页面在 `experiments/datasets/`，本线记录的生成索引是 [two-axis.md](../experiments/two-axis.md)。
+
+| 字段 | 含义 | 读数字前要看什么 |
+|---|---|---|
+| `record_id` | 一条记录的 20 位编号 | 本页所有临床分数都给出它；用它在 runs.csv 或数据集页面里查全部字段 |
+| `protocol` | 测试集协议 | `shared16_29421`（TUEV）、`legacy_enriched_17386` 和 `natural_grid_17224`（CHB-MIT）、`protocol_not_bound`（台账没有绑定协议名，不代表协议不同） |
+| `setting` | scratch / pretrained / checkpoint_loaded | 本线的 CfFT 记录多为 `not_explicitly_recorded`，全部是从头训练，没有预训练 |
+| `model_version` | 架构配置的哈希 | 主模型 `cd8ca1e167e682dd`；不同哈希即不同架构。对应内容在 [models.csv](../experiments/models.csv) |
+| `recipe_id` | 训练配方的哈希 | 同一配置换 seed、运行名或时限会得到不同的 `recipe_id`，所以它不同不等于配方实质不同；要看 `config_json` |
+| `metric_convention` | PR 面积的算法 | `project_trapezoid_PR` 是梯形积分；`native_or_recorded_definition` 是模型原生或记录中的定义 |
+| `status` | `completed_record` 等 | `budget_truncated` 表示到时限停止；`completed_record` 只说明有完成记录，不是数值认证 |
+| `source_ref` / `checkpoint_ref` | 原始 result.json 和权重的位置 | 历史路径照原样保留，文件可能已移动 |
+
+### 1.2 指标约定
+
+- **TUEV、IIIC、ISRUC**：主指标 Cohen κ（不加权）。同时记录 balanced accuracy 和 weighted F1。
+- **TUSZ、CHB-MIT**：主指标 PR-AUC，本项目统一用**梯形积分**。它不是 average precision（AP，阶梯加权）；两者数值不同，台账分两列。CHB-MIT 的 E+W 模型（另一条线）同一组预测 AP 0.7017、梯形 0.6994，说明两者接近但不相等（[CHB-MIT 分数审计](CHBMIT_SCORE_AUDIT.md)）。
+- **读出 R²**：冻结模型，岭回归，每个目标的六个通道摘要各自的 R² 截零后取平均。它衡量线性可读性，不衡量模型是否使用。
+- **Closure**：(PAC-only − 随机特征均值) / (完整模型 − 随机特征均值)。
+
+### 1.3 CHB-MIT 的两个测试集
+
+| 协议 | 测试窗口 | 阳性 | 说明 |
+|---|---:|---:|---|
+| `legacy_enriched_17386`（富集） | 17,386 | 276 | 其中 162 个阳性来自发作附近的加密采样 |
+| `natural_grid_17224`（自然网格） | 17,224 | 114 | 去掉上面 162 个依赖标签的窗口 |
+
+两者不是同一个测试，分数不能互相比较：同一个双轴 seed 0 checkpoint 在富集集上是 0.6046553742，在自然网格子集上重新计分是 0.4038136797（[CHB-MIT 分数审计](CHBMIT_SCORE_AUDIT.md)）。本线的主结果和对照都用富集协议。数据来自 chb23 和 chb24 两位患者，共 31 条记录；训练 316,205 窗口，验证 21,184 窗口（富集）。
+
+### 1.4 “单 seed” 和 “最好的单 seed”
+
+- 本线绝大多数实验是**每个臂一次训练**。表中没有 ± 的数字都是单次结果。
+- 主模型 TUEV 的 0.7134 是同一配置三个 seed 中的 seed 2（三个 seed 为 0.6846 / 0.6985 / 0.7134，均值 ± 样本标准差 0.6988 ± 0.0144）。seed 2 的验证集 κ 也是三者最高，所以这个选择等同于按验证集选 seed（[主 checkpoint 审计](../experiments/audits/tuev-main-checkpoint-20261123.md)）。论文主表用单 seed 0.713。
+- 审计里的置信区间多数来自测试窗口的配对重采样，只反映测试样本的不确定性，不包含训练随机性。
+- 基线列通常是三个 seed 的均值，CfFT 列是单 seed，两者并列时要记得这一点。
+
+### 1.5 硬件
+
+下面只记录事实。同一配置在不同机器上的结果可以不同：TUEV 主配置 seed 2 在 amd 上 κ 0.7134，在 Torch A100 上重训 0.6736（代码和数据已核对相同，见 [E1](#e1)）。
+
+| 名称 | 硬件 | 用于 |
+|---|---|---|
+| amd | AMD Instinct MI210 | 2026-09 主实验（`*_20260917`） |
+| 145 | RTX 6000 Ada（只用 GPU 4–7）；也用 CPU | 2026-10 重建、CHB-MIT 运行、冻结读出和擦除 |
+| Torch | A100-SXM4-80GB（`a100_tandon`）、H100、L40S；`cs` 分区 CPU | AAC 对照、不旋转对照、注入对照、耦合选择、特征提取 |
+| Mac mini | CPU | 合成测量、来源归因、机制图 |
+| lenovo | RTX 4060 | copula 前端试验；一个 CBraMod 擦除评估 |
+
+### 1.6 主模型的配置
+
+各卡片只写与主模型不同的地方。主模型（双轴 CfFT，measured rotation）：
+
+| 项 | 值 |
+|---|---|
+| 配置文件 | TUEV [tuev-scratch.yaml](../configs/model/tuev-scratch.yaml)；CHB-MIT [chbmit-scratch.yaml](../configs/model/chbmit-scratch.yaml) |
+| `model_version` | `cd8ca1e167e682dd` |
+| 前端 | 16 个可学习 Sinc 频带（`n_bands: 16`，`filter_range: [0.5, 75.0]`，`kernel_size: 201`）；内容 patch 50 点（0.25 s，`patch_len: 50`）；局部 PAC 矩窗口 50 点（`pac_patch_len: 50`）；`tokenizer_mode: pac_interaction`，`pac_token_mode: measured`，`interaction_mode: rotation`，`waveform_modulation: quadrature` |
+| 编码器 | 双轴：时间 / 电极×频带（`space_over_bands: true`，`freq_mixer: none`；`arch: triaxial` 只是实现名）；`d_model: 128`，`depth: 6`，`n_heads: 4`，`dropout: 0.35` |
+| 参数量 | TUEV 1,224,486；CHB-MIT 1,223,970（台账 `n_params_M` 1.22397） |
+| 训练 | AdamW，lr 1e-4，weight decay 0.05，batch 32，cosine，grad clip 1，20 epoch，验证集最优 checkpoint；增强 `[flip0.5, jitter0.05, mask0.2, channel0.2, frequency0.2]` |
+| 损失 | TUEV 交叉熵，label smoothing 0.1；CHB-MIT focal（alpha 0.25，gamma 2），每 200 步验证，patience 20 |
+| TUEV 数据 | shared16：16 导联双极，200 Hz，5 s 窗口，µV/100；训练 68,445 / 验证 15,487 / 测试 29,421；manifest SHA-256 `5fd1f6a4162aecc165a53a9de38832f5e9c81e02c2e201704ee41032c184f661` |
+
+配置核对：`tuev-scratch.yaml` 与台账记录 `ad7761798165111082e2`（2026-10 重建，seed 0）的 `config_json` 完全一致；与 2026-09 主实验记录 `55ab79f81fa6a6377b3e` 只差 `name`、`group`、`seed` 和几个运行期开关（`amp`、`checkpoint_selection`、`run_monitor`、`save_checkpoint`、`require_rebuild_ready` 在旧记录里没有这些键），`model_kwargs` 和训练超参数相同。
+
+### 1.7 不属于本线的三轴结果
+
+审计文件保持拆分仓库前的原样，其中一部分行来自三轴模型（[audits/README.md](../experiments/audits/README.md#three-axis-rows-and-links-in-these-records)）：
+
+- [Erase](../experiments/audits/cfc-erase-20261122.md)、[Closure](../experiments/audits/cfc-pac-closure-20261122.md) 和 [checkpoint 比较](../experiments/audits/cfc-stage-comparison-20261116.md) 里的 **CfFT CHB-MIT 行**用的是三轴 checkpoint `66dbc591…`（`chbmit-quad_range_20260916`，seed 0），自然网格。本页不把它们当作本线结果，相应表格里已去掉并注明。双轴模型在 CHB-MIT 上的读出、Closure 和擦除见 [C3](#c3)、[A2](#a2)、[D1](#d1)。
+- 同一个 checkpoint 也是 `cfc-released-40-20261115.*`、`cfc-tokenizer-pac-20261116.csv`、`pac-guidance-readout-20261110.json`、`real-eeg-pac-20261110.json`、`real-eeg-pac-chbmit-20261110.json` 里 CfFT CHB-MIT 行的来源。这些文件的 TUEV CfFT 行是双轴。
+- checkpoint 比较里的 Demod-WE 行属于 demodulation 仓库。
+- [PAC_PROBE.md](PAC_PROBE.md) 的 “Original three-axis rotation (2026-11-05)” 一节和 [AUDIT.md](AUDIT.md) 的 “Legacy content, rotation and encoder attribution” 是三轴模型的探针和对照，本页不收。
+
+## 2. 实验卡片
+
+卡片字段：问题；日期；数据与协议；模型；训练与 seed；硬件与任务号；checkpoint 或台账记录；指标；结果；结论；注意；链接。
+
+### (a) 耦合有没有信息，现有模型里缺不缺
+
+<a id="a1"></a>
+
+#### A1. 原始 EEG 的 Power、PAC、AAC 特征增量
+
+| 项 | 内容 |
+|---|---|
+| 问题 | 在频带功率之外，PAC 是否还提供额外信息；和 AAC 相比如何 |
+| 日期 | 2026-11-23 |
+| 数据与协议 | TUEV shared16；训练 68,445 / 验证 15,487 / 测试 29,421 |
+| 模型 | 不涉及神经网络。Power 30 维（δ、θ、α、β、低 γ 五个频带的整段 log 功率，对通道取 mean、std、median、q25、q75、max）；PAC 18 维（δ→β、θ→γ、α→γ，各 6 个通道统计量）；AAC 12 维（θ–γ、δ–γ）；随机对照为同维高斯特征，5 个 seed |
+| 训练 | 加权交叉熵逻辑回归，L2 1e-4，LBFGS；标准化和权重只在训练集拟合 |
+| 硬件 | 145 CPU |
+| 指标 | 测试集 Cohen κ；区间为测试窗口配对重采样 1000 次 |
+| 来源 | [审计](../experiments/audits/pac-power-increment-20261123.md) · [JSON](../experiments/audits/pac-power-increment-20261123.json) |
+
+| 特征 | 维数 | 测试集 κ | 验证集 κ |
+|---|---:|---:|---:|
+| Power | 30 | 0.374 | 0.239 |
+| PAC | 18 | 0.344 | 0.194 |
+| AAC | 12 | 0.229 | 0.112 |
+| Power + 18 维高斯 | 48 | 0.374 ± 0.002 | 0.242 |
+| Power + AAC | 42 | 0.453 | 0.253 |
+| Power + PAC | 48 | 0.476 | 0.267 |
+| Power + PAC + AAC | 60 | 0.492 | 0.270 |
+| Power + PAC θ–γ（6 维） | 36 | 0.456 | 0.257 |
+| Power + AAC θ–γ（6 维） | 36 | 0.449 | 0.254 |
+
+| 比较 | κ 差 | 95% 区间 |
+|---|---:|---|
+| Power + PAC − Power | +0.102 | [0.097, 0.108] |
+| Power + AAC − Power | +0.078 | [0.074, 0.083] |
+| Power + PAC − Power + AAC | +0.024 | [0.019, 0.029] |
+| θ–γ 配对：PAC − AAC | +0.007 | [0.003, 0.010] |
+
+**结论：** 在 30 维功率之上，PAC 带来的提升最大，同维高斯特征不提升。
+
+**注意：** TUEV 没有逐窗口的受试者编号，区间按窗口重采样，会低估受试者层面的不确定性。基线只有 30 维功率；换成 Tang 的 96 维频域基线后，跨频一类在 TUEV 验证集上的增量是 −0.0069（见 [I1](#i1)），两个结论的基线、划分（测试 / 验证）和特征集都不同，不矛盾但不能混着引用。
+
+<a id="a2"></a>
+
+#### A2. PAC-only Closure
+
+| 项 | 内容 |
+|---|---|
+| 问题 | 18 维 PAC 摘要单独能预测多少，相当于完整模型超出随机的多大比例 |
+| 日期 | 2026-11-22（TUEV，自然网格 CHB-MIT）；2026-12-04（CHB-MIT enriched，双轴） |
+| 数据与协议 | TUEV shared16（29,421）；CHB-MIT enriched（17,386）；旧审计另有 CHB-MIT 自然网格（17,224） |
+| 模型 | 加权 L2 逻辑回归；PAC 特征与五组同维高斯特征（seed 4311–4315）用同一套拟合。完整模型分数：TUEV 用 2026-10 重建 seed 0（`ad7761798165111082e2`，κ 0.6932，checkpoint `8da3e24c9eed68d67c8a4cc64ecdfc4cb1ab67cf6d9081cc9a285b79d101048f`）；CHB-MIT enriched 用五个双轴 checkpoint 的训练记录分数 |
+| 硬件 | CPU |
+| 指标 | TUEV κ；CHB-MIT 梯形 PR-AUC；Closure 定义见 1.2 |
+| 来源 | [TUEV 审计](../experiments/audits/cfc-pac-closure-20261122.md) · [CHB-MIT enriched 审计](../experiments/audits/pac-readout-chbmit-twoaxis-20261204.md) · [基线 Closure JSON](../experiments/audits/pac-readout-chbmit-twoaxis-20261204-baseline-closure.json) |
+
+TUEV（PAC-only 0.3437，随机均分 −0.0007）：
+
+| 模型 | 完整模型 κ | Closure |
+|---|---:|---:|
+| CfFT（双轴，seed 0 重建） | 0.6932 | 49.6% |
+| TFM | 0.5216 | 65.9% |
+| CBraMod | 0.6769 | 50.8% |
+| LaBraM | 0.6013 | 57.2% |
+
+CHB-MIT enriched（PAC-only 测试 0.18675，验证 0.03215；高斯均值 0.01704）：
+
+| 模型 | 完整模型 PR-AUC（训练记录） | Closure |
+|---|---:|---:|
+| Measured s0 | 0.60466 | 28.9% |
+| No rotation s0 | 0.66454 | 26.2% |
+| 5 s measured s0 | 0.58294 | 30.0% |
+| Measured s2 | 0.62376 | 28.0% |
+| No rotation s2 | 0.65039 | 26.8% |
+
+**结论：** PAC 单独就有明显高于随机的预测力（TUEV 约为完整模型提升的一半，CHB-MIT enriched 约 26–30%）。
+
+**注意：**
+- 这里预先固定三组 PAC，不是原文（Tang 等）以 Probe 和 Erase 确认特征集后的完整版 Closure。
+- CHB-MIT enriched 的 PAC 减高斯差 0.16971，按记录配对重采样的 95% 区间 [0.07453, 0.30981]，只描述两位测试患者的记录间变异。验证集 PAC-only 只有 0.03215。
+- 旧审计里 CHB-MIT 自然网格的数字（PAC-only 0.1044，随机 0.0072）是特征层面的，可以引用；但它的 “CfFT 完整模型 0.4857、Closure 20.3%” 一行用的是**三轴** checkpoint，不是本线结果。
+- 同一 Closure 分子配不同完整模型，比例的差异只来自分母。
+
+<a id="a3"></a>
+
+#### A3. 别的模型里读得出 PAC 吗（发布权重和任务微调权重）
+
+| 项 | 内容 |
+|---|---|
+| 问题 | 现有模型的 tokenizer 和 encoder 里，PAC / AAC 的线性可读性有多少 |
+| 日期 | 2026-11-15（发布权重 40 格）、2026-11-16（tokenizer 表、微调权重） |
+| 数据与协议 | TUEV shared16 测试 29,421（CHB-MIT 行见注意） |
+| 模型 | TFM、CBraMod、LaBraM 用作者发布的权重；CfFT 用项目固定的从头训练 checkpoint（TUEV：2026-10 重建 seed 0，`8da3e24c…`）。微调表用官方预训练后在目标任务上微调的 CBraMod / LaBraM，seed 0 |
+| 读出 | 冻结模型；对非隐藏维取平均；岭回归 α ∈ {0.1, 1, 10, 100}，验证集选 α 和 encoder 层；目标为 18 相位箱 Tort MI（三组 PAC）和两组包络相关（AAC），各 6 个通道摘要 |
+| 硬件 | 145 GPU 4–7 |
+| 指标 | 测试 R²，逐摘要截零后平均 |
+| 来源 | [比较表](../experiments/audits/cfc-stage-comparison-20261116.md) · [encoder CSV](../experiments/audits/cfc-released-40-20261115.csv) · [tokenizer CSV](../experiments/audits/cfc-tokenizer-pac-20261116.csv) · [微调权重](../experiments/audits/finetuned-cfc-readout-20261116.md) · 方法说明 [PAC_PROBE.md](PAC_PROBE.md) |
+
+TUEV，PAC 格为 tokenizer → 验证集选出的 encoder 层，AAC 只有 encoder：
+
+| 模型 | PAC δ–β | PAC θ–γ | PAC α–γ | AAC θ–γ | AAC δ–γ |
+|---|---:|---:|---:|---:|---:|
+| TFM | 0.421 → 0.537 | 0.292 → 0.333 | 0.333 → 0.342 | 0.531 | 0.527 |
+| CBraMod | 0.151 → 0.383 | 0.000 → 0.379 | 0.122 → 0.385 | 0.526 | 0.508 |
+| LaBraM | 0.083 → 0.283 | 0.005 → 0.362 | 0.027 → 0.305 | 0.520 | 0.420 |
+| CfFT（双轴） | 0.391 → 0.589 | 0.209 → 0.378 | 0.211 → 0.414 | 0.455 | 0.452 |
+
+任务微调的 CBraMod / LaBraM（TUEV）：tokenizer PAC δ–β / θ–γ / α–γ 为 CBraMod 0.007 / 0.000 / 0.101，LaBraM 0.087 / 0.011 / 0.025；encoder_peak 为 CBraMod 0.469 / 0.295 / 0.333，LaBraM 0.312 / 0.206 / 0.226。
+
+**结论：** CBraMod 和 LaBraM 的 tokenizer 几乎读不出 PAC，encoder 里才出现；TFM 的 tokenizer 可读性最高；CfFT 的 tokenizer 介于其间，encoder δ–β 最高。
+
+**注意：**
+- 原表的 CHB-MIT 部分：CfFT 行是三轴 checkpoint（自然网格），Demod-WE 行属于另一条线，本页不收。基线三行的 CHB-MIT 数字见原审计。
+- TFM 的 tokenizer 端点在这里是量化向量；擦除实验（[D1](#d1)）里的 TFM tokenizer 端点是码本查找后的分类器嵌入，两者不是同一位置。
+- 另有 TFM 自己复现 checkpoint 的读出（TUEV tokenizer 0.458 / 0.397 / 0.309），见 [PAC_PROBE.md](PAC_PROBE.md) 和 [JSON](../experiments/audits/real-eeg-pac-tfm-20261115.json)。
+
+### (b) 算子能不能测到 PAC
+
+<a id="b1"></a>
+
+#### B1. 已知 PAC 的合成测量（原版 0.25 s）
+
+| 项 | 内容 |
+|---|---|
+| 问题 | 给定已知耦合的合成信号，原版测量分支（滤波 → Hilbert → 局部矩 Z）能否定位、跟踪强弱、恢复相位、区分有无耦合 |
+| 日期 | 2026-11-18 |
+| 数据 | 合成信号 34,500 条，200 Hz，5 s；强度 0.2 / 0.4 / 0.6 / 0.8，偏好相位 0 / 90 / 180 / 270°；噪声 clean / 10 dB / 0 dB；负例为恒包络和独立包络起伏 |
+| 模型 | TUEV 主 checkpoint（measured，seed 2），SHA-256 `1fb2b132f935d890373f38f47ee2b5e99c796b3d5d9b76773c74b94b3e8b1a3c`。只截取 token 构建之前的 Z，不运行内容投影、旋转、encoder |
+| 训练 | 无 |
+| 硬件 | Mac mini CPU，4 线程，约 25.8 秒 |
+| 指标 | 定位正确率；强弱相关 ρ；每 patch 相位误差；区分耦合与独立包络起伏的 AUC（0.5 为随机） |
+| 来源 | [说明](../experiments/audits/pac-measurement/README.md) · [结果与解读](../experiments/audits/pac-measurement/analysis-report.md) · [逐条件 CSV](../experiments/audits/pac-measurement/conditions.csv) · [独立核查](../experiments/audits/pac-measurement/independent-check.json) |
+
+无噪声，保留全部 20 个 patch：
+
+| 频带对 | 定位正确率 | 强弱相关 ρ | 每 patch 相位误差 | 区分耦合 AUC | 整段参照 AUC |
+|---|---:|---:|---:|---:|---:|
+| delta_beta | 56.9% | 0.791 | 27.37° | 0.526 | 0.913 |
+| theta_gamma | 75.3% | 0.968 | 3.22° | 0.661 | 0.983 |
+| alpha_gamma | 54.6% | 0.895 | 2.59° | 0.652 | 0.987 |
+
+**结论：** 0.25 s 的局部矩对耦合有响应、能跟踪强弱，但区分耦合与独立包络起伏的能力有限（AUC 0.53–0.66）；同一批滤波输出用整段 5 s 统计可达 0.91–0.99。不能说原版已经可靠地恢复 PAC。
+
+**注意：** “整段参照”是离线核查，不是模型结果。合成测量只说明 Z 对设定耦合的响应，不说明真实 EEG 里的耦合是生理性的。10 dB 和 0 dB 结果见审计。
+
+<a id="b2"></a>
+
+#### B2. 0.25 s 与 5 s 窗口
+
+| 项 | 内容 |
+|---|---|
+| 问题 | 把局部 PAC 矩的窗口从 0.25 s 加到 5 s，测量是否更准，临床分数和可读性有什么变化 |
+| 日期 | 2026-12-02（TUEV），2026-12-03（CHB-MIT） |
+| 数据与协议 | TUEV shared16（29,421）；CHB-MIT enriched（17,386） |
+| 模型 | [tuev-pac5s.yaml](../configs/model/tuev-pac5s.yaml)：相对 `tuev-scratch.yaml` 只把 `pac_patch_len` 从 50 改为 1000（已逐键核对，另只差 `name` 和 `group`）。内容 token 仍是 0.25 s；同一份 5 s 的 Z 由 20 个 token 共用。参数量 1,224,486。[chbmit-pac5s.yaml](../configs/model/chbmit-pac5s.yaml)：`pac_patch_len` 1000，每段 10 s 有两个 5 s 的 Z |
+| 训练与 seed | seed 0，20 epoch，主配方 |
+| 硬件 | 145 GPU 4（RTX 6000 Ada） |
+| 记录 | TUEV 5 s：`c1c3ed0bc619238e9d4c`，checkpoint `1498ffb00b141d1926e6d7e9e14de709f4074f69ee6dc6dbebcfe63d13993a3f`；对照 `ad7761798165111082e2`（`8da3e24c…`）。CHB-MIT 5 s：`be29fbaac096105d8a99`，checkpoint `84ee8fec90fd466cf134587abac258ce37d124296431809c7ab396dbcf82f4b1`；对照 `48fea7d9a2325051cf61` |
+| 来源 | [审计](../experiments/audits/pac-window-5s-20261203.md) · [JSON](../experiments/audits/pac-window-5s-20261203.json) |
+
+| TUEV | 0.25 s（对照） | 5 s |
+|---|---:|---:|
+| 测试集 κ | 0.6932 | 0.6964 |
+| balanced acc | 0.6124 | 0.5885 |
+| weighted F1 | 0.8384 | 0.8376 |
+| 最佳验证集 κ | 0.5865 | 0.5907 |
+
+合成信号（无噪声），每个模型用自己训练出的滤波器和自己的窗口：
+
+| 频带对 | AUC 0.25 s | AUC 5 s | 相位误差 0.25 s | 相位误差 5 s |
+|---|---:|---:|---:|---:|
+| δ–β | 0.525 | 0.909 | 27.4° | 1.7° |
+| θ–γ | 0.662 | 0.981 | 3.3° | 0.3° |
+| α–γ | 0.723 | 0.994 | 2.2° | 0.5° |
+
+TUEV 读出（Tort MI 目标，测试 R²，括号内为验证集）：
+
+| 层 | 频带对 | 0.25 s | 5 s |
+|---|---|---:|---:|
+| tokenizer | δ–β | 0.391 (0.000) | 0.375 (0.000) |
+| tokenizer | θ–γ | 0.209 (0.000) | 0.297 (0.000) |
+| tokenizer | α–γ | 0.211 (0.035) | 0.228 (0.111) |
+| encoder | δ–β | 0.589 (0.014) | 0.665 (0.119) |
+| encoder | θ–γ | 0.378 (0.089) | 0.281 (0.256) |
+| encoder | α–γ | 0.414 (0.175) | 0.378 (0.253) |
+
+| CHB-MIT enriched | 0.25 s（对照） | 5 s |
+|---|---:|---:|
+| 测试集 PR-AUC | 0.6047 | 0.5829 |
+| balanced acc | 0.5524 | 0.5778 |
+| AUROC | 0.9128 | 0.8834 |
+| 最佳验证集 PR-AUC | 0.5644 | 0.4606 |
+
+**结论：** 5 s 窗口在合成信号上测得准得多（AUC 0.91–0.99），但 TUEV κ 只差 0.003（不能说更好，只能说没有掉），CHB-MIT 低 0.022。主模型保留 0.25 s。
+
+**注意：**
+- 单次训练。κ 差 0.003 小于该配置三个 seed 的标准差 0.014。
+- 表中 0.25 s 的合成 AUC（0.525 / 0.662 / 0.723）来自对照 checkpoint（重建 seed 0），与 B1 主 checkpoint（seed 2）的 0.526 / 0.661 / 0.652 不是同一组权重。
+- tokenizer 层的验证集 R² 接近 0，窗口加长没有解决。
+- 另有 1 s 窗口（`pac_patch_len: 200`，2026-09）的记录，见 [F2](#f2)。
+
+<a id="b3"></a>
+
+#### B3. 新 CFC 算子和早期合成探针系列（历史）
+
+2026-10-28 到 11-05 的算子开发期记录，不再作为当前证据引用，只列出位置。数字在各自记录里，结果之间的生成器、噪声定义和算子版本不同，不能合并。
+
+| 系列 | 内容 | [studies.csv](../experiments/studies.csv) 中的 `study` 和记录数 | 说明文档 |
+|---|---|---|---|
+| CFC 算子验证 | 双谐波回归算子的恢复、检出、NumPy 独立复算、频率和长度覆盖 | `autoresearch-cfc-v2-20261028`（44），`autoresearch-pac-20261028`（20） | [CFC_OPERATOR.md](CFC_OPERATOR.md)；`review/CFC_OPERATOR_*.json` |
+| 合成曲线 token 读出 | 冻结 token 能否恢复合成 PAC 曲线；full-token 残差研究；内容融合；单路径；Candidate C / D / E / F 筛选 | `autoresearch-pac-token-20261103`（108），`pac-content-fusion-20261103`（10），`frozen_probe`（40） | [PAC_PROBE.md](PAC_PROBE.md) |
+| 幻灯片评估 | 2026-11-13 报告用的评估行 | `pac-slides-eval-20261113`（12） | `presentations/pac.pptx` |
+
+这些系列引出的临床运行（CFC reference、H1/H2、direct）在 [F5](#f5)。
+
+### (c) PAC 有没有被写进 token
+
+<a id="c1"></a>
+
+#### C1. tokenizer 消融的 PAC 读出（TUEV，seed 2）
+
+| 项 | 内容 |
+|---|---|
+| 问题 | 四种 token 构造方式下，tokenizer 输出里的 PAC 线性可读性如何 |
+| 日期 | 2026-11-13 |
+| 数据与协议 | TUEV shared16；训练 68,445 / 验证 15,487 / 测试 29,421 全部保留 |
+| 模型 | 2026-09 的四个 seed 2 checkpoint，训练配置只差运行名和 `pac_token_mode`（已用台账 `config_json` 逐键核对）：`measured`、`own`、`magnitude`（运行名 weight）、`identity` |
+| 读出 | 位置编码之前的冻结前端输出；其余同 [A3](#a3)；只读 tokenizer |
+| 硬件 | 145 |
+| checkpoint SHA-256 | measured `1fb2b132f935d890373f38f47ee2b5e99c796b3d5d9b76773c74b94b3e8b1a3c`；own `6c0d902eb189245006939e6a052e25aefabfe6c33b88f1ca9fd4243d6b6a9409`；weight `ab177b0da16356ae4741f33d3e9a4ce3bc972bea41ccaff1e9c6bcc8b6040901`；identity `79a451680753c0df88eb770ca8802690de3d2e955fb37cdabaa48d774a7772ba` |
+| 台账记录 | `55ab79f81fa6a6377b3e` / `abd035fcc31537b9e622` / `195d7f4cb940a1233a26` / `b2b022d79e77cb132bfd` |
+| 来源 | [JSON](../experiments/audits/pac-token-readout-twoaxis-20261113.json) · [PAC_PROBE.md “Matched two-axis tokenizer readout”](PAC_PROBE.md#matched-two-axis-tokenizer-readout-2026-11-13) |
+
+| tokenizer | TUEV κ | δ–β PAC R² | θ–γ PAC R² | α–γ PAC R² |
+|---|---:|---:|---:|---:|
+| Measured rotation | 0.7134 | 0.4444 | 0.2568 | 0.2307 |
+| Own-phase | 0.6005 | 0.0576 | 0.0000 | 0.1493 |
+| Weights-only | 0.6618 | 0.3323 | 0.2199 | 0.1920 |
+| No rotation | 0.6991 | 0.1539 | 0.0586 | 0.1126 |
+
+**结论：** measured rotation 的 tokenizer 三组 PAC 都最可读；不旋转明显更低。
+
+**注意：** 单 seed。本表不含验证集 R²；同一读出在另一组 checkpoint 上验证集 R² 接近 0（见 [B2](#b2) 的读出表），所以测试 R² 的绝对值要谨慎读。2026-12-13 的 feature profile（[C5](#c5)）换了目标定义和区间估计，是更严格的版本。
+
+<a id="c2"></a>
+
+#### C2. 固定参考读出：旋转与不旋转，含 encoder（TUEV，seed 0）
+
+| 项 | 内容 |
+|---|---|
+| 问题 | 同 C1，但同时看 tokenizer 和 encoder |
+| 日期 | 2026-11-10 |
+| 数据与协议 | TUEV shared16 测试 29,421 |
+| 模型 | measured：2026-10 重建 seed 0（κ 0.693214，`8da3e24c9eed68d67c8a4cc64ecdfc4cb1ab67cf6d9081cc9a285b79d101048f`）；identity：2026-09 seed 0（`bcf7c8a9e9613766d1ee495530af1641af71344b9fba484b96bf85495f7b4df1`）。两者核心设置相同，但来自不同训练批次 |
+| 硬件 | 145 GPU 4–7 |
+| 来源 | [PAC_PROBE.md “Fixed reference”](PAC_PROBE.md#fixed-reference-for-real-eeg-pac-readouts-2026-11-10) · [JSON](../experiments/audits/pac-guidance-readout-20261110.json) |
+
+| PAC | Token measured | Token identity | Encoder measured | Encoder identity |
+|---|---:|---:|---:|---:|
+| delta-beta | 0.391 | 0.118 | 0.589 | 0.689 |
+| theta-gamma | 0.209 | 0.035 | 0.378 | 0.291 |
+| alpha-gamma | 0.211 | 0.062 | 0.414 | 0.405 |
+
+**结论：** tokenizer 层旋转更可读；encoder 层 δ–β 反而是不旋转更高。
+
+**注意：** 原表的 CHB-MIT 行是三轴 checkpoint，不收。measured 和 identity 不是同一批训练。
+
+<a id="c3"></a>
+
+#### C3. CHB-MIT 双轴读出
+
+| 项 | 内容 |
+|---|---|
+| 问题 | 双轴模型在 CHB-MIT 上，旋转是否也让 PAC 更可读 |
+| 日期 | 2026-12-04 |
+| 数据与协议 | CHB-MIT enriched：训练 316,205 / 验证 21,184 / 测试 17,386（10 s 窗口，chb23 和 chb24，31 条记录）；manifest `3c9979b8fb0a00e9f0d49fbe07bba7a6572b757c0a13ed21fa21438913e43842` |
+| 模型 | 五个双轴 checkpoint：measured 和 identity 各 seed 0、2（2026-09），以及 5 s measured seed 0（[B2](#b2)） |
+| 读出 | 同 [A3](#a3)；每个频带对独立用验证集选 α 和层；六层都是候选 |
+| 硬件 | 145 GPU 4–7，全部任务合计 3.920 GPU 小时 |
+| 来源 | [审计](../experiments/audits/pac-readout-chbmit-twoaxis-20261204.md) · [JSON](../experiments/audits/pac-readout-chbmit-twoaxis-20261204.json) |
+
+每格为测试 R² [验证 R²]：
+
+| 模型 | Tokenizer δβ | Tokenizer θγ | Tokenizer αγ | Encoder δβ | Encoder θγ | Encoder αγ | Checkpoint SHA-256 |
+|---|---|---|---|---|---|---|---|
+| Measured s0 | 0.220 [0.166] | 0.150 [0.153] | 0.000 [0.000] | 0.448 [0.315] | 0.311 [0.341] | 0.002 [0.108] | `27614e8b…74eb06` |
+| No rotation s0 | 0.087 [0.093] | 0.060 [0.181] | 0.000 [0.000] | 0.273 [0.112] | 0.286 [0.431] | 0.022 [0.325] | `232f600b…a2e4f8` |
+| 5 s measured s0 | 0.342 [0.021] | 0.098 [0.000] | 0.000 [0.000] | 0.496 [0.291] | 0.279 [0.300] | 0.000 [0.042] | `84ee8fec…82f4b1` |
+| Measured s2 | 0.184 [0.161] | 0.184 [0.180] | 0.000 [0.000] | 0.408 [0.290] | 0.200 [0.290] | 0.000 [0.020] | `18602e4f…1492d4` |
+| No rotation s2 | 0.089 [0.093] | 0.058 [0.182] | 0.000 [0.000] | 0.328 [0.180] | 0.329 [0.462] | 0.145 [0.291] | `4832af0f…970f01` |
+
+完整 SHA-256 见审计。
+
+**结论：** 两个 seed 上，measured 的 tokenizer 对 δ→β 和 θ→γ 的测试 R² 都高于不旋转；α→γ 在所有模型的 tokenizer 上都是 0.000。
+
+**注意：** 可读性更高并没有换来更高的临床分数：CHB-MIT 上不旋转的 PR-AUC 更高（[F1](#f1)）。五个标准基线在 enriched 协议下没有找到可绑定的 checkpoint，所以没有基线的 enriched 读出。
+
+<a id="c4"></a>
+
+#### C4. ISRUC 读出
+
+| 项 | 内容 |
+|---|---|
+| 问题 | 睡眠数据上 CfFT 的 PAC 可读性 |
+| 日期 | 2026-11-10（三组 PAC）；2026-11-15 提交五特征扩展 |
+| 数据与协议 | ISRUC，按单个 30 s epoch 展开：训练 69,420 / 验证 9,360 / 测试 8,700 |
+| 模型 | CfFT seed 0，checkpoint `1cb82e40e083b9f10121ffba770eb48b043fef0f12f8d3323c63c0204bf4072c` |
+| 硬件与任务 | Torch L40S，job 23084042（完整读出，7 分 31 秒）；扩展 job 23228812 |
+| 来源 | [PAC_PROBE.md “ISRUC extension”](PAC_PROBE.md#isruc-extension-on-torch-2026-11-10) · [JSON](../experiments/audits/real-eeg-pac-isruc-20261110.json) |
+
+| PAC 特征 | Tokenizer 测试 R² | Encoder 测试 R² | 验证集选的 encoder 层 |
+|---|---:|---:|---|
+| delta→beta | .228 | .219 | 6 |
+| theta→gamma | .153 | .237 | 3 |
+| alpha→gamma | .140 | .183 | 6 |
+
+**结论：** ISRUC 上三组 PAC 在 tokenizer 层都可读（0.14–0.23）。
+
+**注意：** γ 带用 30–45 Hz。没有 CBraMod / LaBraM 的 ISRUC 权重，所以没有同条件对照。五特征扩展（加两组 AAC，γ 30–35 Hz）在 JSON 里的状态是 `submitted_pending_allocation`，本次没有找到它的结果，**未核实是否完成**。
+
+<a id="c5"></a>
+
+#### C5. TUEV feature profile（预注册）
+
+| 项 | 内容 |
+|---|---|
+| 问题 | H1：旋转把 PAC 写进 tokenizer（Δ 的区间下界 > 0）。H2：其他五类特征的可读性不降超过 0.02 |
+| 日期 | 预注册 2026-12-13；运行 2026-12-13 23:08 到 12-14 03:40（+08:00） |
+| 数据与协议 | TUEV shared16 测试 29,421 |
+| 模型 | rotation = 主模型；identity = 同配置不旋转；seed 0 和 2，均为 2026-09 的 checkpoint |
+| checkpoint SHA-256 | rot-s0 `e6529e504aeb76b541d9e9090914baf98ad625415591f8e913a0cfdbcca1a0bb`；id-s0 `bcf7c8a9e9613766d1ee495530af1641af71344b9fba484b96bf85495f7b4df1`；rot-s2 `1fb2b132f935d890373f38f47ee2b5e99c796b3d5d9b76773c74b94b3e8b1a3c`；id-s2 `79a451680753c0df88eb770ca8802690de3d2e955fb37cdabaa48d774a7772ba` |
+| 读出 | 冻结岭回归；目标是 Tang 的 63 个描述量，分七组（PAC X001–X003、AAC X004–X005、频域、时域、时频、复杂度、跨通道），目标数组为 2026-12-08 提取的版本 |
+| 硬件 | 145 CPU，四个提取进程各 4 线程，63.1 CPU 核时，0 GPU 小时 |
+| 指标 | 测试 R²；Δ = rotation − identity；配对块 bootstrap（块 368 窗口，2,000 次）95% 区间 |
+| 来源 | [审计](../experiments/audits/feature-profile-tuev-20261213.md) · [预注册](../experiments/audits/feature-profile-preregistration-20261213.md) · [JSON](../experiments/audits/feature-profile-tuev-20261213.json) |
+
+tokenizer（预注册范围）：
+
+| 组 | s0 Rotation | s0 Identity | s0 ΔR² [95% CI] | s2 Rotation | s2 Identity | s2 ΔR² [95% CI] |
+|---|---:|---:|---|---:|---:|---|
+| PAC (X001–X003) | 0.224 | 0.068 | +0.156 [+0.053, +0.242] | 0.239 | 0.097 | +0.142 [+0.083, +0.190] |
+| AAC (X004–X005) | 0.103 | 0.065 | +0.038 [-0.036, +0.148] | 0.148 | 0.087 | +0.061 [+0.006, +0.134] |
+| Frequency | 0.209 | 0.138 | +0.072 [-0.016, +0.249] | 0.340 | 0.170 | +0.170 [+0.076, +0.250] |
+| Time domain | 0.162 | 0.053 | +0.109 [+0.071, +0.163] | 0.212 | 0.041 | +0.171 [+0.127, +0.211] |
+| Time–frequency | 0.082 | 0.051 | +0.031 [-0.000, +0.115] | 0.093 | 0.059 | +0.034 [+0.010, +0.090] |
+| Complexity | 0.123 | 0.080 | +0.043 [-0.024, +0.219] | 0.181 | 0.095 | +0.087 [+0.012, +0.195] |
+| Cross-channel | 0.133 | 0.029 | +0.104 [+0.056, +0.156] | 0.141 | 0.037 | +0.104 [+0.067, +0.140] |
+
+encoder peak（探索性）的 PAC 一行：s0 0.396 对 0.426，Δ −0.029 [−0.107, +0.056]；s2 0.394 对 0.481，Δ −0.087 [−0.108, −0.058]。其余各组 identity 都不低于 rotation，完整表见审计。
+
+**结论：** H1 在两个 seed 都成立。H2 在 seed 2 成立；在 seed 0 复杂度一组的区间下界 −0.024 低于 −0.02 的界（点估计为正），判为不成立。没有哪一组在两个 seed 都不成立。在 encoder peak 方向相反：不旋转读得至少一样好。
+
+**注意：**
+- 复杂度组里的 C004（`complexity_03`）的通道最小值在所有划分里是常数，截零后的 R² 对所有模型和打乱对照都是 1，使复杂度组的 R² 在两臂都抬高 0.024，不改变任何 Δ。读出按预注册执行，没有修改。
+- 这里的 PAC 目标和通道摘要（mean、SD、min、max、median、IQR）与 C1–C3 的定义（mean、std、median、q25、q75、max）不同，R² 不能直接对比。
+- 第一次尝试在 145 的 GPU 0–3 上被守护进程终止；Torch 的 Slurm 任务（26470098 / 26470099，26476978 / 26476979）没有开始就取消了。结果来自 145 的 CPU 运行。
+
+### (d) 模型有没有用到它
+
+<a id="d1"></a>
+
+#### D1. 冻结模型的 PAC 擦除
+
+| 项 | 内容 |
+|---|---|
+| 问题 | 在冻结的任务模型里减去可读的 PAC 子空间，预测是否变化；相对打乱目标和随机子空间的对照如何 |
+| 日期 | 2026-11-21/22（四个模型，TUEV 与自然网格 CHB-MIT）；2026-12-04（双轴，CHB-MIT enriched） |
+| 数据与协议 | TUEV shared16（29,421）；CHB-MIT enriched（17,386） |
+| 模型 | CfFT TUEV：2026-10 重建 seed 0，`8da3e24c9eed68d67c8a4cc64ecdfc4cb1ab67cf6d9081cc9a285b79d101048f`（κ 0.6932）。CfFT CHB-MIT enriched：measured seed 0，`27614e8b53f40a23f0bfae00c47e5b496bf924bb709ffe801b3ba5945c74eb06`。基线为 TFM、CBraMod、LaBraM 的任务 checkpoint |
+| 干预 | 在训练集上拟合三组 PAC 目标的联合子空间，从每个 token 里减去池化表示在该子空间上的投影。对照：打乱目标拟合的子空间 1 个，同秩随机子空间 5 个。encoder 层按验证集 PAC 读出选择 |
+| 硬件 | 145（一个 CBraMod TUEV 评估在 lenovo） |
+| 指标 | TUEV κ；CHB-MIT 梯形 PR-AUC |
+| 来源 | [四模型审计](../experiments/audits/cfc-erase-20261122.md) · [JSON](../experiments/audits/cfc-erase-20261122.json) · [CHB-MIT enriched 审计](../experiments/audits/pac-readout-chbmit-twoaxis-20261204.md) |
+
+TUEV：
+
+| 模型 | 阶段 | 位置 | 秩 | 原模型 | 擦除 PAC | 打乱目标 | 随机均值 [范围] |
+|---|---|---|---:|---:|---:|---:|---:|
+| CfFT | encoder | layer_04 | 18 | 0.6932 | 0.4629 | 0.4711 | 0.6958 [0.6943, 0.6987] |
+| TFM | encoder | layer_04 | 18 | 0.5216 | 0.4746 | 0.4857 | 0.5041 [0.4793, 0.5174] |
+| CBraMod | encoder | layer_10 | 18 | 0.6769 | 0.4642 | 0.4664 | 0.6755 [0.6725, 0.6793] |
+| LaBraM | encoder | layer_12 | 13 | 0.6013 | 0.0000 | 0.0000 | 0.6000 [0.5976, 0.6017] |
+| CfFT | tokenizer | tokenizer | 16 | 0.6932 | 0.6924 | 0.6921 | 0.6935 [0.6920, 0.6962] |
+| TFM | tokenizer | 码本查找后的嵌入 | 18 | 0.5216 | 0.3713 | 0.3490 | 0.4995 [0.4571, 0.5287] |
+| CBraMod | tokenizer | tokenizer | 13 | 0.6769 | 0.1725 | 0.1720 | 0.6751 [0.6730, 0.6783] |
+| LaBraM | tokenizer | tokenizer | 16 | 0.6013 | 0.5949 | 0.6026 | 0.5977 [0.5953, 0.5993] |
+
+CHB-MIT enriched，双轴 measured seed 0：
+
+| 位置 | 秩 | 原模型复算 | 擦除 PAC | 打乱目标 | 随机均值 [范围] |
+|---|---|---|---|---|---|
+| tokenizer | 13 | 0.60466 | 0.60179 | 0.60182 | 0.60418 [0.60338, 0.60492] |
+| layer_04 | 11 | 0.60466 | 0.61440 | 0.61512 | 0.60500 [0.60354, 0.60686] |
+
+**结论：** CfFT 在 tokenizer 层擦除 PAC 几乎不改变分数。encoder 层擦除后大幅下降，但打乱目标的擦除产生同样大的下降，所以不能把下降归因于 PAC。擦除实验没有给出“模型使用 PAC”的证据。
+
+**注意：** 原审计的 CfFT CHB-MIT 行（自然网格，0.4857）是三轴 checkpoint，不收。TUEV 没有窗口到记录的映射，只有点估计。CHB-MIT enriched 上，打乱目标减 PAC 擦除的差在 tokenizer 为 +0.00003 [−0.00238, +0.00174]，在 layer_04 为 +0.00071 [−0.00059, +0.00286]。
+
+<a id="d2"></a>
+
+#### D2. 打乱耦合（把别的窗口的耦合张量给当前窗口）
+
+属于 [G1 来源归因](#g1) 的 Q3。
+
+| 项 | 内容 |
+|---|---|
+| 问题 | 旋转模型在测试时换成另一窗口的耦合，分数掉多少；与不旋转的 checkpoint 相比如何 |
+| 日期 | 2026-12-13 23:16 到 12-14 03:02（+08:00） |
+| 数据与协议 | TUEV shared16 测试 29,421 |
+| 模型 | rot-s0、rot-s2、id-s0、id-s2（SHA-256 同 [C5](#c5)） |
+| 干预 | `scripts/experiments/source_attribution_logits.py`，固定置换（seed 20261213，batch 32）；不重新训练 |
+| 硬件 | Mac mini CPU，28.1 核时，0 GPU 小时 |
+| 指标 | κ、各类召回率和一对多 AUC；块 bootstrap（368 窗口，2,000 次）95% 区间 |
+| 来源 | [审计](../experiments/audits/tuev-source-attribution-20261213.md) · [方案](../experiments/audits/source-attribution-plan-20261213.md) · [JSON](../experiments/audits/tuev-source-attribution-20261213.json) |
+
+| seed | κ 真实耦合 | κ 打乱 | κ 不旋转 checkpoint | 记录的测试 κ（旋转 / 不旋转） |
+|---|---|---|---|---|
+| 0 | 0.685 [0.623, 0.738] | 0.173 [0.108, 0.251] | 0.616 [0.554, 0.678] | 0.6846 / 0.6164 |
+| 2 | 0.713 [0.664, 0.759] | 0.182 [0.108, 0.265] | 0.699 [0.633, 0.754] | 0.7134 / 0.6991 |
+
+打乱后 SPSW、GPED、PLED、EYEM 的召回率降到 0.000–0.034，BCKG 的召回率上升（0.913 → 0.972，0.940 → 0.993）。各类的召回率和 AUC 表见审计。
+
+**结论：** 模型依赖“耦合张量与本窗口匹配”。打乱后模型几乎把所有窗口判为背景。
+
+**注意：** 别的窗口的耦合不只是去掉了本窗口的 PAC：旋转角不再匹配它所乘的相位特征，所有被旋转的 token 都变了，而且这种输入模型训练时没见过。所以这个实验说明依赖匹配，不说明依赖的是该类别自己的 PAC 信息。按预注册规则，六个类别和三个来源全部判为“使用 PAC”，规则没能区分来源。
+
+<a id="d3"></a>
+
+#### D3. 同类内替换耦合（事后对照）
+
+记录在 [G2 机制图](#g2) 的审计里。
+
+| 项 | 内容 |
+|---|---|
+| 问题 | 给每个窗口换上同类别另一窗口的耦合：如果模型用的是类别层面的 PAC 统计，分数应当基本保留 |
+| 日期 | 2026-12-14 |
+| 数据与协议 | TUEV shared16 测试 29,421 |
+| 模型 | rot-s0、rot-s2；对照为 D2 的随机打乱臂和不旋转 checkpoint |
+| 干预 | 单类别 batch（32），每个窗口取同 batch 前一个窗口的耦合；`source_attribution_logits.py --coupling same_class`；`paclock_bench` 用 `48406c7` 的快照 |
+| 硬件 | Mac mini CPU，约 8.5 核时 |
+| 来源 | [审计](../experiments/audits/tuev-mechanism-grid-20261214.md#same-class-swap-post-hoc-control) · [JSON](../experiments/audits/tuev-mechanism-grid-20261214.json) |
+
+| seed | κ 真实 | κ 同类替换 | κ 随机打乱 | κ 不旋转 | 真实 − 同类 | 同类 − 打乱 | 同类 − 不旋转 |
+|---|---|---|---|---|---|---|---|
+| 0 | 0.685 [0.623, 0.738] | 0.245 [0.183, 0.315] | 0.173 [0.108, 0.251] | 0.616 [0.554, 0.678] | +0.440 [+0.353, +0.512] | +0.072 [+0.051, +0.096] | −0.372 [−0.451, −0.289] |
+| 2 | 0.713 [0.664, 0.759] | 0.253 [0.181, 0.325] | 0.182 [0.108, 0.265] | 0.699 [0.633, 0.754] | +0.460 [+0.378, +0.530] | +0.071 [+0.039, +0.104] | −0.446 [−0.523, −0.350] |
+
+病理类召回率：同类替换 0.037 / 0.050，真实 0.498 / 0.547（seed 0 / 2）。同类耦合比随机打乱多帮到的类别：GPED 和 EYEM（召回率和 AUC）、PLED（只有召回率）。
+
+**结论：** 同类的耦合只比随机打乱高约 0.07，远低于不旋转的 checkpoint。模型依赖的是本窗口自己的耦合，类别典型的耦合恢复不了多少；D2 的下降不能用类别层面的 PAC 统计解释。
+
+**注意：** 事后对照，没有在来源归因方案里预注册（在机制图方案里先写明再读结果）。不匹配的耦合张量对模型是训练分布之外的输入，所以它衡量的是对“窗口匹配的耦合”的依赖，不是 PAC 含有多少标签信息。
+
+### (e) 主模型的临床结果
+
+<a id="e1"></a>
+
+#### E1. 主模型在各数据集上的结果
+
+| 项 | 内容 |
+|---|---|
+| 问题 | 双轴 CfFT（measured rotation，1.2M 参数，不预训练）在各数据集的测试分数 |
+| 日期 | 2026-09（`range_twoaxis_measured_20260917`）；TUEV 重建 2026-10-22；TUEV 主 checkpoint 确定和复现检查 2026-11-23 |
+| 模型 | 主模型（1.6 节）；`model_version` `cd8ca1e167e682dd` |
+| 训练 | 主配方；每个数据集沿用各自的损失和验证设置（见各记录的 `config_json`） |
+| 硬件 | amd（AMD Instinct MI210）；CHB-MIT 在 145 |
+| 来源 | [two-axis.md 主模型一节](../experiments/two-axis.md#main) · [TUEV 主 checkpoint 审计](../experiments/audits/tuev-main-checkpoint-20261123.md) · [JSON](../experiments/audits/tuev-main-checkpoint-20261123.json) |
+
+分数照抄 [two-axis.md](../experiments/two-axis.md#main)（四位小数）：
+
+| 数据集 | 协议 | seed | 主指标 | 分数 | balanced acc | record_id |
+|---|---|---:|---|---:|---:|---|
+| TUEV | shared16_29421 | 0 | cohen_kappa | 0.6846 | 0.6366 | `491c3b552f8c14fbfcad` |
+| TUEV | shared16_29421 | 1 | cohen_kappa | 0.6985 | 0.5782 | `930fc363622fe0f4f996` |
+| **TUEV** | shared16_29421 | **2** | cohen_kappa | **0.7134** | 0.6404 | `55ab79f81fa6a6377b3e` |
+| TUEV（2026-10 重建，145） | shared16_29421 | 0 | cohen_kappa | 0.6932 | 0.6124 | `ad7761798165111082e2` |
+| TUEV（Torch A100 重训） | shared16_29421 | 2 | cohen_kappa | 0.6736 | 0.6374 | `45f54552dcdcf8d5522b` |
+| CHB-MIT | legacy_enriched_17386 | 0 | pr_auc | 0.6047 | 0.5524 | `48fea7d9a2325051cf61` |
+| CHB-MIT | legacy_enriched_17386 | 2 | pr_auc | 0.6238 | 0.6302 | `b9cffac1c80c09aa3090` |
+| TUSZ | protocol_not_bound | 0 | pr_auc | 0.6581 | 0.6676 | `3a0d527cd2686f53f7ea` |
+| IIIC | protocol_not_bound | 0 | cohen_kappa | 0.4665 | 0.5522 | `5debb59344678e8d4308` |
+| ISRUC | protocol_not_bound | 0 | cohen_kappa | 0.7680 | 0.7921 | `bb3b9758768984586dd5` |
+| TUAB | protocol_not_bound | 2 | auroc | 0.8843 | 0.8039 | `940d4d1fd52af260b58b` |
+| Sleep-EDF | protocol_not_bound | 0 | cohen_kappa | 0.6840 | 0.6775 | `972ff053166858a0d174` |
+| TUAR | protocol_not_bound | 0 | cohen_kappa | 0.7048 | 0.8055 | `ca32c729c4202cd824d6` |
+| TUEP | protocol_not_bound | 0 | auroc | 0.7395 | 0.6459 | `827808e38bb8f4fdb1dc` |
+| TUEP | protocol_not_bound | 1 | auroc | 0.7614 | 0.5887 | `ffb0ba4626f19eb004cb` |
+| ADFD | protocol_not_bound | 1 | balanced_acc | 0.4764 | 0.4764 | `00ad695db26b261ac34e` |
+| CAUEEG | protocol_not_bound | 2 | balanced_acc | 0.4807 | 0.4807 | `ad9386590f6b54d4c00c` |
+
+TUEV 主 checkpoint（2026-11-23 起统一用它报告）：
+
+| 项 | 内容 |
+|---|---|
+| 运行 | `tuev-range_twoaxis_measured_20260917`，seed 2，amd |
+| 台账 | `55ab79f81fa6a6377b3e`；`model_version` `cd8ca1e167e682dd`；`recipe_id` `d803dadf8dc80958` |
+| 选中 epoch | 5（台账 `peak_index`，从 0 计；验证集 κ 0.6387） |
+| 测试集 | κ 0.7134 · balanced acc 0.6404 · weighted F1 0.8513 · accuracy 0.8534 |
+| checkpoint SHA-256 | `1fb2b132f935d890373f38f47ee2b5e99c796b3d5d9b76773c74b94b3e8b1a3c` |
+| 存放 | Hugging Face `JoniZz/CFM4EEG-checkpoint-archive`（`objects/1f/1fb2b132….bin`）；Mac mini `.local/legacy/checkpoints/objects/1fb2b132….pt` |
+| 三个 seed | 测试 κ 0.6988 ± 0.0144（均值 ± 样本标准差）；验证 κ 0.6260 / 0.5971 / 0.6387 |
+| 复现 | 2026-11-23 Torch A100 job 24157292 用当前代码重新评估三个 checkpoint，测试 κ 与记录的差都是 0。amd 训练代码快照与当前代码在固定 batch 上的初始化、输出、loss、梯度逐位相同 |
+
+**结论：** 论文里 TUEV 用 seed 2 的 0.7134（三 seed 均值 0.6988 ± 0.0144）；其余数据集为单 seed。
+
+**注意：**
+- TUEV 有五条“主模型”记录，分数从 0.6736 到 0.7134，分别是三个 seed、一次重建和一次换机器重训。引用时必须带 record_id。重建记录 0.6932 是 Erase、Closure、固定参考读出和 5 s 对照用的 checkpoint；Torch 重训 0.6736 是 AAC 和注入对照的参照。
+- 在 Torch 上重训的新方法或对照，应当和 Torch 上同配置的重训比较，不和 0.7134 比较。
+- CHB-MIT 另有自然网格的原版对照 `27a336b8a88fcde6cc7a`（`cfft_original_control_20261104`），状态 `operator_stopped`，没有测试分数。
+- TUSZ seed 0 在第 2 个 epoch 因 patience 停止（[F1](#f1) 的审计）。
+
+<a id="e2"></a>
+
+#### E2. 与同一流程内复现的基线比较
+
+| 项 | 内容 |
+|---|---|
+| 问题 | 在本项目共享的数据和评估流程内，CfFT 与复现的基线相比如何 |
+| 数据与协议 | TUEV shared16；TUSZ（测试 46,091）；IIIC（15,780）；ISRUC（8,700 个 epoch）；CHB-MIT enriched（17,386） |
+| 基线 | EEGNet、EEGConformer、SPaRCNet、ContraWR、CNN-Transformer、FFCL、ST-Transformer、BIOT、LaBraM、CBraMod、EEGPT、CSBrain、REVE、TFM-Tokenizer；每格是正式配置下全部已记录 seed 的均值（至少三个），从头训练和预训练两种里取均值较高者 |
+| 指标 | TUEV / IIIC / ISRUC 为 κ；TUSZ / CHB-MIT 为梯形 PR-AUC |
+| 来源 | [可比性审计](../papers/icml2027/evidence/comparability.md) · [main-table.csv](../papers/icml2027/evidence/main-table.csv)（87 格，252 条记录，含每格的 record_id、recipe_id、划分计数） · [main-table.tex](../papers/icml2027/evidence/main-table.tex) |
+
+| 数据集和主指标 | CfFT 均值 ± 样本标准差 (n) | 最强基线 均值 ± 样本标准差 (n) | CfFT − 基线 |
+|---|---:|---|---:|
+| TUEV，κ | 0.7134 (1) | REVE 预训练 0.6846 ± 0.0389 (3) | +0.0287 |
+| TUSZ，梯形 PR-AUC | 0.6581 (1) | FFCL 从头 0.5449 ± 0.0296 (3) | +0.1132 |
+| IIIC，κ | 0.4665 (1) | REVE 预训练 0.4363 ± 0.0030 (3) | +0.0303 |
+| ISRUC，κ | 0.7680 (1) | CBraMod 预训练 0.7540 ± 0.0077 (3) | +0.0140 |
+| CHB-MIT enriched，梯形 PR-AUC | 0.6142 ± 0.0135 (2) | TFM-Tokenizer 预训练 0.6269 ± 0.0251 (3) | −0.0127 |
+
+逐模型的完整表见 [main-table.tex](../papers/icml2027/evidence/main-table.tex)（带 † 的格是预训练初始化）。
+
+**结论：** 四个数据集上单 seed 的 CfFT 高于最强基线的三 seed 均值，CHB-MIT enriched 上低 0.0127。
+
+**注意：**
+- 这是描述性的测试分数比较，不是隔离出的模型效应：各模型的验证子集、checkpoint 选择机会、训练配方和输入归一化不同（BIOT / TFM 用逐通道逐窗口 Q95，EEGPT 重采样到 256 Hz，等等）。TUSZ 的 +0.1132 尤其如此。
+- CfFT 是单 seed（CHB-MIT 两个），基线是均值。TUEV 上 CfFT 三 seed 均值 0.6988 相对 REVE 0.6846 的差是 +0.0142（由上面两个来源数字相减得到，来源没有直接给出这个差）。
+- TUEV 的 LaBraM / EEGPT 另有原生代码的单 seed 参考（LaBraM 预训练 0.602003，EEGPT 预训练 0.634257），在主表之外。
+
+<a id="e3"></a>
+
+#### E3. 与原文发表的数字比较
+
+| 项 | 内容 |
+|---|---|
+| 问题 | 在有公开协议的数据集上，CfFT 与各论文自己报告的数字相比如何 |
+| 日期 | 2026-12-05 核对原文 |
+| 数据集 | TUEV、TUAB、ISRUC（协议与 CBraMod / REVE 的写法基本一致）；CHB-MIT 不可比；TUSZ、IIIC 没有可对的原文数字 |
+| 来源 | [published-baselines.md](../papers/icml2027/evidence/published-baselines.md)（各篇的表号和 arXiv 版本在该文件） |
+
+| 模型（参数量） | TUEV BAcc | TUEV κ | TUEV wF1 | TUAB BAcc | TUAB AUROC | ISRUC BAcc | ISRUC κ | ISRUC wF1 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| BIOT（原文约 3.3M） | 0.5281 | 0.5273 | 0.7492 | 0.7959 | 0.8815 | 0.7527 | 0.7192 | 0.7790 |
+| EEGPT（25M，线性探针） | 0.6232 | 0.6351 | 0.8187 | 0.7983 | 0.8718 | — | — | — |
+| TFM-Tokenizer（1.9M） | 0.5974 | 0.6189 | 0.8010 | 0.8032 | 0.8870 | — | — | — |
+| LaBraM-Base（5.8M） | 0.6409 | 0.6637 | 0.8312 | 0.8140 | 0.9022 | 0.7633 | 0.7231 | 0.7810 |
+| LaBraM-Huge（369M） | 0.6616 | 0.6745 | 0.8329 | 0.8258 | 0.9162 | — | — | — |
+| CBraMod（4.0M） | 0.6671 | 0.6772 | 0.8342 | 0.8289 | 0.9227 | 0.7865 | 0.7442 | 0.8011 |
+| REVE-Base（69M） | 0.6759 | 0.6783 | 0.8451 | 0.8315 | 0.9245 | 0.7819 | 0.7500 | 0.8005 |
+| CSBrain（4.9M） | 0.6903 | 0.6833 | 0.8333 | 0.8172 | 0.8957 | 0.7925 | 0.7406 | 0.7990 |
+| CfFT（1.2M，不预训练），三 seed 均值 | 0.6184 ± 0.0349 | 0.6988 ± 0.0144 | 0.8419 ± 0.0083 | 0.8039 | 0.8843 | 0.7921 | 0.7680 | 0.8198 |
+| CfFT，单次运行（论文表所用） | 0.6404 | 0.7134 | 0.8513 | 0.8039 | 0.8843 | 0.7921 | 0.7680 | 0.8198 |
+
+CfFT 的 TUAB 是 seed 2（`940d4d1fd52af260b58b`），ISRUC 是 seed 0（`bb3b9758768984586dd5`）。
+
+**结论：** TUEV κ 和 ISRUC κ 上 CfFT 高于所列原文数字；TUAB 上低于 LaBraM、CBraMod、REVE、CSBrain。
+
+**注意：**
+- 协议差异：TUEV 我们共 113,353 个窗口，原文写 112,491，各篇都没给每个划分的数量。ISRUC 我们因缺通道排除训练集 8 号和 40 号（87,480 个 epoch，原文 89,240），且 CfFT 逐 epoch 分类，CBraMod、REVE、CSBrain 用 20 个 epoch 的序列编码器。
+- CHB-MIT 不可比：原文沿用 BIOT 的脚本（发作起止点落在窗口内才算阳性），我们任何重叠都算阳性，划分也不同。
+- 我们复现的基线与原文有差距（例如 CBraMod TUEV κ 复现 0.645，原文 0.677），见来源文件末尾的表。
+- 来源文件的 CfFT TUEV 行是三 seed 均值；论文表改用单次运行（[4 决策](4-decisions.md)），上表两行都列出。
+
+### (f) 设计消融
+
+<a id="f1"></a>
+
+#### F1. 旋转与不旋转
+
+| 项 | 内容 |
+|---|---|
+| 问题 | 其余全部相同，只把 `pac_token_mode` 从 `measured` 改为 `identity`，临床分数差多少 |
+| 日期 | 2026-09（TUEV、CHB-MIT）；2026-12-03（TUSZ、IIIC、ISRUC 的不旋转臂） |
+| 模型 | 旋转臂全部取自 `range_twoaxis_measured_20260917`。不旋转臂：`range_twoaxis_identity_20260917`，或 [tusz-identity-control.yaml](../configs/model/tusz-identity-control.yaml)、[iiic-identity-control.yaml](../configs/model/iiic-identity-control.yaml)、[isruc-identity-control.yaml](../configs/model/isruc-identity-control.yaml)（三个文件与台账 `config_json` 完全一致） |
+| 训练与 seed | 同 seed 配对，单次训练 |
+| 来源 | [审计](../experiments/audits/identity-controls-20261203.md) · [two-axis.md 配对表](../experiments/two-axis.md#旋转与不旋转) |
+
+差值 = 旋转 − 不旋转，按未舍入的分数计算：
+
+| 数据集 | seed | 指标 | 旋转（记录） | 不旋转（记录） | 差值 | 训练硬件（旋转 / 不旋转） |
+|---|---:|---|---|---|---:|---|
+| TUEV | 0 | κ | 0.6846 (`491c3b552f8c14fbfcad`) | 0.6164 (`b9ede9479bf51f079902`) | +0.0682 | MI210 / MI210 |
+| TUEV | 2 | κ | 0.7134 (`55ab79f81fa6a6377b3e`) | 0.6991 (`b2b022d79e77cb132bfd`) | +0.0143 | MI210 / MI210 |
+| CHB-MIT enriched | 0 | PR-AUC | 0.6047 (`48fea7d9a2325051cf61`) | 0.6645 (`3bcd7d9ff0df48467fed`) | −0.0599 | 145 / 145 |
+| CHB-MIT enriched | 2 | PR-AUC | 0.6238 (`b9cffac1c80c09aa3090`) | 0.6504 (`ac965137018aef2d5c33`) | −0.0266 | 145 / MI210 |
+| TUSZ | 0 | PR-AUC | 0.6581 (`3a0d527cd2686f53f7ea`) | 0.6526 (`fb38f043c08151b8fe79`) | +0.0054 | MI210 / Torch H100 |
+| IIIC | 0 | κ | 0.4665 (`5debb59344678e8d4308`) | 0.4931 (`5c70a5e64af509aed8be`) | −0.0266 | MI210 / Torch H100 |
+| ISRUC | 0 | κ | 0.7680 (`bb3b9758768984586dd5`) | 0.7580 (`8d7ac7a2256b3c484606`) | +0.0100 | MI210 / Torch H100 |
+
+Torch A100 上的同机配对（seed 2）见 [F4](#f4)：旋转 0.6735，不旋转 0.6607。
+
+**结论：** 旋转的临床收益随任务和 seed 变化：TUEV 两个 seed 都是旋转高，CHB-MIT 两个 seed 都是不旋转高，IIIC 不旋转高，TUSZ 和 ISRUC 差很小。
+
+**注意：** CHB-MIT seed 2 的不旋转臂在 MI210 上到 11 小时时限（`budget_truncated`），旋转臂在 145 上没有时限；两臂配置除 `pac_token_mode` 外还差 `max_hours`。TUSZ、IIIC、ISRUC 三对两臂不在同一台机器上，配置另差 `group` 和 `save_checkpoint`。TUSZ 两臂分别在第 2、3 个 epoch 因 patience 停止。
+
+<a id="f2"></a>
+
+#### F2. 旋转规则与内容消融（2026-09，seed 2）
+
+| 项 | 内容 |
+|---|---|
+| 问题 | 完整旋转、只用强度、用自己频带的相位、只保留包络、加长窗口，各自的分数 |
+| 日期 | 2026-09（`*_20260917`） |
+| 数据与协议 | TUEV shared16；CHB-MIT enriched |
+| 模型 | 与主模型的差别（台账 `config_json` 逐键核对，每条只差运行名和下列一项）：identity `pac_token_mode: identity`；weight `pac_token_mode: magnitude`；own `pac_token_mode: own`；envelope `waveform_content: false`；m200 `pac_patch_len: 200` |
+| 训练与 seed | seed 2，主配方，单次 |
+| 硬件 | amd（MI210）；CHB-MIT measured 在 145 |
+| 来源 | [two-axis.md 消融一节](../experiments/two-axis.md#ablation) · [注入消融审计](../papers/icml2027/evidence/injection-ablation-audit-20261204.md) |
+
+| token 构造 | TUEV κ | record_id | CHB-MIT enriched PR-AUC | record_id |
+|---|---:|---|---:|---|
+| measured（完整旋转） | 0.7134 | `55ab79f81fa6a6377b3e` | 0.6238 | `b9cffac1c80c09aa3090` |
+| identity（不旋转） | 0.6991 | `b2b022d79e77cb132bfd` | 0.6504 | `ac965137018aef2d5c33` |
+| weight（只用耦合强度，不对齐边的相位） | 0.6618 | `195d7f4cb940a1233a26` | — | — |
+| own（用目标频带自己的相位） | 0.6005 | `abd035fcc31537b9e622` | 0.5071 | `5c06d8b88be1bbc52455` |
+| envelope（只保留包络内容） | 0.7036 | `04d318392c5f3a6b3460` | 0.5618 | `4b11e341c0f71ff8bc71` |
+| m200（PAC 窗口 200 点，1 s） | 0.7062 | `0035fa1c6db4a0bbf446` | — | — |
+| poolangle（见注意） | 0.6825 | `ae8220545f4e9e44a635` | — | — |
+
+m200 在其他数据集的记录（均为单 seed，[two-axis.md](../experiments/two-axis.md#ablation)）：TUSZ 0.6461（对 0.6581），Sleep-EDF 0.6885（对 0.6840），TUAR 0.6882（对 0.7048），ADFD 0.4787（对 0.4764），CAUEEG 0.4263（对 0.4807），TUEP seed 1 0.8148（对 0.7614）。
+
+**结论：** TUEV 上完整旋转最高，去掉跨频带引导（own）最低，只用强度居中。
+
+**注意：**
+- **poolangle 是一条标错的消融。** 它的配置把 `coupling_angle_pool: electrode` 放在顶层而不是 `model_kwargs` 里（台账 `config_json` 确认），训练器只转发 `model_kwargs`，前端实际收到默认值 `none`；它的 `model_version` 与普通 measured 相同。0.6825 不能说明角度池化的效果，只是同一模型的又一次运行。
+- CHB-MIT 的 identity 和 own 在 amd 上到 11 小时时限（`budget_truncated`）。
+- TUEP 的 m200 记录 balanced acc 为 0.5000。
+
+<a id="f3"></a>
+
+#### F3. AAC 对照：把 PAC 矩换成包络相关
+
+| 项 | 内容 |
+|---|---|
+| 问题 | CfFT 需要的是 PAC，还是任何一种跨频耦合（AAC）都行 |
+| 日期 | 2026-11-23（TUEV）；2026-11-24（TUSZ、IIIC、ISRUC、CHB-MIT） |
+| 模型 | [tuev-aac-control.yaml](../configs/model/tuev-aac-control.yaml)：相对 `tuev-scratch.yaml` 只加 `coupling_measure: aac`（已核对；实际运行另设 seed 2、`max_hours: 11.5`）。PAC：Z_ij = E[(A_j − mean A_j)·e^{iφ_i}] / 100；AAC：R_ij = E[(A_j − mean A_j)·a_i] / 100，a_i 是源频带包络中心化并缩放到单位 RMS。参数量 1,224,486，初始化与 PAC 模型相同。`model_version` `7cb2c8eeeee6b95f` |
+| 训练与 seed | TUEV 两臂都是 seed 2，同一份代码，20 epoch。其余四个数据集 AAC 用 seed 0，与已有的 seed 0 PAC 记录配对（配置只差 `coupling_measure`、`name`、`group`、`save_checkpoint`，已核对） |
+| 硬件与任务 | Torch `a100_tandon`（A100-SXM4-80GB）。TUEV PAC job 24096065，AAC job 24097362；TUSZ 24339795，IIIC 24339803，ISRUC 24339807，CHB-MIT 24339810 |
+| checkpoint SHA-256 | TUEV PAC `65ae2aef30a505e1b62c79cc5e6eca3627ebd23f77490a5ab1e995a6f889c86f`；TUEV AAC `3719f200edc8e2e735dd0ad22c5fb92609c811771a60e2b98c6a207b3e37834f`；其余见 JSON |
+| 来源 | [审计](../experiments/audits/cfft-aac-control-20261123.md) · [JSON](../experiments/audits/cfft-aac-control-20261123.json) |
+
+TUEV（同机配对）：
+
+| | PAC（Torch 重训，`45f54552dcdcf8d5522b`） | AAC（`a4b42d8360b7d150f3ce`） |
+|---|---:|---:|
+| 测试集 κ | 0.6736 | 0.6421 |
+| balanced acc | 0.6374 | 0.5737 |
+| weighted F1 | 0.8284 | 0.8146 |
+| 最佳验证集 κ（epoch） | 0.6088（3） | 0.5762（4） |
+
+PAC − AAC：κ +0.0315（95% 区间 [0.0235, 0.0393]），balanced acc +0.0638（[0.0515, 0.0761]）；测试窗口配对重采样 2000 次。差距主要在 PLED 的召回率（0.654 对 0.379）。
+
+五个数据集：
+
+| 数据集 | 主指标 | PAC | AAC | PAC − AAC | 最强基线（3 seed 均值） | PAC − 基线 | AAC − 基线 | AAC record_id |
+|---|---|---:|---:|---:|---|---:|---:|---|
+| TUEV | κ | 0.6736 | 0.6421 | +0.0315 | REVE 预训练 0.6846 | −0.0110 | −0.0425 | `a4b42d8360b7d150f3ce` |
+| TUSZ | AUC-PR | 0.6581 | 0.6427 | +0.0154 | FFCL 0.5449 | +0.1132 | +0.0978 | `ca8c8b2ed0c1a0124e1b` |
+| IIIC | κ | 0.4665 | 0.4852 | −0.0187 | REVE 预训练 0.4363 | +0.0302 | +0.0489 | `0b4ba305960abca745ae` |
+| ISRUC | κ | 0.7680 | 0.7446 | +0.0234 | CBraMod 预训练 0.7540 | +0.0140 | −0.0094 | `a6deedcf034e1f887cfa` |
+| CHB-MIT enriched | AUC-PR | 0.6047 | 0.5768 | +0.0279 | TFM 预训练 0.6269 | −0.0222 | −0.0501 | `33d4496eb15ae337a2e4` |
+
+**结论：** 五个数据集里四个是 PAC 高于 AAC，IIIC 上 AAC 更高。只有 TUEV 是同机配对并有区间。
+
+**注意：**
+- 单 seed 对单 seed。除 TUEV 外，PAC 臂是已有记录（TUSZ、IIIC、ISRUC 在 amd，CHB-MIT 在 145），AAC 臂在 Torch A100，两臂不在同一台机器上，也没有逐窗口预测可做配对 bootstrap。
+- TUEV 一行的 PAC 是 Torch 重训的 0.6736，不是主 checkpoint 的 0.7134；所以这一行“PAC − 基线”是 −0.0110。
+- AAC 第一次运行（job 24096066）出现 NaN 梯度（sqrt(0)），v2 在开方前设下限；PAC 路径没有改动，PAC 臂在 v1 上运行。
+- CHB-MIT 的 AAC 臂最佳验证分 0.3071（PAC 0.5644），训练 2 个 epoch 因 patience 停止。
+- 审计链接的 `papers/demodulation/evidence/baseline-results.json` 已移到 demodulation 仓库。
+
+<a id="f4"></a>
+
+#### F4. 注入方式：旋转，还是把 PAC 系数线性加到 token
+
+| 项 | 内容 |
+|---|---|
+| 问题 | 同一组 PAC 系数，用旋转注入和用线性加法注入到不旋转的 token，哪个好 |
+| 日期 | 2026-12-05 |
+| 数据与协议 | TUEV shared16（29,421） |
+| 模型 | 不旋转：[tuev-inject-identity.yaml](../configs/model/tuev-inject-identity.yaml)（`pac_token_mode: identity`，`model_version` `4bf8a33efa25d348`，1,224,486 参数）。线性加：[tuev-inject-add.yaml](../configs/model/tuev-inject-add.yaml)，相对前者只加 `relation_injection: add`（`model_version` `05946711847d4806`，台账 `n_params_M` 1.228582）：token 不旋转，把旋转所用的同一组归一化复系数（每个 token 32 维）经零初始化、无偏置的线性映射（4,096 个权重）加到内容向量上；W = 0 时与不旋转模型逐位一致。代码提交 `82bfb5c`。两个配置文件与台账 `config_json` 完全一致 |
+| 训练与 seed | seed 2；20 epoch，AdamW 1e-4，batch 32，cosine，验证集 κ 选模型；`max_hours: 11.5` |
+| 硬件 | Torch A100 |
+| 来源 | [审计](../experiments/audits/injection-controls-torch-20261205.md) · 背景 [注入消融审计](../papers/icml2027/evidence/injection-ablation-audit-20261204.md) |
+
+| 注入方式 | κ | balanced acc | weighted F1 | 记录 |
+|---|---:|---:|---:|---|
+| 不旋转（无 PAC） | 0.6607 | 0.5638 | 0.8216 | `063df42c92e5acc1a444` |
+| AAC 旋转 | 0.6420 | 0.5736 | 0.8145 | `a4b42d8360b7d150f3ce` |
+| PAC 旋转（主模型的做法） | 0.6735 | 0.6374 | 0.8283 | `45f54552dcdcf8d5522b` |
+| PAC 系数线性加到 token | 0.7040 | 0.6615 | 0.8438 | `d7b923178841e657ad2b` |
+
+**结论：** 在 Torch A100、seed 2 的同机比较里，线性加法（0.7040）高于旋转（0.6735）和不旋转（0.6607）。旋转不是把 PAC 送进模型的唯一方式，在这一次比较里也不是最好的。
+
+**注意：**
+- 单次训练。同一配置在 TUEV 上不同 seed 曾相差 0.04–0.08 κ。
+- 这张表的数字是截断到四位，台账的值四舍五入后是 0.6608 / 0.6421 / 0.6736 / 0.7041（见 [第 4 节](#inconsistencies)）。
+- 第一次提交的加法版本把未归一化的 Z（量级约 1e-3）直接送入 W，未开始训练即取消（job 25725436）。
+
+<a id="f5"></a>
+
+#### F5. 算子替换：CFC reference、H1/H2、direct、显式 PAC、copula、几何融合（历史）
+
+| 项 | 内容 |
+|---|---|
+| 问题 | 把局部矩换成别的耦合测量或别的作用方式，分数如何 |
+| 日期 | 2026-10-16 到 2026-11-04 |
+| 数据与协议 | TUEV shared16；CHB-MIT 的这批运行用**自然网格**（17,224） |
+| 训练与 seed | seed 0，主配方；对照是 145 上的重建 `ad7761798165111082e2`（0.693214） |
+| 硬件 | 145；copula 在 lenovo（batch 16，`accum_steps: 2`）；几何融合在 amd |
+| 来源 | [two-axis.md 算子一节](../experiments/two-axis.md#operator) · [注入消融审计](../papers/icml2027/evidence/injection-ablation-audit-20261204.md) · [MODEL.md](MODEL.md) · [CFC_OPERATOR.md](CFC_OPERATOR.md) |
+
+TUEV（Δ = 变体 − 对照）：
+
+| 变体 | 配置与改动 | 变体 κ | 对照 κ | Δκ | record_id |
+|---|---|---:|---:|---:|---|
+| CFC reference | [tuev-cfc-reference.yaml](../configs/model/tuev-cfc-reference.yaml)：`tokenizer_mode: cfc`；在六源五目标的物理网格上拟合 H1/H2，用 H1 作旋转参考，不可用时回退到局部参考；参数量不变 | 0.7040 | 0.6932 | +0.0108 | `80ba96b1cc023e1d1146` |
+| CFC H1/H2 旋转适配（早期） | 两个谐波响应都进入以恒等为中心的有界参考；估计器和变换都变了 | 0.6126 | 0.6932 | −0.0806 | `9e46a74f83a2d41d1fac` |
+| Candidate C direct | [tuev-cfc-direct.yaml](../configs/model/tuev-cfc-direct.yaml)：`tokenizer_mode: cfc_direct`；用全局 H1/H2 的有界复增益替换局部对齐 | 0.6601 | 0.6932 | −0.0331 | `2069a1e966ee454baa45` |
+| 显式 PAC measured / identity | [tuev-explicit-pac-measured.yaml](../configs/model/tuev-explicit-pac-measured.yaml) / [identity](../configs/model/tuev-explicit-pac-identity.yaml)：`tokenizer_mode: measured_pac`，排除 56–64 Hz | 0.6942 | 0.6834（identity） | +0.0108 | `2039273e0e7ea0cf3592` / `1fbb709702284553518a` |
+| 几何融合 | `geometric_fusion: aligned`；加 24,912 个参数的门控残差 | 0.6969 | 0.6846（2026-09 seed 0） | +0.0123 | `4c813e71163a7d59a2a6` |
+| copula 前端 | [tuev-copula-lenovo.yaml](../configs/model/tuev-copula-lenovo.yaml)：`tokenizer_mode: copula` | 0.6512 | — | — | `deaafed29bc9f0e5b4d8` |
+
+CHB-MIT 自然网格（PR-AUC，不能与 enriched 的 0.60 比较）：CFC reference 0.3519（`57b4041ce2301aa7a90e`）；CFC H1/H2 0.3345（`3d4d1e124b13d1ba29eb`）；direct `ab64ce461f4c65cd78e7` 和原版对照 `27a336b8a88fcde6cc7a` 为 `operator_stopped`，无分数；residual 两条（`1af758065d5560d29361`、`b8980215baeb6bbde9f1`）状态 `incomplete_status_unknown`。Candidate C 的 checkpoint 在 enriched 测试集上的临时评估为 0.5346，在自然网格上 0.3172（`9313390815cc919aca52`，`interim_eval`）。
+
+**结论：** 没有哪一种替换明显优于原来的局部矩；CFC reference 和显式 PAC 各高约 0.011（单次），H1/H2 适配和 direct 明显更低。主模型保留局部矩。
+
+**注意：** 全部单 seed。显式 PAC 的 +0.0108 和 CFC reference 的 +0.0108 是两个不同实验，数值巧合。不带陷波保护的显式 PAC 两臂（`01fe6bb7c072e1c35f17`、`d6a86922966695892b66`）和 H1/H2 的一次早期尝试（`19a21d498318a626bdc5`）被停止，没有测试分数。几何融合只有 aligned 一臂有分数，没有同期的匹配对照任务记录。
+
+<a id="f6"></a>
+
+#### F6. 前端互换和宿主迁移
+
+| 项 | 内容 |
+|---|---|
+| 问题 | （A）把 CBraMod 的前端换进 CfFT 的双轴编码器；（B）把 CfFT 前端换进 BIOT / CBraMod 自己的编码器。分数来自前端还是编码器 |
+| 日期 | 运行 2026-09-15 到 2026-10-21；审计 2026-12-04 |
+| 来源 | [宿主迁移审计](../papers/icml2027/evidence/host-transfer-audit-20261204.md) · [逐记录 CSV](../papers/icml2027/evidence/host-transfer-table-20261204.csv) · [two-axis.md 前端迁移一节](../experiments/two-axis.md#host)（137 条记录） |
+
+**A. CBraMod 前端 + CfFT 双轴编码器（TUEV shared16，seed 0，145）**
+
+| 运行 | seed | 测试 κ | 最佳验证 κ | 选中 epoch（从 1 计） | record_id |
+|---|---:|---:|---:|---:|---|
+| cbramod_tokenizer_twoaxis_20261021 | 0 | 0.738096 | 0.601370 | 2 | `e6f294c75a922850317b` |
+| range_twoaxis_measured_20260917 | 0 | 0.684601 | 0.625957 | 8 | `491c3b552f8c14fbfcad` |
+| cfft_twoaxis_rebuild20261022 | 0 | 0.693214 | 0.586466 | 5 | `ad7761798165111082e2` |
+
+| 部件 | CfFT | CBraMod 前端互换 |
+|---|---:|---:|
+| 前端，总 / 可训练 | 9,760 / 9,760 | 78,328 / 78,128 |
+| 整个模型，总 / 可训练 | 1,224,486 / 1,224,486 | 1,291,134 / 1,290,934 |
+| 电极 × 行 × 时间 | 16 × 16 × 20 = 5,120 | 16 × 1 × 5 = 80 |
+
+两者的编码器都是 1,194,240 参数、同一配方。CBraMod 前端从头训练，不加载预训练权重，1 s patch，不含 PAC。`model_version` `be968ea643486e82`。
+
+**B. CfFT 前端换进宿主编码器**（均值 ± 样本标准差 (n)；TUEV / IIIC 为 κ，TUSZ / CHB-MIT enriched 为梯形 PR-AUC）
+
+| 宿主 | 数据集 | Native | TFM | Identity | Measured CfFT adapter |
+|---|---|---:|---:|---:|---:|
+| BIOT | TUEV | 0.5324 ± 0.0250 (3) | 0.4486 ± 0.0199 (3) | 0.4093 ± 0.0301 (3) | 0.6105 ± 0.0371 (3) |
+| BIOT | IIIC | 0.3557 ± 0.0144 (3) | 0.3538 ± 0.0116 (2) | 0.2678 ± 0.0204 (3) | 0.3854 ± 0.0170 (3) |
+| BIOT | TUSZ | — | — | 0.3914 (1) | 0.3958 (1) |
+| BIOT | CHB-MIT | — | — | 0.6286 ± 0.0671 (3) | 0.4642 ± 0.0101 (3) |
+| CBraMod | TUEV | 0.5638 ± 0.0236 (3) | — | — | 0.5871 ± 0.0432 (3) |
+| CBraMod | IIIC | 0.3935 ± 0.0058 (3) | — | — | 0.3817 ± 0.0038 (3) |
+| CBraMod | CHB-MIT | 0.4148 (1) | — | — | 0.2738 (1) |
+
+适配器：16 频带、宽 128、0.5–75 Hz、kernel 201、50 点 patch 和矩窗口、measured PAC 旋转；把 16 × 128 特征拼接并对四个连续 patch 取平均，线性投影到 BIOT 宽 256 或 CBraMod 宽 200。宿主和前端都从头训练，CfFT 的双轴编码器和权重都不迁移。BIOT 配方：Adam 1e-3，batch 128，最多 100 epoch，patience 5；CBraMod 配方：AdamW，backbone lr 1e-4，head lr 5e-4，batch 64，50 epoch。record_id 见 CSV。
+
+更早的 8 频带前端迁移到 LaBraM / REVE（`*_crofremo`，三个 seed）：
+
+| 宿主 | 数据集 | 历史 native 从头 | 早期 8 频带替换 | 测试窗口 |
+|---|---|---:|---:|---:|
+| LaBraM | TUEV | 0.3717 ± 0.0089 (3) | 0.5024 ± 0.0197 (3) | 26067 |
+| LaBraM | IIIC | 0.4057 ± 0.0067 (3) | 0.3982 ± 0.0196 (3) | 15780 |
+| REVE | TUEV | 0.3189 ± 0.0141 (3) | 0.5562 ± 0.0359 (3) | 29421 |
+| REVE | IIIC | 0.2834 ± 0.0134 (3) | 0.3751 ± 0.0117 (3) | 15780 |
+| LaBraM | CHB-MIT | 0.3596 ± 0.0498 (3) | 0.3779 ± 0.0595 (3) | 17386 |
+
+**结论：** 从头训练的 CBraMod 前端接同一个双轴编码器，在 TUEV 上高于 CfFT 前端（0.7381 对 0.6846，同 seed）。CfFT 前端换进 BIOT 在 TUEV、IIIC 上高于 BIOT 原生前端，换进 CBraMod 在 TUEV 上高、IIIC 上低；在 CHB-MIT 上 measured 明显低于 identity（BIOT −0.1645）。TUEV 的高分不能只归因于 CfFT 前端。
+
+**注意：**
+- A 只有 TUEV seed 0 一次结果。两个模型的 token 网格（5,120 对 80）、前端容量和 CUDA 随机状态不同，不能隔离出“前端”一个因素。
+- 2026-11 的幻灯片（`presentations/pac.pptx` 第 15 页）里有 5 个格没有对应的最终测试结果（三个 CBraMod–TFM 格、BIOT TUSZ–TFM、CBraMod TUSZ–measured），BIOT TUSZ–measured 的 ± 没有依据。18 格中 12 格完整复现。引用宿主迁移数字时以上表和 CSV 为准，不用幻灯片。
+- BIOT 的 TUEV 缓存和划分（67,515 / 16,417 / 29,421，逐窗口 Q95）与 CBraMod、CfFT（68,445 / 15,487 / 29,421）不同，测试窗口数相同不等于训练 / 验证划分相同。LaBraM TUEV 用 23 导联队列（26,067 测试窗口）。
+- 其他宿主内融合变体（`cbramod_add_cpl` / `add_raw`、`cbramod_crofremo`、`*_quad16_20260915` 等）回答的是别的替换或融合问题，见审计“Older transplant designs”和 [two-axis.md](../experiments/two-axis.md#host)。
+
+<a id="f7"></a>
+
+#### F7. 输入增强和波形 patch 对照（TUEV，seed 0，2026-10-22 重建）
+
+| 项 | 内容 |
+|---|---|
+| 问题 | 去掉输入增强，或把 CfFT 前端换成原始波形 patch（同一双轴编码器、同一数据和配方），分数如何 |
+| 模型 | [tuev-scratch-noaug.yaml](../configs/model/tuev-scratch-noaug.yaml)：`augmentations: []`。[tuev-wave-patch.yaml](../configs/model/tuev-wave-patch.yaml) / [noaug](../configs/model/tuev-wave-patch-noaug.yaml)：`model: wave_patch_twoaxis`，一行，50 点 patch，320 个 token（时间 / 电极两轴）。四个配置文件与台账 `config_json` 完全一致 |
+| 硬件 | 145 |
+| 来源 | [two-axis.md 消融一节](../experiments/two-axis.md#ablation) · [宿主迁移审计](../papers/icml2027/evidence/host-transfer-audit-20261204.md) |
+
+| 前端 | 有增强 κ | record_id | 无增强 κ | record_id |
+|---|---:|---|---:|---|
+| CfFT | 0.6932 | `ad7761798165111082e2` | 0.6846 | `53d07a10fd43943104a0` |
+| 波形 patch | 0.6378 | `67a2c1b7f63b6e9fb6d8` | 0.6387 | `1b48eb22007145e2a62d` |
+
+**结论：** 同一编码器和配方下，CfFT 前端高于原始波形 patch 约 0.05；去掉增强对两者影响都小。
+
+**注意：** 单 seed。无增强的 CfFT 0.6846 与 2026-09 seed 0 主实验的 0.6846 四位小数相同，但不是同一次运行（未舍入为 0.684564 和 0.684601）。
+
+<a id="f8"></a>
+
+#### F8. 早期 Duplex / CF2 变体（历史，不是现在的 CfFT）
+
+2026-09 之前的设计探索：8 个物理频带、Duplex 行（每个频带一行融合行加一行交互行）或原始频带波形，dropout 0.2，增强和 weight decay 也与主模型不同。**这些分数不能与主模型的消融表并排比较。** 逐条记录见 [two-axis.md 早期变体一节](../experiments/two-axis.md#history)（153 条）和 [早期网格编码器一节](../experiments/two-axis.md#grid)（28 条）。下表每个运行族一行；分数照抄索引，TUEV 为 κ，CHB-MIT 为 enriched PR-AUC。
+
+| 运行族 | 含义（据 [注入消融审计](../papers/icml2027/evidence/injection-ablation-audit-20261204.md)） | 记录数 | 数据集数 | TUEV κ（按 seed） | CHB-MIT enriched（按 seed） |
+|---|---|---:|---:|---|---|
+| `cf2_v1d192` | v1：8 频带，16 个 Duplex 行，宽 192 | 37 | 12 | s0 0.6804 / s2 0.6287 | s0 0.7163 / s1 0.6510 / s2 0.6400 |
+| `cf2_v1d256` | v1，宽 256 | 19 | 12 | s0 0.6792 / s2 0.6661 | s0 0.6077 / s1 0.6183 / s2 0.6068 |
+| `cf2_v1d192_ptR` | v1d192 的变体，含义未核对 | 12 | 12 | s0 0.6406 | s0 0.6270 |
+| `cf2_v3` | v3：在 v2 之后加宽到 192 | 12 | 12 | s0 0.6606 | s0 0.6709 |
+| `cf2_v1d192own` | 用同频带参考（own） | 12 | 4 | s0 0.5778 / s1 0.6052 / s2 0.5872 | s0 0.6513 / s1 0.5849 / s2 0.6738 |
+| `cf2_v1d256raw` | 去掉交互行（raw），宽 256 | 11 | 4 | s0 0.6009 / s1 0.5809 / s2 0.5194 | s0 0.5826 / s2 0.6558 |
+| `cf2_v1d192raw` | 去掉交互行，宽 192 | 10 | 4 | s0 0.5730 / s2 0.5356 | s0 0.5797 / s2 0.6870 |
+| `cf2_v1d192_r1` … `_r4` | v1d192 的四个变体，含义未核对 | 各 7 | 7 | s0 0.6578 / 0.6894 / 0.6407 / 0.5869 | — |
+| `cf2_v1` | v1 | 4 | 4 | s0 0.6478 | s0 0.6466 |
+| `cf2_v1raw` | v1 去掉交互行 | 4 | 4 | s0 0.5456 | s0 0.6606 |
+| `cf2_v2` | v2：在融合行上加 Linear(\|Z\|)，旋转仍保留 | 4 | 4 | s0 0.6573 | s0 0.6284 |
+| `cf2_v0d192`（网格编码器） | v0：逐频带电极注意力，没有跨带混合，不是双轴 | 12 | 12 | s0 0.6896 | s0 0.6302 |
+| `cf2_v0d192cs`（网格编码器） | v0 加耦合强度 | 12 | 12 | s0 0.7207 | s0 0.5133 |
+| `cf2_v0`（网格编码器） | v0 | 4 | 4 | s0 0.6584 | s0 0.5693 |
+
+**结论（来自注入消融审计）：** 这些历史实验里，没有一个是“把原始局部复数 Z 或 AAC 作为普通附加特征，加到不旋转的 16 频带 token 上”。最接近的 CF2 v2 只加幅值，而且旋转的 Duplex 流仍在。这个空缺由 [F4](#f4) 补上。
+
+**注意：** “含义”一列是按审计的描述整理的简述；`_ptR`、`_r1`–`_r4` 的确切差别本次没有逐个核对配置，以台账 `config_json` 为准。三轴上的 fuse / hybrid / duplex / product 等更早变体属于三轴编码器，不在本线。
+
+### (g) PAC 从哪里来
+
+<a id="g1"></a>
+
+#### G1. TUEV 来源归因
+
+| 项 | 内容 |
+|---|---|
+| 问题 | 六个类别按病理（SPSW、GPED、PLED）、正常（BCKG）、非脑（EYEM、ARTF）分组。Q1：原始 EEG 里哪些类带 PAC；Q2：类内 token 读出；Q3：模型是否用到（真实对打乱耦合，旋转对不旋转） |
+| 日期 | 方案 2026-12-13（在任何测试数字算出之前推送）；运行 2026-12-13/14 |
+| 数据与协议 | TUEV shared16 测试 29,421 |
+| 模型 | rot-s0、id-s0、rot-s2、id-s2（SHA-256 同 [C5](#c5)） |
+| 方法 | Q1 用 2026-12-08 的 Tang 描述量数组；Q2 复用 [C5](#c5) 的岭回归预测，不重新拟合；Q3 见 [D2](#d2) |
+| 硬件 | Mac mini CPU，0 GPU 小时 |
+| 指标 | 块 bootstrap（368 窗口，2,000 次）95% 区间 |
+| 来源 | [审计](../experiments/audits/tuev-source-attribution-20261213.md) · [方案](../experiments/audits/source-attribution-plan-20261213.md) · [JSON](../experiments/audits/tuev-source-attribution-20261213.json) |
+
+Q1，类别中位数与背景中位数之比（通道平均 Tort MI），以及 18 维 PAC 区分该类与背景的测试 AUC：
+
+| 类别 | n | δ→β ÷ BCKG | θ→γ ÷ BCKG | α→γ ÷ BCKG | PAC (18) AUC | Frequency (96) AUC | 两者 − 频域 |
+|---|---:|---|---|---|---|---|---|
+| SPSW | 567 | 1.20 [1.10, 1.67] | 1.49 [1.10, 1.73] | 1.24 [1.10, 1.52] | 0.767 [0.648, 0.848] | 0.965 [0.891, 0.994] | +0.001 [-0.007, +0.007] |
+| GPED | 4,677 | 4.37 [3.25, 5.49] | 5.02 [1.99, 5.84] | 2.25 [1.72, 2.59] | 0.934 [0.896, 0.960] | 0.964 [0.942, 0.981] | +0.021 [+0.009, +0.036] |
+| PLED | 1,998 | 1.89 [1.71, 2.08] | 1.27 [1.18, 1.38] | 1.13 [1.08, 1.19] | 0.889 [0.846, 0.923] | 0.932 [0.894, 0.962] | +0.024 [+0.011, +0.039] |
+| EYEM | 329 | 1.15 [1.09, 1.22] | 1.08 [1.02, 1.17] | 1.12 [1.05, 1.24] | 0.581 [0.515, 0.655] | 0.964 [0.945, 0.980] | +0.007 [+0.002, +0.013] |
+| ARTF | 2,204 | 0.98 [0.89, 1.14] | 1.06 [0.95, 1.15] | 1.04 [0.96, 1.19] | 0.519 [0.417, 0.605] | 0.905 [0.861, 0.940] | +0.002 [-0.002, +0.006] |
+| pathological | 7,242 | | | | 0.909 [0.874, 0.936] | 0.951 [0.929, 0.970] | +0.018 [+0.008, +0.030] |
+| non-brain | 2,533 | | | | 0.538 [0.453, 0.616] | 0.897 [0.859, 0.930] | +0.002 [-0.001, +0.007] |
+
+Q2，类内 tokenizer PAC 读出 R²（rotation / identity）：BCKG 0.166 / 0.130（s0）和 0.214 / 0.136（s2）；其他任何类别的 rotation 至多 0.068（ARTF，s2）。完整表见审计。
+
+Q3 见 [D2](#d2)。旋转 − 不旋转的 κ 差：s0 +0.068 [+0.002, +0.138]，s2 +0.014 [−0.018, +0.050]；只有 EYEM 的召回率在两个 seed 都是旋转更高且区间不含零（+0.240，+0.307）。
+
+**结论：** 原始 EEG 的 PAC 在 GPED 和 PLED 最强，能把病理类与背景分开（AUC 0.909）；对非脑类接近随机（0.538）。频域摘要单独就有 0.90–0.97。类内的 token PAC 读出除背景外都很小，所以 [C5](#c5) 的合并 R²（0.224、0.239）主要来自背景窗口和类别之间的差异，不是事件类别内部的窗口间 PAC 变化。
+
+**注意：** 按预注册的规则，所有类别和来源都判为“使用 PAC”，规则没有区分度，原因见 [D2](#d2)。在 encoder peak，BCKG 类内是不旋转读得更好（两个 seed）。
+
+<a id="g2"></a>
+
+#### G2. TUEV 机制图
+
+| 项 | 内容 |
+|---|---|
+| 问题 | TUEV 的 PAC 来自哪种机制：N 节律嵌套、W 非正弦波形、T 尖锐瞬态 |
+| 日期 | 方案 2026-12-14（`cc03c1d`，在任何测试统计之前推送）；运行 2026-12-14 |
+| 数据 | 合成：1/f 噪声上的 5 s、200 Hz 信号，SNR 0–20 dB，每类 600 条；阈值在校准划分（seed 1）上确定后冻结，评估划分 seed 2。TUEV shared16 测试 29,421 窗口 × 16 通道 |
+| 方法 | 单元 = （窗口，通道，频带对）；Tort MI 不低于训练集第 90 百分位即为“耦合”（门限 0.02387 / 0.003612 / 0.001480）。三个指标：持续性（≤ 6 短暂，≥ 10 持续）、宽带对齐（≤ 0.6 低，≥ 1.2 高）、载波包络相位锁定的 Rayleigh 统计（≤ 3.0 未锁定，≥ 4.6 锁定）。脚本 `mechanism_indicators.py`、`mechanism_synthetic.py`、`mechanism_grid.py` |
+| 硬件 | Mac mini CPU，0 GPU 小时 |
+| 指标 | 占比（耦合单元在各行的份额）、PAC 份额（各格占测试集 Tort MI 总和的百分比）、行内标签信息（一对背景 AUC）；块 bootstrap 95% 区间 |
+| 来源 | [审计](../experiments/audits/tuev-mechanism-grid-20261214.md) · [方案](../experiments/audits/mechanism-grid-plan-20261214.md) · [JSON](../experiments/audits/tuev-mechanism-grid-20261214.json) |
+
+合成验证（评估划分，耦合单元）：
+
+| 频带对 | 真实类别 | 召回率 | 该行的精确率 |
+|---|---|---:|---:|
+| δ→β | N | 0.90 | 0.94 |
+| δ→β | W | 0.63 | 0.98 |
+| δ→β | T | 0.96 | 0.99 |
+| θ→γ | N / W / T | 0.95 / 0.19 / 0.61 | 0.65 / 0.95 / 1.00 |
+| α→γ | N / W / T | 0.97 / 0.39 / 0.46 | 0.55 / 0.99 / 1.00 |
+
+只有 δ→β 三行都通过验证，所以它是主结果。δ→β：各来源的耦合单元在各行的占比，以及各格占测试集全部 δ→β Tort MI 的份额（%）：
+
+| 行 | 占比：病理 | 正常 | 非脑 | PAC 份额：病理 | 正常 | 非脑 |
+|---|---|---|---|---|---|---|
+| N 嵌套 | 0.2 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| W 波形 | 6.5 | 0.0 | 0.0 | 2.2 | 0.0 | 0.0 |
+| T 瞬态 | 9.9 | 79.6 | 32.6 | 3.8 | 9.9 | 0.3 |
+| 未归类 | 83.5 | 20.4 | 67.4 | 27.9 | 1.5 | 0.7 |
+
+全部耦合单元（52,202 个，占单元的 11.1%）：N 0.1%，W 4.9%，T 25.5%，未归类 69.5%。53.6% 的 δ→β MI 在门限以下，不归入任何行。
+
+**结论：** δ→β 里节律嵌套几乎不存在（0.1% 的耦合单元；合成信号上 N 的召回率 0.90，不是检测不到）。大多数耦合单元不属于三行中任何一行（总体 69.5%，病理 83.5%），它们持有 30.1% 的 δ→β MI，多于 N、W、T 之和（16.3%）；事后看是宽带对齐、持续或中等时长、逐周期不锁定的重复宽带事件。背景的耦合是瞬态（79.6%）。标签信息不集中在某一行（PAC 区分病理与背景：全部窗口 0.904，T 行内 0.763，未归类行内 0.852，无耦合通道的窗口 0.857）。
+
+**注意：**
+- θ→γ 和 α→γ 上谐波性指标在合成信号上失败（多数 W 单元落入 N），所以它们的 N 行只能读作“持续、未锁定（N 或没检出的 W）”，耦合的噪声也落在这里；N 是嵌套耦合的上界。不对这两对做嵌套的结论。
+- 行规则在看到“未归类占多数”之后没有改动。合成集里没有“重复但逐周期变化的宽带事件”这一类，所以 W 对 T 的划分对大多数 TUEV 耦合没有解决。
+- 没有 TUEV 训练和验证的原始信号可用，阈值没有在 TUEV 信号上调过。行内标签信息在测试集内交叉拟合（五个连续五分之一，C = 0.1），是描述性的。
+- 同类内替换对照见 [D3](#d3)。
+
+### (h) 耦合选择（第二步）
+
+<a id="h1"></a>
+
+#### H1. 耦合选择：训练时区别对待不同来源和机制的耦合
+
+> **状态：running。** 方案已冻结并推送（[coupling-selection-plan-20261214.md](../experiments/audits/coupling-selection-plan-20261214.md)，在任何一个臂训练之前）。结果审计 `experiments/audits/coupling-selection-20261214.md` / `.json` 在本页写成时（2026-12-14）**还不存在**，七次临床运行也还没有导入 `runs.csv`。下面只有方案里的配置；结果表是占位。
+
+| 项 | 内容 |
+|---|---|
+| 问题 | 实测 PAC 混着不同机制和来源，CfFT 用一个 0.25 s 局部矩一视同仁地旋转。训练时能否区别对待，有没有帮助 |
+| 数据与协议 | TUEV shared16（29,421）；TUSZ（46,091） |
+| 训练与 seed | 每个臂 seed 2 一次训练；双轴 CfFT，measured rotation，16 频带，0.25 s token |
+| 硬件 | 只用 Torch；每个任务 1 GPU、4 CPU；训练器内时限 TUEV 5.5 h、TUSZ 8 h；总预算 40 GPU 小时 |
+| 指标 | TUEV：κ（主）、balanced accuracy、六类召回率。TUSZ：梯形 PR-AUC（主）和 AUROC；鲁棒性测试是同一批测试窗口里固定 30% 加入一个 TUEV 测试集的 EYEM 或 ARTF 窗口（seed 20261214），下降 = 干净 − 注入 |
+| 区间 | 配对块 bootstrap，80 块（TUEV 368 窗口，TUSZ 577 窗口），2,000 次，seed 20261214 |
+
+各臂（配置文件已与方案逐键核对，差别与方案所述一致）：
+
+| 臂 | 配置 | 相对参照的改动（核对到的配置键） | 批次 |
+|---|---|---|---|
+| T0 | [tuev-select-reference](../configs/model/tuev-select-reference.yaml) | TUEV 参照；`45f54552dcdcf8d5522b` 的配方；与 `tuev-scratch.yaml` 只差 `name`、`group`、`seed: 2`、`max_hours: 5.5` | 1 |
+| T2 | [tuev-select-mechanism](../configs/model/tuev-select-mechanism.yaml) | 按机制分开：`pac_patch_len: [50, 1000]`（0.25 s 和 5 s 两个矩，拼接后投影），`pac_scale_init: first`，`broadband_alignment: add` | 1 |
+| S0 | [tusz-select-reference](../configs/model/tusz-select-reference.yaml) | TUSZ 参照；`3a0d527cd2686f53f7ea` 的配方换 seed 2；`max_hours: 8.0` | 1 |
+| S1 | [tusz-select-artifactmix](../configs/model/tusz-select-artifactmix.yaml) | 伪迹增强：`artifact_mix`，概率 0.3，加入 TUEV 训练集标签 3、4（EYEM、ARTF）的窗口，缩放 [0.5, 1.5]，标签不变 | 1 |
+| T1 | [tuev-select-pairgate](../configs/model/tuev-select-pairgate.yaml) | `pair_gate: learned`：每个（目标带，源带）一个 log 增益 | 2 |
+| T3 | [tuev-select-sourcegate](../configs/model/tuev-select-sourcegate.yaml) | `pair_gate: source`，`source_groups: [0, 0, 0, 2, 2, 1]`，`source_group_weights: [1.3417, 0.5717, 1.9776]`，`source_aux_weight: 1.0` | 2 |
+| S2 | [tusz-select-sourcegate](../configs/model/tusz-select-sourcegate.yaml) | S0 加载并冻结 T3 的门控（`source_gate_checkpoint`） | 2 |
+
+预先写下的预测：（1）T1、T2、T3 的 TUEV κ 相对 T0 不低超过 0.01；（2）S1、S2 相对 S0 减小伪迹注入造成的下降；（3）S1、S2 的干净 PR-AUC 相对 S0 不低超过 0.01。
+
+**结果：待填。** 审计入库后在这里放结果表、每个臂的 checkpoint SHA-256、job ID 和 record_id。
+
+目前只有 [5 进度](5-progress.md) 里的未审计中间数字（单次，没有区间，不要引用为结果）：T2 的 TUEV κ 0.702，同环境参照 0.671；S1 的干净 TUSZ PR-AUC 0.589，参照 0.679（违反预测 3）；7 个运行中 6 个已完成，S2 在跑。
+
+**方案里已写明的限制：** TUEV 和 TUSZ 都来自 TUH，受试者可能重叠，没有检查。T2 同时改了三样东西（长窗口、投影、对齐输入），预算里没有把它们分开的臂。注入测试的伪迹与 S1 训练增强同属一个家族。
+
+### (i) 暂停的特征先验研究
+
+<a id="i1"></a>
+
+#### I1. 特征先验：六类手工特征（Tang 等）的预测，再注入小编码器验证
+
+> **状态：paused。** 第一步（特征层面的预测）完成并冻结；第二步（注入小编码器）的代码和配置已提交，训练结果没有进入台账或审计。
+
+**第一步：验证集增量（也回答 (a) 的“哪类特征有信息”）**
+
+| 项 | 内容 |
+|---|---|
+| 问题 | 在 96 列频域基线之上，时域、时频、复杂度、跨频、跨通道五类特征各自在验证集上增加多少；预测每个数据集的最优和最弱一类，冻结后再做第二步 |
+| 日期 | 预测冻结 2026-12-08T17:51:01Z；SHA-256 `a0cbcc6aba357bff4e44940a2b4a2954a89250af915e8ddaab080da5bb5c204c`；提交 `012f72c` |
+| 数据 | TUEV（68,445 / 15,487）、ISRUC（69,420 / 9,360）、IIIC（73,637 / 15,778）、TUSZ（326,668 / 156,395）的训练 / 验证窗口。**只评估验证集** |
+| 特征 | Tang 等 v2 附录 A 的 63 个特征，六类各 16 / 10 / 11 / 7 / 5 / 14 项；每项按通道汇总为均值、标准差、最小、最大、中位、四分位距。跨频一类 = 三组 Tort MI + 两组包络相关 |
+| 分类器 | 类别加权 L2 逻辑回归；C 用频域基线的验证分数在 {0.0001, 0.001, 0.01, 0.1} 中选，对该数据集所有组合固定；每个数据集 37 个组合；安慰剂为同维高斯噪声，seed 4311–4315 |
+| 硬件 | Torch `cs` 分区 CPU；603 个分片、835,182 个窗口，4.76 CPU 小时 |
+| 指标 | TUEV、ISRUC、IIIC 为 κ；TUSZ 为梯形 PR-AUC。下表为加入该类后的验证分数减去加入同维高斯噪声的五次平均 |
+| 来源 | [审计](../experiments/audits/feature-priors-step1-20261209.md) · [特征定义](../experiments/audits/feature-priors-features-20261209.md) · [冻结的预测 JSON](../experiments/audits/feature-priors-predictions-20261209.json) |
+
+| 数据集 | 频域单独 | 时域 | 时频 | 复杂度 | 跨频 | 跨通道 | 预测最优 / 最弱 |
+|---|---:|---:|---:|---:|---:|---:|---|
+| TUEV | 0.3042 | -0.0134 | +0.0614 | +0.0265 | -0.0069 | +0.0055 | 时频 / 时域 |
+| ISRUC | 0.6552 | +0.0296 | +0.0396 | +0.0197 | +0.0063 | +0.0110 | 时频 / 跨频 |
+| IIIC | 0.3361 | +0.0644 | +0.0834 | +0.0413 | +0.0567 | +0.0388 | 时频 / 跨通道 |
+| TUSZ | 0.1087 | +0.0266 | +0.0689 | +0.0143 | +0.0178 | +0.0149 | 时频 / 复杂度 |
+
+**结论：** 四个数据集上增量最大的都是时频一类。跨频一类（含 PAC）在 TUEV 验证集上相对 96 列频域基线没有增量（−0.0069；原始增量 −0.0021 [−0.0104, +0.0058]），在 IIIC 上有 +0.0567。
+
+**注意：**
+- 这和 [A1](#a1)“PAC 在功率之上 +0.102”不矛盾，但条件不同：A1 的基线是 30 维功率、看测试集、通道摘要不同；这里基线是 96 列频域特征（含相对能量、比值、谱熵等）、看验证集。引用任何一个都要带上基线。
+- 区间按验证窗口重采样，没有计入用同一验证集选 C 和选排名的影响，也没有按受试者聚类。
+- IIIC 的非有限值按训练中位数填充（训练 / 验证 / 测试替换元素数 1060752 / 257376 / 234528），TUSZ 训练集 61740。ISRUC 的 γ 带上限 35 Hz，IIIC 40 Hz。
+
+**第二步：注入小编码器（未完成）**
+
+| 项 | 内容 |
+|---|---|
+| 设计 | 固定的小编码器：CfFT 前端不带 PAC，`d_model: 64`，`depth: 2`，`head: mean`，`pac_token_mode: identity`，`prior_injection` 选择注入方式；各类特征真实对打乱的差作为该类的贡献 |
+| 配置 | [tuev-prior-tiny.yaml](../configs/model/tuev-prior-tiny.yaml)（`name: tuev-prior-none`，seed 2）、[isruc-prior-tiny.yaml](../configs/model/isruc-prior-tiny.yaml)、[iiic-prior-tiny.yaml](../configs/model/iiic-prior-tiny.yaml)、[tusz-prior-tiny.yaml](../configs/model/tusz-prior-tiny.yaml)（后三个文件里是 seed 0）；代码提交 `0f7f594` |
+| 状态 | `runs.csv` 里没有任何 `prior` 运行，`experiments/audits/` 里没有第二步的审计。项目笔记记载 2026-12-09 在 Torch 提交过 TUEV、ISRUC、IIIC 的任务（工作目录 `/scratch/zz5070/CFM4EEG-priors-20261209/`），TUSZ 没有启动；这些结果**没有取回，本页无法核实** |
+
+暂停的原因和是否恢复见 [4 决策](4-decisions.md) 和 [5 进度](5-progress.md)。
+
+## 3. 一个数字出现在多处时用哪个
+
+| 数字 | 是什么 | 不是什么 |
+|---|---|---|
+| TUEV κ 0.7134 | 主 checkpoint，2026-09，amd，seed 2，`55ab79f81fa6a6377b3e` | 不是三 seed 均值（0.6988 ± 0.0144） |
+| TUEV κ 0.6932 | 2026-10 重建，145，seed 0，`ad7761798165111082e2`，checkpoint `8da3e24c…`；Erase、Closure、固定参考读出、5 s 对照、F5 和 F7 的对照都用它 | 不是主 checkpoint |
+| TUEV κ 0.6846 | 2026-09 主实验 seed 0，`491c3b552f8c14fbfcad`，checkpoint `e6529e50…`（feature profile 和来源归因的 rot-s0） | 不是“无增强”那条同样显示 0.6846 的重建记录 `53d07a10fd43943104a0`；也不是 REVE 基线均值 0.6846 |
+| TUEV κ 0.6736（或 0.6735） | Torch A100 重训，seed 2，`45f54552dcdcf8d5522b`；AAC 和注入对照的参照 | 不要和 0.7134 混用 |
+| TUEV κ 0.7040 | 有两个：CFC reference（145，seed 0，`80ba96b1cc023e1d1146`）和线性加注入（Torch，seed 2，`d7b923178841e657ad2b`，台账四舍五入为 0.7041） | 两个不同实验 |
+| CHB-MIT 0.6047 / 0.6238 | 双轴 measured seed 0 / 2，enriched，梯形 PR-AUC | 不是自然网格（同一 seed 0 checkpoint 为 0.4038）；不是三轴模型的 0.6969 / 0.7098 |
+| CHB-MIT 0.4857 | 三轴 checkpoint 在自然网格上的分数 | 不是本线结果 |
+| CHB-MIT 0.6142 ± 0.0135 | 双轴 measured seed 0 和 2 的均值（论文主表的 0.614 ± 0.014） | 只有两个 seed |
+
+<a id="inconsistencies"></a>
+
+## 4. 来源之间不一致或没能核实的地方
+
+| # | 位置 | 内容 | 处理 |
+|---|---|---|---|
+| 1 | [注入对照审计](../experiments/audits/injection-controls-torch-20261205.md) 对 `runs.csv` / [two-axis.md](../experiments/two-axis.md) | 审计写 0.6607 / 0.6420 / 0.6735 / 0.7040；台账未舍入值为 0.66076 / 0.64208 / 0.67357 / 0.70407，索引四舍五入为 0.6608 / 0.6421 / 0.6736 / 0.7041。balanced acc 和 F1 同样差最后一位。审计是截断，不是四舍五入 | [F4](#f4) 照抄审计并注明；[F3](#f3) 的 AAC 审计对同两条记录写 0.6736 / 0.6421 |
+| 2 | [可比性审计](../papers/icml2027/evidence/comparability.md) 对 [AAC 审计](../experiments/audits/cfft-aac-control-20261123.md) | TUEV 主 checkpoint 减 REVE：前者 +0.0287，后者写“高 0.0288”。IIIC 的 PAC − 基线：前者 +0.0303，后者 +0.0302 | 末位舍入差；[E2](#e2) 用可比性审计的值，[F3](#f3) 照抄 AAC 审计 |
+| 3 | [主 checkpoint 审计](../experiments/audits/tuev-main-checkpoint-20261123.md) 对 [宿主迁移审计](../papers/icml2027/evidence/host-transfer-audit-20261204.md) | seed 2 的选中 epoch：前者写 5（台账 `peak_index`，从 0 计），后者写 6（明确“从 1 计”） | 同一个 epoch，计数起点不同；[E1](#e1) 注明 |
+| 4 | [published-baselines.md](../papers/icml2027/evidence/published-baselines.md) 对论文表 | 来源文件的 CfFT TUEV 行是三 seed 均值（BAcc 0.6184 ± 0.0349，κ 0.6988 ± 0.0144）；`main.tex` 的发表数字表用单次运行（0.6404 / 0.7134 / 0.8513） | [E3](#e3) 两行都列 |
+| 5 | [5 s 窗口审计](../experiments/audits/pac-window-5s-20261203.md) 内部 | 0.25 s 的合成 AUC 表为 0.525 / 0.662 / 0.723，正文说旧主模型“原样复现（0.526 / 0.661 / 0.652）” | 不矛盾：表是对照 checkpoint（重建 seed 0），括号是主 checkpoint（seed 2）；[B2](#b2) 注明 |
+| 6 | `poolangle` 运行 | 台账和索引把 `ae8220545f4e9e44a635` 描述为“耦合角度按电极池化”，但该选项放在配置顶层，没有传到模型（`model_version` 与 measured 相同） | [F2](#f2) 标为无效消融 |
+| 7 | [Erase](../experiments/audits/cfc-erase-20261122.md)、[Closure](../experiments/audits/cfc-pac-closure-20261122.md)、[checkpoint 比较](../experiments/audits/cfc-stage-comparison-20261116.md) | CfFT CHB-MIT 行是三轴 checkpoint、自然网格 | 本页表格去掉这些行，见 1.7 |
+| 8 | [宿主迁移审计](../papers/icml2027/evidence/host-transfer-audit-20261204.md) 对 `presentations/pac.pptx` 第 15 页 | 18 格中 5 格没有对应的最终测试结果，1 格的 ± 没有依据 | [F6](#f6) 用审计的表 |
+| 9 | `protocol` 字段 | TUSZ、IIIC、ISRUC 等记录是 `protocol_not_bound`，CfFT 记录的 `setting` 多为 `not_explicitly_recorded` | 测试窗口数和划分计数以审计为准（TUSZ 46,091，IIIC 15,780，ISRUC 8,700） |
+| 10 | [A1](#a1) 对 [I1](#i1) | PAC 在 30 维功率之上 +0.102（测试集）；跨频一类在 96 列频域基线之上 −0.0069（验证集） | 条件不同，两处都已注明，不能合成一句话 |
+| 11 | ISRUC 五特征扩展（job 23228812） | JSON 状态 `submitted_pending_allocation`，没有找到结果 | 未核实，[C4](#c4) 注明 |
+| 12 | 特征先验第二步 | 运行结果不在台账和审计里，只有项目笔记提到已提交 | 未核实，[I1](#i1) 注明 |
+| 13 | 耦合选择 | 结果审计和台账导入还不存在 | [H1](#h1) 为占位；[5 进度](5-progress.md) 的数字未经审计 |
+| 14 | F8 的 `_ptR`、`_r1`–`_r4` | 没有逐个核对配置，含义是简述 | 以台账 `config_json` 为准 |
+| 15 | 审计里的 `.local/…` 路径和 `papers/icml2027/evidence/*.md` 里的绝对路径 | 指向 Mac mini 本地文件，GitHub 上打不开 | 本页只链接仓库内的文件 |
+
+本次核对过的内容：`configs/model/` 下的配置文件与台账 `config_json` 的 22 组逐键比较（16 组完全一致；其余 6 组只差运行名、`group`、seed、时限、`data_root` 写法或运行期开关，见各卡片）；2026-09 消融族和四个 AAC、不旋转配对两臂之间的 `config_json` 差异；[C1](#c1)、[B2](#b2)、[E1](#e1)、[F3](#f3)、[D1](#d1) 所引 checkpoint SHA-256 和分数与对应 JSON 一致。没有重新运行任何实验，也没有重新计算任何分数。
