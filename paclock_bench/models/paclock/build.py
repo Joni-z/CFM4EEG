@@ -122,6 +122,11 @@ class TriAxialPACLock(nn.Module):
             frontend_extra["alignment_affine"] = cfg["alignment_affine"]
         if cfg.get("pac_window_surrogate", "none") != "none":
             frontend_extra["pac_window_surrogate"] = cfg["pac_window_surrogate"]
+        # Repetition operator (2026-12-15); absent keys leave the frontend call unchanged.
+        if cfg.get("repetition", "none") != "none":
+            frontend_extra["repetition"] = cfg["repetition"]
+            if cfg.get("repetition_max_lag") is not None:
+                frontend_extra["repetition_max_lag"] = cfg["repetition_max_lag"]
         # Label index -> source group, and per-group loss weights (train split).
         self.source_groups = cfg.get("source_groups")
         self.source_group_weights = cfg.get("source_group_weights")

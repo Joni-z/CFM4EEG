@@ -112,3 +112,39 @@ The option is off by default in `paclock_bench`; when off no parameter is alloca
 **Limits known in advance.** One training run per arm; the intervals cover test sampling, not the randomness of the add-on's training. The TUEV test split has been used by earlier audits. The IIIC reference was trained on other hardware than the add-on. The concordance operator is absent because it failed G0.
 
 **Deliverables.** `morphology-operators-20261215.md` and `.json`, a card in `docs/3-experiments.md`, a line in `docs/5-progress.md`, the runs in `experiments/runs.csv`.
+
+## Addendum 1: G1 result and the scope of G2 (2026-12-15, before any model was trained)
+
+Source `86e2df1`, Torch, `torch_pr_637_general` / `l40s_public` (NVIDIA L40S); jobs 26615446 (TUEV, 3 min 59 s, 6.6 GB) and 26615449 (IIIC, 6 min 13 s, 11.0 GB); their twins 26615448 and 26615450 were cancelled by the start lock. Both references reproduce their recorded validation kappa exactly on Torch (TUEV 0.6108, IIIC 0.5388), so IIIC is used. No test split was opened. Files: `.local/workspace/maintenance/op-morphology-operators-20261215/g1/`.
+
+Pass rule, mean one-vs-rest AUC over the target classes, embedding + descriptor minus embedding + scrambled descriptor:
+
+| Dataset | Target classes | Difference | 95% interval | |
+|---|---|---:|---|---|
+| TUEV | GPED, PLED | −0.0064 | −0.0418 to +0.0074 | fails |
+| IIIC | LPD, GPD | +0.0015 | +0.0002 to +0.0035 | passes |
+
+**Repetition passes G1 on IIIC and fails it on TUEV.** By the rule G2 runs on IIIC only.
+
+Validation AUC of each readout (macro; target classes):
+
+| Features | TUEV macro | TUEV GPED | TUEV PLED | IIIC macro | IIIC LPD | IIIC GPD |
+|---|---:|---:|---:|---:|---:|---:|
+| embedding | 0.8687 | 0.9578 | 0.6781 | 0.8810 | 0.9305 | 0.9492 |
+| embedding + descriptor | 0.8702 | 0.9571 | 0.6716 | 0.8822 | 0.9307 | 0.9513 |
+| embedding + scrambled descriptor | 0.8752 | 0.9576 | 0.6839 | 0.8805 | 0.9302 | 0.9487 |
+| embedding + modulus-only descriptor | 0.8631 | 0.9503 | 0.6543 | 0.8808 | 0.9304 | 0.9493 |
+| embedding + band power | 0.8895 | 0.9385 | 0.7467 | 0.8812 | 0.9313 | 0.9504 |
+| descriptor alone | 0.7158 | 0.8422 | 0.8779 | 0.7755 | 0.7950 | 0.9109 |
+| scrambled descriptor alone | 0.4473 | 0.2062 | 0.4239 | 0.5426 | 0.6335 | 0.5846 |
+| modulus-only descriptor alone | 0.6618 | 0.5728 | 0.7033 | 0.6818 | 0.6825 | 0.8326 |
+| band power alone | 0.8168 | 0.7167 | 0.8174 | 0.8284 | 0.8575 | 0.9349 |
+
+What this says, before training:
+- The descriptor carries the classes it was built for and needs the phases to do so: alone it reaches AUC 0.84 and 0.88 on GPED and PLED and 0.80 and 0.91 on LPD and GPD, far above its scrambled twin, and on IIIC above the modulus-only twin by 0.095 on the target classes (0.070 to 0.126).
+- The frozen embedding already holds almost all of it. On IIIC the descriptor adds 0.0012 macro AUC to the embedding (0.0004 to 0.0022); on the target classes the gain over the embedding itself is +0.0012 (−0.0001 to +0.0029), carried by GPD (+0.0021) and not by LPD (+0.0002). The redundancy risk named in the plan is largely borne out.
+- On TUEV nothing is added on GPED or PLED. With 291 GPED and 669 PLED validation windows the intervals are wide (116 of 2,000 resamples lacked a class and were discarded); the validation split has few such windows and the reference's PLED validation AUC is low (0.68).
+- IIIC passes by the rule, with an effect of 0.15 AUC points. G2 on IIIC therefore tests whether a write-in per channel and patch, which sees the unpooled spectrum, does more than the pooled readout; a large gain is not expected.
+- The selected C was 0.01, the lower edge of the grid, for every embedding readout on both datasets.
+
+**G2 as it will run.** IIIC only; reference `iiic-range_twoaxis_measured_20260917` seed 0, frozen. Arms R and R-ctrl as defined above; configs `configs/model/iiic-morph-rep-lr1e-{3,4}.yaml` (arm R, validation only) and `iiic-morph-rep-scr-lr1e-{3,4}.yaml` (R-ctrl; only the one at the selected rate is run). Three training runs at most: R at two rates, then R-ctrl. The IIIC reference has no stored test scores on Torch; they are computed once from the frozen reference when the arms' test scores are read (its recorded test kappa is 0.4665). Code: `repetition: none | add | scrambled` and `repetition_max_lag` in `model_kwargs`, off by default (`paclock_bench/models/paclock/frontend/morphology.py`, `frontend/triaxial.py`, `build.py`); tests `tests/test_repetition_operator.py`; the full suite passes (302 passed, 4 skipped). Checks and report: `scripts/experiments/morphology_g2.py`, `morphology_g2_report.py`.

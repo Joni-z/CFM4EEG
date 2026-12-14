@@ -24,6 +24,8 @@ import torch.nn as nn
 
 from .sinc import SincBandpass
 from .analytic import hilbert, phase_amplitude
+from .morphology import normalized_moment, scramble_phase
+from .morphology import repetition as lag_similarity
 
 # Fixed divisor for the MVL normalisation (same rationale as v1's 4D path:
 # dividing by a per-patch amplitude std blows up to NaN on flat/dead channels).
@@ -161,6 +163,8 @@ class TriAxialFrontend(nn.Module):
         source_gate_hidden: int = 32,
         alignment_affine: tuple[float, float] | None = None,
         pac_window_surrogate: str = "none",
+        repetition: str = "none",
+        repetition_max_lag: int = 8,
         **_,
     ):
         super().__init__()
@@ -534,6 +538,28 @@ class TriAxialFrontend(nn.Module):
         ):
             raise ValueError("pac_window_surrogate needs two PAC windows of measured pac_interaction")
         self.pac_window_surrogate = pac_window_surrogate
+        # Repetition operator (docs/2-method-data.md A9.2; 2026-12-15), off by
+        # default. "add": per electrode and patch, the complex similarity of
+        # the patch's slow-to-fast phase pattern with the patterns up to
+        # repetition_max_lag patches before and after, detached, through a
+        # zero-initialized linear map onto every band token of that patch.
+        # "scrambled": the same path fed from a phase-scrambled moment (the
+        # control). A zero tensor consumes no RNG, so every other tensor keeps
+        # the initialization of the configuration without it.
+        if repetition not in ("none", "add", "scrambled"):
+            raise ValueError("repetition must be none/add/scrambled")
+        if repetition != "none":
+            if ((tokenizer_mode, interaction_mode, pac_token_mode)
+                    != ("pac_interaction", "rotation", "measured") or coupling_measure != "pac"):
+                raise ValueError("repetition requires measured pac_interaction/rotation")
+            if self.pac_patch_lens[0] != patch_len:
+                raise ValueError("repetition needs the first PAC window to equal patch_len")
+            if int(repetition_max_lag) < 1:
+                raise ValueError("repetition_max_lag must be at least 1")
+            self.repetition_weight = nn.Parameter(torch.zeros(hidden_dim, 4 * int(repetition_max_lag)))
+        self.repetition = repetition
+        self.repetition_max_lag = int(repetition_max_lag)
+        self._repetition_generator = None
 
     def _pair_gain(self, mag):
         """Multiplicative gain on |Z| per [target, source] pair, or None when off.
@@ -569,6 +595,30 @@ class TriAxialFrontend(nn.Module):
         ratio = pac_vector.abs() * scale / spread.permute(0, 1, 3, 2).unsqueeze(-2)
         valid = torch.ones(nb, nb, dtype=torch.bool, device=ratio.device).triu(diagonal=1)
         return ((ratio * valid).sum(dim=(-2, -1)) / valid.sum()).detach()
+
+    def _repetition_features(self, phase_unit, amplitude, P):
+        """Lag spectrum r(tau) of the phase pattern, per electrode and patch.
+
+        Real and imaginary parts for tau = -max_lag..-1, 1..max_lag, detached,
+        shape (B, C, P, 4 * max_lag). The scrambled twin draws its phases from
+        a generator of its own while training (the global random stream, and
+        with it batch order, dropout and augmentation, is the same as without
+        the twin) and from a fixed seed per forward pass in evaluation, so
+        validation and test scores are repeatable.
+        """
+        with torch.no_grad():
+            moment = normalized_moment(phase_unit, amplitude, P)
+            if self.repetition == "scrambled":
+                if self.training:
+                    generator = self._repetition_generator
+                    if generator is None or generator.device != moment.device:
+                        generator = torch.Generator(device=moment.device).manual_seed(20261215)
+                        self._repetition_generator = generator
+                else:
+                    generator = torch.Generator(device=moment.device).manual_seed(20261215)
+                moment = scramble_phase(moment, generator)
+            r = lag_similarity(moment, self.repetition_max_lag)
+            return torch.cat([r.real, r.imag], dim=-1)
 
     def _band_power(self, amplitude, P):
         """Band-power twin of ``_broadband_alignment``: mean over bands of the
@@ -989,6 +1039,11 @@ class TriAxialFrontend(nn.Module):
                     # Same exchange as the moment tensor in _pac_interaction.
                     alignment = alignment.roll(1, dims=0)
                 tokens = tokens + alignment[:, :, None, :, None] * self.alignment_weight[:, None, :]
+            if getattr(self, "repetition", "none") != "none":
+                features = self._repetition_features(phase_unit, amplitude, P)
+                if self.pac_token_mode == "sample_shuffle":
+                    features = features.roll(1, dims=0)
+                tokens = tokens + torch.nn.functional.linear(features, self.repetition_weight)[:, :, None]
             if self.local_residual:
                 local = _patch_project(
                     self.local_projection, filtered.reshape(B * C * self.n_bands, T)
