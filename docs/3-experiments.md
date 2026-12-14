@@ -38,7 +38,7 @@
 | F8 | 早期 Duplex / CF2 变体 | 早期设计探索 | 12 个数据集 | 153 条记录，见汇总表 | done（历史） | [F8](#f8) |
 | G1 | TUEV 来源归因 | 哪些类别带 PAC、token 里有、模型用到 | TUEV | GPED 的 δ→β PAC 是背景的 4.37 倍；PAC 区分病理与背景 AUC 0.909 | done | [G1](#g1) |
 | G2 | TUEV 机制图 | PAC 来自节律嵌套、波形形状还是尖锐瞬态 | 合成；TUEV | δ→β 耦合单元 0.1% 属嵌套，69.5% 不属于三行 | done | [G2](#g2) |
-| H1 | 耦合选择（第二步） | 训练时能否区别对待不同来源的耦合 | TUEV、TUSZ | 方案已冻结；结果审计未入库 | running | [H1](#h1) |
+| H1 | 耦合选择（第二步） | 训练时能否区别对待不同来源的耦合 | TUEV、TUSZ | TUEV κ：参照 0.6706，双窗 + 宽带对齐 0.7022（不能归因）；TUSZ PR-AUC：参照 0.6787，伪迹增强 0.5885 | done | [H1](#h1) |
 | I1 | 特征先验研究 | 手工特征先验能否预测哪个数据集受益 | TUEV、ISRUC、IIIC、TUSZ | 第一步完成并冻结预测；第二步结果未入库 | paused | [I1](#i1) |
 
 ## 1. 怎么读这一页
@@ -1053,36 +1053,97 @@ Q3 见 [D2](#d2)。旋转 − 不旋转的 κ 差：s0 +0.068 [+0.002, +0.138]�
 
 #### H1. 耦合选择：训练时区别对待不同来源和机制的耦合
 
-> **状态：running。** 方案已冻结并推送（[coupling-selection-plan-20261214.md](../experiments/audits/coupling-selection-plan-20261214.md)，在任何一个臂训练之前）。结果审计 `experiments/audits/coupling-selection-20261214.md` / `.json` 在本页写成时（2026-12-14）**还不存在**，七次临床运行也还没有导入 `runs.csv`。下面只有方案里的配置；结果表是占位。
-
 | 项 | 内容 |
 |---|---|
-| 问题 | 实测 PAC 混着不同机制和来源，CfFT 用一个 0.25 s 局部矩一视同仁地旋转。训练时能否区别对待，有没有帮助 |
-| 数据与协议 | TUEV shared16（29,421）；TUSZ（46,091） |
-| 训练与 seed | 每个臂 seed 2 一次训练；双轴 CfFT，measured rotation，16 频带，0.25 s token |
-| 硬件 | 只用 Torch；每个任务 1 GPU、4 CPU；训练器内时限 TUEV 5.5 h、TUSZ 8 h；总预算 40 GPU 小时 |
-| 指标 | TUEV：κ（主）、balanced accuracy、六类召回率。TUSZ：梯形 PR-AUC（主）和 AUROC；鲁棒性测试是同一批测试窗口里固定 30% 加入一个 TUEV 测试集的 EYEM 或 ARTF 窗口（seed 20261214），下降 = 干净 − 注入 |
-| 区间 | 配对块 bootstrap，80 块（TUEV 368 窗口，TUSZ 577 窗口），2,000 次，seed 20261214 |
+| 问题 | 实测 PAC 混着不同机制和来源，CfFT 用一个 0.25 s 局部矩一视同仁地旋转。训练时能否区别对待，有没有帮助。TUEV 上非脑类别本身是目标，各臂只给模型区分的手段；TUSZ 上眼动和伪迹的耦合可能是捷径，各臂尝试降低对它的敏感 |
+| 日期 | 方案 2026-12-14（`6a05738`，在任何一个臂训练之前推送）；训练 2026-12-13 16:12 至 12-14 02:48（EST）；审计和台账导入 2026-12-14（`c006e31`） |
+| 数据与协议 | TUEV shared16，测试 29,421 窗口（SPSW 567、GPED 4,677、PLED 1,998、EYEM 329、ARTF 2,204、BCKG 19,646）；TUSZ，测试 46,091 窗口（发作 2,727）。两份缓存训练前核对一致：同 16 通道同顺序，200 Hz，0.3–75 Hz，60 Hz 陷波，µV/100（`coupling_selection_cache_check.py`，manifest SHA-256 TUEV `5fd1f6a4…`、TUSZ `e751cc20…`） |
+| 模型 | 双轴 CfFT，measured rotation，16 频带，0.25 s token；各臂相对参照的配置键见下表。新增选项全部默认关闭，新增参数的初值使每个臂在起点与其参照计算相同（`tests/test_coupling_selection.py`） |
+| 训练与 seed | 每个臂 seed 2，一次训练。TUEV：20 epoch 全部跑完，验证集 κ 选 checkpoint。TUSZ：每 200 步验证（验证集抽 20,000 窗口），patience 20，三个臂都在第 3 个 epoch 因 patience 停止，验证集 PR-AUC 选 checkpoint。没有运行触及训练器内时限（TUEV 5.5 h，TUSZ 8 h） |
+| 硬件 | Torch，`torch_pr_637_general` / `l40s_public`，每个任务 1 张 NVIDIA L40S（46 GB）、4 CPU；TUEV 24G / 6 h，TUSZ 48G / 9 h。源码为 `6a05738` 的 `git archive`，每个任务开始时校验 SHA-256。合计 33.85 GPU 小时（预算 40）。没有使用 145 |
+| 指标 | TUEV：Cohen κ（主）、balanced accuracy、六类召回率。TUSZ：梯形 PR-AUC（主）和 AUROC。伪迹注入测试：同一批测试窗口里固定 30%（13,664 个）各加入一个 TUEV 测试集的 EYEM 或 ARTF 窗口（可用 2,533 个；5 s，10 s 窗口内随机偏移，缩放 [0.5, 1.5]；seed 20261214；所有臂用同一份注入方案，SHA-256 `dabebf5f…`）；下降 = 干净 − 注入，在全部测试窗口上算，另报只在被注入窗口上的下降 |
+| 区间 | 配对块 bootstrap：80 个连续块（TUEV 每块 368 窗口，TUSZ 577 窗口），2,000 次，seed 20261214，所有臂和量用同一批重采样，百分位 95% 区间；没有重采样被丢弃。区间只反映测试集抽样，不含训练噪声 |
+| 来源 | [审计](../experiments/audits/coupling-selection-20261214.md) · [JSON](../experiments/audits/coupling-selection-20261214.json) · [方案](../experiments/audits/coupling-selection-plan-20261214.md)；脚本 `scripts/experiments/coupling_selection_{cache_check,eval,report}.py`、`coupling_selection.slurm` |
 
-各臂（配置文件已与方案逐键核对，差别与方案所述一致）：
+各臂的配置、任务和记录（配置文件已与方案逐键核对）：
 
-| 臂 | 配置 | 相对参照的改动（核对到的配置键） | 批次 |
-|---|---|---|---|
-| T0 | [tuev-select-reference](../configs/model/tuev-select-reference.yaml) | TUEV 参照；`45f54552dcdcf8d5522b` 的配方；与 `tuev-scratch.yaml` 只差 `name`、`group`、`seed: 2`、`max_hours: 5.5` | 1 |
-| T2 | [tuev-select-mechanism](../configs/model/tuev-select-mechanism.yaml) | 按机制分开：`pac_patch_len: [50, 1000]`（0.25 s 和 5 s 两个矩，拼接后投影），`pac_scale_init: first`，`broadband_alignment: add` | 1 |
-| S0 | [tusz-select-reference](../configs/model/tusz-select-reference.yaml) | TUSZ 参照；`3a0d527cd2686f53f7ea` 的配方换 seed 2；`max_hours: 8.0` | 1 |
-| S1 | [tusz-select-artifactmix](../configs/model/tusz-select-artifactmix.yaml) | 伪迹增强：`artifact_mix`，概率 0.3，加入 TUEV 训练集标签 3、4（EYEM、ARTF）的窗口，缩放 [0.5, 1.5]，标签不变 | 1 |
-| T1 | [tuev-select-pairgate](../configs/model/tuev-select-pairgate.yaml) | `pair_gate: learned`：每个（目标带，源带）一个 log 增益 | 2 |
-| T3 | [tuev-select-sourcegate](../configs/model/tuev-select-sourcegate.yaml) | `pair_gate: source`，`source_groups: [0, 0, 0, 2, 2, 1]`，`source_group_weights: [1.3417, 0.5717, 1.9776]`，`source_aux_weight: 1.0` | 2 |
-| S2 | [tusz-select-sourcegate](../configs/model/tusz-select-sourcegate.yaml) | S0 加载并冻结 T3 的门控（`source_gate_checkpoint`） | 2 |
+| 臂 | 配置 | 相对参照的改动（配置键） | job | record_id | checkpoint SHA-256（`best.pt`） |
+|---|---|---|---|---|---|
+| T0 | [tuev-select-reference](../configs/model/tuev-select-reference.yaml) | TUEV 参照；`45f54552dcdcf8d5522b` 的配方，只差 `name`、`group`、`max_hours: 5.5` | 26505744 | `10086a63fc0a16499b0e` | `f59490a8162b1fcb0c6aab6214bf74bd2bac5ab5e9e5c5fce10f4776c9f116e7` |
+| T2 | [tuev-select-mechanism](../configs/model/tuev-select-mechanism.yaml) | `pac_patch_len: [50, 1000]`（0.25 s 和 5 s 两个矩各自旋转 token，拼接后线性投影）；`pac_scale_init: first`（投影初值只通过 0.25 s 一半）；`broadband_alignment: add`（每个电极、每个 0.25 s patch 一个标量：120 个慢→快频带对的 \|Z_ij\| / std_t(A_j) 的均值，乘一个零初始化的逐频带向量加到 token） | 26505745 | `bbdc5f866e65f69beac4` | `86bc2d7cb2f97ae1f9fea48b7135f8338eddcd10389dba10c5b65f3c19f5a5c8` |
+| T1 | [tuev-select-pairgate](../configs/model/tuev-select-pairgate.yaml) | `pair_gate: learned`：每个（目标带，源带）一个零初始化的 log 增益，在对齐权重归一化之前乘到 \|Z_ij\| 上 | 26505748 | `bb00a25babbe85432de2` | `32b3ada76cab0bbbc3e6b9c03de38f7ecef6d50a5d5d9f49441e69d0dd8bc95e` |
+| T3 | [tuev-select-sourcegate](../configs/model/tuev-select-sourcegate.yaml) | `pair_gate: source`，`source_groups: [0, 0, 0, 2, 2, 1]`（病理 / 正常 / 非脑），`source_group_weights: [1.3417, 0.5717, 1.9776]`，`source_aux_weight: 1.0`：小网络读 0.25 s 耦合幅度预测窗口的来源组（辅助交叉熵），其后验混合三张增益表 | 26505749 | `91c6ba4edb6ae98d96ed` | `414011c893b8405842a4c74ac01f70b329c72b5ab7c67858f89dc116deaf7a12` |
+| S0 | [tusz-select-reference](../configs/model/tusz-select-reference.yaml) | TUSZ 参照；`3a0d527cd2686f53f7ea` 的配方，只差 `name`、`group`、`seed: 2`、`max_hours: 8.0` | 26505746 | `1fd0b967f42817492afb` | `77b953246e3dd4d4b8874771e7902d9165e5eb238e1d912ca88d0c3722fefb8f` |
+| S1 | [tusz-select-artifactmix](../configs/model/tusz-select-artifactmix.yaml) | `artifact_mix`：`probability: 0.3`，`labels: [3, 4]`（TUEV 训练集的 EYEM、ARTF，11,537 个窗口），`scale: [0.5, 1.5]`；标签不变 | 26505747 | `d59adeb33e75a22ff2e6` | `6ccbfce2ad55bcb9297b4d8d39650b41b5a0fbb1a53eec62443976e5455902e0` |
+| S2 | [tusz-select-sourcegate](../configs/model/tusz-select-sourcegate.yaml) | S0 加 `pair_gate: source` 和 `source_gate_checkpoint`（加载 T3 的来源网络和增益表并冻结）；在 T3 完成后启动 | 26505753 | `411b0fb102efe3081644` | `b52facbf1d92a62e1e8189b60ba8ee3dc4c330f04d353cbcbde1c09de5819596` |
 
-预先写下的预测：（1）T1、T2、T3 的 TUEV κ 相对 T0 不低超过 0.01；（2）S1、S2 相对 S0 减小伪迹注入造成的下降；（3）S1、S2 的干净 PR-AUC 相对 S0 不低超过 0.01。
+T0、T2、S0、S1 是第一批；T1、T3、S2 是第二批（附录材料，第一批提交后以较低优先级排队）。另有两个 20 步的 GPU smoke 任务（26505742、26505743）。checkpoint 在 Torch `/scratch/zz5070/CFM4EEG-select-20261214/runs/<运行名>/seed2/`。
 
-**结果：待填。** 审计入库后在这里放结果表、每个臂的 checkpoint SHA-256、job ID 和 record_id。
+预先写下的预测和判定（按点估计判定；点估计成立但区间包含门限的记为“未分辨”）：
 
-目前只有 [5 进度](5-progress.md) 里的未审计中间数字（单次，没有区间，不要引用为结果）：T2 的 TUEV κ 0.702，同环境参照 0.671；S1 的干净 TUSZ PR-AUC 0.589，参照 0.679（违反预测 3）；7 个运行中 6 个已完成，S2 在跑。
+| 预测 | 臂 | 值 | 95% 区间 | 判定 |
+|---|---|---:|---|---|
+| 1. κ(臂) − κ(T0) ≥ −0.01 | T1 | −0.0037 | −0.0328 至 0.0278 | 成立，未分辨 |
+| | T2 | +0.0316 | 0.0009 至 0.0653 | 成立 |
+| | T3 | +0.0133 | −0.0172 至 0.0469 | 成立，未分辨 |
+| 2. 下降(臂) − 下降(S0) < 0（PR-AUC） | S1 | −0.0162 | −0.0249 至 −0.0083 | 成立 |
+| | S2 | −0.0034 | −0.0079 至 0.0011 | 成立，未分辨 |
+| 3. PR-AUC(臂) − PR-AUC(S0) ≥ −0.01 | S1 | −0.0902 | −0.1446 至 −0.0416 | **不成立** |
+| | S2 | −0.0231 | −0.0435 至 −0.0030 | 不成立，未分辨 |
 
-**方案里已写明的限制：** TUEV 和 TUSZ 都来自 TUH，受试者可能重叠，没有检查。T2 同时改了三样东西（长窗口、投影、对齐输入），预算里没有把它们分开的臂。注入测试的伪迹与 S1 训练增强同属一个家族。
+TUEV（测试 29,421）：
+
+| 臂 | κ | 95% 区间 | balanced acc | 95% 区间 | κ：臂 − T0 | 最优 epoch |
+|---|---:|---|---:|---|---:|---:|
+| T0 参照 | 0.6706 | 0.6014 至 0.7320 | 0.6245 | 0.5822 至 0.6640 | | 3 |
+| T2 双窗 + 宽带对齐 | 0.7022 | 0.6407 至 0.7581 | 0.6796 | 0.6329 至 0.7444 | +0.0316 | 5 |
+| T1 频带对增益 | 0.6669 | 0.6103 至 0.7207 | 0.6133 | 0.5689 至 0.6611 | −0.0037 | 5 |
+| T3 来源监督门 | 0.6839 | 0.6233 至 0.7410 | 0.6378 | 0.5895 至 0.6937 | +0.0133 | 5 |
+
+各类召回率：
+
+| 臂 | SPSW | GPED | PLED | EYEM | ARTF | BCKG |
+|---|---:|---:|---:|---:|---:|---:|
+| T0 | 0.0282 | 0.8157 | 0.5991 | 0.7356 | 0.6792 | 0.8894 |
+| T2 | 0.2152 | 0.8219 | 0.6662 | 0.8328 | 0.6361 | 0.9054 |
+| T1 | 0.1076 | 0.7069 | 0.6762 | 0.6778 | 0.5926 | 0.9189 |
+| T3 | 0.1623 | 0.7736 | 0.6732 | 0.6900 | 0.6162 | 0.9119 |
+
+T2 − T0 的召回率差：SPSW +0.187（0.050 至 0.477），EYEM +0.097（0.012 至 0.181），PLED +0.067（0.003 至 0.138），GPED +0.006（−0.037 至 0.071），ARTF −0.043（−0.114 至 0.009），BCKG +0.016（−0.009 至 0.044）。
+
+TUSZ（测试 46,091）：
+
+| 臂 | 干净 PR-AUC | 95% 区间 | 干净 AUROC | 注入后 PR-AUC | 下降 | 仅被注入窗口的下降 | 选中的 checkpoint |
+|---|---:|---|---:|---:|---:|---:|---|
+| S0 参照 | 0.6787 | 0.5784 至 0.7506 | 0.9309 | 0.6532 | 0.0256 | 0.0760 | epoch 1 step 5200 |
+| S1 伪迹增强 | 0.5885 | 0.4716 至 0.6800 | 0.9180 | 0.5791 | 0.0094 | 0.0278 | epoch 1 step 2000 |
+| S2 冻结的 T3 门 | 0.6556 | 0.5547 至 0.7307 | 0.9266 | 0.6335 | 0.0221 | 0.0703 | epoch 1 step 5200 |
+
+| 臂 − S0 | 干净 PR-AUC | 干净 AUROC | 下降（PR-AUC） | 注入后 PR-AUC |
+|---|---|---|---|---|
+| S1 | −0.0902（−0.1446 至 −0.0416） | −0.0129（−0.0197 至 −0.0066） | −0.0162（−0.0249 至 −0.0083） | −0.0741（−0.1242 至 −0.0296） |
+| S2 | −0.0231（−0.0435 至 −0.0030） | −0.0044（−0.0083 至 −0.0002） | −0.0034（−0.0079 至 0.0011） | −0.0197（−0.0387 至 −0.0017） |
+
+描述性的量（不用于任何预测）：
+
+- T2 的投影：0.25 s 一半的 Frobenius 范数 10.86，5 s 一半 1.93（初值 0）；对齐向量逐频带范数 0.09–0.16（初值 0）。
+- T1 的 log 增益在 −0.092 至 0.115 之间。T3 的三张增益表在 ±0.13 以内。
+- T3 来源网络在测试窗口上的平均后验（病理，正常，非脑）：SPSW (0.54, 0.23, 0.24)，GPED (0.50, 0.25, 0.25)，PLED (0.52, 0.28, 0.20)，EYEM (0.30, 0.41, 0.29)，ARTF (0.18, 0.31, 0.52)，BCKG (0.29, 0.48, 0.23)。S2 在 TUSZ 上：发作 (0.42, 0.27, 0.31)，非发作 (0.36, 0.37, 0.27)。
+- 测试窗口之间交换耦合（`sample_shuffle`）后，四个 TUEV 臂的 κ 都掉到 0.19–0.20（T0 0.1973，T1 0.1974，T2 0.1935，T3 0.1960），与 [D2](#d2) 一致。
+- TUEV 伪迹库（训练集 EYEM、ARTF）窗口标准差的中位数是 TUSZ 训练窗口的 2.12 倍，所以缩放 0.5–1.5 时加入的窗口通常比原信号大。
+
+**结论：** TUEV 上三个臂都没有把 κ 拉低超过 0.01，T2 高 0.032；TUSZ 上伪迹增强把注入造成的下降从 0.026 减到 0.009，但干净 PR-AUC 低 0.090，冻结的来源门两个方向都变化很小。
+
+**注意：**
+- 每个臂一次训练（seed 2）。两个单次运行的差包含区间没有度量的训练噪声；2026-12-13 的审计里同一个 TUEV 模型的两个 seed 相差 0.028 κ。
+- **T2 的 +0.032 不能归因，也不是“把机制分开了”的证据。** T2 同时改了两个部件：5 s 第二窗口（经一个初值为“只通过 0.25 s”的投影混合）和宽带对齐标量；预算里没有把它们分开的臂。见 [4 决策](4-decisions.md) D-068。
+- T0 重复 `45f54552dcdcf8d5522b` 的配方（A100，κ 0.6736），在 L40S 上得 0.6706；S0 重复 `3a0d527cd2686f53f7ea`（seed 0，PR-AUC 0.6581）的配方，seed 2 得 0.6787。
+- S0 在注入下只损失 0.026 PR-AUC（被注入窗口上 0.076），可改进的空间本来就小；S1 在注入后的测试集上也低于 S0（0.5791 对 0.6532）。
+- 注入测试的伪迹与 S1 的训练增强同属一个家族（TUEV 测试集对训练集），度量的是对这一家族的鲁棒性。加入的 TUEV 窗口是含伪迹的 5 s EEG，不是单独的伪迹。
+- TUEV 和 TUSZ 都来自 TUH，受试者可能重叠，没有检查。T3 的来源标签是窗口的事件标签，套用到该窗口的每个电极和 patch。
+- 各臂评估脚本在干净测试集上的 logits 与训练器自己的测试分数一致（最大绝对差 0.0）。测试数字只从验证集最优的 checkpoint 读一次。
+- TUSZ 记录在台账里的 `protocol` 是 `protocol_not_bound`（见第 4 节第 9 行）。
+- 探测、申请和每个任务的起止时间在审计的 Compute 一节；原始结果、logits、日志在 `.local/workspace/maintenance/op-coupling-selection-20261214/`。
 
 ### (i) 暂停的特征先验研究
 
@@ -1160,7 +1221,7 @@ Q3 见 [D2](#d2)。旋转 − 不旋转的 κ 差：s0 +0.068 [+0.002, +0.138]�
 | 10 | [A1](#a1) 对 [I1](#i1) | PAC 在 30 维功率之上 +0.102（测试集）；跨频一类在 96 列频域基线之上 −0.0069（验证集） | 条件不同，两处都已注明，不能合成一句话 |
 | 11 | ISRUC 五特征扩展（job 23228812） | JSON 状态 `submitted_pending_allocation`，没有找到结果 | 未核实，[C4](#c4) 注明 |
 | 12 | 特征先验第二步 | 运行结果不在台账和审计里，只有项目笔记提到已提交 | 未核实，[I1](#i1) 注明 |
-| 13 | 耦合选择 | 结果审计和台账导入还不存在 | [H1](#h1) 为占位；[5 进度](5-progress.md) 的数字未经审计 |
+| 13 | 耦合选择：T2 改了几样东西 | [方案](../experiments/audits/coupling-selection-plan-20261214.md) 数作三样（长窗口、投影、对齐输入）；[4 决策](4-decisions.md) D-068 数作两个部件（5 s 窗口连同它的投影、宽带对齐标量） | 同一件事的两种数法；[H1](#h1) 按两个部件写 |
 | 14 | F8 的 `_ptR`、`_r1`–`_r4` | 没有逐个核对配置，含义是简述 | 以台账 `config_json` 为准 |
 | 15 | 审计里的 `.local/…` 路径和 `papers/icml2027/evidence/*.md` 里的绝对路径 | 指向 Mac mini 本地文件，GitHub 上打不开 | 本页只链接仓库内的文件 |
 
