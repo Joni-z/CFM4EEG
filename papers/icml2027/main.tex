@@ -130,39 +130,7 @@ We ask whether coupling carries label information on scalp EEG, and where that i
 
 Without training any neural model, we evaluate standalone raw PAC on TUEV ($68{,}445/15{,}487/29{,}421$ 5\,s windows, 6 classes, 16 bipolar channels) and seizure-enriched CHB-MIT ($316{,}205/21{,}184/17{,}386$ 10\,s windows, $276$ test positives across two patients, 16 bipolar channels). For the three PAC targets X001--X003 of \citet{tang2026capture} (arXiv v2), we compute whole-epoch Tort modulation index (MI; 18 phase bins; \citealt{tort2010measuring}) for $\delta$--$\beta$, $\theta$--$\gamma$, and $\alpha$--$\gamma$ (six channel statistics each; 18 features) and fit a class-weighted $L_2$-regularized logistic regression with train-only standardization.
 
-\begin{figure*}[t]
-\centering
-% Figure data are typed in below (no external data files or scripts).
-\begin{tikzpicture}
-\begin{groupplot}[group style={group size=2 by 1, horizontal sep=1.45cm},
-  height=4.1cm, ybar, axis lines*=left, ymajorgrids, grid style={dashed,gray!40},
-  tick label style={font=\scriptsize}, label style={font=\scriptsize}, title style={font=\scriptsize\bfseries},
-  nodes near coords, nodes near coords style={font=\tiny, /pgf/number format/fixed, /pgf/number format/precision=3}]
-\nextgroupplot[width=0.56\textwidth, bar width=7pt, ymin=-0.04, ymax=0.56,
-  ylabel={TUEV test Cohen's $\kappa$},
-  title={(a) Raw PAC alone and added to band power},
-  symbolic x coords={Rand,AAC,PAC,Pow,PowG,PowAAC,PowPAC,PowPACAAC}, xtick=data,
-  xticklabels={{Random\\(18D)},{AAC\\(12D)},{PAC\\(18D)},{Power\\(30D)},{Power+\\Gauss},{Power+\\AAC},{Power+\\PAC},{Power+\\PAC+AAC}},
-  xticklabel style={align=center, font=\tiny}, enlarge x limits=0.08]
-\addplot[fill=blue!55!black!60, draw=black!80] coordinates {(Rand,-0.0007) (AAC,0.229) (PAC,0.344) (Pow,0.374) (PowG,0.374) (PowAAC,0.453) (PowPAC,0.476) (PowPACAAC,0.492)};
-\nextgroupplot[width=0.47\textwidth, bar width=5pt, ymin=0,
-  ylabel={Frozen-token PAC readout (test $R^2$)},
-  title={(b) Rotation raises token PAC readability},
-  symbolic x coords={db,tg,ag}, xtick=data, xticklabels={$\delta$--$\beta$,$\theta$--$\gamma$,$\alpha$--$\gamma$},
-  enlarge x limits=0.25, nodes near coords={}, ymax=0.50,
-  legend style={font=\tiny, at={(0.5,-0.22)}, anchor=north, draw=gray!50, legend columns=2},
-  legend cell align=left]
-\addplot[fill=blue!80!black, draw=black!80] coordinates {(db,0.444) (tg,0.257) (ag,0.231)};
-\addplot[fill=blue!35, draw=black!80] coordinates {(db,0.332) (tg,0.220) (ag,0.192)};
-\addplot[fill=orange!70, draw=black!80] coordinates {(db,0.154) (tg,0.059) (ag,0.113)};
-\addplot[fill=gray!45, draw=black!80] coordinates {(db,0.058) (tg,0.000) (ag,0.149)};
-\legend{Measured rotation ($\kappa$ 0.713), Magnitude only (0.662), No rotation (0.699), Own phase (0.601)}
-\end{groupplot}
-\end{tikzpicture}
-\vspace{-6pt}
-\caption{\textbf{Raw PAC clinical value and frozen-token representation on TUEV ($29{,}421$ test windows).} \textbf{(a)} Logistic regression test $\kappa$: 18 raw PAC features reach $0.344$ (vs.\ $-0.001$ random), and adding PAC to 30 coarse band-power features lifts $\kappa$ from $0.374$ to $0.476$, ahead of AAC ($0.453$), while Gaussian features add nothing ($0.374$). \textbf{(b)} Frozen-token PAC readout (test $R^2$, seed 2) across four matched two-axis CfFT tokenizers differing only in rotation.}
-\label{fig:motivation-readout}
-\end{figure*}
+
 
 On TUEV (\cref{fig:motivation-readout}a), raw PAC alone reaches $\kappa = 0.344$ against $-0.001$ over five Gaussian controls ($49.6\%$ Closure relative to frozen two-axis CfFT at $\kappa=0.6932$). Adding PAC to 30 band-power features lifts test $\kappa$ from $0.374$ to $0.476$ ($+0.102$, 95\% CI $[0.097, 0.108]$), ahead of 12 AAC features ($0.453$, $+0.078$, CI $[0.074, 0.083]$; PAC$-$AAC $+0.024$, CI $[0.019, 0.029]$), while Gaussian features add nothing ($0.374 \pm 0.002$). With matched $\theta$--$\gamma$ pairs PAC still leads ($0.456$ vs.\ $0.449$). On enriched CHB-MIT, the same 18 raw PAC features reach trapezoidal AUC-PR $0.187$ versus $0.017$ for five Gaussian controls (paired recording-level diff $+0.170$, 95\% CI $[0.075, 0.310]$ across 31 test recordings), giving $28.9\%$ and $28.0\%$ Closure on measured two-axis CfFT seeds 0 and 2 (\cref{tab:app-chbmit-readout}). In a separate validation analysis, adding three PAC and two AAC descriptors to 16 spectral descriptors gave placebo-adjusted gains of $-0.0069$ on TUEV and $+0.0567$ on IIIC (\cref{app:feature-families}).
 
@@ -338,7 +306,7 @@ On TUEV, coupling is thus of the broadband, waveform/transient kind rather than 
 \section{Method}
 \label{sec:method}
 
-CfFT maps a multichannel EEG segment $x \in \R^{C \times T}$ to $(C,n_b,P,d)$ tokens over electrodes, learned bands and non-overlapping patches (\cref{fig:architecture}). A patch-local phase--amplitude moment sets a coordinate-wise guarded rotation of paired envelope and waveform content. The rotation preserves the pair's norm for $|u_{jk}|\geq\epsilon$.
+CfFT maps a multichannel EEG segment $x \in \R^{C \times T}$ to $(C,n_b,P,d)$ tokens over electrodes, learned bands and non-overlapping patches (\cref{fig:architecture}; a real window is traced in \cref{fig:operator-trace}). A patch-local phase--amplitude moment sets a coordinate-wise guarded rotation of paired envelope and waveform content. The rotation preserves the pair's norm for $|u_{jk}|\geq\epsilon$.
 
 \begin{figure*}[t]
 \centering
@@ -347,6 +315,15 @@ CfFT maps a multichannel EEG segment $x \in \R^{C \times T}$ to $(C,n_b,P,d)$ to
 \caption{\textbf{CfFT and its two-axis encoder on TUEV.} \textbf{(1)} Each electrode passes through $n_b=16$ learnable 201-tap Sinc bandpass filters and a full-record FFT Hilbert transform to produce waveforms $x_b$, envelopes $A_b$, and guarded phase vectors $p_b$. \textbf{(2)} On each $0.25$\,s patch, CfFT computes the local phase--amplitude moment $Z_{ij}$ ($i<j$), builds a conjugate-aligned phase reference $\vu_j$, and applies a guarded rotation to paired log-envelope and waveform content $\vq_j = \va_j + i\vw_j$ with zero fusion parameters. \textbf{(3)} Six two-axis Transformer blocks alternate temporal RoPE attention over $P$ patches with joint attention over $C \times n_b$ rows ($1.22\text{M}$ total parameters).}
 \label{fig:architecture}
 \end{figure*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/cfft_operator_trace.pdf}
+\vspace{-14pt}
+\caption{\textbf{One real TUEV test window (SPSW, F4--C4) through the trained CfFT operator (seed 2).} \textbf{(a)} Raw EEG. \textbf{(b)} A learned slow band (3.1--4.3\,Hz) coloured by its Hilbert phase. \textbf{(c)} A learned fast band (20--28\,Hz) and its envelope. \textbf{(d)} The local moment $Z_{ij}$ of this band pair per $0.25$\,s patch: arrow length is coupling strength and angle the preferred phase; it is large only at the sharp event near 2.4\,s (grey: a background window, at the same scale). \textbf{(e,f)} The 64 complex coordinates of the fast-band token (real parts below, imaginary parts above) before and after rotation: norms are unchanged, and the coupling phase from all slower bands redistributes envelope content between the two halves where coupling is strong. The window was selected for high $\delta$--$\beta$ PAC.}
+\label{fig:operator-trace}
+\end{figure*}
+
 
 \subsection{Learnable Sinc Filterbank and Analytic Split}
 \label{sec:filterbank}
@@ -2305,6 +2282,43 @@ S2 & Frozen T3 gate & 0.6556 [0.555, 0.731] & 0.6335 & 0.0221 & $-0.023$ [$-0.04
 
 \paragraph{Run-to-run spread and attribution.}
 The unchanged TUEV recipe at seed 2 has been trained three times with identical configuration (only run name, group label and wall-clock cap differ), on MI210, A100 and L40S hardware, giving $\kappa=0.7134$, $0.6736$ and $0.6706$ (the last is T0). The $+0.032$ of T2 lies within this spread, its interval measures test-set sampling only, and T2 changes two components at once. We therefore do not attribute the gain to either component, and we do not claim that the tokenizer separates coupling mechanisms. No arm of this study enters the main model.
+
+\section{Raw PAC Value and Token Readability at a Glance}
+\label{app:glance}
+\begin{figure*}[htbp]
+\centering
+% Figure data are typed in below (no external data files or scripts).
+\begin{tikzpicture}
+\begin{groupplot}[group style={group size=2 by 1, horizontal sep=1.45cm},
+  height=4.1cm, ybar, axis lines*=left, ymajorgrids, grid style={dashed,gray!40},
+  tick label style={font=\scriptsize}, label style={font=\scriptsize}, title style={font=\scriptsize\bfseries},
+  nodes near coords, nodes near coords style={font=\tiny, /pgf/number format/fixed, /pgf/number format/precision=3}]
+\nextgroupplot[width=0.56\textwidth, bar width=7pt, ymin=-0.04, ymax=0.56,
+  ylabel={TUEV test Cohen's $\kappa$},
+  title={(a) Raw PAC alone and added to band power},
+  symbolic x coords={Rand,AAC,PAC,Pow,PowG,PowAAC,PowPAC,PowPACAAC}, xtick=data,
+  xticklabels={{Random\\(18D)},{AAC\\(12D)},{PAC\\(18D)},{Power\\(30D)},{Power+\\Gauss},{Power+\\AAC},{Power+\\PAC},{Power+\\PAC+AAC}},
+  xticklabel style={align=center, font=\tiny}, enlarge x limits=0.08]
+\addplot[fill=blue!55!black!60, draw=black!80] coordinates {(Rand,-0.0007) (AAC,0.229) (PAC,0.344) (Pow,0.374) (PowG,0.374) (PowAAC,0.453) (PowPAC,0.476) (PowPACAAC,0.492)};
+\nextgroupplot[width=0.47\textwidth, bar width=5pt, ymin=0,
+  ylabel={Frozen-token PAC readout (test $R^2$)},
+  title={(b) Rotation raises token PAC readability},
+  symbolic x coords={db,tg,ag}, xtick=data, xticklabels={$\delta$--$\beta$,$\theta$--$\gamma$,$\alpha$--$\gamma$},
+  enlarge x limits=0.25, nodes near coords={}, ymax=0.50,
+  legend style={font=\tiny, at={(0.5,-0.22)}, anchor=north, draw=gray!50, legend columns=2},
+  legend cell align=left]
+\addplot[fill=blue!80!black, draw=black!80] coordinates {(db,0.444) (tg,0.257) (ag,0.231)};
+\addplot[fill=blue!35, draw=black!80] coordinates {(db,0.332) (tg,0.220) (ag,0.192)};
+\addplot[fill=orange!70, draw=black!80] coordinates {(db,0.154) (tg,0.059) (ag,0.113)};
+\addplot[fill=gray!45, draw=black!80] coordinates {(db,0.058) (tg,0.000) (ag,0.149)};
+\legend{Measured rotation ($\kappa$ 0.713), Magnitude only (0.662), No rotation (0.699), Own phase (0.601)}
+\end{groupplot}
+\end{tikzpicture}
+\vspace{-6pt}
+\caption{\textbf{Raw PAC clinical value and frozen-token representation on TUEV ($29{,}421$ test windows).} \textbf{(a)} Logistic regression test $\kappa$: 18 raw PAC features reach $0.344$ (vs.\ $-0.001$ random), and adding PAC to 30 coarse band-power features lifts $\kappa$ from $0.374$ to $0.476$, ahead of AAC ($0.453$), while Gaussian features add nothing ($0.374$). \textbf{(b)} Frozen-token PAC readout (test $R^2$, seed 2) across four matched two-axis CfFT tokenizers differing only in rotation.}
+\label{fig:motivation-readout}
+\end{figure*}
+\FloatBarrier
 
 \section{Feature-Family Increments Beyond a Spectral Baseline}
 \label{app:feature-families}

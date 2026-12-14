@@ -130,14 +130,84 @@ def slide(d, meta, out, view):
     print(out, "max ||h|-|q||", float(gain), "mean |angle(h/q)|", float(np.abs(np.angle(h * q.conj())).mean()))
 
 
+def paper(d, meta, out):
+    """Full-width figure for the manuscript (about 7 x 3.9 in, vector except the token maps).
+
+    Rows: raw EEG; slow band coloured by phase; fast band with envelope; local PAC
+    moment Z per 0.25 s patch for this window and, in grey, a background window;
+    the 128 real token coordinates of the fast band before and after rotation.
+    """
+    small, tiny = 7.5, 6.5
+    ch, bch = meta["event"]["channel"], meta["background"]["channel"]
+    lo, hi = d["event_band_low"], d["event_band_high"]
+    t = np.arange(1000) / FS
+    n_patch = 1000 // PATCH
+    centers = (np.arange(n_patch) + 0.5) * PATCH / FS
+    with plt.rc_context({"font.size": small, "axes.linewidth": 0.6, "xtick.major.width": 0.6,
+                         "xtick.labelsize": tiny, "savefig.bbox": "standard"}):
+        fig, axes = plt.subplots(6, 1, figsize=(7.0, 3.35), sharex=True,
+                                 gridspec_kw=dict(height_ratios=[1.0, 0.75, 0.75, 0.8, 1.0, 1.0], hspace=0.16,
+                                                  left=0.155, right=0.80, top=0.99, bottom=0.10))
+
+        def label(ax, text, note=None):
+            ax.set_yticks([])
+            ax.spines["left"].set_visible(False)
+            ax.text(-0.012, 0.5, text, transform=ax.transAxes, ha="right", va="center", fontsize=small, color=INK)
+            if note:
+                ax.text(1.01, 0.5, note, transform=ax.transAxes, ha="left", va="center", fontsize=tiny, color="#5F6368")
+
+        ax = axes[0]
+        ax.plot(t, d["event_raw"][ch], color=INK, lw=0.6)
+        label(ax, "(a) raw EEG", "TUEV test window,\nF4-C4, class SPSW")
+        ax = axes[1]
+        slow, phase = d["event_filtered"][ch, SOURCE], d["event_phase"][ch, SOURCE]
+        pts = np.stack([t, slow], 1)[:, None]
+        lc = LineCollection(np.concatenate([pts[:-1], pts[1:]], 1), cmap="hsv", norm=plt.Normalize(-np.pi, np.pi), lw=1.4)
+        lc.set_array(phase[:-1]); ax.add_collection(lc)
+        ax.set_ylim(slow.min() * 1.15, slow.max() * 1.15)
+        label(ax, f"(b) slow band\n{lo[SOURCE]:.1f}-{hi[SOURCE]:.1f} Hz", "colour = phase $\\phi_i(t)$")
+        ax = axes[2]
+        ax.plot(t, d["event_filtered"][ch, TARGET], color=ACC2, lw=0.4)
+        ax.plot(t, d["event_amplitude"][ch, TARGET], color=ACC, lw=1.0)
+        label(ax, f"(c) fast band\n{lo[TARGET]:.0f}-{hi[TARGET]:.0f} Hz", "line = envelope $A_j(t)$")
+        ax = axes[3]
+        Z = d["event_Z"][ch, :, SOURCE, TARGET]; Zb = d["background_Z"][bch, :, SOURCE, TARGET]
+        scale = np.abs(Z).max()
+        ax.quiver(centers, np.zeros(n_patch), Zb.real / scale, Zb.imag / scale, angles="uv", scale_units="y",
+                  scale=2.2, width=0.0035, color=GRAY, headwidth=4, headlength=4.5)
+        ax.quiver(centers, np.zeros(n_patch), Z.real / scale, Z.imag / scale, angles="uv", scale_units="y",
+                  scale=2.2, width=0.0035, color=ACC, headwidth=4, headlength=4.5)
+        ax.axhline(0, color=LIGHT, lw=0.5, zorder=0); ax.set_ylim(-0.55, 0.55)
+        label(ax, "(d) local PAC\nmoment $Z_{ij}$", "per 0.25 s patch;\nlength = strength,\nangle = preferred phase;\ngrey: background window")
+        for a in axes[:4]:
+            for k in range(1, n_patch):
+                a.axvline(k * PATCH / FS, color=LIGHT, lw=0.4, zorder=0)
+        q, h = d["event_q"][ch, :, TARGET], d["event_h"][ch, :, TARGET]
+        cmap = LinearSegmentedColormap.from_list("ga", ["#5F6368", "white", ACC])
+        limit = np.percentile(np.abs(np.concatenate([q.real, q.imag, h.real, h.imag])), 99)
+        for ax, z, text, note in ((axes[4], q, "(e) token\nbefore rotation", "Re (envelope) below,\nIm (waveform) above"),
+                                  (axes[5], h, "(f) token\nafter rotation", "same norms,\nphases set by $Z$\nfrom all slower bands")):
+            ax.imshow(np.concatenate([z.real.T, z.imag.T]), aspect="auto", extent=(0, 5, 0, 128), cmap=cmap,
+                      vmin=-limit, vmax=limit, interpolation="nearest", origin="lower", rasterized=True)
+            ax.axhline(64, color="white", lw=0.8)
+            label(ax, text, note)
+        axes[5].set_xlabel("time (s)", fontsize=small)
+        axes[5].set_xlim(0, 5)
+        fig.savefig(out, facecolor="white", dpi=300)
+    print(out)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--trace", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
-    parser.add_argument("--layout", choices=["rows", "slide-phase", "slide-real"], default="rows")
+    parser.add_argument("--layout", choices=["rows", "slide-phase", "slide-real", "paper"], default="rows")
     args = parser.parse_args()
     d = np.load(args.trace)
     meta = json.loads(args.trace.with_suffix(".json").read_text())
+    if args.layout == "paper":
+        paper(d, meta, args.out)
+        return
     if args.layout != "rows":
         slide(d, meta, args.out, args.layout.split("-")[1])
         return
