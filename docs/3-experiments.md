@@ -3,6 +3,8 @@
 > 五个核心文档之一：[1 背景与目标](1-motivation.md) · [2 方法与数据](2-method-data.md) · [3 实验](3-experiments.md) · [4 决策](4-decisions.md) · [5 进度](5-progress.md)
 >
 > 本页列出 CFM Operator 这条线的全部实验，每个实验写清配置，保证任何一个数字都能查到它是怎么来的。原始审计（`experiments/audits/`）和台账（`experiments/runs.csv`）保持原样，本页是它们的整理入口。所有数字照抄来源，没有重算；来源之间不一致的地方在 [第 4 节](#inconsistencies) 集中列出。最后核对：2026-12-14。
+>
+> **命名（2026-12-15）：** 模型在论文和项目文档里改称 Couplet（[D-078](4-decisions.md)）。本页卡片、台账和审计里的 CfFT 就是 Couplet 的核心，卡片和数字保持原样。
 
 ## 总表
 

@@ -21,9 +21,10 @@
 
 ## Scope
 
-- This repository holds the CFM operator line: PAC/AAC/CFC operators, CfFT,
-  readout, Erase, Closure, `papers/icml2027`, `papers/pac` and
-  `presentations/pac.pptx`. New writing goes to `papers/icml2027`; `papers/pac` is
+- This repository holds the CFM operator line: PAC/AAC/CFC operators, Couplet
+  (the model; named CfFT in code, configurations, run names and earlier
+  records, which keep that name), readout, Erase, Closure, `papers/icml2027`,
+  `papers/pac` and `presentations/pac.pptx`. New writing goes to `papers/icml2027`; `papers/pac` is
   the earlier CVPR draft.
 - Every model of this line uses the two-axis encoder. Three-axis runs belong to
   the `demodulation` repository. Do not use three-axis numbers as results here;

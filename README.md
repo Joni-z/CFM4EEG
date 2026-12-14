@@ -1,13 +1,13 @@
 # CFM4EEG: CFM operator line
 
-Phase alignment between EEG frequency bands (phase–amplitude coupling, PAC) is structure that power-based EEG tokenizers cannot represent, and its sources are mixed: pathological activity, normal brain activity and non-brain interference. This line uses CfFT to write PAC explicitly into tokens and to separate where it comes from and what it is used for. All models use a two-axis encoder (time / electrode × band).
+**Morphology over nesting.** Neuroscience treats phase–amplitude coupling produced by non-sinusoidal waveforms as spurious; in clinical scalp EEG this morphology-driven coupling is the diagnostic signal: cross-band phase alignment at sharp, often periodically repeated discharges, which tokenizers that keep only per-band power destroy. This line measures what cross-frequency coupling in clinical EEG is (mechanism × source), shows when it matters for downstream tasks, and derives a tokenizer from that, **Couplet**, which writes the coupling phase into the tokens. Couplet is the model called CfFT in the code, configurations and earlier records; all models use a two-axis encoder (time / electrode × band).
 
 ## Five core documents
 
 | Document | Contents |
 |---|---|
-| [1 Motivation and goals](docs/1-motivation.md) | Why we do this, the questions to answer, the mechanism × source grid, what is out of scope |
-| [2 Method and data](docs/2-method-data.md) | The CfFT algorithm and every configuration switch, encoder and training recipe, datasets, preprocessing, how baselines are compared |
+| [1 Motivation and goals](docs/1-motivation.md) | Why we do this, the morphology-over-nesting argument, the mechanism × source grid, the design principles, what is out of scope |
+| [2 Method and data](docs/2-method-data.md) | The Couplet algorithm (CfFT in the code) and every configuration switch, the two planned morphology operators, encoder and training recipe, datasets, preprocessing, how baselines are compared |
 | [3 Experiments](docs/3-experiments.md) | Configuration, results, conclusions and links to raw records for every experiment |
 | [4 Decisions](docs/4-decisions.md) | The path taken, the reason for each decision, abandoned ideas and the conditions for reopening them |
 | [5 Progress](docs/5-progress.md) | Where we are, what is running, next steps, open decisions |
