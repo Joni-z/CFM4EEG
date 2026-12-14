@@ -2,12 +2,12 @@
 
 这条线的模型都接双轴编码器（时间 / 电极×频带）。三轴编码器的实验在 demodulation 仓库。本页由 `scripts/experiments/two_axis_index.py` 从 [runs.csv](runs.csv) 生成，分数照抄台账，没有重算。
 
-共 **393** 条本仓库专属记录，其中双轴 **226** 条。基线在各[数据集页面](README.md)。
+共 **402** 条本仓库专属记录，其中双轴 **235** 条。基线在各[数据集页面](README.md)。
 
 | 类别 | 记录数 | 数据集 |
 |---|---:|---|
 | [主模型：双轴 CfFT（measured 旋转）](#main) | 20 | adfd, caueeg, chbmit, iiic, isruc, sleepedf, tuab, tuar, tuep, tuev, tusz |
-| [消融与对照（双轴）](#ablation) | 38 | adfd, caueeg, chbmit, iiic, isruc, sleepedf, tuar, tuep, tuev, tusz |
+| [消融与对照（双轴）](#ablation) | 47 | adfd, caueeg, chbmit, iiic, isruc, sleepedf, tuar, tuep, tuev, tusz |
 | [PAC 测量方式的变体（双轴）](#operator) | 17 | chbmit, tuev |
 | [早期双轴变体（8 频带 Duplex / 原始频带波形，不是现在的 CfFT）](#history) | 153 | adfd, caueeg, chbmit, iiic, isruc, siena, sleepedf, tuab, tuar, tuep, tuev, tusz |
 | [前端迁移：接 BIOT、CBraMod、LaBraM、REVE 自己的编码器（不是双轴编码器）](#host) | 137 | adfd, bci_iv_2a, caueeg, chbmit, iiic, isruc, siena, sleepedf, tuab, tuar, tuep, tuev, tusz |
@@ -75,6 +75,15 @@
 | sleepedf | range_twoaxis_measured_m200_20260917 | PAC 窗口 200 点（主模型 50 点） | protocol_not_bound | 0 | cohen_kappa | 0.6885 | 0.6841 | completed_record | `d6742693db67911f2f9e` |
 | tuar | range_twoaxis_measured_m200_20260917 | PAC 窗口 200 点（主模型 50 点） | protocol_not_bound | 0 | cohen_kappa | 0.6882 | 0.8002 | completed_record | `2f6953dd9f6b138c70da` |
 | tuep | range_twoaxis_measured_m200_20260917 | PAC 窗口 200 点（主模型 50 点） | protocol_not_bound | 1 | auroc | 0.8148 | 0.5000 | completed_record | `002f7317267215953542` |
+| tuev | addon-pilot_align_lr1e-3_torch_20261215 | 冻结附加试验的预跑，只用验证集，没有测试分数 | protocol_not_bound | 2 | cohen_kappa | — | — | incomplete_status_unknown | `97145b1a92679468c4e3` |
+| tuev | addon-pilot_align_lr1e-4_torch_20261215 | 冻结附加试验的预跑，只用验证集，没有测试分数 | protocol_not_bound | 2 | cohen_kappa | — | — | incomplete_status_unknown | `a0bbae472f8c1f7cfe98` |
+| tuev | addon-pilot_long_lr1e-3_torch_20261215 | 冻结附加试验的预跑，只用验证集，没有测试分数 | protocol_not_bound | 2 | cohen_kappa | — | — | incomplete_status_unknown | `7d2b03cce7a3f785f99b` |
+| tuev | addon-pilot_long_lr1e-4_torch_20261215 | 冻结附加试验的预跑，只用验证集，没有测试分数 | protocol_not_bound | 2 | cohen_kappa | — | — | incomplete_status_unknown | `46be179029af16355bb5` |
+| tuev | addon_align-power_torch_20261215 | 冻结参照上只训练新增参数：宽带功率标量（B 的对照） | shared16_29421 | 2 | cohen_kappa | 0.6759 | 0.6186 | completed_record | `74a42de096bb66a3c9a9` |
+| tuev | addon_align_torch_20261215 | 冻结参照上只训练新增参数：宽带对齐标量（B） | shared16_29421 | 2 | cohen_kappa | 0.6758 | 0.6187 | completed_record | `33bcde9ba9218317112b` |
+| tuev | addon_both_torch_20261215 | 冻结参照上只训练新增参数：5 s 第二窗口 + 宽带对齐标量（A+B） | shared16_29421 | 2 | cohen_kappa | 0.6796 | 0.6315 | completed_record | `8952619c0b28cf6fcdc9` |
+| tuev | addon_long-shift_torch_20261215 | 冻结参照上只训练新增参数：5 s 矩取自包络对相位循环移位后的信号（A 的对照） | shared16_29421 | 2 | cohen_kappa | 0.6723 | 0.6213 | completed_record | `f29bb46e81b79d06bac2` |
+| tuev | addon_long_torch_20261215 | 冻结参照上只训练新增参数：5 s 第二窗口（A） | shared16_29421 | 2 | cohen_kappa | 0.6888 | 0.6344 | completed_record | `fd1cc1e46ec2b6fef5ac` |
 | tuev | cbramod_tokenizer_twoaxis_20261021 | CBraMod 前端接 CfFT 双轴编码器 | shared16_29421 | 0 | cohen_kappa | 0.7381 | 0.6887 | completed_record | `e6f294c75a922850317b` |
 | tuev | cfft_twoaxis_noaug_rebuild20261022 | 去掉输入增强 | shared16_29421 | 0 | cohen_kappa | 0.6846 | 0.5537 | completed_record | `53d07a10fd43943104a0` |
 | tuev | cfft_twoaxis_pac5s_20261202 | PAC 窗口 1000 点（5 秒），其余同 2026-10 重建 | shared16_29421 | 0 | cohen_kappa | 0.6964 | 0.5885 | completed_record | `c1c3ed0bc619238e9d4c` |

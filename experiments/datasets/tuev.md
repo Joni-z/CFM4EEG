@@ -2,14 +2,18 @@
 
 [返回总入口](../README.md)
 
-共 269 条记录。[完整精度及来源 CSV](tuev.csv)。
+共 278 条记录。[完整精度及来源 CSV](tuev.csv)。
 同一表中的数据协议、模型版本和训练配置可能不同，请先核对协议；本页不选择最佳 seed、不合并跨协议成绩。
 空白表示原记录缺失；没有测试结果的训练记录保留空白。显示六位小数，CSV 保留原始精度。
 
-## protocol_not_bound（63 条）
+## protocol_not_bound（67 条）
 
 | 记录 ID | 模型 / run | 初始化 | seed | 状态 / 类型 | κ | PR-AUC | AP | AUROC | Bal. acc. | wF1 |
 |---|---|---|---|---|---:|---:|---:|---:|---:|---:|
+| `97145b1a92679468c4e3` | Quad-Range<br>tuev-addon-pilot_align_lr1e-3_torch_20261215 | not_explicitly_recorded | 2 | incomplete_status_unknown<br>training_progress |  |  |  |  |  |  |
+| `a0bbae472f8c1f7cfe98` | Quad-Range<br>tuev-addon-pilot_align_lr1e-4_torch_20261215 | not_explicitly_recorded | 2 | incomplete_status_unknown<br>training_progress |  |  |  |  |  |  |
+| `7d2b03cce7a3f785f99b` | Quad-Range<br>tuev-addon-pilot_long_lr1e-3_torch_20261215 | not_explicitly_recorded | 2 | incomplete_status_unknown<br>training_progress |  |  |  |  |  |  |
+| `46be179029af16355bb5` | Quad-Range<br>tuev-addon-pilot_long_lr1e-4_torch_20261215 | not_explicitly_recorded | 2 | incomplete_status_unknown<br>training_progress |  |  |  |  |  |  |
 | `c72b88c0fd9da52dddc0` | biot<br>tuev-biot_scratch_native20261022 | not_explicitly_recorded | 0 | completed_record<br>clinical_checkpoint_eval | 0.418147 |  |  |  | 0.425059 | 0.696596 |
 | `f473a3962deafa649ece` | biot<br>tuev-biot_scratch_native20261022 | not_explicitly_recorded | 0 | completed_record<br>clinical_run |  |  |  |  |  |  |
 | `1a9c94dcf3d5ad2ba4af` | biot<br>tuev-biot_pretrained_native20261025 | pretrained | 0 | completed_record<br>clinical_checkpoint_eval | 0.420002 |  |  |  | 0.488141 | 0.696793 |
@@ -74,7 +78,7 @@
 | `b100705fff8141f10372` | st_transformer<br>tuev-st_transformer | not_explicitly_recorded | 2 | completed_record<br>clinical_run | 0.479248 |  |  |  | 0.457732 | 0.731769 |
 | `7122d48bd073c920f2b5` | tfm<br>tuev-tfm_single_rebuild20261021 | pretrained | 0 | completed_record<br>clinical_run | 0.599408 |  |  |  | 0.567544 | 0.790529 |
 
-## shared16_29421（204 条）
+## shared16_29421（209 条）
 
 | 记录 ID | 模型 / run | 初始化 | seed | 状态 / 类型 | κ | PR-AUC | AP | AUROC | Bal. acc. | wF1 |
 |---|---|---|---|---|---:|---:|---:|---:|---:|---:|
@@ -100,6 +104,11 @@
 | `24184aca062230debb0a` | Duplex-F192 / own<br>tuev-cf2_v1d192own | not_explicitly_recorded | 0 | completed_record<br>clinical_run | 0.577807 |  |  |  | 0.605442 | 0.778155 |
 | `99f5e936f0ff2a19d35d` | Duplex-F192 / own<br>tuev-cf2_v1d192own | not_explicitly_recorded | 1 | completed_record<br>clinical_run | 0.605167 |  |  |  | 0.612408 | 0.795730 |
 | `37c71e6933d08d5e489f` | Duplex-F192 / own<br>tuev-cf2_v1d192own | not_explicitly_recorded | 2 | completed_record<br>clinical_run | 0.587209 |  |  |  | 0.551147 | 0.780926 |
+| `74a42de096bb66a3c9a9` | Quad-Range<br>tuev-addon_align-power_torch_20261215 | not_explicitly_recorded | 2 | completed_record<br>clinical_run | 0.675941 |  |  |  | 0.618633 | 0.828413 |
+| `33bcde9ba9218317112b` | Quad-Range<br>tuev-addon_align_torch_20261215 | not_explicitly_recorded | 2 | completed_record<br>clinical_run | 0.675798 |  |  |  | 0.618729 | 0.828424 |
+| `8952619c0b28cf6fcdc9` | Quad-Range<br>tuev-addon_both_torch_20261215 | not_explicitly_recorded | 2 | completed_record<br>clinical_run | 0.679643 |  |  |  | 0.631540 | 0.828575 |
+| `f29bb46e81b79d06bac2` | Quad-Range<br>tuev-addon_long-shift_torch_20261215 | not_explicitly_recorded | 2 | completed_record<br>clinical_run | 0.672338 |  |  |  | 0.621289 | 0.826394 |
+| `fd1cc1e46ec2b6fef5ac` | Quad-Range<br>tuev-addon_long_torch_20261215 | not_explicitly_recorded | 2 | completed_record<br>clinical_run | 0.688787 |  |  |  | 0.634430 | 0.835578 |
 | `53d07a10fd43943104a0` | Quad-Range<br>tuev-cfft_twoaxis_noaug_rebuild20261022 | not_explicitly_recorded | 0 | completed_record<br>clinical_run | 0.684564 |  |  |  | 0.553740 | 0.833727 |
 | `c1c3ed0bc619238e9d4c` | Quad-Range<br>tuev-cfft_twoaxis_pac5s_20261202 | not_explicitly_recorded | 0 | completed_record<br>clinical_run | 0.696356 |  |  |  | 0.588469 | 0.837566 |
 | `ad7761798165111082e2` | Quad-Range<br>tuev-cfft_twoaxis_rebuild20261022 | not_explicitly_recorded | 0 | completed_record<br>clinical_run | 0.693214 |  |  |  | 0.612351 | 0.838390 |

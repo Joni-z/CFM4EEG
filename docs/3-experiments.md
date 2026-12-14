@@ -39,6 +39,7 @@
 | G1 | TUEV 来源归因 | 哪些类别带 PAC、token 里有、模型用到 | TUEV | GPED 的 δ→β PAC 是背景的 4.37 倍；PAC 区分病理与背景 AUC 0.909 | done | [G1](#g1) |
 | G2 | TUEV 机制图 | PAC 来自节律嵌套、波形形状还是尖锐瞬态 | 合成；TUEV | δ→β 耦合单元 0.1% 属嵌套，69.5% 不属于三行 | done | [G2](#g2) |
 | H1 | 耦合选择（第二步） | 训练时能否区别对待不同来源的耦合 | TUEV、TUSZ | TUEV κ：参照 0.6706，双窗 + 宽带对齐 0.7022（不能归因）；TUSZ PR-AUC：参照 0.6787，伪迹增强 0.5885 | done | [H1](#h1) |
+| H2 | 冻结附加试验：T2 的两个部件逐个验证 | 5 s 第二窗口和宽带对齐标量哪个有用，是否因为耦合 | TUEV | 冻结 T0 只训练新增参数：A κ 0.6888、A 对照 0.6723、B 0.6758、B 对照 0.6759、A+B 0.6796（T0 0.6706）；没有哪个臂以可分辨的区间超过 T0，T2 的 +0.032 未复现 | done | [H2](#h2) |
 | I1 | 特征先验研究 | 手工特征先验能否预测哪个数据集受益 | TUEV、ISRUC、IIIC、TUSZ | 第一步完成并冻结预测；第二步结果未入库 | paused | [I1](#i1) |
 
 ## 1. 怎么读这一页
@@ -1146,6 +1147,47 @@ TUSZ（测试 46,091）：
 - 探测、申请和每个任务的起止时间在审计的 Compute 一节；原始结果、logits、日志在 `.local/workspace/maintenance/op-coupling-selection-20261214/`。
 
 ### (i) 暂停的特征先验研究
+
+<a id="h2"></a>
+
+#### H2. 冻结附加试验：T2 的两个部件逐个验证
+
+| 项 | 内容 |
+|---|---|
+| 问题 | [H1](#h1) 的 T2 同时加了 5 s 第二窗口和宽带对齐标量，κ 高 0.032 但不能归因。两个部件哪个有用，是不是因为耦合 |
+| 日期 | 方案 2026-12-15（`ee280c5`，在任何一个臂训练之前推送）；配方补记 `aa328cf`（预跑之后、正式臂开始之前推送）；训练和评估 2026-12-14 11:42 至 14:24（EST） |
+| 设计 | 每个臂 = T0 模型（`10086a63fc0a16499b0e`，κ 0.6706）加新增参数。T0 的 139 个张量从 checkpoint 载入并冻结，只训练新增参数。两个部件初值为中性，所以每个臂起点与 T0 完全相同（前 256 个测试窗口 logits 最大绝对差 0.0） |
+| 数据与协议 | TUEV shared16，测试 29,421 窗口 |
+| 训练与 seed | seed 2，每臂一次。数据、增强、损失与 T0 相同；AdamW 只作用于新增参数，weight decay 0，cosine，5 epoch。学习率来自只用验证集的预跑（A、B 各试 1e-3 和 1e-4）：A 和 A 对照 1e-3，B、B 对照、A+B 1e-4。按验证集 κ 选 epoch，起点不参选 |
+| 硬件 | Torch，`torch_pr_637_general` / `l40s_public`，每个任务 1 张 NVIDIA L40S、4 CPU、20G。`torch_pr_637_tandon_priority` 上的孪生任务全部被启动锁取消，每个臂只跑一次。合计 7.5 GPU 小时（预算 20）。没有使用 145 |
+| 指标 | Cohen κ、balanced accuracy、各类 one-vs-rest AUC；相对 T0 或对照的配对 log-odds（真实类别的 log p − log(1 − p)，逐窗口相减），主指标为六类均值的平均（class-balanced） |
+| 区间 | 配对块 bootstrap：80 块，每块 368 窗口，2,000 次，seed 20261215，百分位 95%；没有重采样被丢弃。只反映测试集抽样 |
+| 来源 | [审计](../experiments/audits/frozen-addon-20261215.md) · [JSON](../experiments/audits/frozen-addon-20261215.json) · [方案](../experiments/audits/frozen-addon-plan-20261215.md)；代码 `paclock_bench/training/addon.py`，脚本 `scripts/experiments/frozen_addon_{step0,report}.py`、`frozen_addon.slurm`，测试 `tests/test_frozen_addon.py` |
+
+| 臂 | 配置 | 新增内容（只有这些参数训练） | job | record_id | 选中 epoch / 验证 κ | κ | balanced accuracy | 平均 AUC |
+|---|---|---|---|---|---|---:|---:|---:|
+| T0 | [tuev-select-reference](../configs/model/tuev-select-reference.yaml) | 参照，不训练 | 26505744 | `10086a63fc0a16499b0e` | 验证 κ 0.6108 | 0.6706 | 0.6245 | 0.9375 |
+| A | [tuev-addon-long](../configs/model/tuev-addon-long.yaml) | 5 s 第二窗口，`scale_proj`（32,896 个参数） | 26592166 | `fd1cc1e46ec2b6fef5ac` | 2 / 0.6058 | 0.6888 | 0.6344 | 0.9418 |
+| A 对照 | [tuev-addon-long-shift](../configs/model/tuev-addon-long-shift.yaml) | 同 A，但 5 s 矩取自包络相对相位循环移位 1.25–3.75 s 之后的信号（`pac_window_surrogate: circular_shift`） | 26592168 | `f29bb46e81b79d06bac2` | 5 / 0.5954 | 0.6723 | 0.6213 | 0.9371 |
+| B | [tuev-addon-align](../configs/model/tuev-addon-align.yaml) | 宽带对齐标量，`alignment_weight`（2,048 个参数） | 26592170 | `33bcde9ba9218317112b` | 1 / 0.6089 | 0.6758 | 0.6187 | 0.9364 |
+| B 对照 | [tuev-addon-align-power](../configs/model/tuev-addon-align-power.yaml) | 同 B，但标量是各频带 log(1 + 平均包络) 的均值，仿射映射到 B 的均值和标准差（`broadband_alignment: power`） | 26592172 | `74a42de096bb66a3c9a9` | 1 / 0.6079 | 0.6759 | 0.6186 | 0.9364 |
+| A+B | [tuev-addon-both](../configs/model/tuev-addon-both.yaml) | 两个部件 | 26592174 | `8952619c0b28cf6fcdc9` | 1 / 0.6019 | 0.6796 | 0.6315 | 0.9330 |
+
+事先写定的预测（class-balanced 配对 log-odds）：
+
+| 预测 | 值 | 95% 区间 | 结果 |
+|---|---:|---|---|
+| 1. A 高于它的对照 | +0.010 | −0.043 至 +0.077 | 成立，未分辨 |
+| 2. B 高于它的对照 | +0.003 | +0.002 至 +0.006 | 成立 |
+| 3. A 相对对照的增益在 GPED、PLED 更大 | +0.058 | −0.096 至 +0.178 | 成立，未分辨 |
+| 4. B 相对对照的增益在 SPSW、EYEM、ARTF、BCKG 更大 | −0.001 | −0.005 至 +0.004 | 不成立，未分辨 |
+| 5. A+B 高于 T0 | −0.042 | −0.097 至 +0.006 | 不成立，未分辨 |
+
+相对 T0：κ A +0.018（−0.001 至 +0.041），A 对照 +0.002（−0.016 至 +0.022），B +0.005（−0.002 至 +0.015），B 对照 +0.005（−0.002 至 +0.015），A+B +0.009（−0.015 至 +0.034）。class-balanced log-odds 五个臂都低于 T0（A −0.060，A 对照 −0.071，B −0.024，B 对照 −0.027，A+B −0.042）。
+
+**结论：** 没有哪个臂以可分辨的区间超过 T0，T2 的 +0.032 没有被附加训练复现，仍然不能归因。B 和它的功率对照实际上是同一个模型（κ 0.6758 对 0.6759，学到的向量大小几乎相同），预测 2 按规则成立但差值只有 0.003，这条通路起的是逐频带偏置的作用。A 相对对照在主指标上未分辨；唯一分辨得出的是 PLED（log-odds +0.169，+0.019 至 +0.311；AUC +0.020，+0.009 至 +0.032），GPED 方向相反。两个部件都不能写成“分开了机制”的证据，都不进主模型。
+
+**注意：** 每臂一次训练。验证集上所有臂在每个 epoch 都低于 T0 的 0.6108。这里测的是 T2 原样的两个部件，不是方法审计建议重新定义的部件。PLED 一项不是单独预先登记的预测。台账 1,777 → 1,786 条：5 个正式臂，另有 4 条预跑记录（只用验证集，无测试分数）。
 
 <a id="i1"></a>
 
