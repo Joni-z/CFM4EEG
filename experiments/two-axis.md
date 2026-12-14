@@ -2,12 +2,12 @@
 
 这条线的模型都接双轴编码器（时间 / 电极×频带）。三轴编码器的实验在 demodulation 仓库。本页由 `scripts/experiments/two_axis_index.py` 从 [runs.csv](runs.csv) 生成，分数照抄台账，没有重算。
 
-共 **386** 条本仓库专属记录，其中双轴 **219** 条。基线在各[数据集页面](README.md)。
+共 **393** 条本仓库专属记录，其中双轴 **226** 条。基线在各[数据集页面](README.md)。
 
 | 类别 | 记录数 | 数据集 |
 |---|---:|---|
-| [主模型：双轴 CfFT（measured 旋转）](#main) | 18 | adfd, caueeg, chbmit, iiic, isruc, sleepedf, tuab, tuar, tuep, tuev, tusz |
-| [消融与对照（双轴）](#ablation) | 33 | adfd, caueeg, chbmit, iiic, isruc, sleepedf, tuar, tuep, tuev, tusz |
+| [主模型：双轴 CfFT（measured 旋转）](#main) | 20 | adfd, caueeg, chbmit, iiic, isruc, sleepedf, tuab, tuar, tuep, tuev, tusz |
+| [消融与对照（双轴）](#ablation) | 38 | adfd, caueeg, chbmit, iiic, isruc, sleepedf, tuar, tuep, tuev, tusz |
 | [PAC 测量方式的变体（双轴）](#operator) | 17 | chbmit, tuev |
 | [早期双轴变体（8 频带 Duplex / 原始频带波形，不是现在的 CfFT）](#history) | 153 | adfd, caueeg, chbmit, iiic, isruc, siena, sleepedf, tuab, tuar, tuep, tuev, tusz |
 | [前端迁移：接 BIOT、CBraMod、LaBraM、REVE 自己的编码器（不是双轴编码器）](#host) | 137 | adfd, bci_iv_2a, caueeg, chbmit, iiic, isruc, siena, sleepedf, tuab, tuar, tuep, tuev, tusz |
@@ -49,8 +49,10 @@
 | tuev | range_twoaxis_measured_20260917 | 2026-09 主实验 | shared16_29421 | 0 | cohen_kappa | 0.6846 | 0.6366 | completed_record | `491c3b552f8c14fbfcad` |
 | tuev | range_twoaxis_measured_20260917 | 2026-09 主实验 | shared16_29421 | 1 | cohen_kappa | 0.6985 | 0.5782 | completed_record | `930fc363622fe0f4f996` |
 | tuev | range_twoaxis_measured_20260917 | 2026-09 主实验 | shared16_29421 | 2 | cohen_kappa | 0.7134 | 0.6404 | completed_record | `55ab79f81fa6a6377b3e` |
+| tuev | select_reference_torch_20261214 | Torch L40S 重训，耦合选择实验的参照（seed 2） | shared16_29421 | 2 | cohen_kappa | 0.6706 | 0.6245 | completed_record | `10086a63fc0a16499b0e` |
 | tuev | twoaxis_pac_torch_20261123 | Torch 重训，AAC 对照的 PAC 臂 | shared16_29421 | 2 | cohen_kappa | 0.6736 | 0.6374 | completed_record | `45f54552dcdcf8d5522b` |
 | tusz | range_twoaxis_measured_20260917 | 2026-09 主实验 | protocol_not_bound | 0 | pr_auc | 0.6581 | 0.6676 | completed_record | `3a0d527cd2686f53f7ea` |
+| tusz | select_reference_torch_20261214 | Torch L40S 重训，耦合选择实验的参照（seed 2） | protocol_not_bound | 2 | pr_auc | 0.6787 | 0.6576 | completed_record | `1fd0b967f42817492afb` |
 
 <a id="ablation"></a>
 
@@ -83,12 +85,17 @@
 | tuev | range_twoaxis_measured_poolangle_20260917 | 耦合角度按电极池化 | shared16_29421 | 2 | cohen_kappa | 0.6825 | 0.6401 | completed_record | `ae8220545f4e9e44a635` |
 | tuev | range_twoaxis_own_20260917 | 用目标频带自己的相位旋转 | shared16_29421 | 2 | cohen_kappa | 0.6005 | 0.5311 | completed_record | `abd035fcc31537b9e622` |
 | tuev | range_twoaxis_weight_20260917 | 只用耦合强度，不对齐相位 | shared16_29421 | 2 | cohen_kappa | 0.6618 | 0.5729 | completed_record | `195d7f4cb940a1233a26` |
+| tuev | select_mechanism_torch_20261214 | 耦合选择：0.25 s + 5 s 两个 PAC 窗口，加宽带对齐输入 | shared16_29421 | 2 | cohen_kappa | 0.7022 | 0.6796 | completed_record | `bbdc5f866e65f69beac4` |
+| tuev | select_pairgate_torch_20261214 | 耦合选择：可学习的频带对增益 | shared16_29421 | 2 | cohen_kappa | 0.6669 | 0.6133 | completed_record | `bb00a25babbe85432de2` |
+| tuev | select_sourcegate_torch_20261214 | 耦合选择：来源监督的门（TUSZ 上加载 TUEV 的门并冻结） | shared16_29421 | 2 | cohen_kappa | 0.6839 | 0.6378 | completed_record | `91c6ba4edb6ae98d96ed` |
 | tuev | twoaxis_aac_torch_20261123 | PAC 换成 AAC | shared16_29421 | 2 | cohen_kappa | 0.6421 | 0.5737 | completed_record | `a4b42d8360b7d150f3ce` |
 | tuev | twoaxis_inject_add_torch_20261205 | 不旋转，PAC 系数线性加到 token（Torch A100） | shared16_29421 | 2 | cohen_kappa | 0.7041 | 0.6616 | completed_record | `d7b923178841e657ad2b` |
 | tuev | twoaxis_inject_identity_torch_20261205 | 不旋转（Torch A100，注入对照） | shared16_29421 | 2 | cohen_kappa | 0.6608 | 0.5638 | completed_record | `063df42c92e5acc1a444` |
 | tuev | wave_patch_twoaxis_noaug_rebuild20261022 | 原始波形 patch，双轴编码器（时间 / 电极） | shared16_29421 | 0 | cohen_kappa | 0.6387 | 0.5068 | completed_record | `1b48eb22007145e2a62d` |
 | tuev | wave_patch_twoaxis_rebuild20261022 | 原始波形 patch，双轴编码器（时间 / 电极） | shared16_29421 | 0 | cohen_kappa | 0.6378 | 0.5797 | completed_record | `67a2c1b7f63b6e9fb6d8` |
 | tusz | range_twoaxis_measured_m200_20260917 | PAC 窗口 200 点（主模型 50 点） | protocol_not_bound | 0 | pr_auc | 0.6461 | 0.6944 | completed_record | `d82efb2ce207b7185258` |
+| tusz | select_artifactmix_torch_20261214 | 耦合选择：训练时以 0.3 概率叠加 TUEV 眼动/伪迹窗口 | protocol_not_bound | 2 | pr_auc | 0.5885 | 0.6613 | completed_record | `d59adeb33e75a22ff2e6` |
+| tusz | select_sourcegate_torch_20261214 | 耦合选择：来源监督的门（TUSZ 上加载 TUEV 的门并冻结） | protocol_not_bound | 2 | pr_auc | 0.6556 | 0.6319 | completed_record | `411b0fb102efe3081644` |
 | tusz | twoaxis_aac_torch_20261124 | PAC 换成 AAC | protocol_not_bound | 0 | pr_auc | 0.6427 | 0.5838 | completed_record | `ca8c8b2ed0c1a0124e1b` |
 | tusz | twoaxis_identity_torch_20261203 | 不旋转（Torch H100） | protocol_not_bound | 0 | pr_auc | 0.6526 | 0.6344 | completed_record | `fb38f043c08151b8fe79` |
 

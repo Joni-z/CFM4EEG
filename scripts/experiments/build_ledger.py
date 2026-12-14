@@ -222,7 +222,8 @@ def main():
         add_source('archive', str(oldfile) + '#' + wrapped['result_id'], wrapped['result'])
     table_sources = []
     for directory, dirs, names in os.walk(MAINT):
-        dirs[:] = [d for d in dirs if d not in PRUNE and not d.startswith(('source-', 'release-', 'runtime-'))
+        # pytest temporary directories hold synthetic fixtures, never results.
+        dirs[:] = [d for d in dirs if d not in PRUNE and not d.startswith(('source-', 'release-', 'runtime-', 'pytest-'))
                    and not (Path(directory) == MAINT and d == TASK.name)]
         for name in names:
             if name not in INTEREST:
