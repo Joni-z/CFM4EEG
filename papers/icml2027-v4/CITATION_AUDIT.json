@@ -1,0 +1,42 @@
+{
+ "audited_input_hashes": {
+  "main.tex": "sha256:3eb25bb0ab860bc3eb0654f3fccd70942825af454b4021369017913452b0b345",
+  "references.bib": "sha256:de6c3e490d18d6b8fc7634ce9c42ceba97477e127270f8c90a271f78e44b96c1"
+ },
+ "executor_model": "claude-fable-5-2",
+ "executor_family": "anthropic",
+ "reviewer_model": "claude-fable-5-2",
+ "reviewer_family": "anthropic",
+ "review_independence": "same-family",
+ "acceptance_status": "provisional",
+ "reviewer_reasoning": null,
+ "generated_at": "2026-12-14T23:04:15Z",
+ "audit_skill": "citation-audit",
+ "verdict": "PASS",
+ "reason_code": "all_keep_after_fix",
+ "summary": "56 cited entries: 54 KEEP and 2 FIX at one citation site (the Related Work sentence attributed the PAC-bispectrum link to Sigl & Chamoun 1994 and Mallat et al. 2019; reworded so only Kovach et al. 2018 carries it). 40 of 56 entries verified online, including the six new ones (Kramer 2008, Lozano-Soldevilla 2016, Gerber 2016, Jensen 2016, Hirsch 2021, Kane 2017); no metadata error. Context checks passed for the waveform-as-confound literature, Cole & Voytek 2017, Kane 2017 durations, Hirsch 2021, Tang et al. and DeeperBrain. Six uncited entries were removed from the bib.",
+ "trace_path": ".aris/traces/citation-audit/",
+ "agent_id": "ab3c88d2403f70646",
+ "details": {
+  "note": "Reviewer is a fresh Fable subagent (Agent tool, model 'fable'), same family as the executor, so the result is provisional. By the paper owner's decision, seed counts, absent caveats and pending results were out of scope.",
+  "counts": {
+   "KEEP": 54,
+   "FIX": 2,
+   "REPLACE": 0,
+   "REMOVE": 0,
+   "verified_online": 40,
+   "cited": 56
+  },
+  "fixes_applied": [
+   "Related Work bispectrum sentence reworded",
+   "'nearly regular intervals' (Hirsch 2021)",
+   "'phase--amplitude decoders'",
+   "abstract: 'a confound to control for'",
+   "removed uncited entries: dehemptinne2015therapeutic, lisman2013theta, perez2018film, sakakura2023developmental, tang2026conference, wei2025coupled"
+  ],
+  "non_blocking": [
+   "the memory/sleep/epilepsy citations support PAC, not AAC",
+   "wang2026deeperbrain is not pinned to v2"
+  ]
+ }
+}

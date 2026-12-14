@@ -1,0 +1,40 @@
+{
+ "audited_input_hashes": {
+  "main.tex": "sha256:3eb25bb0ab860bc3eb0654f3fccd70942825af454b4021369017913452b0b345"
+ },
+ "executor_model": "claude-fable-5-2",
+ "executor_family": "anthropic",
+ "reviewer_model": "claude-fable-5-2",
+ "reviewer_family": "anthropic",
+ "review_independence": "same-family",
+ "acceptance_status": "provisional",
+ "reviewer_reasoning": null,
+ "generated_at": "2026-12-14T23:04:15Z",
+ "audit_skill": "paper-claim-audit",
+ "verdict": "WARN",
+ "reason_code": "missing_evidence_only",
+ "summary": "Final run: 197 claim rows (main body exhaustive including typed figure coordinates; about 1,500 appendix numbers): 146 exact_match, 43 rounding_ok, 0 number_mismatch, 0 config_mismatch, 0 aggregation_mismatch, 6 unsupported_statement (four wording items), 2 missing_evidence. All four wording items were corrected (slow-cycle count is cycles per window, not persistence; +0.018 AUC scoped to pathological versus background; W misses 20 of 26 unassigned; W leaking into N stated with counts). A delta check of all post-audit edits found no wrong number and three inaccurate sentences, all corrected. Remaining: two missing_evidence rows (spike and sharp-wave durations, confirmed against Kane et al. 2017 full text by the citation audit; the REVE chin-electrode note in the appendix, carried over from the previous manuscript).",
+ "trace_path": ".aris/traces/paper-claim-audit/",
+ "agent_id": "a1e40eefa99d68035",
+ "details": {
+  "note": "Reviewer is a fresh Fable subagent (Agent tool, model 'fable'), same family as the executor, so the result is provisional. By the paper owner's decision, seed counts, absent caveats and pending results were out of scope.",
+  "runs": [
+   "preloop_phase4.7.md: WARN, 0 number mismatch, 7 wording/sign/denominator/citation fixes, all applied",
+   "final_run01.md: WARN, 0 mismatch, 4 wording items fixed, 2 missing_evidence",
+   "final_run02_delta.md: WARN, 0 wrong numbers, 3 inaccurate sentences fixed (abstract joint profile; additive arm wording; 'sustained coupling is specific')"
+  ],
+  "counts": {
+   "exact_match": 146,
+   "rounding_ok": 43,
+   "number_mismatch": 0,
+   "config_mismatch": 0,
+   "aggregation_mismatch": 0,
+   "missing_evidence": 2,
+   "unsupported_statement": 6
+  },
+  "remaining_missing_evidence": [
+   "operator-trace caption: 'seed 2' and 'near 2.4 s' are recorded only in the presentation script (carried over from v3)",
+   "appendix: REVE Table 13 chin-electrode note has no evidence file"
+  ]
+ }
+}
