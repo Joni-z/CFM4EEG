@@ -10,6 +10,9 @@ Plan: experiments/audits/frozen-addon-plan-20261215.md. Computes no metric.
              as the trainer does, and compare its logits on the first test
              batches with the reference model's and with the reference run's
              recorded test scores (maximum absolute difference only).
+  weights    For each trained arm (run directories): checkpoint hash and tag,
+             size of the learned additions, and that every tensor of the
+             reference is unchanged in the selected checkpoint.
 """
 import argparse
 import json
@@ -106,20 +109,44 @@ def check(args) -> None:
     print("STEP-0 CHECK PASSED")
 
 
+def weights(args) -> None:
+    import hashlib
+    base = torch.load(args.reference / "best.pt", map_location="cpu", weights_only=False)["model"]
+    out = {}
+    for run in args.configs:
+        path = run / "best.pt"
+        saved = torch.load(path, map_location="cpu", weights_only=False)
+        state = saved["model"]
+        entry = dict(sha256=hashlib.sha256(path.read_bytes()).hexdigest(), tag=saved.get("tag"),
+                     best_val=saved.get("best_val"), new=sorted(set(state) - set(base)),
+                     reference_tensors_unchanged=bool(all(torch.equal(state[k], v) for k, v in base.items())))
+        if "frontend.scale_proj.weight" in state:
+            w, d = state["frontend.scale_proj.weight"].double(), state["frontend.scale_proj.weight"].shape[0]
+            entry["scale_proj"] = dict(
+                short_half_frobenius=float(w[:, :d].norm()), long_half_frobenius=float(w[:, d:].norm()),
+                short_half_change_from_identity=float((w[:, :d] - torch.eye(d, dtype=w.dtype)).norm()),
+                bias_norm=float(state["frontend.scale_proj.bias"].double().norm()))
+        if "frontend.alignment_weight" in state:
+            entry["alignment_weight_norm_per_band"] = state["frontend.alignment_weight"].double().norm(dim=1).tolist()
+        out[saved["config"]["name"]] = entry
+    args.out.write_text(json.dumps(out, indent=2) + "\n")
+    print(json.dumps(out, indent=2))
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("mode", choices=["calibrate", "check"])
+    parser.add_argument("mode", choices=["calibrate", "check", "weights"])
     parser.add_argument("--reference", type=Path, required=True, help="reference run directory (best.pt, test_scores.npz)")
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
     parser.add_argument("--batches", type=int, default=8)
-    parser.add_argument("configs", nargs="*", type=Path)
+    parser.add_argument("configs", nargs="*", type=Path, help="check: arm configs; weights: arm run directories")
     args = parser.parse_args()
     if args.out.exists():
         raise FileExistsError(args.out)
     torch.manual_seed(0)
     os.environ.setdefault("OMP_NUM_THREADS", "2")
-    (calibrate if args.mode == "calibrate" else check)(args)
+    {"calibrate": calibrate, "check": check, "weights": weights}[args.mode](args)
 
 
 if __name__ == "__main__":

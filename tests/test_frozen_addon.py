@@ -262,3 +262,42 @@ def test_trainer_runs_a_validation_only_addon(tmp_path, monkeypatch):
     # Frozen tensors are unchanged in the selected checkpoint.
     saved = torch.load(run / "best.pt", map_location="cpu", weights_only=False)["model"]
     assert all(torch.equal(saved[k], v) for k, v in base.state_dict().items())
+
+
+def test_report_quantities_match_reference_implementations():
+    import importlib.util
+
+    import numpy as np
+    from sklearn.metrics import balanced_accuracy_score, cohen_kappa_score, roc_auc_score
+
+    spec = importlib.util.spec_from_file_location("frozen_addon_report", ROOT / "scripts/experiments/frozen_addon_report.py")
+    report = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(report)
+    rng = np.random.default_rng(0)
+    y = rng.integers(6, size=3000)
+    logits = {arm: (rng.standard_normal((3000, 6)) + 1.5 * np.eye(6)[y]).astype(np.float32) for arm in ("T0", "A", "A-ctrl")}
+    logits["A"][:, 0] = np.round(logits["A"][:, 0])          # ties
+    model = {a: dict(pred=z.argmax(-1), prob=report.probabilities(z), odds=report.true_class_log_odds(z, y))
+             for a, z in logits.items()}
+    out = report.stats(y, model)
+    for arm, z in logits.items():
+        p = report.probabilities(z)
+        np.testing.assert_allclose(out[f"{arm}.kappa"], cohen_kappa_score(y, z.argmax(-1)))
+        np.testing.assert_allclose(out[f"{arm}.balanced_acc"], balanced_accuracy_score(y, z.argmax(-1)))
+        for k, name in enumerate(report.CLASSES):
+            np.testing.assert_allclose(out[f"{arm}.auc.{name}"], roc_auc_score(y == k, p[:, k]))
+        own = p[np.arange(3000), y]
+        np.testing.assert_allclose(model[arm]["odds"], np.log(own) - np.log1p(-own), rtol=1e-9)
+    d = model["A"]["odds"] - model["A-ctrl"]["odds"]
+    per_class = np.array([d[y == k].mean() for k in range(6)])
+    np.testing.assert_allclose(out["A-A-ctrl.logodds.balanced"], per_class.mean())
+    np.testing.assert_allclose(out["A-A-ctrl.logodds.windows"], d.mean())
+    np.testing.assert_allclose(out["A-A-ctrl.logodds.periodic_minus_rest"],
+                               per_class[[1, 2]].mean() - per_class[[0, 3, 4, 5]].mean())
+    draws = list(zip(report.block_draws(29421), range(3)))
+    assert all(len(rows) <= 80 * 368 and (np.diff(rows[:368]) == 1).all() for rows, _ in draws)
+    assert int(np.ceil(29421 / report.BLOCK)) == 80
+    assert report.verdict(dict(value=0.2, ci95=[0.1, 0.3]))["label"] == "held"
+    assert report.verdict(dict(value=0.2, ci95=[-0.1, 0.3]))["label"] == "held, not resolved"
+    assert report.verdict(dict(value=-0.2, ci95=[-0.3, -0.1]), -1.0)["label"] == "held"
+    assert report.verdict(dict(value=-0.2, ci95=[-0.3, 0.1]))["label"] == "not held, not resolved"
