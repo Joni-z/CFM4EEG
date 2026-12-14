@@ -1,0 +1,59 @@
+# Frozen add-on arm B-ctrl: T0 weights frozen, as B, the scalar is broadband log power mapped to B's mean and spread; lr 0.0001, 5 epochs (from the validation-only pilot). Plan: experiments/audits/frozen-addon-plan-20261215.md.
+batch_size: 32
+data_root: $PACLOCK_PROC/processed/tuev
+dataset: tuev
+device: cuda
+epochs: 5
+eval_every_steps: 0
+grad_clip: 1.0
+group: frozen_addon_20261215
+init_checkpoint: $COUPLING_SELECT_RUNS/tuev-select_reference_torch_20261214/seed2/best.pt
+init_new_parameters: &id001
+- frontend.alignment_weight
+label_smoothing: 0.1
+loss: cross_entropy
+lr: 0.0001
+max_hours: 2.0
+model: paclock
+model_kwargs:
+  alignment_affine:
+  - 0.155677208498833
+  - 0.20333536480814374
+  arch: triaxial
+  augmentations:
+  - flip0.5
+  - jitter0.05
+  - mask0.2
+  - channel0.2
+  - frequency0.2
+  band_pe: index
+  broadband_alignment: power
+  d_model: 128
+  depth: 6
+  dropout: 0.35
+  filter_range:
+  - 0.5
+  - 75.0
+  freq_mixer: none
+  interaction_mode: rotation
+  kernel_size: 201
+  n_bands: 16
+  n_heads: 4
+  pac_patch_len: 50
+  pac_token_mode: measured
+  patch_len: 50
+  space_over_bands: true
+  spatial_pe: xyz
+  tokenizer_mode: pac_interaction
+  waveform_modulation: quadrature
+name: tuev-addon_align-power_torch_20261215
+num_classes: 6
+num_workers: 4
+optimizer: adamw
+patience: 20
+sample_rate: 200
+scheduler: cosine
+seed: 2
+trainable_parameters: *id001
+validate_at_start: true
+weight_decay: 0.0

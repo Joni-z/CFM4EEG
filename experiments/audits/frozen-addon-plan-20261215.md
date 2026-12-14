@@ -88,3 +88,26 @@ Torch only; host 145 is not used. One GPU, 4 CPUs per job; memory and time from 
 ## Deliverables
 
 `frozen-addon-20261215.md` and `.json` in this directory, a card in `docs/3-experiments.md`, a line in `docs/5-progress.md`, and the five final runs in `experiments/runs.csv`. The manuscript is not changed.
+
+## Addendum: recipe fixed from the pilot (2026-12-15, before any final arm started)
+
+No test number of any arm exists at this point. Smoke, step-0 check and pilot ran on Torch (`torch_pr_637_general`, L40S), source `b1dda15`.
+
+Step-0 check (job 26588440, arms A and B, first 256 test windows): maximum absolute logit difference against T0 0.0; T0 rebuilt against its recorded test scores 0.0. It is repeated for the five final configs; the final arms start only if it passes.
+
+B-ctrl constants (512 train windows): coupling scalar mean 0.3162, standard deviation 0.0535; band-power statistic mean 0.7253, standard deviation 0.3439; Pearson correlation of the two 0.077. `alignment_affine: [0.155677208498833, 0.20333536480814374]`.
+
+Pilot, validation kappa (T0 at the start: 0.6108 in all four runs, equal to T0's recorded value):
+
+| Run | Job | Epoch 1 | 2 | 3 | 4 | 5 | Best |
+|---|---|---:|---:|---:|---:|---:|---:|
+| A, 1e-3 | 26588788 | 0.6023 | 0.6058 | 0.5811 | 0.5873 | 0.5860 | 0.6058 (epoch 2) |
+| A, 1e-4 | 26588790 | 0.6019 | 0.5958 | 0.6012 | 0.5938 | 0.6034 | 0.6034 (epoch 5) |
+| B, 1e-3 | 26588793 | 0.6066 | 0.6020 | 0.5982 | 0.5984 | 0.5984 | 0.6066 (epoch 1) |
+| B, 1e-4 | 26588795 | 0.6089 | 0.6073 | 0.6059 | 0.6059 | 0.6059 | 0.6089 (epoch 1) |
+
+By the rule above: A and A-ctrl use 1e-3 and 5 epochs; B and B-ctrl use 1e-4 and 5 epochs; A+B uses 1e-4 and 5 epochs.
+
+Noted before the final arms: in the pilot neither addition raised validation kappa above T0's 0.6108. The final arms and the test evaluation proceed as planned; the predictions are unchanged.
+
+Final configs: `configs/model/tuev-addon-{long,long-shift,align,align-power,both}.yaml`. Sizes from the smoke run (jobs 26588441 and 26588442: 0.247 and 0.243 s per step, peak GPU memory 8.8 and 8.6 GB, resident memory 12.2 and 12.7 GB): 20 GB and 1:20 per final arm.
