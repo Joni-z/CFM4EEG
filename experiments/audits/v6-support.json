@@ -1,0 +1,329 @@
+{
+  "scope": "Post hoc support audit of stored TUEV delta-beta results. No model fitting.",
+  "sha256": {
+    "v6_support.py": "111f76517976e60dfd40f9b714a367ddbcebc0bde926d3a0a2415d9ac0c8cb92",
+    "tuev-mechanism-grid-20261214.json": "4e7bb18b054cc627376c272d4879bc2682d3905240269c52bd3c268e97bf5f17",
+    "tuev-source-attribution-20261213.json": "bbed53e29a34e8a467baf8c929521d83353518a7e805ee0986e9ed63626b2131",
+    "v6-bridge.json": "6f6a68388e8f7f7eb547b4b64a56d303354a24ae05ffdeb4ddc1dc63cc34dc02",
+    "v6-cluster.json": "54891d3be036b08b87b3f4d4a4deec68f42220c23edfa25c2a4f370f9d1a7011",
+    "test_signals.npy": "c9e11284acda24934fe29d8546cf1768c633896f1db10c3b2ff37d706ba71fdb",
+    "test_labels.npy": "6bc8f46e2b244a71cb218f43803c9012f346702314c3a34555e28391a5532b4d",
+    "test_indicators.npz": "95798e10be940241af624a4c032069510e990f2a77a1de871a9054a861b22c78",
+    "archived_frontend": "89ea6c6731661a420123c3cfe0d108b762979f57bad06f7375209bf825b6c4ec"
+  },
+  "q90": {
+    "mi_gate": 0.023871256038546562,
+    "annotation_units": 52202,
+    "distinct_pairs": 5246,
+    "distinct_waveforms": 1227,
+    "rows": {
+      "N": {
+        "annotation_units": 72,
+        "by_label": {
+          "SPSW": 0,
+          "GPED": 72,
+          "PLED": 0,
+          "EYEM": 0,
+          "ARTF": 0,
+          "BCKG": 0
+        },
+        "distinct_pairs": 7,
+        "distinct_waveforms": 7
+      },
+      "W": {
+        "annotation_units": 2554,
+        "by_label": {
+          "SPSW": 0,
+          "GPED": 2510,
+          "PLED": 44,
+          "EYEM": 0,
+          "ARTF": 0,
+          "BCKG": 0
+        },
+        "distinct_pairs": 242,
+        "distinct_waveforms": 154
+      },
+      "T": {
+        "annotation_units": 13310,
+        "by_label": {
+          "SPSW": 80,
+          "GPED": 3583,
+          "PLED": 227,
+          "EYEM": 11,
+          "ARTF": 475,
+          "BCKG": 8934
+        },
+        "distinct_pairs": 883,
+        "distinct_waveforms": 254
+      },
+      "unassigned": {
+        "annotation_units": 36266,
+        "by_label": {
+          "SPSW": 85,
+          "GPED": 29331,
+          "PLED": 3557,
+          "EYEM": 11,
+          "ARTF": 994,
+          "BCKG": 2288
+        },
+        "distinct_pairs": 4114,
+        "distinct_waveforms": 1103
+      }
+    },
+    "under_4_cycles": {
+      "annotation_units": 10858,
+      "distinct_pairs": 649
+    },
+    "under_5_cycles": {
+      "annotation_units": 14327,
+      "distinct_pairs": 973
+    }
+  },
+  "q75": {
+    "mi_gate": 0.0115297706797719,
+    "annotation_units": 106142,
+    "distinct_pairs": 12806,
+    "distinct_waveforms": 2291,
+    "rows": {
+      "N": {
+        "annotation_units": 1178,
+        "by_label": {
+          "SPSW": 36,
+          "GPED": 287,
+          "PLED": 110,
+          "EYEM": 15,
+          "ARTF": 29,
+          "BCKG": 701
+        },
+        "distinct_pairs": 195,
+        "distinct_waveforms": 174
+      },
+      "W": {
+        "annotation_units": 3175,
+        "by_label": {
+          "SPSW": 22,
+          "GPED": 3075,
+          "PLED": 64,
+          "EYEM": 0,
+          "ARTF": 7,
+          "BCKG": 7
+        },
+        "distinct_pairs": 343,
+        "distinct_waveforms": 196
+      },
+      "T": {
+        "annotation_units": 20196,
+        "by_label": {
+          "SPSW": 267,
+          "GPED": 4844,
+          "PLED": 602,
+          "EYEM": 71,
+          "ARTF": 873,
+          "BCKG": 13539
+        },
+        "distinct_pairs": 1520,
+        "distinct_waveforms": 516
+      },
+      "unassigned": {
+        "annotation_units": 81593,
+        "by_label": {
+          "SPSW": 1473,
+          "GPED": 46135,
+          "PLED": 9226,
+          "EYEM": 485,
+          "ARTF": 3387,
+          "BCKG": 20887
+        },
+        "distinct_pairs": 10748,
+        "distinct_waveforms": 2198
+      }
+    },
+    "under_4_cycles": {
+      "annotation_units": 20999,
+      "distinct_pairs": 1406
+    },
+    "under_5_cycles": {
+      "annotation_units": 30704,
+      "distinct_pairs": 2333
+    }
+  },
+  "q90_window_rows": {
+    "N": {
+      "rows": 0,
+      "waveforms": 0
+    },
+    "W": {
+      "rows": 91,
+      "waveforms": 23
+    },
+    "T": {
+      "rows": 2142,
+      "waveforms": 172
+    },
+    "unassigned": {
+      "rows": 6090,
+      "waveforms": 1032
+    },
+    "mixed": {
+      "rows": 0,
+      "waveforms": 0
+    },
+    "uncoupled": {
+      "rows": 21098,
+      "waveforms": 2016
+    }
+  },
+  "contiguous_fifths": {
+    "all_annotations": {
+      "rows": 29421,
+      "waveforms": 3243,
+      "spanning_waveforms": 84,
+      "rows_of_spanning_waveforms": 1513
+    },
+    "pathological_vs_BCKG": {
+      "T": {
+        "rows": 1952,
+        "waveforms": 141,
+        "spanning_waveforms": 6,
+        "rows_of_spanning_waveforms": 150
+      },
+      "unassigned": {
+        "rows": 5880,
+        "waveforms": 1003,
+        "spanning_waveforms": 23,
+        "rows_of_spanning_waveforms": 467
+      },
+      "uncoupled": {
+        "rows": 18965,
+        "waveforms": 1566,
+        "spanning_waveforms": 46,
+        "rows_of_spanning_waveforms": 839
+      },
+      "all-windows": {
+        "rows": 26888,
+        "waveforms": 2733,
+        "spanning_waveforms": 75,
+        "rows_of_spanning_waveforms": 1456
+      }
+    },
+    "non-brain_vs_BCKG": {
+      "T": {
+        "rows": 1765,
+        "waveforms": 109,
+        "spanning_waveforms": 2,
+        "rows_of_spanning_waveforms": 40
+      },
+      "unassigned": {
+        "rows": 1027,
+        "waveforms": 75,
+        "spanning_waveforms": 2,
+        "rows_of_spanning_waveforms": 40
+      },
+      "uncoupled": {
+        "rows": 19387,
+        "waveforms": 1505,
+        "spanning_waveforms": 35,
+        "rows_of_spanning_waveforms": 799
+      },
+      "all-windows": {
+        "rows": 22179,
+        "waveforms": 1689,
+        "spanning_waveforms": 39,
+        "rows_of_spanning_waveforms": 879
+      }
+    }
+  },
+  "blocks_368": {
+    "legacy": {
+      "rows": 29421,
+      "waveforms": 3243,
+      "spanning_waveforms": 1336,
+      "rows_of_spanning_waveforms": 19972
+    },
+    "legacy_blocks": 80,
+    "regrouped_blocks": 77,
+    "reassigned_rows": 11890,
+    "GPED": {
+      "rows": 3954,
+      "waveforms": 519,
+      "spanning_waveforms": 0,
+      "rows_of_spanning_waveforms": 0,
+      "occupied_blocks": 27,
+      "two_largest_block_counts": [
+        886,
+        877
+      ]
+    },
+    "PLED": {
+      "rows": 1475,
+      "waveforms": 517,
+      "spanning_waveforms": 0,
+      "rows_of_spanning_waveforms": 0,
+      "occupied_blocks": 22,
+      "two_largest_block_counts": [
+        189,
+        153
+      ]
+    }
+  },
+  "swaps": {
+    "shuffled": {
+      "s0": {
+        "permutation_seed": 20261213,
+        "batch": 32,
+        "rows": 29421,
+        "same_label": 14124,
+        "identical_waveform": 13,
+        "order_sha256": "83c05b60f3f4d47316977055269d765b6f6e530f006d0bea9a9739d381c1347b",
+        "receipt_sha256": "41d8b2657b8f15210c41b52c7634cceff4a07a0ecd12ea5e43a39d048013bbf1",
+        "logits_sha256": "48739eaae5f237fbe0c444c302095ff7a3637eb1f263ab0704e3a8974098bb96"
+      },
+      "s2": {
+        "permutation_seed": 20261213,
+        "batch": 32,
+        "rows": 29421,
+        "same_label": 14124,
+        "identical_waveform": 13,
+        "order_sha256": "83c05b60f3f4d47316977055269d765b6f6e530f006d0bea9a9739d381c1347b",
+        "receipt_sha256": "6dfcecb46a975681183443c53b014424f14fed77ff8dd0b3d9caa101ff96cb04",
+        "logits_sha256": "da1bfbc16568e2d5657103a66e5683e5c144bf5a3b50301f37bf814fba964e86"
+      }
+    },
+    "same_class": {
+      "s0": {
+        "permutation_seed": 20261213,
+        "batch": 32,
+        "rows": 29421,
+        "same_label": 29421,
+        "identical_waveform": 68,
+        "order_sha256": "6625e7c9287f790f47b1f33e2a58f53ca9ad9d409478bd6791259b909b6bdd73",
+        "receipt_sha256": "ea50f44bbe6df92ade5d6c4d609e27e0aa5da2dc18f3ab26f6dc07d597209345",
+        "logits_sha256": "3ec3eab3055248a72db4d6903d9cfe98e08b28415771516c21d1c4566a4deb5e"
+      },
+      "s2": {
+        "permutation_seed": 20261213,
+        "batch": 32,
+        "rows": 29421,
+        "same_label": 29421,
+        "identical_waveform": 68,
+        "order_sha256": "6625e7c9287f790f47b1f33e2a58f53ca9ad9d409478bd6791259b909b6bdd73",
+        "receipt_sha256": "6768d20817cfaa4bbda2004f747d1d15b89704a42310fb6b8e0796ff21fd4aef",
+        "logits_sha256": "d05f1b25462c8e6fec27610640390d628c1449e78782467a2de219ed00c1d5f4"
+      }
+    }
+  },
+  "archived_profile_counts": {
+    "A": {
+      "distinct_pairs": 1382,
+      "missing_carrier": 519
+    },
+    "B": {
+      "distinct_pairs": 2472,
+      "missing_carrier": 130
+    },
+    "C": {
+      "distinct_pairs": 1392,
+      "missing_carrier": 0
+    }
+  }
+}

@@ -1,0 +1,106 @@
+{
+  "design": "Exploratory post hoc TUEV S1 first-occurrence co-block check",
+  "seed": 20261215,
+  "draws": 10000,
+  "block": 368,
+  "occupied": 77,
+  "rows": 29421,
+  "distinct": 3243,
+  "conflicts": 144,
+  "rows_with_conflicts": 2156,
+  "reassigned": 11890,
+  "primary_report_sha256": "64b73f33ec6019a008c4cabccc58d45aac02ae004545a4c9c72f92940974f82d",
+  "prediction_sha256": "256be6ee876443f398e573b0231e0e6c3476404d2f05829f001f88f60c6f82cb",
+  "code_sha256": "6b029c0fde58b97aeebd1292a4f1eaacdcbeb489f491c0a3aacba9b803200fbb",
+  "draw_sha256": "12b63a7fa5362ec90b3345ec71ec417ad547544eb7b5928ca100b706cdfd1894",
+  "support": {
+    "periodic": {
+      "annotations": 6675,
+      "distinct": 1511,
+      "occupied": 44,
+      "inverse_mass": 1510.857142857143
+    },
+    "background": {
+      "annotations": 19646,
+      "distinct": 1176,
+      "occupied": 66,
+      "inverse_mass": 1149.459345761765
+    }
+  },
+  "annotation": {
+    "scores": {
+      "F": {
+        "value": 0.4614102942436021,
+        "ci": [
+          0.36906094351219837,
+          0.5407899060023761
+        ],
+        "discarded": 0
+      },
+      "F+P": {
+        "value": 0.5293822663945573,
+        "ci": [
+          0.42414443167883387,
+          0.6174648136473566
+        ],
+        "discarded": 0
+      }
+    },
+    "increment": {
+      "value": 0.06797197215095524,
+      "ci": [
+        0.030731082295217448,
+        0.10888208487690787
+      ],
+      "discarded": 0
+    },
+    "periodic_over_background": {
+      "value": 3.117467492676476,
+      "ci": [
+        1.9897940881890055,
+        4.457930111543243
+      ],
+      "discarded": 0
+    }
+  },
+  "waveform": {
+    "scores": {
+      "F": {
+        "value": 0.4357658512148296,
+        "ci": [
+          0.3656448084457201,
+          0.5048491640868955
+        ],
+        "discarded": 0
+      },
+      "F+P": {
+        "value": 0.5160352514817419,
+        "ci": [
+          0.44365745761173925,
+          0.584754395662788
+        ],
+        "discarded": 0
+      }
+    },
+    "increment": {
+      "value": 0.08026940026691232,
+      "ci": [
+        0.04583408131414591,
+        0.11874736027983167
+      ],
+      "discarded": 0
+    },
+    "periodic_over_background": {
+      "value": 1.9987287219720073,
+      "ci": [
+        1.7216052891486757,
+        2.3888343605381084
+      ],
+      "discarded": 0
+    }
+  },
+  "verification": {
+    "comparisons": 131,
+    "max_abs_error": 2.220446049250313e-14
+  }
+}
