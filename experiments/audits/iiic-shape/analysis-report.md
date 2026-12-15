@@ -55,6 +55,14 @@ A closer look at the [counts](stats-appendix.md#errors) explains why the pooled 
 - For GPD and GRDA there were **228 more correct predictions**, including a net gain of 249 for GRDA. Across all true classes the rotated model predicted GRDA 666 more times, including 417 additional false positives.
 - Across the four focal rows, Other predictions fell by 51 and SZ predictions rose by 217. These are net changes in counts. The two matrices alone cannot identify individual prediction switches.
 
+### Which windows accounted for the net difference?
+
+We matched decisions on the same validation windows after examining the original matrices. This [post hoc check](stats-appendix.md#paired) separates cases in which only one classifier was correct from those in which both made different errors.
+
+![Numbers of windows correctly classified by only one model, with the other model's prediction grouped by error type](figures/paired-decisions.png)
+
+For the two lateralized classes, only identity was correct on 785 windows and only the rotated model on 209. Of the 785, the rotated model predicted Other or SZ on 421 and the opposite waveform at the same spatial label on 125. For GRDA, only the rotated model was correct on 389 windows, including 187 labeled Other by the identity model. The net differences conceal substantial disagreement in both directions.
+
 ## Decision and remaining question
 
 The [planned conditions](../iiic-shape-plan-20261215.md#decision-before-any-model-change) on token readout, within-weight agreement and final scores were met. The condition on actual mistakes failed. Same-spatial waveform errors ranked third under rotation, behind Other/SZ and spatial errors. Doubling the block length or excluding windows with a flat channel left the decision unchanged. **We did not implement or fit a waveform auxiliary head.**

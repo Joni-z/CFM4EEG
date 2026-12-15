@@ -1,4 +1,4 @@
-"""Regenerate both IIIC validation figures from the aggregate report alone."""
+"""Regenerate the IIIC validation figures from aggregate counts and scores."""
 
 import argparse
 import json
@@ -154,7 +154,91 @@ def confusions(data):
     return fig
 
 
-def render(report, out):
+def paired_counts(data, switches):
+    """Show the two disjoint groups of windows where exactly one prediction is correct."""
+    from matplotlib.patches import Patch
+
+    arms = ("identity", "measured")
+    keys = ("Other", "SZ", "waveform", "space", "both")
+    names = ("Other", "SZ", "Waveform only", "Space only", "Both attributes")
+    colors = ("#345486", "#79a8cc", "#c16524", "#007e72", "#c3b0d5")
+    rows = switches["by_true_class"]
+    tables = np.asarray([rows[name]["identity_by_measured"] for name in LABELS])
+    if switches["axes"] != list(arms) or switches["classes"] != list(LABELS):
+        raise ValueError("unexpected paired axes")
+    for axis, arm in zip((2, 1), arms):
+        np.testing.assert_array_equal(tables.sum(axis), data["confusions"][arm])
+    fig = plt.figure(figsize=(14, 6.6))
+    heading(
+        fig,
+        "IIIC validation   /   Windows classified correctly by only one model",
+        "Post hoc paired counts for the four focal classes. Each color identifies the wrong prediction by the other model.",
+    )
+    fig.legend(
+        handles=[Patch(facecolor=color, label=name) for name, color in zip(names, colors)],
+        loc="upper center",
+        bbox_to_anchor=(0.5, 0.829),
+        ncol=5,
+        fontsize=11,
+        labelcolor=INK,
+        columnspacing=2.0,
+        frameon=False,
+        handlelength=1.4,
+    )
+    labels = ("LPD", "LRDA", "GPD", "GRDA")
+    height, base = 0.50, 0.156
+    y = np.array([3.2, 2.2, 1.0, 0.0])
+    for label, yy in zip(labels, y):
+        cy = base + height * (yy + 0.52) / 4.24
+        net = rows[label]["counts"]["measured_only_correct"] - rows[label]["counts"]["identity_only_correct"]
+        fig.text(0.5, cy + 0.014, label, ha="center", va="center", color=INK, weight="bold", fontsize=12.5)
+        fig.text(
+            0.5, cy - 0.021, f"{net:+,d}".replace("-", "−"), ha="center", va="center", fontsize=11, color=GREY
+        )
+    for j, (key, title) in enumerate(
+        (("lost_to", "Only identity correct"), ("recovered_from", "Only rotated correct"))
+    ):
+        start = (0.045, 0.559)[j]
+        ax = fig.add_axes([start, base, 0.396, height])
+        ax.set_xlim((0, 530) if j else (530, 0))
+        ax.set_ylim(-0.52, 3.72)
+        ax.set_xticks(np.arange(0, 501, 100))
+        ax.set_yticks([])
+        ax.set_axisbelow(True)
+        ax.grid(axis="x", color=LINE, lw=0.95)
+        ax.spines[:].set_visible(False)
+        ax.tick_params(length=0, labelsize=10, colors=GREY, pad=6)
+        ax.set_title(title, pad=13, fontsize=13.5, weight="bold", color=INK)
+        previous = np.zeros(4, int)
+        for color, col in zip(colors, keys):
+            count = np.array([rows[label][key][col] for label in labels])
+            ax.barh(y, count, left=previous, height=0.55, color=color, edgecolor="white", linewidth=0.65)
+            previous += count
+        for yy, total, name in zip(y, previous, labels):
+            if total != rows[name]["counts"][arms[j] + "_only_correct"]:
+                raise ValueError("paired total mismatch")
+            ax.text(
+                total + 7,
+                yy,
+                str(total),
+                va="center",
+                ha="left" if j else "right",
+                fontsize=12,
+                color=INK,
+                weight="bold",
+            )
+    fig.text(
+        0.5,
+        0.046,
+        "Center values give the difference in correct counts (rotated minus identity). Both axes count validation windows.",
+        ha="center",
+        color=GREY,
+        fontsize=11,
+    )
+    return fig
+
+
+def render(report, out, switches=None):
     if (
         report["plan_sha256"] != PLAN
         or report["primary_scheme"] != "block368"
@@ -175,11 +259,17 @@ def render(report, out):
         fig = builder(main)
         fig.savefig(out / (name + ".png"), dpi=160, facecolor="white")
         plt.close(fig)
+    if switches is not None:
+        fig = paired_counts(main, switches)
+        fig.savefig(out / "paired-decisions.png", dpi=160, facecolor="white")
+        plt.close(fig)
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("report", type=Path)
     parser.add_argument("out", type=Path)
+    parser.add_argument("--switches", type=Path)
     args = parser.parse_args()
-    render(json.loads(args.report.read_text()), args.out)
+    paired = json.loads(args.switches.read_text()) if args.switches else None
+    render(json.loads(args.report.read_text()), args.out, paired)

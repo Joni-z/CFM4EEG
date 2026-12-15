@@ -102,3 +102,29 @@ def test_decision_uses_absolute_four_row_rates():
         assert row[:, :2].sum(1).mean() == pytest.approx(rates["other_sz"]["value"])
         assert rates["other_sz"]["value"] > rates["spatial"]["value"] > rates["morphology"]["value"]
         assert rates["morphology"]["value"] > rates["both"]["value"]
+
+
+def test_post_hoc_decisions_match_full_matrices():
+    audit = read("switches.json")
+    original = read("report.json")
+    provenance = audit["provenance"]
+    assert provenance["script_sha256"] == digest(SOURCES / "iiic_shape_switches.py")
+    assert provenance["report_sha256"] == digest(DATA / "report.json")
+    assert provenance["predictions_sha256"] == original["arrays_sha256"]["predictions.npz"]
+    assert audit["axes"] == ["identity", "measured"]
+    rows = audit["by_true_class"]
+    cube = np.array([rows[key]["identity_by_measured"] for key in original["classes"]])
+    for model, axis in (("identity", 2), ("measured", 1)):
+        np.testing.assert_array_equal(cube.sum(axis), original["analyses"]["block368"]["confusions"][model])
+    assert cube.sum() == 15778
+    true, identity, measured = np.indices(cube.shape)
+    assert cube[identity != measured].sum() == 3993
+    assert cube[(identity != measured) & (true != identity) & (true != measured)].sum() == 996
+    lateral = (true == 2) | (true == 4)
+    comparison = lateral & (true == identity) & (true != measured)
+    assert cube[comparison].sum() == 785
+    assert cube[lateral & (true != identity) & (true == measured)].sum() == 209
+    assert cube[comparison & (measured < 2)].sum() == 421
+    assert cube[comparison & ((measured == 2) | (measured == 4))].sum() == 125
+    assert cube[lateral & (true != identity) & (true == measured) & (identity < 2)].sum() == 92
+    assert cube[5, 0, 5] == 187

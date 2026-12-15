@@ -72,9 +72,35 @@ Each cell gives identity → rotated. Percentages in the [matrices](figures/conf
 
 For the four focal classes, the change in correct decisions was −348. The true Other and SZ rows contributed +21 and +22 correct decisions. Over all six labels this gives 10,053 → 9,748 (−305). The planned error ranking uses absolute row probabilities in the rotated model, with each focal row weighted equally. After excluding windows with any flat lead, the three largest errors still had the same order, Other/SZ 22.93%, spatial 7.64% and waveform 5.56%.
 
-### Paired decision counts · post hoc scope
+<a id="paired"></a>
+### Paired decision counts · post hoc
 
 After seeing the two marginal confusion matrices in `7d8627d`, we specified a descriptive check of the net counts. A loss and a recovery on different windows can cancel. For each true class on the same 15,778 validation windows, tabulate the identity prediction against the rotated prediction. Reconcile both margins, report agreement, both correct, correct only under identity, correct only under rotation, and both wrong. Split the two directions of discordant correctness for the focal classes by the erroneous prediction (Other, SZ, waveform, space, both attributes). Report only aggregate counts. This check adds no inferential endpoints and leaves the [frozen plan](../iiic-shape-plan-20261215.md) and its decision intact.
+
+We fixed this scope in `747183c` before tabulating the paired decisions. Torch CPU job `26712920` ran the [paired comparison](../../../scripts/experiments/iiic_shape_switches.py) in two seconds. The labels and both models' validation logits matched the archived prediction arrays element by element. Summing each [paired table](switches.json) over the other prediction axis reproduced both original confusion matrices exactly.
+
+| True class | Both correct | Only identity correct | Only rotated correct | Both wrong | Same prediction | Different predictions, both wrong |
+|---|---:|---:|---:|---:|---:|---:|
+| Other | 1,074 | 395 | 416 | 1,016 | 1,897 | 193 |
+| SZ | 1,844 | 247 | 269 | 732 | 2,361 | 215 |
+| LPD | 1,430 | 315 | 92 | 403 | 1,743 | 90 |
+| LRDA | 748 | 470 | 117 | 1,072 | 1,558 | 262 |
+| GPD | 1,811 | 84 | 63 | 444 | 2,219 | 36 |
+| GRDA | 1,495 | 140 | 389 | 712 | 2,007 | 200 |
+| All | 8,402 | 1,651 | 1,346 | 4,379 | 11,785 | 996 |
+
+The first four count columns partition the windows. The last two describe agreement and overlap with the preceding columns. The two models disagreed on 3,993 windows. On 996 of these, both were wrong.
+
+Among windows where only one model was correct, the following counts classify the other model’s prediction. Each cell shows **only identity correct / only rotated correct**.
+
+| True class | Other | SZ | Waveform | Space | Both attributes |
+|---|---:|---:|---:|---:|---:|
+| LPD | 96 / 21 | 96 / 27 | 37 / 18 | 41 / 25 | 45 / 1 |
+| LRDA | 134 / 25 | 95 / 19 | 88 / 33 | 153 / 40 | 0 / 0 |
+| GPD | 17 / 15 | 38 / 22 | 23 / 21 | 6 / 0 | 0 / 5 |
+| GRDA | 55 / 187 | 17 / 42 | 45 / 40 | 20 / 103 | 3 / 17 |
+
+For LPD and LRDA together the two directions give 421 versus 92 Other/SZ errors, a difference of 329. The full matrices give a difference of 323. The remaining −6 comes from windows on which both models were incorrect and predicted different labels. The frozen decision uses the original full rows.
 
 ## Execution and independent verification
 

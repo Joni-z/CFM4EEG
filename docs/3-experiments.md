@@ -1378,6 +1378,8 @@ Torch CPU。ISRUC 训练集 69,420 个 epoch 确定 MI 门限。测试集 10 人
 
 **误判。** [六类矩阵](../experiments/audits/iiic-shape/figures/confusions.png)中，旋转模型在偏侧两类净少判对 576 窗，广泛两类净多判对 228 窗，Other 和 SZ 两类合计净多判对 43 窗。对四个重点类分别以该真类全部窗口为分母，再等权平均，旋转模型判成 Other/SZ 为 23.08%，只错空间 7.62%，只错波形 5.57%，两者都错 1.05%。主要错误去向未达到形态辅助头的启动条件。
 
+**事后逐窗核查。** 原矩阵给出净差。[逐窗配对](../experiments/audits/iiic-shape/stats-appendix.md#paired)后，偏侧两类只有恒等对照判对 785 窗，只有旋转模型判对 209 窗。前 785 窗中，旋转模型在 421 窗判成 Other 或 SZ，125 窗只错波形。全六类两模型预测不同的 3,993 窗中，996 窗两边都错。[配对图](../experiments/audits/iiic-shape/figures/paired-decisions.png)按真类列出各自独有的正确预测。该核查不参与原判据。
+
 ## 3. 一个数字出现在多处时用哪个
 
 | 数字 | 是什么 | 不是什么 |

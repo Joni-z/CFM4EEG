@@ -1,0 +1,463 @@
+{
+  "classes": [
+    "Other",
+    "SZ",
+    "LPD",
+    "GPD",
+    "LRDA",
+    "GRDA"
+  ],
+  "axes": [
+    "identity",
+    "measured"
+  ],
+  "by_true_class": {
+    "Other": {
+      "identity_by_measured": [
+        [
+          1074,
+          131,
+          48,
+          30,
+          22,
+          164
+        ],
+        [
+          186,
+          261,
+          14,
+          9,
+          4,
+          19
+        ],
+        [
+          74,
+          9,
+          112,
+          0,
+          2,
+          24
+        ],
+        [
+          26,
+          10,
+          6,
+          131,
+          0,
+          6
+        ],
+        [
+          79,
+          11,
+          23,
+          2,
+          86,
+          29
+        ],
+        [
+          51,
+          11,
+          2,
+          8,
+          4,
+          233
+        ]
+      ],
+      "counts": {
+        "n": 2901,
+        "both_correct": 1074,
+        "identity_only_correct": 395,
+        "measured_only_correct": 416,
+        "neither_correct": 1016,
+        "same_prediction": 1897,
+        "both_wrong_different": 193
+      }
+    },
+    "SZ": {
+      "identity_by_measured": [
+        [
+          202,
+          120,
+          15,
+          12,
+          9,
+          25
+        ],
+        [
+          148,
+          1844,
+          29,
+          22,
+          29,
+          19
+        ],
+        [
+          27,
+          55,
+          80,
+          11,
+          16,
+          8
+        ],
+        [
+          5,
+          22,
+          2,
+          85,
+          0,
+          7
+        ],
+        [
+          18,
+          58,
+          14,
+          9,
+          73,
+          15
+        ],
+        [
+          11,
+          14,
+          4,
+          6,
+          1,
+          77
+        ]
+      ],
+      "counts": {
+        "n": 3092,
+        "both_correct": 1844,
+        "identity_only_correct": 247,
+        "measured_only_correct": 269,
+        "neither_correct": 732,
+        "same_prediction": 2361,
+        "both_wrong_different": 215
+      }
+    },
+    "LPD": {
+      "identity_by_measured": [
+        [
+          57,
+          18,
+          21,
+          3,
+          9,
+          5
+        ],
+        [
+          3,
+          97,
+          27,
+          3,
+          2,
+          0
+        ],
+        [
+          96,
+          96,
+          1430,
+          41,
+          37,
+          45
+        ],
+        [
+          8,
+          6,
+          25,
+          113,
+          0,
+          0
+        ],
+        [
+          10,
+          13,
+          18,
+          4,
+          41,
+          1
+        ],
+        [
+          1,
+          1,
+          1,
+          1,
+          2,
+          5
+        ]
+      ],
+      "counts": {
+        "n": 2240,
+        "both_correct": 1430,
+        "identity_only_correct": 315,
+        "measured_only_correct": 92,
+        "neither_correct": 403,
+        "same_prediction": 1743,
+        "both_wrong_different": 90
+      },
+      "lost_to": {
+        "Other": 96,
+        "SZ": 96,
+        "waveform": 37,
+        "space": 41,
+        "both": 45
+      },
+      "recovered_from": {
+        "Other": 21,
+        "SZ": 27,
+        "waveform": 18,
+        "space": 25,
+        "both": 1
+      }
+    },
+    "GPD": {
+      "identity_by_measured": [
+        [
+          51,
+          9,
+          1,
+          15,
+          0,
+          13
+        ],
+        [
+          4,
+          305,
+          2,
+          22,
+          0,
+          1
+        ],
+        [
+          1,
+          1,
+          4,
+          0,
+          0,
+          0
+        ],
+        [
+          17,
+          38,
+          6,
+          1811,
+          0,
+          23
+        ],
+        [
+          0,
+          0,
+          0,
+          5,
+          0,
+          0
+        ],
+        [
+          3,
+          0,
+          1,
+          21,
+          0,
+          48
+        ]
+      ],
+      "counts": {
+        "n": 2402,
+        "both_correct": 1811,
+        "identity_only_correct": 84,
+        "measured_only_correct": 63,
+        "neither_correct": 444,
+        "same_prediction": 2219,
+        "both_wrong_different": 36
+      },
+      "lost_to": {
+        "Other": 17,
+        "SZ": 38,
+        "waveform": 23,
+        "space": 6,
+        "both": 0
+      },
+      "recovered_from": {
+        "Other": 15,
+        "SZ": 22,
+        "waveform": 21,
+        "space": 0,
+        "both": 5
+      }
+    },
+    "LRDA": {
+      "identity_by_measured": [
+        [
+          226,
+          50,
+          15,
+          1,
+          25,
+          70
+        ],
+        [
+          19,
+          293,
+          1,
+          1,
+          19,
+          17
+        ],
+        [
+          16,
+          22,
+          64,
+          1,
+          33,
+          2
+        ],
+        [
+          1,
+          0,
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          134,
+          95,
+          88,
+          0,
+          748,
+          153
+        ],
+        [
+          36,
+          7,
+          3,
+          0,
+          40,
+          226
+        ]
+      ],
+      "counts": {
+        "n": 2407,
+        "both_correct": 748,
+        "identity_only_correct": 470,
+        "measured_only_correct": 117,
+        "neither_correct": 1072,
+        "same_prediction": 1558,
+        "both_wrong_different": 262
+      },
+      "lost_to": {
+        "Other": 134,
+        "SZ": 95,
+        "waveform": 88,
+        "space": 153,
+        "both": 0
+      },
+      "recovered_from": {
+        "Other": 25,
+        "SZ": 19,
+        "waveform": 33,
+        "space": 40,
+        "both": 0
+      }
+    },
+    "GRDA": {
+      "identity_by_measured": [
+        [
+          222,
+          31,
+          3,
+          22,
+          19,
+          187
+        ],
+        [
+          19,
+          114,
+          6,
+          11,
+          6,
+          42
+        ],
+        [
+          11,
+          4,
+          20,
+          0,
+          1,
+          17
+        ],
+        [
+          11,
+          1,
+          1,
+          121,
+          3,
+          40
+        ],
+        [
+          21,
+          13,
+          9,
+          8,
+          35,
+          103
+        ],
+        [
+          55,
+          17,
+          3,
+          45,
+          20,
+          1495
+        ]
+      ],
+      "counts": {
+        "n": 2736,
+        "both_correct": 1495,
+        "identity_only_correct": 140,
+        "measured_only_correct": 389,
+        "neither_correct": 712,
+        "same_prediction": 2007,
+        "both_wrong_different": 200
+      },
+      "lost_to": {
+        "Other": 55,
+        "SZ": 17,
+        "waveform": 45,
+        "space": 20,
+        "both": 3
+      },
+      "recovered_from": {
+        "Other": 187,
+        "SZ": 42,
+        "waveform": 40,
+        "space": 103,
+        "both": 17
+      }
+    }
+  },
+  "totals": {
+    "n": 15778,
+    "both_correct": 8402,
+    "identity_only_correct": 1651,
+    "measured_only_correct": 1346,
+    "neither_correct": 4379,
+    "same_prediction": 11785,
+    "both_wrong_different": 996
+  },
+  "provenance": {
+    "scope_sha256": "f4ba0f4105d254cee982c02688c0f69337863b3d10e8bdb206701da7efbf2692",
+    "plan_sha256": "81be45abf5d4e23cc516e92779f323f9ebe5b13199222663a2571ac02bb2fc74",
+    "report_sha256": "c561f55ee7b945856dc7036ec963946f1f87d41138bdefe69a7543c6cf8d2979",
+    "model_receipt_sha256": "97149f9abd40ed45c17d28eb1123a4be44635902c1a498fd4ec1c32b75801a72",
+    "predictions_sha256": "0e0c1b67b995130b07a7a82c2da36494a281ea64f3569a6f3f98c0f60880c6dd",
+    "validation_sha256": {
+      "val_labels.npy": "8d99fa4c8b22d5f9de3de4079b7c7f0273ca88bab05cf7bcc5d5fe50b7adf16e",
+      "val_logits_identity.npy": "8c2f71e30c97681831afe69391220702c0fe40ff5100f8672728785a024ac22d",
+      "val_logits_measured.npy": "374a192c76d79ed21baf7f2514adfd30fc093733334147c3d21c5c817b21e3b0"
+    },
+    "script_sha256": "fa10eb97638156b4195a2b10f911eff63ac0aa8ef1642e47b1c25dfa61672f19",
+    "job": "26712920",
+    "numpy": "2.0.2"
+  },
+  "analysis": "Post hoc validation decision counts"
+}
