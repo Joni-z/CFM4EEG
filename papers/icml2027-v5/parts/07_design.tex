@@ -1,0 +1,31 @@
+\section{Which Design Choices Matter and How Well It Works}
+\label{sec:design-study}
+
+\subsection{Ablations}
+
+%%FLOAT:tab_design
+
+Single-factor TUEV ablations test each design choice (\cref{tab:phase}; full arms in \cref{tab:design-study,new:tab:select}).
+
+\paragraph{Keep the coupling phase.}
+Coupling-phase rotation reaches TUEV $\kappa = 0.7134$. Dropping the cross-band phase to rotate by coupling magnitude alone lowers $\kappa$ to $0.6618$ ($-0.0516$), and rotating by each band's own phase without cross-band coupling drops $\kappa$ to $0.6005$ ($-0.1128$). Replacing local PAC with matched local AAC under the same rotation rule in the same environment lowers $\kappa$ from $0.6736$ to $0.6421$ (PAC minus AAC $+0.0315$, paired 95\% interval $[0.0235, 0.0393]$), with PAC lifting PLED recall from $0.379$ to $0.654$ (\cref{app:aac-recall}).
+
+\paragraph{Estimation window.}
+The $0.25$\,s moment window is selected by ablation (\cref{tab:phase}; complete window arms in \cref{tab:design-study}). Relative to $0.25$\,s, lengthening the moment window changes TUEV $\kappa$ by $-0.007$ at $1$\,s ($0.7062$ vs.\ $0.7134$) and $+0.003$ at $5$\,s ($0.6964$ vs.\ $0.6932$), while a $5$\,s moment measures synthetic coupling more accurately (clean detection AUC $0.909$ vs.\ $0.525$; \cref{app:synthetic}). Longer windows measure coupling more accurately but do not improve classification.
+
+\paragraph{No learned selection.}
+Couplet's tokenizer aggregates all lower bands by coupling magnitude without learned gates. Relative to the same-environment reference ($0.6706$), a learned pair gate changes $\kappa$ by $-0.004$ $[-0.033, 0.028]$ and a source-supervised gate changes $\kappa$ by $+0.013$ $[-0.017, 0.047]$. Neither gate improves classification, so Couplet's tokenizer keeps the magnitude-weighted sum over all lower bands with no gate.
+
+\subsection{Rotation Across Tasks}
+\label{sec:rotation-effect}
+
+The downstream gain from explicit coupling-phase rotation is largest on TUEV. Comparing measured rotation against its identity control in the native two-axis encoder yields $+0.068$ $\kappa$ on TUEV seed 0 (95\% interval $[+0.002, +0.138]$) and $+0.014$ on TUEV seed 2, $+0.010$ $\kappa$ on ISRUC, and $+0.005$ AUC-PR on TUSZ. All audited pairs appear in \cref{tab:rotation-effect}.
+
+\subsection{Benchmarks}
+\label{sec:clinical}
+
+%%FLOAT:tab_published
+
+At $1.2\text{M}$ parameters with no pretraining, Couplet surpasses the compared pretrained models on published-protocol TUEV and ISRUC $\kappa$ and weighted F1 (\cref{tab:published,new:fig:published}). On TUEV, Couplet reaches $\kappa = 0.7134$ and weighted F1 $0.8513$, above every compared pretrained model's reported $\kappa$ (CSBrain $0.6833$) and weighted F1 (REVE-Base $0.8451$). On ISRUC sleep staging (single $30$\,s epochs), Couplet reaches $\kappa = 0.7680$ and weighted F1 $0.8198$, above REVE-Base ($\kappa = 0.7500$) and CBraMod (weighted F1 $0.8011$).
+
+In our own reproductions (\cref{tab:same-pipeline,tab:app-repro-vs-reported}), Couplet leads the strongest baseline across four clinical cohorts: by $+0.113$ AUC-PR on TUSZ ($0.658$ vs.\ FFCL $0.545$), $+0.030$ $\kappa$ on IIIC ($0.467$ vs.\ REVE $0.436$), $+0.029$ $\kappa$ on TUEV (vs.\ REVE $0.685$), and $+0.014$ $\kappa$ on ISRUC (vs.\ CBraMod $0.754$).

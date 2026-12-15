@@ -1,0 +1,64 @@
+\begin{figure}[t]
+\centering
+\definecolor{oiBlue}{HTML}{0072B2}
+\definecolor{oiVermilion}{HTML}{D55E00}
+\definecolor{oiTeal}{HTML}{009E73}
+\definecolor{oiGray}{HTML}{555555}
+\begin{tikzpicture}
+\begin{groupplot}[
+  group style={group size=2 by 1, horizontal sep=1.45cm},
+  height=4.1cm,
+  unbounded coords=jump,
+  tick label style={font=\scriptsize},
+  label style={font=\scriptsize},
+  title style={font=\scriptsize\bfseries, yshift=-4pt},
+]
+% (a) tokenizer -> encoder, delta-beta PAC readout R^2 (cfc-stage-comparison-20261116)
+\nextgroupplot[
+  width=0.50\linewidth,
+  axis lines*=left,
+  ymajorgrids, grid style={dotted, gray!45},
+  xmin=-0.80, xmax=2.05, xtick={0,1}, xticklabels={Tokenizer, Encoder},
+  ymin=0, ymax=0.68, ytick={0,0.2,0.4,0.6},
+  ylabel={$\delta$--$\beta$ PAC readout $R^2$}, ylabel style={yshift=-3pt},
+  title={(a) Stage},
+  clip=false,
+]
+\addplot[oiVermilion, line width=1.1pt, mark=*, mark size=1.7pt] coordinates {(0,0.391) (1,0.589)};
+\addplot[oiGray, line width=0.8pt, mark=square*, mark size=1.4pt] coordinates {(0,0.421) (1,0.537)};
+\addplot[oiBlue, line width=0.8pt, mark=triangle*, mark size=1.7pt] coordinates {(0,0.151) (1,0.383)};
+\addplot[oiTeal, line width=0.8pt, mark=diamond*, mark size=1.7pt] coordinates {(0,0.083) (1,0.283)};
+\node[font=\tiny, anchor=west, text=oiVermilion!85!black] at (axis cs:1.06,0.612) {Couplet};
+\node[font=\tiny, anchor=west, text=oiGray] at (axis cs:1.06,0.520) {TFM-Tok.};
+\node[font=\tiny, anchor=west, text=oiBlue!85!black] at (axis cs:1.05,0.383) {CBraMod};
+\node[font=\tiny, anchor=west, text=oiTeal!80!black] at (axis cs:1.05,0.283) {LaBraM};
+\node[font=\tiny, anchor=east, text=oiBlue!85!black] at (axis cs:-0.10,0.165) {0.151};
+\node[font=\tiny, anchor=east, text=oiTeal!80!black] at (axis cs:-0.10,0.070) {0.083};
+\node[font=\tiny, anchor=east, text=oiVermilion!85!black] at (axis cs:-0.10,0.358) {0.391};
+\node[font=\tiny, anchor=east, text=oiGray] at (axis cs:-0.10,0.456) {0.421};
+% (b) rotation minus identity tokenizer PAC R^2 within delta-beta mechanism rows (tuev-mechanism-grid-20261214)
+\nextgroupplot[
+  width=0.50\linewidth,
+  axis lines*=left,
+  xmajorgrids, grid style={dotted, gray!45},
+  xmin=-0.04, xmax=0.20, xtick={0,0.1,0.2}, xticklabels={$0$,$0.1$,$0.2$},
+  xlabel={$\Delta R^2$ (rotation $-$ identity)}, xlabel style={yshift=2pt},
+  ymin=-0.6, ymax=3.6, ytick={0,1,2,3},
+  yticklabels={No coupling, Waveform, Unassigned, Transient},
+  title={(b) Mechanism row},
+  clip=false,
+]
+\draw[oiGray, line width=0.6pt] (axis cs:0,-0.6) -- (axis cs:0,3.6);
+\addplot[oiVermilion, line width=0.9pt, forget plot] coordinates {(0.033,3.14) (0.179,3.14) (nan,nan) (0.028,2.14) (0.110,2.14) (nan,nan) (-0.016,1.14) (0.113,1.14) (nan,nan) (0.000,0.14) (0.006,0.14)};
+\addplot[oiBlue, line width=0.9pt, forget plot] coordinates {(0.063,2.86) (0.162,2.86) (nan,nan) (0.016,1.86) (0.090,1.86) (nan,nan) (-0.025,0.86) (0.082,0.86) (nan,nan) (0.000,-0.14) (0.005,-0.14)};
+\addplot[only marks, mark=*, mark size=1.6pt, color=oiVermilion] coordinates {(0.093,3.14) (0.053,2.14) (0.039,1.14) (0.000,0.14)};
+\addplot[only marks, mark=square*, mark size=1.4pt, color=oiBlue] coordinates {(0.123,2.86) (0.042,1.86) (0.021,0.86) (0.000,-0.14)};
+\node[font=\tiny, anchor=west, text=oiVermilion!85!black] at (axis cs:0.125,0.40) {seed 0};
+\node[font=\tiny, anchor=west, text=oiBlue!85!black] at (axis cs:0.125,0.00) {seed 2};
+\end{groupplot}
+\end{tikzpicture}
+\vspace{-9pt}
+\caption{\textbf{Where coupling becomes readable on TUEV.} \textbf{(a)} Frozen $\delta$--$\beta$ PAC readout (test $R^2$) at the tokenizer output and at the validation-selected encoder layer, for released LaBraM, CBraMod and TFM-Tokenizer weights and Couplet (seed-0 rebuild, $\kappa = 0.6932$). \textbf{(b)} Tokenizer PAC readout of Couplet minus its identity control within windows of each $\delta$--$\beta$ mechanism row ($2{,}142$ transient, $6{,}090$ unassigned, $91$ waveform windows, and $21{,}098$ windows with no coupled channel; paired 95\% block-bootstrap intervals).}
+\label{fig:stage}
+\vspace{-4pt}
+\end{figure}

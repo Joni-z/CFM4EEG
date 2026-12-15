@@ -1,0 +1,31 @@
+\section{What Coupling Is in Clinical EEG}
+\label{sec:what-coupling}
+
+\subsection{Existence and Distribution}
+\label{sec:raw-pac}
+
+Whole-epoch PAC carries substantial diagnostic label information in clinical scalp EEG without any neural network. We fit class-weighted logistic regression on 18 whole-epoch Tort modulation index (MI) summaries (six channel summaries for each of $\delta$--$\beta$, $\theta$--$\gamma$, and $\alpha$--$\gamma$; \citealt{tort2010measuring,tang2026capture}; \cref{app:data,new:app:origins}). On TUEV ($29{,}421$ test windows), PAC alone achieves $\kappa = 0.344$, against $-0.001$ for matched Gaussian controls. Added to 30 band-power features, PAC raises $\kappa$ from $0.374$ to $0.476$ ($+0.102$, 95\% interval $[0.097, 0.108]$), ahead of AAC ($0.453$, $+0.078$), with PAC exceeding AAC by $+0.024$ $[0.019, 0.029]$ (\cref{fig:motivation-readout} gives an overview of these feature-level numbers). On enriched CHB-MIT, raw PAC reaches area under the precision--recall curve (AUC-PR) $0.187$ against $0.017$ for Gaussian controls (difference $+0.170$ $[0.075, 0.310]$; \cref{app:chbmit-readout}). Across additional clinical cohorts, validation-split increments of the cross-frequency family over a frequency-family baseline are $+0.057$ $\kappa$ on IIIC, $+0.018$ AUC-PR on TUSZ, and $+0.006$ $\kappa$ on ISRUC (\cref{app:feature-families}).
+
+%%FLOAT:fig_origins
+
+The size of the coupling increment depends on how rich the reference spectral features are. Over 96 frequency summaries on TUEV, the PAC increment localises to periodic discharges: adding PAC lifts one-vs-background area under the ROC curve (AUC) by $+0.021$ $[0.009, 0.036]$ for generalized periodic epileptiform discharges (GPED) and by $+0.024$ $[0.011, 0.039]$ for periodic lateralized epileptiform discharges (PLED) (\cref{new:tab:app-origins-auc}).
+
+\subsection{Source, Mechanism, and Coupling Type}
+\label{new:sec:origins}
+
+To determine which signals generate clinical PAC, we decompose every (window, channel) unit for a given band pair on the $29{,}421$ TUEV test windows onto a source-by-mechanism grid \citep{vaz2017dual,giehl2021dissociating}, using 95\% block-bootstrap intervals (368-window blocks, $2{,}000$ resamples; \cref{new:app:origins}). Clinical labels proxy source: GPED, PLED, and spike and sharp wave (SPSW) form the pathological source; background (BCKG) forms the normal source; eye movement (EYEM) and artifact (ARTF) form the non-brain source. Three indicators fixed before test statistics (persistence, harmonicity, and broadband alignment) define three mechanism rows: nested rhythm, non-sinusoidal waveform, and sharp transient. Validated on synthetic signals, these indicators separate the three rows for $\delta$--$\beta$ (assigned accuracy $0.96$; recall $0.90$ nested, $0.63$ waveform, $0.96$ transient), so mechanism rows report $\delta$--$\beta$.
+
+\paragraph{Source.}
+Coupling concentrates sharply in periodic discharges (\cref{new:fig:origins}a). Relative to background, median $\delta$--$\beta$ PAC reaches $4.37\times$ $[3.25, 5.49]$ in GPED and $1.89\times$ $[1.71, 2.08]$ in PLED, compared with $1.20\times$ in SPSW, $1.15\times$ in EYEM, and $0.98\times$ in ARTF. Fitted separately against BCKG, PAC alone reaches AUC $0.909$ for the pathological source and $0.538$ for the non-brain source (\cref{new:tab:app-origins-auc}).
+
+\paragraph{Mechanism.}
+Nested rhythms are rare in clinical $\delta$--$\beta$ coupling (\cref{new:fig:origins}b). Defining a unit as coupled when its MI reaches the training 90th percentile yields $52{,}202$ coupled $\delta$--$\beta$ units: $0.1\%$ nested, $4.9\%$ waveform, $25.5\%$ transient, and $69.5\%$ unassigned. Nested rhythms are $0.1\%$ of coupled units at the 90th-percentile gate and $1.1\%$ at the 75th. Overall, $99.7\%$ of coupled $\delta$--$\beta$ units show intermediate or high broadband alignment, the signature of a sharp-edged waveform, and $0.1\%$ meet the nested-rhythm criteria. Of $39{,}489$ coupled pathological units, $83.5\%$ fall outside the three synthetic rows, whereas background coupling is $79.6\%$ transient.
+
+\paragraph{Coupling type.}
+Persistence, rather than broadband alignment, distinguishes periodic discharges from background. Across coupled units, $55.6\%$ of GPED and $60.5\%$ of PLED units are sustained across the window, against $2.1\%$ in background and $12.1\%$ in SPSW. High broadband alignment is common to all classes (GPED $60.5\%$, PLED $51.9\%$, background $90.7\%$), so it does not mark discharges. Among unassigned pathological units, $29.9\%$ are sustained, not locked to the fast carrier from cycle to cycle (the harmonicity indicator), with intermediate broadband alignment; $28.1\%$ have intermediate persistence, are not carrier-locked, with high alignment; and $19.0\%$ are sustained, not carrier-locked, with high alignment (\cref{new:tab:app-origins-posthoc}).
+
+Periodic discharges carry repeatable cross-band phase patterns: a repetition descriptor of the local moment alone separates GPED and PLED on TUEV and lateralized and generalized periodic discharges (LPD, GPD) on IIIC with validation AUC $0.84$, $0.88$, $0.80$, and $0.91$, against $0.21$ and $0.42$ on TUEV once its phases are scrambled (\cref{app:repetition}). On IIIC the trained encoder's embedding already separates LPD and GPD (AUC $0.93$, $0.95$), and adding the descriptor to the embedding gives no gain on either dataset ($+0.001$ on IIIC, $-0.004$ on TUEV). Couplet therefore divides the work: the tokenizer carries within-patch cross-band phase and the encoder carries repetition across patches.
+
+%%FLOAT:fig_nesting
+
+\Cref{fig:nesting-morphology} illustrates the underlying geometry. Nested oscillations (\cref{fig:nesting-morphology}a) and a sharp waveform (\cref{fig:nesting-morphology}b) produce the same phase-locked fast-band envelope signature. Panels~(b) and (c) share an identical power spectrum and differ only in component phases: those phases distinguish (b) from (c), and the complex coupling coefficient keeps phase \citep{kovach2018bispectrum}. Together with $99.7\%$ intermediate or high broadband alignment against $0.1\%$ nesting, coupling in clinical EEG is cross-band phase structure produced by waveform shape, not nesting.

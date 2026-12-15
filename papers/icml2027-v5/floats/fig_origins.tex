@@ -1,0 +1,156 @@
+\begin{figure*}[t]
+\centering
+\definecolor{oiBlue}{HTML}{0072B2}
+\definecolor{oiVermilion}{HTML}{D55E00}
+\definecolor{oiTeal}{HTML}{009E73}
+\definecolor{oiOrange}{HTML}{E69F00}
+\definecolor{oiPurple}{HTML}{CC79A7}
+\definecolor{oiLightGray}{HTML}{D9D9D9}
+\definecolor{oiGray}{HTML}{555555}
+\begin{tikzpicture}
+\begin{groupplot}[
+  group style={group size=2 by 1, horizontal sep=2.55cm},
+  height=3.05cm,
+  tick label style={font=\scriptsize},
+  label style={font=\scriptsize},
+  xlabel style={yshift=2pt},
+  title style={font=\scriptsize\bfseries, yshift=-3pt},
+  unbounded coords=jump,
+]
+
+% Panel (a): Per-class delta-beta PAC relative to background
+\nextgroupplot[
+  width=0.45\textwidth,
+  axis lines*=left,
+  xmajorgrids,
+  grid style={dotted, gray!45},
+  xmin=0.5, xmax=6.55,
+  xtick={1, 2, 3, 4, 5, 6},
+  xlabel={$\delta$--$\beta$ PAC ratio (class median $\div$ BCKG median)},
+  ymin=0.4, ymax=5.6,
+  ytick={1, 2, 3, 4, 5},
+  yticklabels={ARTF {\tiny(2,204)}, EYEM {\tiny(329)}, SPSW {\tiny(567)}, PLED {\tiny(1,998)}, GPED {\tiny(4,677)}},
+  title={(a) $\delta$--$\beta$ PAC strength by class},
+  legend style={
+    font=\scriptsize,
+    at={(0.98,0.06)},
+    anchor=south east,
+    draw=gray!45,
+    fill=white,
+    fill opacity=0.92,
+    inner sep=1.8pt,
+  },
+  legend cell align=left,
+]
+\draw[oiGray, dashed, line width=0.75pt] (axis cs:1,0.4) -- (axis cs:1,5.6);
+\draw[gray!55, densely dotted, line width=0.6pt] (axis cs:0.5,2.5) -- (axis cs:6.55,2.5);
+
+% Pathological CI bars (GPED, PLED, SPSW)
+\addplot[oiVermilion, line width=1.1pt, forget plot] coordinates {
+  (3.25, 5) (5.49, 5)
+  (nan, nan)
+  (1.71, 4) (2.08, 4)
+  (nan, nan)
+  (1.10, 3) (1.67, 3)
+};
+\addplot[only marks, mark=*, mark size=2.0pt, color=oiVermilion] coordinates {
+  (4.37, 5)
+  (1.89, 4)
+  (1.20, 3)
+};
+\addlegendentry{Pathological}
+
+% Non-brain CI bars (EYEM, ARTF)
+\addplot[oiBlue, line width=1.1pt, forget plot] coordinates {
+  (1.09, 2) (1.22, 2)
+  (nan, nan)
+  (0.89, 1) (1.14, 1)
+};
+\addplot[only marks, mark=square*, mark size=1.85pt, color=oiBlue] coordinates {
+  (1.15, 2)
+  (0.98, 1)
+};
+\addlegendentry{Non-brain}
+
+\node[font=\tiny, anchor=west, text=oiVermilion!85!black] at (axis cs:5.55,5) {4.37};
+\node[font=\tiny, anchor=west, text=oiVermilion!85!black] at (axis cs:2.14,4) {1.89};
+\node[font=\tiny, anchor=west, text=oiVermilion!85!black] at (axis cs:1.73,3) {1.20};
+\node[font=\tiny, anchor=west, text=oiBlue!85!black] at (axis cs:1.28,2) {1.15};
+\node[font=\tiny, anchor=west, text=oiBlue!85!black] at (axis cs:1.20,1) {0.98};
+
+% Panel (b): Mechanism-by-source occupancy (stacked horizontal bars)
+\nextgroupplot[
+  width=0.45\textwidth,
+  xbar stacked,
+  bar width=8.5pt,
+  axis lines*=left,
+  xmajorgrids,
+  grid style={dotted, gray!45},
+  xmin=0, xmax=101,
+  xtick={0, 25, 50, 75, 100},
+  xlabel={Share of coupled $\delta$--$\beta$ units (\%)},
+  ymin=0.4, ymax=4.6,
+  ytick={1, 2, 3, 4},
+  yticklabels={All {\tiny(52,202)}, Non-brain {\tiny(1,491)}, Normal {\tiny(11,222)}, Pathological {\tiny(39,489)}},
+  title={(b) Mechanism occupancy of coupled units},
+  legend style={
+    font=\scriptsize,
+    at={(0.5,-0.42)},
+    anchor=north,
+    legend columns=4,
+    draw=none,
+    fill=none,
+    /tikz/every even column/.style={column sep=4pt},
+  },
+  legend cell align=left,
+  after end axis/.code={
+    \node[font=\tiny, text=black] at (axis cs:3.4,4) {6.5};
+    \node[font=\tiny, text=black] at (axis cs:2.5,1) {4.9};
+    \node[font=\tiny, text=black] at (axis cs:11.6,4) {9.9};
+    \node[font=\tiny, text=black] at (axis cs:58.3,4) {83.5};
+    \node[font=\tiny, text=black] at (axis cs:39.8,3) {79.6};
+    \node[font=\tiny, text=black] at (axis cs:89.8,3) {20.4};
+    \node[font=\tiny, text=black] at (axis cs:16.3,2) {32.6};
+    \node[font=\tiny, text=black] at (axis cs:66.3,2) {67.4};
+    \node[font=\tiny, text=black] at (axis cs:17.8,1) {25.5};
+    \node[font=\tiny, text=black] at (axis cs:65.2,1) {69.5};
+  },
+]
+\addplot[fill=oiTeal, draw=black!60, line width=0.35pt] coordinates {
+  (0.2, 4)
+  (0.0, 3)
+  (0.0, 2)
+  (0.1, 1)
+};
+\addlegendentry{Nested}
+
+\addplot[fill=oiPurple, draw=black!60, line width=0.35pt] coordinates {
+  (6.5, 4)
+  (0.0, 3)
+  (0.0, 2)
+  (4.9, 1)
+};
+\addlegendentry{Waveform}
+
+\addplot[fill=oiOrange, draw=black!60, line width=0.35pt] coordinates {
+  (9.9, 4)
+  (79.6, 3)
+  (32.6, 2)
+  (25.5, 1)
+};
+\addlegendentry{Transient}
+
+\addplot[fill=oiLightGray, draw=black!60, line width=0.35pt] coordinates {
+  (83.5, 4)
+  (20.4, 3)
+  (67.4, 2)
+  (69.5, 1)
+};
+\addlegendentry{Unassigned}
+\end{groupplot}
+\end{tikzpicture}
+\vspace{-9pt}
+\caption{\textbf{Source and mechanism of $\delta$--$\beta$ PAC on the TUEV test set ($29{,}421$ windows; 95\% block-bootstrap CIs).} \textbf{(a)} Ratio of class median to BCKG median channel-mean Tort MI (dashed line at $1$; window counts in parentheses): strongest in GPED ($4.37\times$) and PLED ($1.89\times$), near background in non-brain classes (EYEM $1.15\times$, ARTF $0.98\times$; AUCs in \cref{new:tab:app-origins-auc}). \textbf{(b)} Mechanism-row share of coupled $\delta$--$\beta$ units (unit counts in parentheses; coupled means MI at or above the training 90th percentile, and $53.6\%$ of total MI lies in units below it): Nested is $0.1\%$ ($0.2\%$ pathological), Waveform ($4.9\%$) occurs only in pathological windows, Normal is $79.6\%$ Transient, and $69.5\%$ ($83.5\%$ pathological) are Unassigned.}
+\label{new:fig:origins}
+\vspace{-4pt}
+\end{figure*}

@@ -1,0 +1,76 @@
+\section{Couplet}
+\label{sec:method}
+
+%%FLOAT:fig_arch
+
+Couplet pairs an explicit cross-frequency tokenizer (\cref{fig:architecture}) implementing the measurements of \cref{sec:what-coupling} with a compact six-block two-axis Transformer ($1{,}224{,}486$ parameters, trained from scratch). Implementation details and a single-window trace appear in \cref{app:impl,app:trace}.
+
+\subsection{Principles}
+\label{sec:consequences}
+
+Four design principles follow from the measurements of \cref{sec:what-coupling}. \textbf{(1)~Keep the coupling phase:} waveform morphology is cross-band phase (\cref{fig:nesting-morphology}b--c), and whole-epoch PAC adds more than AAC over band power (\cref{sec:raw-pac}). \textbf{(2)~Estimate locally:} a clinical discharge lasts tens to hundreds of milliseconds ($20$--$200$\,ms; \citealt{kane2017glossary}), and Couplet's tokenizer carries within-patch cross-band phase while the encoder carries repetition across patches (\cref{new:sec:origins}); the $0.25$\,s window equals the content-patch length and is selected by ablation, whereas longer windows measure coupling more accurately but do not improve classification ($-0.007$ $\kappa$ at $1$\,s and $+0.003$ at $5$\,s). \textbf{(3)~Use all lower bands:} $66.2\%$ of coupled $\delta$--$\beta$ units have high broadband alignment and $99.7\%$ have intermediate or high alignment (\cref{new:tab:app-origins-posthoc}), so a sharp event aligns many bands at once; a nesting-based design would instead fix a band pair such as $\theta$--$\gamma$ and a long window. \textbf{(4)~Do not assume the source:} the same operator is applied to every window whatever produced its coupling; learned source and pair gates gave no gain. The ablations of \cref{tab:phase} (\cref{sec:design-study}) confirm these four principles.
+
+\subsection{Learnable Sinc Filterbank and Analytic Split}
+\label{sec:filterbank}
+
+Each electrode passes through $n_b = 16$ learnable 201-tap Hamming-windowed Sinc bandpass filters \citep{ravanelli2018sincnet}, initialized log-spaced over $0.5$--$75$\,Hz at $f_s = 200$\,Hz (\cref{app:impl}); indices follow this initial order, so $i < j$ denotes lower initial frequency. A full-record fast Fourier transform (FFT) Hilbert transform maps band $x_b \in \R^T$ ($b \in \{0, \dots, n_b - 1\}$) to $z_b(t) \in \C$, split as
+\begin{equation}
+A_b(t) = |z_b(t)|, \qquad p_b(t) = \frac{z_b(t)}{\max(A_b(t), \epsilon_a)},
+\label{eq:analytic}
+\end{equation}
+with $\epsilon_a = 10^{-6}$ guarding flat channels.
+
+\subsection{Local Phase--Amplitude Moment}
+\label{sec:moment}
+
+Whereas \cref{sec:what-coupling} measures whole-window Tort MI on fixed bands, Couplet's tokenizer computes the same phase--amplitude statistic as a complex moment on $0.25$\,s patches over learned bands (\cref{app:synthetic} relates the two on synthetic signals). On each patch $\cW_p$ of length $L_{\mathrm{pac}} = L = 50$ ($0.25$\,s at $200$\,Hz; $L_{\mathrm{pac}} \mid T$), it computes
+\begin{equation}
+Z_{ij}^{(p)} = \frac{1}{c_Z L_{\mathrm{pac}}} \sum_{t \in \cW_p} \bigl(A_j(t) - \bar{A}_j^{(p)}\bigr)\, p_i(t), \qquad i < j,
+\label{eq:local-moment}
+\end{equation}
+where $\bar{A}_j^{(p)} = L_{\mathrm{pac}}^{-1} \sum_{t \in \cW_p} A_j(t)$ removes nonuniform phase bias \citep{vandriel2015phase} and $c_Z = 100$ is a fixed scale.
+
+\subsection{Conjugate-Aligned Quadrature Content Rotation}
+\label{sec:rotation}
+
+Shared patch maps produce content coordinates ($K = d/2 = 64$) and a phase-equivariant complex phase embedding:
+\begin{equation}
+\begin{aligned}
+\va_j &= \vs_a \odot L_a\!\bigl(\log(1 + A_j)\bigr) \in \R^K, \\
+\vw_j &= L_w(x_j) \in \R^K, \\
+\vp_i &= L_p(\RePart p_i) + i\, L_p(\ImPart p_i) \in \C^K,
+\end{aligned}
+\label{eq:projections}
+\end{equation}
+with affine $L_a$, scale $\vs_a$ initialized to $\mathbf{1}$, zero-initialized bias-free $L_w$, and bias-free real $L_p$ shared across real and imaginary parts ($L_p(e^{i\delta} p_i) = e^{i\delta} L_p(p_i)$). For $j > 0$, all lower bands $i < j$ form the reference. With $D_j = \sum_{i < j} |Z_{ij}|$ and $\epsilon_z = 10^{-8}$,
+\begin{equation}
+\alpha_{ij} = \frac{|Z_{ij}|}{\max(D_j, \epsilon_z)}, \qquad \eta_{ij} = \frac{Z_{ij}^*}{\max(|Z_{ij}|, \epsilon_z)},
+\label{eq:weights}
+\end{equation}
+define the coupling-aligned phase reference $\vu_j \in \C^K$:
+\begin{equation}
+\vu_j =
+\begin{cases}
+\vp_0, & j = 0, \\
+\sum_{i < j} \alpha_{ij} \eta_{ij} \vp_i, & j > 0 \text{ and } D_j > \epsilon_z, \\
+\frac{1}{j} \sum_{i < j} \vp_i, & j > 0 \text{ and } D_j \le \epsilon_z.
+\end{cases}
+\label{eq:reference}
+\end{equation}
+Pairing $\vq_j = \va_j + i\vw_j \in \C^K$, Couplet's tokenizer applies guarded rotation,
+\begin{equation}
+\vh_j = \vq_j \odot \frac{\vu_j}{\max(|\vu_j|, \epsilon)}, \qquad \epsilon = 10^{-6},
+\label{eq:rotation}
+\end{equation}
+and interleaves $(\RePart \vh_j, \ImPart \vh_j)$ into $\R^d$ ($d = 128$) with no fusion parameters beyond \cref{eq:projections}. By \cref{prop:invariance}(ii), outside the fallback branch $\vu_j$ is unchanged when a lower band's phase and with it its preferred phase $\arg Z_{ij}$ are shifted together by a constant (joint shift invariance); the token therefore holds each lower band's phase trajectory re-referenced to its preferred coupling phase, whereas magnitude-only rotation drops that reference. \Cref{eq:rotation} satisfies two exact properties (proof in \cref{app:impl}):
+\begin{proposition}[Coordinate norm preservation and reference phase-shift invariance]
+\label{prop:invariance}
+Let $j \in \{0,\dots,n_b-1\}$ and $k \in \{1,\dots,K\}$.
+(i) \emph{Norm bound and preservation:} \cref{eq:rotation} satisfies $|h_{jk}|^2 \le a_{jk}^2 + w_{jk}^2$, with equality $|h_{jk}|^2 = a_{jk}^2 + w_{jk}^2$ (planar orthogonal rotation of $(a_{jk}, w_{jk})$) whenever $|u_{jk}| \ge \epsilon$.
+(ii) \emph{Source-phase reference invariance:} For any non-root band $j > 0$ outside fallback ($D_j > \epsilon_z$) on a patch $p \subset \cW_p$, holding the target envelope $A_j$ fixed on $\cW_p$, independent real constant phase shifts $p_i(t) \mapsto e^{i\delta_i} p_i(t)$ ($\delta_i \in \R$) applied across $\cW_p$ for source bands $i < j$ leave $\vu_j$ invariant, and therefore leave $\vh_j$ invariant for fixed target content $\vq_j$.
+\end{proposition}
+
+\subsection{Compact Two-Axis Transformer Encoder}
+\label{sec:encoder}
+
+On TUEV, Couplet's tokenizer maps $x \in \R^{C \times T}$ to $16 \times 16 \times 20 = 5{,}120$ tokens with learned band-index and two-layer GELU electrode embeddings. Six pre-LN Transformer blocks \citep{vaswani2017attention} alternate temporal rotary position embeddings (RoPE, \citealt{su2024roformer}) and joint electrode--band attention ($d = 128$, four heads, width $256$, dropout $0.35$), followed by mean-pooling, LayerNorm, and a linear head ($1{,}224{,}486$ parameters, trained from scratch with AdamW, \citealt{loshchilov2019decoupled}; \cref{app:impl}).

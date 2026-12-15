@@ -1,0 +1,100 @@
+{
+  "verdict": "WARN",
+  "generated": "2026-12-15",
+  "manuscript": "papers/icml2027-v5/main.tex",
+  "bibliography": "papers/icml2027-v5/references.bib",
+  "reviewer": "claude-fable-5-2 subagent",
+  "counts": {
+    "bib_entries": 56,
+    "cited": 55,
+    "uncited": 1,
+    "KEEP": 50,
+    "FIX": 5,
+    "FIX_metadata": 0,
+    "FIX_context": 5,
+    "REPLACE": 0,
+    "REMOVE": 0,
+    "verified_online": 55
+  },
+  "uncited": ["staresina2015hierarchical"],
+  "non_keep": [
+    {
+      "key": "sigl1994introduction",
+      "verdict": "FIX",
+      "kind": "context",
+      "line": 110,
+      "sentence": "and PAC relates to the bispectrum \\citep{kovach2018bispectrum,sigl1994introduction,mallat2019phaseharmoniccorrelationsconvolutional}.",
+      "problem": "Introduces bispectral analysis of EEG; does not discuss PAC. Only Kovach et al. support the claim.",
+      "fix": "and PAC relates to the bispectrum \\citep{kovach2018bispectrum}, a higher-order spectrum long used for EEG \\citep{sigl1994introduction} and close to phase harmonic correlations across frequencies \\citep{mallat2019phaseharmoniccorrelationsconvolutional}."
+    },
+    {
+      "key": "mallat2019phaseharmoniccorrelationsconvolutional",
+      "verdict": "FIX",
+      "kind": "context",
+      "line": 110,
+      "sentence": "same sentence as sigl1994introduction",
+      "problem": "Phase harmonic correlations in convolutional networks; discusses neither PAC nor EEG.",
+      "fix": "same rewording as sigl1994introduction"
+    },
+    {
+      "key": "wang2024eegpt",
+      "verdict": "FIX",
+      "kind": "context",
+      "line": 106,
+      "sentence": "EEGPT uses masked dual-branch patches \\citep{wang2024eegpt}",
+      "problem": "EEGPT's 'dual' is a dual self-supervised objective (masked reconstruction plus spatio-temporal representation alignment), not dual-branch patches.",
+      "fix": "EEGPT pairs masked patch reconstruction with spatio-temporal representation alignment \\citep{wang2024eegpt}"
+    },
+    {
+      "key": "wang2025cbramod",
+      "verdict": "FIX",
+      "kind": "context",
+      "line": 106,
+      "sentence": "CBraMod constructs criss-cross spatiotemporal tokens \\citep{wang2025cbramod}",
+      "problem": "Criss-cross names the attention backbone (parallel spatial and temporal attention), not the tokens.",
+      "fix": "CBraMod applies criss-cross spatial and temporal attention to patch tokens \\citep{wang2025cbramod}"
+    },
+    {
+      "key": "wang2026deeperbrain",
+      "verdict": "FIX",
+      "kind": "context",
+      "line": 108,
+      "sentence": "Probing studies show that frozen EEG foundation models under-expose cross-frequency features relative to spectral power. Both the 63-descriptor audit of \\citet{tang2026capture} and the neuro-grounded alignment study of DeeperBrain \\citep{wang2026deeperbrain} report strong encoding of spectral power alongside weaker encoding of cross-frequency coupling",
+      "problem": "Numbers hold (alpha r = 0.82, CFC r ~ 0.01), but the DeeperBrain result is the zero-shot output of its own pretraining prediction head, not a probe of a frozen model.",
+      "fix": "Analyses of pretrained EEG foundation models find cross-frequency features less recoverable than spectral power. Both the 63-descriptor probing audit of \\citet{tang2026capture} and the neurodynamics-prediction analysis of DeeperBrain \\citep{wang2026deeperbrain} report strong recovery of spectral power alongside weaker recovery of cross-frequency coupling"
+    }
+  ],
+  "table_notes": [
+    {
+      "label": "tab:published",
+      "line": 674,
+      "sentence": "Baselines are author-reported multi-seed means of pretrained models.",
+      "problem": "BIOT and LaBraM-Base ISRUC values come from CBraMod Table 7, not from their own authors; stated only in the appendix.",
+      "fix": "Baselines are published multi-seed means of pretrained models (BIOT and LaBraM-Base on ISRUC as reported by CBraMod).",
+      "numbers_match_sources": true,
+      "parameter_counts_match_sources": true
+    }
+  ],
+  "verified_claims": [
+    "tang2026capture: three frozen models, five clinical tasks, 63 descriptors",
+    "tang2026capture: frequency-family median R2 0.7-0.85; cross-frequency moderate",
+    "tang2026capture: cross-frequency family has the largest median erasure drop in 6 of 15 cells (counted from Appendix B Table 2)",
+    "wang2026deeperbrain: alpha power r = 0.82, low correlation for CFC (v1 and v2)",
+    "kane2017glossary: spike 20 to <70 ms, sharp wave 70-200 ms",
+    "hirsch2021acns: periodic discharges, relatively uniform morphology at nearly regular intervals",
+    "kovach2018bispectrum: PAC measures are bispectral estimators",
+    "cole2017brain: nonsinusoidal waveform features carry physiological information",
+    "kramer2008sharp, aru2015untangling, lozano2016neuronal, gerber2016nonsinusoidal, jensen2016discriminating: waveform shape produces PAC without nested oscillations",
+    "vandriel2015phase: debiasing by linear subtraction for non-uniform phase distributions"
+  ],
+  "limits": [
+    "DBLP blocked automated access; arXiv, Crossref and proceedings pages were used instead",
+    "Kovach 2018, Cole 2017, Kramer 2008, Aru 2015 and van Driel 2015 checked against abstracts only (paywalled full text)",
+    "Sigl and Chamoun 1994 checked by title and Crossref record only"
+  ],
+  "notes": [
+    "wang2024eegpt: 'Guagnyu' follows the NeurIPS proceedings record",
+    "wang2026deeperbrain: arXiv now at v2; cited figure unchanged; entry is unversioned",
+    "references.bib header says only cited entries are present, but staresina2015hierarchical is uncited"
+  ]
+}

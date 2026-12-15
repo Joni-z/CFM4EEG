@@ -1,0 +1,7 @@
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.92\textwidth]{figures/couplet_architecture.pdf}
+\vspace{-6pt}
+\caption{\textbf{Couplet and its two-axis encoder on TUEV.} \textbf{(1)} Each electrode passes through $n_b=16$ learnable 201-tap Sinc bandpass filters and a full-record FFT Hilbert transform to produce waveforms $x_b$, envelopes $A_b$, and guarded phase vectors $p_b$. \textbf{(2)} On each $0.25$\,s patch, Couplet computes the local phase--amplitude moment $Z_{ij}$ ($i<j$), builds a conjugate-aligned phase reference $\vu_j$, and applies a guarded rotation to paired log-envelope and waveform content $\vq_j = \va_j + i\vw_j$ with no fusion parameters. \textbf{(3)} Six two-axis Transformer blocks alternate temporal RoPE attention over $P$ patches with joint attention over $C \times n_b$ rows ($1.22\text{M}$ total parameters).}
+\label{fig:architecture}
+\end{figure*}

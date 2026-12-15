@@ -1,0 +1,30 @@
+\begin{table}[t]
+\centering\TableStyle\setlength{\tabcolsep}{1.4pt}
+\caption{\textbf{Design ablations on TUEV (single runs).} Blocks A, B and D each share one training environment and seed; block C holds two same-environment pairs (seed 2 and a seed-0 rebuild). $\Delta\kappa$ is against the Couplet row of the same pair and is computed from unrounded scores. The last column is named in each block header: the frozen-tokenizer test $R^2$ of the $\delta$--$\beta$ PAC target (A), the clean synthetic $\delta$--$\beta$ detection AUC of the moment (C; \cref{app:synthetic}), or the paired 95\% test-window interval of $\Delta\kappa$ (B, D). All arms and metrics are in \cref{tab:design-study,new:tab:select}.}
+\label{tab:phase}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+Token construction & $\kappa$ & $\Delta\kappa$ & \\
+\midrule
+\textit{A. What sets the rotation (seed 2)} & & & \textit{readout} \\
+Coupling phase (Couplet) & \textbf{0.7134} & -- & \textbf{0.444} \\
+Coupling magnitude only & 0.6618 & $-0.0516$ & 0.332 \\
+Own-band phase & 0.6005 & $-0.1128$ & 0.058 \\
+\midrule
+\textit{B. Coupled quantity (seed 2)} & & & \textit{95\% interval} \\
+Phase--amplitude (Couplet) & \textbf{0.6736} & -- & -- \\
+Amplitude--amplitude & 0.6421 & $-0.0315$ & {\scriptsize$[-0.0393, -0.0235]$} \\
+\midrule
+\textit{C. Moment window} & & & \textit{synth.\ AUC} \\
+$0.25$\,s (Couplet, seed 2) & \textbf{0.7134} & -- & -- \\
+$1$\,s (seed 2) & 0.7062 & $-0.0072$ & -- \\
+$0.25$\,s (Couplet, seed 0) & 0.6932 & -- & 0.525 \\
+$5$\,s (seed 0) & 0.6964 & $+0.0031$ & \textbf{0.909} \\
+\midrule
+\textit{D. Learned selection (seed 2)} & & & \textit{95\% interval} \\
+No gate (Couplet) & 0.6706 & -- & -- \\
+Pair gate & 0.6669 & $-0.004$ & {\scriptsize$[-0.033, 0.028]$} \\
+Source gate & 0.6839 & $+0.013$ & {\scriptsize$[-0.017, 0.047]$} \\
+\bottomrule
+\end{tabular*}
+\end{table}

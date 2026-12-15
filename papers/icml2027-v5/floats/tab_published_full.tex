@@ -1,0 +1,23 @@
+\begin{table}[htbp]
+\centering\TableStyle\setlength{\tabcolsep}{2.4pt}\renewcommand{\arraystretch}{0.98}
+\caption{\textbf{Published-protocol benchmarks, all metrics} on TUEV and TUAB \citep{obeid2016temple} and ISRUC \citep{khalighi2016isruc}; bold marks the best value per column. Baselines are published multi-seed means of pretrained models (BIOT and LaBraM-Base on ISRUC as reported by CBraMod) (seed counts and sources in \cref{app:data}). Couplet is trained from scratch with \textbf{one run per dataset} (TUEV seed 2, TUAB seed 2, ISRUC seed 0); all three TUEV seeds are in \cref{tab:app-tuev-seeds}. Couplet classifies single 30\,s ISRUC epochs; CBraMod, REVE and CSBrain classify 20-epoch sequences.}
+\label{tab:app-published-full}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lrrrrrrrr@{}}
+\toprule
+ & \multicolumn{3}{c}{\textbf{TUEV}} & \multicolumn{2}{c}{\textbf{TUAB}} & \multicolumn{3}{c}{\textbf{ISRUC}} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-6}\cmidrule(lr){7-9}
+Model (params; as reported) & BAcc & $\kappa$ & wF1 & BAcc & AUROC & BAcc & $\kappa$ & wF1 \\
+\midrule
+BIOT ($\approx$3.3M) \citep{yang2023biot} & 0.5281 & 0.5273 & 0.7492 & 0.7959 & 0.8815 & 0.7527 & 0.7192 & 0.7790 \\
+EEGPT (25M) \citep{wang2024eegpt} & 0.6232 & 0.6351 & 0.8187 & 0.7983 & 0.8718 & -- & -- & -- \\
+TFM-Tokenizer (1.9M) \citep{pradeepkumar2026tfm} & 0.5974 & 0.6189 & 0.8010 & 0.8032 & 0.8870 & -- & -- & -- \\
+LaBraM-Base (5.8M) \citep{jiang2024labram} & 0.6409 & 0.6637 & 0.8312 & 0.8140 & 0.9022 & 0.7633 & 0.7231 & 0.7810 \\
+LaBraM-Huge (369M) \citep{jiang2024labram} & 0.6616 & 0.6745 & 0.8329 & 0.8258 & 0.9162 & -- & -- & -- \\
+CBraMod (4.0M) \citep{wang2025cbramod} & 0.6671 & 0.6772 & 0.8342 & 0.8289 & 0.9227 & 0.7865 & 0.7442 & 0.8011 \\
+REVE-Base (69M) \citep{elouahidi2025reve} & 0.6759 & 0.6783 & 0.8451 & \textbf{0.8315} & \textbf{0.9245} & 0.7819 & 0.7500 & 0.8005 \\
+CSBrain (4.9M) \citep{zhou2025csbrain} & \textbf{0.6903} & 0.6833 & 0.8333 & 0.8172 & 0.8957 & \textbf{0.7925} & 0.7406 & 0.7990 \\
+\midrule
+\textbf{Couplet (1.2M, no pretraining, single run)} & 0.6404 & \textbf{0.7134} & \textbf{0.8513} & 0.8039 & 0.8843 & 0.7921 & \textbf{0.7680} & \textbf{0.8198} \\
+\bottomrule
+\end{tabular*}
+\end{table}

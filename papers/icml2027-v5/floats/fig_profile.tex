@@ -1,0 +1,106 @@
+\begin{figure}[t]
+\centering
+\definecolor{oiBlue}{HTML}{0072B2}
+\definecolor{oiVermilion}{HTML}{D55E00}
+\definecolor{oiGray}{HTML}{666666}
+\begin{tikzpicture}
+\begin{axis}[
+  width=\linewidth,
+  height=3.8cm,
+  axis lines*=left,
+  xmajorgrids,
+  grid style={dotted, gray!45},
+  xmin=-0.055, xmax=0.270,
+  xtick={0, 0.05, 0.10, 0.15, 0.20, 0.25},
+  xticklabels={$0$, $0.05$, $0.10$, $0.15$, $0.20$, $0.25$},
+  xlabel={Tokenizer $\Delta R^2$ (rotation $-$ identity)},
+  ymin=0.4, ymax=7.6,
+  ytick={1, 2, 3, 4, 5, 6, 7},
+  yticklabels={Cross-chan., Complexity, Time--freq., Time domain, Frequency, AAC {\tiny(expl.)}, \textbf{PAC (H1)}},
+  tick label style={font=\scriptsize},
+  label style={font=\scriptsize},
+  xlabel style={yshift=2pt},
+  legend style={
+    font=\scriptsize,
+    at={(0.46,1.02)},
+    anchor=south,
+    legend columns=3,
+    draw=none,
+    fill=none,
+    /tikz/every even column/.style={column sep=3pt},
+  },
+  legend cell align=left,
+  unbounded coords=jump,
+  clip=false,
+]
+% Non-inferiority shaded zone (below -0.02 margin)
+\fill[oiVermilion!8] (axis cs:-0.055,0.4) rectangle (axis cs:-0.02,5.5);
+% Reference lines: 0 (solid) and -0.02 H2 margin (dashed)
+\draw[oiGray, line width=0.7pt] (axis cs:0,0.4) -- (axis cs:0,7.6);
+\draw[oiVermilion!80!black, dashed, line width=0.7pt] (axis cs:-0.02,0.4) -- (axis cs:-0.02,5.5);
+% Separator between cross-frequency (PAC/AAC) and five H2 families
+\draw[gray!55, densely dotted, line width=0.6pt] (axis cs:-0.055,5.5) -- (axis cs:0.270,5.5);
+
+% Seed 0 (y + 0.16): exact 95% CI segments (lo to hi)
+\addplot[oiBlue, line width=1.0pt, forget plot] coordinates {
+  (0.053, 7.16) (0.242, 7.16)
+  (nan, nan)
+  (-0.036, 6.16) (0.148, 6.16)
+  (nan, nan)
+  (-0.016, 5.16) (0.249, 5.16)
+  (nan, nan)
+  (0.071, 4.16) (0.163, 4.16)
+  (nan, nan)
+  (-0.000, 3.16) (0.115, 3.16)
+  (nan, nan)
+  (-0.024, 2.16) (0.219, 2.16)
+  (nan, nan)
+  (0.056, 1.16) (0.156, 1.16)
+};
+\addplot[only marks, mark=*, mark size=1.75pt, color=oiBlue] coordinates {
+  (0.156, 7.16)
+  (0.038, 6.16)
+  (0.072, 5.16)
+  (0.109, 4.16)
+  (0.031, 3.16)
+  (0.043, 2.16)
+  (0.104, 1.16)
+};
+\addlegendentry{Seed 0}
+
+% Seed 2 (y - 0.16): exact 95% CI segments (lo to hi)
+\addplot[oiVermilion, line width=1.0pt, forget plot] coordinates {
+  (0.083, 6.84) (0.190, 6.84)
+  (nan, nan)
+  (0.006, 5.84) (0.134, 5.84)
+  (nan, nan)
+  (0.076, 4.84) (0.250, 4.84)
+  (nan, nan)
+  (0.127, 3.84) (0.211, 3.84)
+  (nan, nan)
+  (0.010, 2.84) (0.090, 2.84)
+  (nan, nan)
+  (0.012, 1.84) (0.195, 1.84)
+  (nan, nan)
+  (0.067, 0.84) (0.140, 0.84)
+};
+\addplot[only marks, mark=square*, mark size=1.6pt, color=oiVermilion] coordinates {
+  (0.142, 6.84)
+  (0.061, 5.84)
+  (0.170, 4.84)
+  (0.171, 3.84)
+  (0.034, 2.84)
+  (0.087, 1.84)
+  (0.104, 0.84)
+};
+\addlegendentry{Seed 2}
+
+\addlegendimage{oiVermilion!80!black, dashed, line width=0.7pt}
+\addlegendentry{H2 ($-0.02$)}
+\end{axis}
+\end{tikzpicture}
+\vspace{-9pt}
+\caption{\textbf{Preregistered TUEV tokenizer feature profile ($\Delta R^2$, rotation minus identity; $29{,}421$ windows).} Paired block-bootstrap 95\% CIs (368-window blocks, $2{,}000$ resamples) across the 63 descriptors of \citet{tang2026capture}. PAC (H1) clears zero in both seeds ($+0.156$, $+0.142$); H2 clears $-0.02$ for all five families in seed 2 and four of five in seed 0 (Complexity lower bound $-0.024$).}
+\label{new:fig:profile}
+\vspace{-4pt}
+\end{figure}

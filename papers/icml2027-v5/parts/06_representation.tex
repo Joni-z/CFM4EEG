@@ -1,0 +1,25 @@
+\section{How Models Represent Coupling}
+\label{sec:experiments}
+
+\subsection{Tokenizer Feature Profile}
+\label{sec:represent}
+
+%%FLOAT:fig_profile
+
+Rotating tokens by the local coupling phase raises linear PAC readability at Couplet's tokenizer while keeping the other neurophysiological feature families. On TUEV ($29{,}421$ test windows), we probe frozen mean-pooled tokenizer outputs via ridge regression onto the 63 whole-epoch descriptors of \citet{tang2026capture} under a preregistered protocol committed before feature extraction, comparing Couplet's rotation against its identity control ($\vu_j = \mathbf{1}$ with the same filterbank and encoder; \cref{new:fig:profile,new:tab:profile}). Hypothesis H1 (tokenizer PAC $R^2$ increases above identity) holds in both seeds: $+0.156$ $[0.053, 0.242]$ (seed 0) and $+0.142$ $[0.083, 0.190]$ (seed 2). Hypothesis H2 (non-inferiority on the five remaining feature families with margin $-0.02$) holds in 9 of 10 tests across both seeds, showing that the other families are kept. Across rotation rules (\cref{tab:phase}, Block A), $\delta$--$\beta$ token readout is $0.444$ with the coupling phase, $0.332$ with magnitude only, and $0.058$ with own-band phase.
+
+\subsection{Stage Comparison with Foundation Models}
+
+%%FLOAT:fig_stage
+
+Released pretrained LaBraM and CBraMod tokenizers expose less PAC than Couplet's tokenizer; their encoders recover it in depth (\cref{fig:stage}a, \cref{tab:app-tokenizer-readout,tab:app-encoder-readout}). Comparing released weights against TUEV-trained Couplet tracks frozen $\delta$--$\beta$ PAC readout $R^2$ from tokenizer output to validation-selected encoder layer: released LaBraM moves from $0.083$ to $0.283$, released CBraMod from $0.151$ to $0.383$, author-released TFM-Tokenizer from $0.421$ to $0.537$, and Couplet from $0.391$ to $0.589$ (seed-0 rebuild; $0.444$ at Couplet's tokenizer for seed 2). Released pretrained LaBraM and CBraMod tokenizers read PAC worse than Couplet's tokenizer ($0.083$ and $0.151$ against $0.391$--$0.444$) and recover it in depth in their encoders, whereas Couplet's tokenizer exposes coupling at the token and its encoder reaches the highest readout of the four models ($0.589$).
+
+\subsection{Mechanism-Stratified Readout}
+\label{sec:mech-readout}
+
+Coupling-phase rotation raises token PAC readability in the transient and unassigned rows, which hold $95\%$ of coupled units (\cref{fig:stage}b). Measuring rotation minus identity tokenizer PAC $R^2$ inside windows assigned to each $\delta$--$\beta$ mechanism row yields $+0.093$ $[0.033, 0.179]$ (seed 0) and $+0.123$ $[0.063, 0.162]$ (seed 2) within transient windows, and $+0.053$ $[0.028, 0.110]$ (seed 0) and $+0.042$ $[0.016, 0.090]$ (seed 2) within unassigned windows; both paired 95\% block-bootstrap intervals exclude zero in both seeds. In the $21{,}098$ windows with no coupled channel (\cref{fig:stage}b), the difference is $+0.000$ ($[0.000, 0.006]$ for seed 0 and $[0.000, 0.005]$ for seed 2). The rotation raises readout where coupling is present and not elsewhere.
+
+\subsection{Dependence on Each Window's Coupling}
+\label{sec:dependence}
+
+Trained Couplet classifiers require each window's own coupling tensor: a tensor from another window, even of the same class, gives $\kappa$ $0.245$ and $0.253$ (\cref{new:tab:swap,new:fig:swap}). On frozen TUEV checkpoints without retraining, replacing each test window's coupling tensor with that of a randomly chosen test window drops $\kappa$ from $0.685$ to $0.173$ (seed 0) and from $0.713$ to $0.182$ (seed 2). Replacing it with the coupling tensor of another test window from the same class restores little ($\kappa = 0.245$ and $0.253$), reducing macro-averaged recall of the three pathological classes from $0.498$ and $0.547$ to $0.037$ and $0.050$. The linear readouts of \crefrange{sec:represent}{sec:mech-readout} track variation of the whole-epoch summary between classes and rows (within-class $R^2$ is at most $0.068$ in the five event classes; \cref{new:fig:within-class}), while the classifier uses the patch-level tensor of the individual window.
