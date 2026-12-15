@@ -1,6 +1,7 @@
 """Synthetic checks for paired probe resampling and coefficient replay."""
 
 import json
+import sys
 
 import numpy as np
 import pytest
@@ -9,6 +10,17 @@ from sklearn.metrics import roc_auc_score
 from sklearn.preprocessing import StandardScaler
 
 from scripts.experiments import iiic_shape_refit as rf
+
+
+def test_cli_prepare_binds_paths(tmp_path, monkeypatch):
+    """Exercise argument dispatch before any fitting or reading of private inputs."""
+    argv = ["iiic_shape_refit.py", "prepare"]
+    for key in ("models", "signal", "stats", "out"):
+        argv.extend(["--" + key, str(tmp_path / key)])
+    monkeypatch.setattr(sys, "argv", argv)
+    with pytest.raises(FileNotFoundError) as e:
+        rf.main()
+    assert e.value.filename == str(tmp_path / "stats" / "report.json")
 
 
 def test_bootstrap_uses_full_splits_before_pair_filter():

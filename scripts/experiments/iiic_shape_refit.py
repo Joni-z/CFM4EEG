@@ -350,7 +350,8 @@ def main():
     sub = parser.add_subparsers(dest="command", required=True)
     p = sub.add_parser("prepare")
     for name in ("models", "signal", "stats", "out"):
-        p.add_argument("--" + name, type=Path, required=True)
+        dest = name + "_dir" if name in ("models", "signal") else name
+        p.add_argument("--" + name, dest=dest, type=Path, required=True)
     p = sub.add_parser("run")
     p.add_argument("--cache", type=Path, required=True)
     p.add_argument("--out", type=Path, required=True)
