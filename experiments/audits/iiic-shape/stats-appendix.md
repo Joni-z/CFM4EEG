@@ -1,6 +1,6 @@
 # IIIC waveform contrasts · statistics and provenance
 
-[Interpretation](analysis-report.md) · [Frozen exploratory plan](../iiic-shape-plan-20261215.md) · [All estimates and intervals](report.json) · [Figures](figure-catalog.md)
+[Interpretation](analysis-report.md) · [Frozen exploratory plan](../iiic-shape-plan-20261215.md) · [Fixed-fit estimates and intervals](report.json) · [Probe refits](refit.json) · [Figures](figure-catalog.md)
 
 ## Scope and replay
 
@@ -23,6 +23,10 @@ The four comparisons overlap by construction. Each uses every window with one of
 | Identity `5c70a5e64af509aed8be` | 0 | H100 | 6 | 0.562905 | [0.5090, 0.6142] |
 
 Both [checkpoint digests and configuration hashes](checks/models.json) matched. Each strict state load covered 139 tensors. On the same L40S with batches of 32, both κ values reproduced the ledger to 12 decimal places. An [independent replay check](checks/model-replay.json) verified ten output arrays. The earlier measured-model export with a different batch size had identical label order and 0/15,778 argmax disagreements, with a maximum absolute logit difference of 1.43 × 10⁻⁶.
+
+The two ledger configurations differ in `pac_token_mode`, group, name and checkpoint-saving flag. Both were configured for 20 epochs with batch size 32, AdamW, a starting learning rate of 10⁻⁴, cosine scheduling and the same augmentation settings. A [CPU constructor check](../../../tests/test_iiic_shape_evidence.py) with each ledger config and the same PyTorch seed reproduced identical keys, shapes, dtypes and values across all 139 initial state entries, including 136 learned parameter tensors (1,224,486 scalars). This verifies the present constructor. The historical runs used different hardware. Their original initial tensors and matching batch sequences could not be verified.
+
+Both records use `protocol_not_bound` in the ledger. The rotated record links to a creation timestamp, the identity record to a manifest hash. The [prior comparison](../identity-controls-20261203.md) checked the creation time and class counts and records completion of 20 epochs for both runs. The identity ledger row leaves the evaluation count blank. We can verify a common hashed input for this replay, while the exact original training arrays for the older record remain unverified.
 
 ## Features, probe fits and decisions
 
@@ -117,10 +121,85 @@ The main analysis used [signal controls](../../../scripts/experiments/iiic_shape
 | 26687671 | Rebuild probe inputs and verify coefficients | 47 s | Passed |
 | 26687672 | First paired training draw | 2 min 48 s | Passed |
 
-The additional [training-block refits](../../../scripts/experiments/iiic_shape_refit.py) use independent training draws (20261216), the same primary validation draws and fixed imputation and scaling. Each draw refits B, B + MI and three B + token probes for each waveform pair. This sensitivity check is separate from the estimates above.
+<a id="refits"></a>
+## Sensitivity to the probe training sample
+
+The main intervals above hold the neural networks and their probes fixed. The [additional analysis](refit.json) independently resamples the original training sequence in 201 blocks of up to 368 windows (NumPy seed 20261216). It pairs draw *i* with draw *i* of the primary 43-block validation resampling. Imputation, scaling, pooling and neural weights stay fixed. We recompute the balanced class weights and refit ten probes in every draw, using B, B + MI and three B + token designs for each of the two waveform pairs.
+
+**Every cell is the median paired AUROC difference across 2,000 draws, with a central 95% percentile interval.** The final column first averages the two paired differences within each draw, then summarizes those averages. Both sides of each token comparison include B. These estimates describe probe sample sensitivity. The reported validation point estimates and the design decision remain those from the fixed fits.
+
+| Probe comparison | LPD vs LRDA | GPD vs GRDA | Waveform mean |
+|---|---:|---:|---:|
+| B + MI vs B | +0.0772 [+0.0394, +0.1248] | +0.0350 [+0.0163, +0.0611] | +0.0564 [+0.0344, +0.0846] |
+| B + rotated vs B | +0.1443 [+0.0858, +0.2125] | +0.0723 [+0.0403, +0.1174] | +0.1089 [+0.0739, +0.1475] |
+| B + identity vs B | +0.0720 [+0.0206, +0.1219] | +0.0230 [−0.0033, +0.0520] | +0.0483 [+0.0166, +0.0791] |
+| B + pre-rotation vs B | +0.0728 [+0.0246, +0.1216] | +0.0255 [−0.0009, +0.0546] | +0.0497 [+0.0196, +0.0796] |
+| Rotated vs identity | +0.0703 [+0.0274, +0.1257] | +0.0495 [+0.0267, +0.0803] | +0.0610 [+0.0363, +0.0907] |
+| Rotated vs pre-rotation | +0.0701 [+0.0277, +0.1232] | +0.0472 [+0.0252, +0.0768] | +0.0594 [+0.0361, +0.0884] |
+
+The two token differences remained positive at both interval endpoints for each waveform pair. For the rotated-versus-identity waveform mean, the full-data estimate was +0.0603. Across refits the median was +0.0610 and the arithmetic mean +0.0615. All 20,000 fits converged on their first attempt in 145 to 1,337 iterations. No retries, gaps, duplicate draws, missing-class draws or exclusions occurred. Neural retraining and patient resampling are outside these intervals.
+
+| Torch allocation | Inclusive draw indices | One-CPU tasks | Start in China | Last finish in China |
+|---|---:|---:|---:|---:|
+| 26687672 | 0 | 1 | 00:05:59 | 00:08:47 |
+| 26687849 | 1–1,000 | 12 | 00:08:56 | 05:08:10 |
+| 26695933 | 1,001–1,480 | 6 | 02:02:26 | 06:28:18 |
+| 26702828 | 1,481–1,852 | 6 | 03:40:27 | 07:20:07 |
+| 26705920 | 1,853–1,999 | 3 | 04:45:07 | 07:44:02 |
+
+All times in this table fall on 16 December 2026 (UTC+8). Across 28 workers, elapsed time within the resampling loops summed to 102.94 hours. Slurm allocated 103.08 CPU-hours including setup. Parallel wall time from the first start to the final finish was 7 h 38 min 03 s. The [Slurm record](checks/accounting.txt) uses UTC and lists job ID, raw ID, state, exit code, elapsed time, elapsed seconds, CPUs, peak resident memory, start and end.
+
+Job `26721706` merged the shards in 24 seconds. Job `26721905` performed the [independent check](../../../scripts/experiments/iiic_shape_check_refit.py) in nine seconds. It verified the input digests, each job ID, every draw and the convergence records. It rederived each paired difference and interpolated the percentiles from sorted values. The [receipt](checks/refit.json) records the maximum absolute discrepancy across 72 summary values as 9.71 × 10⁻¹⁷.
 
 ### Numerical check on draw zero
 
 A bootstrap draw can represent the same sampled window several times. The refit code stores one copy with weight equal to the multiplicity times the class weight recalculated on the sampled population. In a separate [literal replay](../../../scripts/experiments/iiic_shape_literal.py), we repeated the rows in the first draw and refitted the same ten probes with identical feature scaling and solver settings. Torch job `26712977` took 259 seconds. The [comparison](checks/literal.json) matched every training weight and reproduced each validation AUROC exactly when holding the fitted scores fixed. Both fits converged without retries for all ten comparisons. After fitting separately, nine iteration counts differed and the largest absolute AUROC difference was 5.59 × 10⁻⁶. This checks the numerical implementation on one draw only.
 
 All original waveforms, labels, individual predictions, weights, design matrices and resampling indices remain private. Only aggregate statistics, receipts and code are published.
+
+## Reproducing the aggregate comparison
+
+Access to the original private IIIC cache, v6 training and validation summaries and two selected checkpoints is required to rerun the analysis. Use a fresh private output directory. The first pass ran under Python 3.12.13 with NumPy 2.0.2, SciPy 1.13.1, scikit-learn 1.6.1 and PyTorch 2.8.0+cu128. The [model](checks/models.json) and [signal](checks/signal.json) receipts identify the exact inputs. The first two commands can run in parallel. Only model extraction needs a GPU.
+
+```bash
+set -euo pipefail
+umask 077
+S=scripts/experiments
+A=experiments/audits
+P=$A/iiic-shape-plan-20261215.md
+mkdir "${WORK:?set WORK to a new private directory}"
+export OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1
+python3 "$S/iiic_shape_signal.py" --data "$IIIC" --atlas-dir "$ATLAS_IIIC" \
+    --atlas-report "$A/v6-atlas.json" --plan "$P" --out "$WORK/signal"
+python3 "$S/iiic_shape_models.py" --data "$IIIC" --measured "$MEASURED" \
+    --identity "$IDENTITY" --out "$WORK/models"
+inputs=(--models "$WORK/models" --signal "$WORK/signal")
+OPENBLAS_NUM_THREADS=4 MKL_NUM_THREADS=4 OMP_NUM_THREADS=4 \
+    python3 "$S/iiic_shape_stats.py" "${inputs[@]}" --plan "$P" --out "$WORK/stats"
+python3 "$S/iiic_shape_verify.py" "${inputs[@]}" --stats "$WORK/stats" --out "$WORK/verify.json"
+python3 "$S/iiic_shape_refit.py" prepare "${inputs[@]}" --stats "$WORK/stats" --out "$WORK/cache"
+```
+
+Set `IIIC` to the directory containing the original manifest, training and validation arrays, `ATLAS_IIIC` to the directory containing both cached summary matrices, and `MEASURED` and `IDENTITY` to the two checkpoint files. The published receipts capture the original environment, timing and job metadata. File digests of new receipts can differ even if their estimates agree.
+
+For the extra sensitivity, use one output directory per disjoint stride. The shell function below describes the exact partition of the original draws. The original scheduler ran the strides concurrently with one CPU thread each. Each draw trains ten logistic probes. `--seconds` is a per-process time budget. A shortened run must report its common prefix and exclusions.
+
+```bash
+fit_iiic_partition() {
+    local group="$1" lo="$2" hi="$3" step="$4" seconds="$5" idx
+    for ((idx=0; idx<step; idx++)); do
+        python3 "$S/iiic_shape_refit.py" run --cache "$WORK/cache" \
+            --out "$WORK/$group/part-$idx" --start "$((lo+idx))" \
+            --stop "$hi" --step "$step" --seconds "$seconds"
+    done
+}
+fit_iiic_partition pilot 0 1 1 1800
+fit_iiic_partition wave1 1 1001 12 20700
+fit_iiic_partition wave2 1001 1481 6 20700
+fit_iiic_partition wave3 1481 1853 6 17100
+fit_iiic_partition wave4 1853 2000 3 14100
+python3 "$S/iiic_shape_refit.py" merge --cache "$WORK/cache" \
+    --runs "$WORK"/{pilot,wave1,wave2,wave3,wave4}/part-* --out "$WORK/merged"
+```
+
+The post hoc decision and literal-expansion audits are bound to the exact original files. To reproduce the paired counts from the archived model and statistics directories, extract the scope text with `git show 747183c:experiments/audits/iiic-shape/stats-appendix.md` and pass it as `--scope` to [the comparison script](../../../scripts/experiments/iiic_shape_switches.py), alongside `--models`, `--stats` and a new `--out` file. Run [the original merge checker](../../../scripts/experiments/iiic_shape_check_refit.py) against its pinned private directories with the published accounting file in a fresh working directory. Its arguments are the digests of the merged JSON and the accounting file. The [drawing instructions](figure-catalog.md) and [public evidence tests](../../../tests/test_iiic_shape_evidence.py) require only repository files.

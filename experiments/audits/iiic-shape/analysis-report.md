@@ -1,6 +1,6 @@
 # IIIC · Waveform discrimination from signals to decisions
 
-16 December 2026 · Exploratory validation analysis · [Frozen plan](../iiic-shape-plan-20261215.md) · [Statistics and checks](stats-appendix.md) · [Figure guide](figure-catalog.md) · [Aggregate results](report.json)
+16 December 2026 · Exploratory validation analysis · [Frozen plan](../iiic-shape-plan-20261215.md) · [Statistics and checks](stats-appendix.md) · [Figure guide](figure-catalog.md) · [Fixed fits](report.json) · [Probe refits](refit.json)
 
 **Rotation improved the linear readout of waveform labels from tokens. The advantage reversed at the six-class output.** For the two waveform comparisons, the average AUROC difference between the rotated and identity models was +0.0603 at the token probe and −0.0158 for the final logit margins. Among the four focal classes, the largest error category was a prediction of Other or SZ. We kept the model unchanged under [D-087](../../../docs/4-decisions.md#d087).
 
@@ -32,6 +32,8 @@ Each cell is validation AUROC. The two means weight their respective label pairs
 **Signal.** Adding left–right log-power differences to F improved the spatial mean by 0.0625. Adding the six whole-window modulation index (MI) summaries to B improved the waveform mean by 0.0573. The long-window MI and the local rotation measure different quantities. The experiment does not show that they encode the same feature.
 
 **Representation.** The rotated-token advantage was +0.0734 for LPD vs LRDA and +0.0471 for GPD vs GRDA. The mean advantage over the spatial controls was +0.0589 [0.0344, 0.0886]. With the rotated model's own weights fixed, comparing its post-rotation tokens with its pre-rotation content gave a waveform gain of +0.0585 [0.0381, 0.0831]. This isolates the change in linear accessibility at the rotation step for the chosen pooling and probe.
+
+**Training-sample sensitivity.** We also [refitted the probes](stats-appendix.md#refits) on 2,000 training resamples and evaluated each on its paired validation resample. The median waveform difference was +0.0610 [+0.0363, +0.0907] against identity and +0.0594 [+0.0361, +0.0884] against the same model before rotation. Both neural checkpoints stayed fixed. This checks whether the probe fitting sample accounts for the result.
 
 **Final scores.** For each true pair we ranked every window by the difference of its two logits, irrespective of the class predicted. The primary paired difference was **−0.0158 [−0.0276, −0.0064]**. The larger gap was lateralized, −0.0278 [−0.0517, −0.0099]. For generalized patterns the estimate was −0.0037 [−0.0096, +0.0021]. Both models' mean final AUROCs exceed their own token-probe means. The probes and final classifiers solve different problems. These comparisons cannot locate a loss of information inside the encoder.
 

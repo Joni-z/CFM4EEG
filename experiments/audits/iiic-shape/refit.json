@@ -1,0 +1,556 @@
+{
+  "plan": "81be45abf5d4e23cc516e92779f323f9ebe5b13199222663a2571ac02bb2fc74",
+  "code": "c559412098afb525b0332295d77e1d7d0aeeb4cc4a9faf9c5d4216543f473d2d",
+  "accepted_prefix": 2000,
+  "completed": 2000,
+  "requested": 2000,
+  "block": 368,
+  "jobs": [
+    {
+      "cache": "318926725545fc7b4a1d2844f9f38e5587d2b031b4ccbc9060c277f0b672c341",
+      "code": "c559412098afb525b0332295d77e1d7d0aeeb4cc4a9faf9c5d4216543f473d2d",
+      "plan": "81be45abf5d4e23cc516e92779f323f9ebe5b13199222663a2571ac02bb2fc74",
+      "job": "26687672",
+      "task": null,
+      "sklearn": "1.6.1",
+      "numpy": "2.0.2",
+      "start": 0,
+      "stop": 1,
+      "step": 1,
+      "finished": true
+    },
+    {
+      "cache": "318926725545fc7b4a1d2844f9f38e5587d2b031b4ccbc9060c277f0b672c341",
+      "code": "c559412098afb525b0332295d77e1d7d0aeeb4cc4a9faf9c5d4216543f473d2d",
+      "plan": "81be45abf5d4e23cc516e92779f323f9ebe5b13199222663a2571ac02bb2fc74",
+      "job": "26687850",
+      "task": "0",
+      "sklearn": "1.6.1",
+      "numpy": "2.0.2",
+      "start": 1,
+      "stop": 1001,
+      "step": 12,
+      "finished": true
+    },
+    {
+      "cache": "318926725545fc7b4a1d2844f9f38e5587d2b031b4ccbc9060c277f0b672c341",
+      "code": "c559412098afb525b0332295d77e1d7d0aeeb4cc4a9faf9c5d4216543f473d2d",
+      "plan": "81be45abf5d4e23cc516e92779f323f9ebe5b13199222663a2571ac02bb2fc74",
+      "job": "26687851",
+      "task": "1",
+      "sklearn": "1.6.1",
+      "numpy": "2.0.2",
+      "start": 2,
+      "stop": 1001,
+      "step": 12,
+      "finished": true
+    },
+    {
+      "cache": "318926725545fc7b4a1d2844f9f38e5587d2b031b4ccbc9060c277f0b672c341",
+      "code": "c559412098afb525b0332295d77e1d7d0aeeb4cc4a9faf9c5d4216543f473d2d",
+      "plan": "81be45abf5d4e23cc516e92779f323f9ebe5b13199222663a2571ac02bb2fc74",
+      "job": "26687860",
+      "task": "10",
+      "sklearn": "1.6.1",
+      "numpy": "2.0.2",
+      "start": 11,
+      "stop": 1001,
+      "step": 12,
+      "finished": true
+    },
+    {
+      "cache": "318926725545fc7b4a1d2844f9f38e5587d2b031b4ccbc9060c277f0b672c341",
+      "code": "c559412098afb525b0332295d77e1d7d0aeeb4cc4a9faf9c5d4216543f473d2d",
+      "plan": "81be45abf5d4e23cc516e92779f323f9ebe5b13199222663a2571ac02bb2fc74",
+      "job": "26687849",
+      "task": "11",
+      "sklearn": "1.6.1",
+      "numpy": "2.0.2",
+      "start": 12,
+      "stop": 1001,
+      "step": 12,
+      "finished": true
+    },
+    {
+      "cache": "318926725545fc7b4a1d2844f9f38e5587d2b031b4ccbc9060c277f0b672c341",
+      "code": "c559412098afb525b0332295d77e1d7d0aeeb4cc4a9faf9c5d4216543f473d2d",
+      "plan": "81be45abf5d4e23cc516e92779f323f9ebe5b13199222663a2571ac02bb2fc74",
+      "job": "26687852",
+      "task": "2",
+      "sklearn": "1.6.1",
+      "numpy": "2.0.2",
+      "start": 3,
+      "stop": 1001,
+      "step": 12,
+      "finished": true
+    },
+    {
+      "cache": "318926725545fc7b4a1d2844f9f38e5587d2b031b4ccbc9060c277f0b672c341",
+      "code": "c559412098afb525b0332295d77e1d7d0aeeb4cc4a9faf9c5d4216543f473d2d",
+      "plan": "81be45abf5d4e23cc516e92779f323f9ebe5b13199222663a2571ac02bb2fc74",
+      "job": "26687853",
+      "task": "3",
+      "sklearn": "1.6.1",
+      "numpy": "2.0.2",
+      "start": 4,
+      "stop": 1001,
+      "step": 12,
+      "finished": true
+    },
+    {
+      "cache": "318926725545fc7b4a1d2844f9f38e5587d2b031b4ccbc9060c277f0b672c341",
+      "code": "c559412098afb525b0332295d77e1d7d0aeeb4cc4a9faf9c5d4216543f473d2d",
+      "plan": "81be45abf5d4e23cc516e92779f323f9ebe5b13199222663a2571ac02bb2fc74",
+      "job": "26687854",
+      "task": "4",
+      "sklearn": "1.6.1",
+      "numpy": "2.0.2",
+      "start": 5,
+      "stop": 1001,
+      "step": 12,
+      "finished": true
+    },
+    {
+      "cache": "318926725545fc7b4a1d2844f9f38e5587d2b031b4ccbc9060c277f0b672c341",
+      "code": "c559412098afb525b0332295d77e1d7d0aeeb4cc4a9faf9c5d4216543f473d2d",
+      "plan": "81be45abf5d4e23cc516e92779f323f9ebe5b13199222663a2571ac02bb2fc74",
+      "job": "26687855",
+      "task": "5",
+      "sklearn": "1.6.1",
+      "numpy": "2.0.2",
+      "start": 6,
+      "stop": 1001,
+      "step": 12,
+      "finished": true
+    },
+    {
+      "cache": "318926725545fc7b4a1d2844f9f38e5587d2b031b4ccbc9060c277f0b672c341",
+      "code": "c559412098afb525b0332295d77e1d7d0aeeb4cc4a9faf9c5d4216543f473d2d",
+      "plan": "81be45abf5d4e23cc516e92779f323f9ebe5b13199222663a2571ac02bb2fc74",
+      "job": "26687856",
+      "task": "6",
+      "sklearn": "1.6.1",
+      "numpy": "2.0.2",
+      "start": 7,
+      "stop": 1001,
+      "step": 12,
+      "finished": true
+    },
+    {
+      "cache": "318926725545fc7b4a1d2844f9f38e5587d2b031b4ccbc9060c277f0b672c341",
+      "code": "c559412098afb525b0332295d77e1d7d0aeeb4cc4a9faf9c5d4216543f473d2d",
+      "plan": "81be45abf5d4e23cc516e92779f323f9ebe5b13199222663a2571ac02bb2fc74",
+      "job": "26687857",
+      "task": "7",
+      "sklearn": "1.6.1",
+      "numpy": "2.0.2",
+      "start": 8,
+      "stop": 1001,
+      "step": 12,
+      "finished": true
+    },
+    {
+      "cache": "318926725545fc7b4a1d2844f9f38e5587d2b031b4ccbc9060c277f0b672c341",
+      "code": "c559412098afb525b0332295d77e1d7d0aeeb4cc4a9faf9c5d4216543f473d2d",
+      "plan": "81be45abf5d4e23cc516e92779f323f9ebe5b13199222663a2571ac02bb2fc74",
+      "job": "26687858",
+      "task": "8",
+      "sklearn": "1.6.1",
+      "numpy": "2.0.2",
+      "start": 9,
+      "stop": 1001,
+      "step": 12,
+      "finished": true
+    },
+    {
+      "cache": "318926725545fc7b4a1d2844f9f38e5587d2b031b4ccbc9060c277f0b672c341",
+      "code": "c559412098afb525b0332295d77e1d7d0aeeb4cc4a9faf9c5d4216543f473d2d",
+      "plan": "81be45abf5d4e23cc516e92779f323f9ebe5b13199222663a2571ac02bb2fc74",
+      "job": "26687859",
+      "task": "9",
+      "sklearn": "1.6.1",
+      "numpy": "2.0.2",
+      "start": 10,
+      "stop": 1001,
+      "step": 12,
+      "finished": true
+    },
+    {
+      "cache": "318926725545fc7b4a1d2844f9f38e5587d2b031b4ccbc9060c277f0b672c341",
+      "code": "c559412098afb525b0332295d77e1d7d0aeeb4cc4a9faf9c5d4216543f473d2d",
+      "plan": "81be45abf5d4e23cc516e92779f323f9ebe5b13199222663a2571ac02bb2fc74",
+      "job": "26695937",
+      "task": "0",
+      "sklearn": "1.6.1",
+      "numpy": "2.0.2",
+      "start": 1001,
+      "stop": 1481,
+      "step": 6,
+      "finished": true
+    },
+    {
+      "cache": "318926725545fc7b4a1d2844f9f38e5587d2b031b4ccbc9060c277f0b672c341",
+      "code": "c559412098afb525b0332295d77e1d7d0aeeb4cc4a9faf9c5d4216543f473d2d",
+      "plan": "81be45abf5d4e23cc516e92779f323f9ebe5b13199222663a2571ac02bb2fc74",
+      "job": "26695938",
+      "task": "1",
+      "sklearn": "1.6.1",
+      "numpy": "2.0.2",
+      "start": 1002,
+      "stop": 1481,
+      "step": 6,
+      "finished": true
+    },
+    {
+      "cache": "318926725545fc7b4a1d2844f9f38e5587d2b031b4ccbc9060c277f0b672c341",
+      "code": "c559412098afb525b0332295d77e1d7d0aeeb4cc4a9faf9c5d4216543f473d2d",
+      "plan": "81be45abf5d4e23cc516e92779f323f9ebe5b13199222663a2571ac02bb2fc74",
+      "job": "26695939",
+      "task": "2",
+      "sklearn": "1.6.1",
+      "numpy": "2.0.2",
+      "start": 1003,
+      "stop": 1481,
+      "step": 6,
+      "finished": true
+    },
+    {
+      "cache": "318926725545fc7b4a1d2844f9f38e5587d2b031b4ccbc9060c277f0b672c341",
+      "code": "c559412098afb525b0332295d77e1d7d0aeeb4cc4a9faf9c5d4216543f473d2d",
+      "plan": "81be45abf5d4e23cc516e92779f323f9ebe5b13199222663a2571ac02bb2fc74",
+      "job": "26695940",
+      "task": "3",
+      "sklearn": "1.6.1",
+      "numpy": "2.0.2",
+      "start": 1004,
+      "stop": 1481,
+      "step": 6,
+      "finished": true
+    },
+    {
+      "cache": "318926725545fc7b4a1d2844f9f38e5587d2b031b4ccbc9060c277f0b672c341",
+      "code": "c559412098afb525b0332295d77e1d7d0aeeb4cc4a9faf9c5d4216543f473d2d",
+      "plan": "81be45abf5d4e23cc516e92779f323f9ebe5b13199222663a2571ac02bb2fc74",
+      "job": "26695941",
+      "task": "4",
+      "sklearn": "1.6.1",
+      "numpy": "2.0.2",
+      "start": 1005,
+      "stop": 1481,
+      "step": 6,
+      "finished": true
+    },
+    {
+      "cache": "318926725545fc7b4a1d2844f9f38e5587d2b031b4ccbc9060c277f0b672c341",
+      "code": "c559412098afb525b0332295d77e1d7d0aeeb4cc4a9faf9c5d4216543f473d2d",
+      "plan": "81be45abf5d4e23cc516e92779f323f9ebe5b13199222663a2571ac02bb2fc74",
+      "job": "26695933",
+      "task": "5",
+      "sklearn": "1.6.1",
+      "numpy": "2.0.2",
+      "start": 1006,
+      "stop": 1481,
+      "step": 6,
+      "finished": true
+    },
+    {
+      "cache": "318926725545fc7b4a1d2844f9f38e5587d2b031b4ccbc9060c277f0b672c341",
+      "code": "c559412098afb525b0332295d77e1d7d0aeeb4cc4a9faf9c5d4216543f473d2d",
+      "plan": "81be45abf5d4e23cc516e92779f323f9ebe5b13199222663a2571ac02bb2fc74",
+      "job": "26702831",
+      "task": "0",
+      "sklearn": "1.6.1",
+      "numpy": "2.0.2",
+      "start": 1481,
+      "stop": 1853,
+      "step": 6,
+      "finished": true
+    },
+    {
+      "cache": "318926725545fc7b4a1d2844f9f38e5587d2b031b4ccbc9060c277f0b672c341",
+      "code": "c559412098afb525b0332295d77e1d7d0aeeb4cc4a9faf9c5d4216543f473d2d",
+      "plan": "81be45abf5d4e23cc516e92779f323f9ebe5b13199222663a2571ac02bb2fc74",
+      "job": "26702832",
+      "task": "1",
+      "sklearn": "1.6.1",
+      "numpy": "2.0.2",
+      "start": 1482,
+      "stop": 1853,
+      "step": 6,
+      "finished": true
+    },
+    {
+      "cache": "318926725545fc7b4a1d2844f9f38e5587d2b031b4ccbc9060c277f0b672c341",
+      "code": "c559412098afb525b0332295d77e1d7d0aeeb4cc4a9faf9c5d4216543f473d2d",
+      "plan": "81be45abf5d4e23cc516e92779f323f9ebe5b13199222663a2571ac02bb2fc74",
+      "job": "26702833",
+      "task": "2",
+      "sklearn": "1.6.1",
+      "numpy": "2.0.2",
+      "start": 1483,
+      "stop": 1853,
+      "step": 6,
+      "finished": true
+    },
+    {
+      "cache": "318926725545fc7b4a1d2844f9f38e5587d2b031b4ccbc9060c277f0b672c341",
+      "code": "c559412098afb525b0332295d77e1d7d0aeeb4cc4a9faf9c5d4216543f473d2d",
+      "plan": "81be45abf5d4e23cc516e92779f323f9ebe5b13199222663a2571ac02bb2fc74",
+      "job": "26702834",
+      "task": "3",
+      "sklearn": "1.6.1",
+      "numpy": "2.0.2",
+      "start": 1484,
+      "stop": 1853,
+      "step": 6,
+      "finished": true
+    },
+    {
+      "cache": "318926725545fc7b4a1d2844f9f38e5587d2b031b4ccbc9060c277f0b672c341",
+      "code": "c559412098afb525b0332295d77e1d7d0aeeb4cc4a9faf9c5d4216543f473d2d",
+      "plan": "81be45abf5d4e23cc516e92779f323f9ebe5b13199222663a2571ac02bb2fc74",
+      "job": "26702835",
+      "task": "4",
+      "sklearn": "1.6.1",
+      "numpy": "2.0.2",
+      "start": 1485,
+      "stop": 1853,
+      "step": 6,
+      "finished": true
+    },
+    {
+      "cache": "318926725545fc7b4a1d2844f9f38e5587d2b031b4ccbc9060c277f0b672c341",
+      "code": "c559412098afb525b0332295d77e1d7d0aeeb4cc4a9faf9c5d4216543f473d2d",
+      "plan": "81be45abf5d4e23cc516e92779f323f9ebe5b13199222663a2571ac02bb2fc74",
+      "job": "26702828",
+      "task": "5",
+      "sklearn": "1.6.1",
+      "numpy": "2.0.2",
+      "start": 1486,
+      "stop": 1853,
+      "step": 6,
+      "finished": true
+    },
+    {
+      "cache": "318926725545fc7b4a1d2844f9f38e5587d2b031b4ccbc9060c277f0b672c341",
+      "code": "c559412098afb525b0332295d77e1d7d0aeeb4cc4a9faf9c5d4216543f473d2d",
+      "plan": "81be45abf5d4e23cc516e92779f323f9ebe5b13199222663a2571ac02bb2fc74",
+      "job": "26705922",
+      "task": "0",
+      "sklearn": "1.6.1",
+      "numpy": "2.0.2",
+      "start": 1853,
+      "stop": 2000,
+      "step": 3,
+      "finished": true
+    },
+    {
+      "cache": "318926725545fc7b4a1d2844f9f38e5587d2b031b4ccbc9060c277f0b672c341",
+      "code": "c559412098afb525b0332295d77e1d7d0aeeb4cc4a9faf9c5d4216543f473d2d",
+      "plan": "81be45abf5d4e23cc516e92779f323f9ebe5b13199222663a2571ac02bb2fc74",
+      "job": "26706482",
+      "task": "1",
+      "sklearn": "1.6.1",
+      "numpy": "2.0.2",
+      "start": 1854,
+      "stop": 2000,
+      "step": 3,
+      "finished": true
+    },
+    {
+      "cache": "318926725545fc7b4a1d2844f9f38e5587d2b031b4ccbc9060c277f0b672c341",
+      "code": "c559412098afb525b0332295d77e1d7d0aeeb4cc4a9faf9c5d4216543f473d2d",
+      "plan": "81be45abf5d4e23cc516e92779f323f9ebe5b13199222663a2571ac02bb2fc74",
+      "job": "26705920",
+      "task": "2",
+      "sklearn": "1.6.1",
+      "numpy": "2.0.2",
+      "start": 1855,
+      "stop": 2000,
+      "step": 3,
+      "finished": true
+    }
+  ],
+  "probe_retries": 0,
+  "failures": [],
+  "excluded_after_gap": 0,
+  "excluded_pairs_with_errors": 0,
+  "prefix_fit_seconds": 370601.5656384141,
+  "fit_seconds": 370601.5656384141,
+  "contrasts": {
+    "MI-B": {
+      "2v4": {
+        "valid": 2000,
+        "median": 0.07715502214427811,
+        "mean": 0.07844209804013003,
+        "ci": [
+          0.03940370033090136,
+          0.12476889658269108
+        ]
+      },
+      "3v5": {
+        "valid": 2000,
+        "median": 0.0350417435420074,
+        "mean": 0.035986693954176946,
+        "ci": [
+          0.016318062255704258,
+          0.06113535482788643
+        ]
+      },
+      "morphology": {
+        "valid": 2000,
+        "median": 0.056441313213381666,
+        "mean": 0.057214395997153486,
+        "ci": [
+          0.034357227444888214,
+          0.08463771013213535
+        ]
+      }
+    },
+    "measured-B": {
+      "2v4": {
+        "valid": 2000,
+        "median": 0.14431040225563274,
+        "mean": 0.14493676961263424,
+        "ci": [
+          0.08581916628310221,
+          0.21252648286098053
+        ]
+      },
+      "3v5": {
+        "valid": 2000,
+        "median": 0.07226659124126711,
+        "mean": 0.07403231138345587,
+        "ci": [
+          0.04033741983042973,
+          0.11744908914059345
+        ]
+      },
+      "morphology": {
+        "valid": 2000,
+        "median": 0.10889736297866795,
+        "mean": 0.10948454049804505,
+        "ci": [
+          0.07387603921346098,
+          0.14754288101469226
+        ]
+      }
+    },
+    "identity-B": {
+      "2v4": {
+        "valid": 2000,
+        "median": 0.07195176992187524,
+        "mean": 0.07260398271694966,
+        "ci": [
+          0.020606767155766238,
+          0.12192948629655168
+        ]
+      },
+      "3v5": {
+        "valid": 2000,
+        "median": 0.02296615683333253,
+        "mean": 0.023278026877126542,
+        "ci": [
+          -0.0033219402364312836,
+          0.05195813788204606
+        ]
+      },
+      "morphology": {
+        "valid": 2000,
+        "median": 0.04831597479887342,
+        "mean": 0.047941004797038105,
+        "ci": [
+          0.01658544980624493,
+          0.07913150580633184
+        ]
+      }
+    },
+    "content-B": {
+      "2v4": {
+        "valid": 2000,
+        "median": 0.07283417963708405,
+        "mean": 0.0733663441420629,
+        "ci": [
+          0.02462021511605111,
+          0.1216160682535696
+        ]
+      },
+      "3v5": {
+        "valid": 2000,
+        "median": 0.025460896536816213,
+        "mean": 0.02577513080513456,
+        "ci": [
+          -0.000909073552013597,
+          0.05455010821603988
+        ]
+      },
+      "morphology": {
+        "valid": 2000,
+        "median": 0.049665057582035155,
+        "mean": 0.049570737473598726,
+        "ci": [
+          0.0195814388430448,
+          0.07962390812512114
+        ]
+      }
+    },
+    "measured-identity": {
+      "2v4": {
+        "valid": 2000,
+        "median": 0.07034855590240058,
+        "mean": 0.07233278689568456,
+        "ci": [
+          0.027379169682338948,
+          0.12569217831887952
+        ]
+      },
+      "3v5": {
+        "valid": 2000,
+        "median": 0.04951025288406524,
+        "mean": 0.050754284506329336,
+        "ci": [
+          0.026706785096196083,
+          0.08029999840699745
+        ]
+      },
+      "morphology": {
+        "valid": 2000,
+        "median": 0.061047000916581884,
+        "mean": 0.06154353570100694,
+        "ci": [
+          0.03634779660151275,
+          0.09070555836946265
+        ]
+      }
+    },
+    "measured-content": {
+      "2v4": {
+        "valid": 2000,
+        "median": 0.07005291395317415,
+        "mean": 0.07157042547057134,
+        "ci": [
+          0.027698257959242387,
+          0.12317852255324044
+        ]
+      },
+      "3v5": {
+        "valid": 2000,
+        "median": 0.047190666046073526,
+        "mean": 0.04825718057832131,
+        "ci": [
+          0.025235396605195175,
+          0.07680491848636949
+        ]
+      },
+      "morphology": {
+        "valid": 2000,
+        "median": 0.059356509981656924,
+        "mean": 0.05991380302444632,
+        "ci": [
+          0.036114238621109296,
+          0.08841424194782765
+        ]
+      }
+    }
+  }
+}

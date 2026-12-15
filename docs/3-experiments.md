@@ -48,7 +48,7 @@
 | J2 | S1 整窗图谱 | 频谱上加入 PAC 有多少增量 | 六项主任务 | 四项测试增量区间高于零，TUEV、IIIC 的周期性放电富集 | done | [J2](#j2) |
 | J3 | S2 睡眠对照 | 能否检出稀疏调制 | 合成、ISRUC | 30 s 规则检出八次调制 598/600、两次调制 17/600 | done | [J3](#j3) |
 | J4 | S3 无监督分组 | 未归类的病理单元是什么形态 | TUEV | 89.1% 在持续性、重复性较高的 B 或 C，分组对门限敏感 | done | [J4](#j4) |
-| K1 | 波形与空间对照 | 旋转让放电更容易与节律性 δ 活动区分吗 | IIIC 验证集 | 波形 AUROC 差在 token 探针为 +0.0603，在最终分数为 −0.0158。主要误判去向为 Other/SZ | partial | [K1](#k1) |
+| K1 | 波形与空间对照 | 旋转让放电更容易与节律性 δ 活动区分吗 | IIIC 验证集 | 波形 AUROC 差在 token 探针为 +0.0603，在最终分数为 −0.0158。主要误判去向为 Other/SZ | done | [K1](#k1) |
 
 ## 1. 怎么读这一页
 
@@ -1361,9 +1361,9 @@ Torch CPU。ISRUC 训练集 69,420 个 epoch 确定 MI 门限。测试集 10 人
 <a id="k1"></a>
 #### K1. IIIC 的周期性放电与节律性 δ 活动，2026-12-16
 
-[冻结方案 c9a0d92](../experiments/audits/iiic-shape-plan-20261215.md) · [结果与图](../experiments/audits/iiic-shape/analysis-report.md) · [统计附录](../experiments/audits/iiic-shape/stats-appendix.md) · [全量汇总](../experiments/audits/iiic-shape/report.json) · [D-087](4-decisions.md#d087)
+[冻结方案 c9a0d92](../experiments/audits/iiic-shape-plan-20261215.md) · [结果与图](../experiments/audits/iiic-shape/analysis-report.md) · [统计附录](../experiments/audits/iiic-shape/stats-appendix.md) · [主分析汇总](../experiments/audits/iiic-shape/report.json) · [重拟合汇总](../experiments/audits/iiic-shape/refit.json) · [D-087](4-decisions.md#d087)
 
-**比较对象。** [F1](#f1) 的两个双轴 seed 0 检查点，旋转 `5debb59344678e8d4308` 与恒等对照 `5c70a5e64af509aed8be`。原训练硬件为 MI210 和 H100，均在验证集选过权重。这次在同一张 L40S 回放，复现验证 κ 0.5388 与 0.5629。此前已看过 [J2](#iiic-patterns) 的测试集汇总，本次探索性分析不读测试划分。
+**比较对象。** [F1](#f1) 的两个双轴 seed 0 检查点，旋转 `5debb59344678e8d4308` 与恒等对照 `5c70a5e64af509aed8be`。原训练硬件为 MI210 和 H100，均在验证集选过权重。这次在同一张 L40S 回放，复现验证 κ 0.5388 与 0.5629。当前代码按台账配置构建时，两者初始状态的 139 个张量逐项相同。旧旋转记录只有数据创建时间，无法核实两次原训练输入及初始化逐项相同。此前已看过 [J2](#iiic-patterns) 的测试集汇总，本次探索性分析不读测试划分。
 
 **方法。** 在 73,637 个训练窗口上按标签对拟合平衡 L2 逻辑回归，验证集共 15,778 窗。基线 B 包含 96 项频谱与 16 项左右对数功率差，分别加整窗 δ→β MI 的六项通道汇总，或加位置编码前沿导联和时间平均后的 2,048 维 token。另用原六分类器对应两类的 logit 之差排序，保留该真值对的全部窗口。下表是 AUROC 差，形态与空间均值各对两项等权。区间来自原序 368 窗分块的 2,000 次配对重采样。
 
@@ -1377,6 +1377,8 @@ Torch CPU。ISRUC 训练集 69,420 个 epoch 确定 MI 门限。测试集 10 人
 **定位。** 空间对照为 LPD 对 GPD、LRDA 对 GRDA。独立模型的 token 波形优势比空间优势高 0.0589 [+0.0344, +0.0886]。两臂的最终波形 AUROC 均值（旋转 0.9518、恒等 0.9676）都高于各自的早期探针（0.9387、0.8784），无法据此说编码器丢失了波形信息。换用 736 窗分块或剔除含平坦导联的 590 窗，主结论方向相同。区间不反映患者之间或神经网络训练之间的变异。
 
 **误判。** [六类矩阵](../experiments/audits/iiic-shape/figures/confusions.png)中，旋转模型在偏侧两类净少判对 576 窗，广泛两类净多判对 228 窗，Other 和 SZ 两类合计净多判对 43 窗。对四个重点类分别以该真类全部窗口为分母，再等权平均，旋转模型判成 Other/SZ 为 23.08%，只错空间 7.62%，只错波形 5.57%，两者都错 1.05%。主要错误去向未达到形态辅助头的启动条件。
+
+**重抽训练窗口。** [额外检验](../experiments/audits/iiic-shape/stats-appendix.md#refits)固定两份网络、缺失值填补和标准化，每次独立重抽训练块，在对应的原验证抽样上比较。2,000 组共 20,000 个探针均首次收敛。两对波形 AUROC 差先等权平均，再取 2,000 次的中位数及 95% 分位区间。旋转相对独立恒等对照为 +0.0610 [+0.0363, +0.0907]，相对同权重旋转前为 +0.0594 [+0.0361, +0.0884]。主表仍报原探针的点估计。[独立复算](../experiments/audits/iiic-shape/checks/refit.json)覆盖每个任务和全部 72 个汇总数字。
 
 **事后逐窗核查。** 原矩阵给出净差。[逐窗配对](../experiments/audits/iiic-shape/stats-appendix.md#paired)后，偏侧两类只有恒等对照判对 785 窗，只有旋转模型判对 209 窗。前 785 窗中，旋转模型在 421 窗判成 Other 或 SZ，125 窗只错波形。全六类两模型预测不同的 3,993 窗中，996 窗两边都错。[配对图](../experiments/audits/iiic-shape/figures/paired-decisions.png)按真类列出各自独有的正确预测。该核查不参与原判据。
 

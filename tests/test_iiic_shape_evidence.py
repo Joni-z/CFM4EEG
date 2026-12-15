@@ -151,3 +151,93 @@ def test_first_draw_checks_compressed_weights_against_literal_repetition():
     delta = max(abs(t["compressed"]["auc"] - t["literal"]["auc"]) for t in results)
     assert delta == pytest.approx(receipt["max_abs_auc_delta"])
     assert delta == pytest.approx(5.587802429096733e-6)
+
+
+def test_all_training_refits_and_interval_columns():
+    from scripts.experiments import iiic_shape_check_refit as checker
+
+    refit = read("refit.json")
+    audit = read("checks/refit.json")
+    assert audit["status"] == "passed"
+    assert audit["merged_sha256"] == digest(DATA / "refit.json")
+    assert audit["sacct_sha256"] == digest(DATA / "checks/accounting.txt")
+    assert audit["ready_sha256"] == digest(DATA / "checks/probes.json")
+    assert audit["checker_sha256"] == digest(SOURCES / "iiic_shape_check_refit.py")
+    assert audit["plan"] == refit["plan"] == read("report.json")["plan_sha256"]
+    assert audit["code"] == refit["code"] == digest(SOURCES / "iiic_shape_refit.py")
+    assert refit["requested"] == refit["completed"] == refit["accepted_prefix"] == 2000
+    assert not refit["failures"] and refit["probe_retries"] == refit["excluded_after_gap"] == 0
+    assert audit["matched_draws"] == 2000
+    assert audit["fit_slots"] == audit["converged_first_attempt"] == 20000
+    assert audit["converged_after_retry"] == audit["skipped_slots"] == audit["failed_after_retry"] == 0
+    assert audit["summary_validation"]["numeric_checks"] == 72
+    assert audit["summary_validation"]["max_absolute_error"] < 1.0e-14
+    jobs, resources = checker.accounting((DATA / "checks/accounting.txt").read_bytes())
+    assert resources == audit["scheduler"]
+    assert len(refit["jobs"]) == audit["matched_jobs"] == resources["allocations"] == 28
+    assert resources["elapsed_first_start_to_last_end_seconds"] == 27483
+    by_id = {task["job"]: task for task in refit["jobs"]}
+    seq = []
+    for _, _, label, _, indices in checker.layout():
+        job = by_id[jobs[label]["JobIDRaw"]]
+        assert job["finished"] and job["cache"] == audit["ready_sha256"]
+        assert range(job["start"], job["stop"], job["step"]) == indices
+        seq.extend(indices)
+    assert sorted(seq) == list(range(2000))
+    assert checker.compare(audit["contrasts"], refit["contrasts"])["numeric_checks"] == 72
+    appendix = (DATA / "stats-appendix.md").read_text()
+    for contrast in refit["contrasts"].values():
+        cols = []
+        for pair in ("2v4", "3v5", "morphology"):
+            cell = contrast[pair]
+            assert cell["valid"] == 2000
+            lo, hi = cell["ci"]
+            cols.append(f"{cell['median']:+.4f} [{lo:+.4f}, {hi:+.4f}]".replace("-", "−"))
+        assert " | ".join(cols) in appendix
+
+
+def test_ledger_recipe_and_local_initialization():
+    """Check the current CPU constructor, not the unarchived historical initial states."""
+    import csv
+    import torch
+
+    from paclock_bench.models.build import build_model
+
+    with (ROOT / "experiments/runs.csv").open(encoding="utf-8-sig", newline="") as f:
+        models = read("checks/models.json")
+        records = {model["record_id"] for model in models["models"].values()}
+        rows = {r["record_id"]: r for r in csv.DictReader(f) if r["record_id"] in records}
+    assert set(rows) == records and len(rows) == 2
+    configs, states = [], []
+    with torch.random.fork_rng(devices=[]):
+        for arm in ("measured", "identity"):
+            receipt = models["models"][arm]
+            row = rows[receipt["record_id"]]
+            assert row["dataset"] == "iiic" and row["protocol"] == "protocol_not_bound"
+            if arm == "measured":
+                assert row["data_binding_kind"] == "timestamp_or_unbound"
+            else:
+                assert row["data_binding"] == models["manifest_sha256"]
+            assert receipt["best_val"] == float(row["best_val"])
+            config = row["config_json"]
+            assert hashlib.sha256(config.encode()).hexdigest() == receipt["config_sha256"]
+            cfg = json.loads(config)
+            assert cfg["seed"] == 0 and cfg["model_kwargs"]["pac_token_mode"] == arm
+            assert cfg["epochs"] == 20
+            if row["n_evals"]:
+                assert int(row["n_evals"]) == cfg["epochs"]
+            torch.default_generator.manual_seed(cfg["seed"])
+            model = build_model(cfg, (16, 2000))
+            assert len(dict(model.named_parameters())) == 136
+            assert sum(p.numel() for p in model.parameters()) == 1224486
+            states.append(model.state_dict())
+            clean = json.loads(config)
+            for key in ("group", "name", "save_checkpoint"):
+                clean.pop(key, None)
+            clean["model_kwargs"].pop("pac_token_mode")
+            configs.append(clean)
+    assert configs[0] == configs[1]
+    assert list(states[0]) == list(states[1]) and len(states[0]) == 139
+    for key, v in states[0].items():
+        w = states[1][key]
+        assert v.shape == w.shape and v.dtype == w.dtype and torch.equal(v, w)
