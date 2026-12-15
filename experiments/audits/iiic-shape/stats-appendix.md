@@ -1,0 +1,92 @@
+# IIIC waveform contrasts · statistics and provenance
+
+[Interpretation](analysis-report.md) · [Frozen exploratory plan](../iiic-shape-plan-20261215.md) · [All estimates and intervals](report.json) · [Figures](figure-catalog.md)
+
+## Scope and replay
+
+Use the 16-lead, 200 Hz, 10 s bipolar cache. The SHA-256 of its manifest is `3c9d3e148c6cb3f07d4e7861d321bf5a47bbba9327897850b265b6f2d71ab715`. Both workers matched the original waveform and label digests in the two allowed splits. The [label audit](../v6-iiic.md) documents the vote columns. Labels 0 through 5 denote Other, SZ, LPD, GPD, LRDA and GRDA. All training and validation arrays stay in the original order.
+
+| Input | Train | Validation |
+|---|---:|---:|
+| All six classes | 73,637 | 15,778 |
+| LPD vs LRDA | 21,696 | 4,647 |
+| GPD vs GRDA | 23,979 | 5,138 |
+| LPD vs GPD | 21,672 | 4,642 |
+| LRDA vs GRDA | 24,003 | 5,143 |
+| Any flat lead | 2,547 | 590 |
+
+The four comparisons overlap by construction. Each uses every window with one of its two true labels, first label positive. Other and SZ remain in the full decisions.
+
+| [Ledger record](../../runs.csv) | Seed | Original hardware | Selected epoch | Replay validation κ | 95% block interval |
+|---|---:|---|---:|---:|---:|
+| Rotated `5debb59344678e8d4308` | 0 | MI210 | 16 | 0.538761 | [0.4888, 0.5864] |
+| Identity `5c70a5e64af509aed8be` | 0 | H100 | 6 | 0.562905 | [0.5090, 0.6142] |
+
+Both [checkpoint digests and configuration hashes](checks/models.json) matched. Each strict state load covered 139 tensors. On the same L40S with batches of 32, both κ values reproduced the ledger to 12 decimal places. An [independent replay check](checks/model-replay.json) verified ten output arrays. The earlier measured-model export with a different batch size had identical label order and 0/15,778 argmax disagreements, with a maximum absolute logit difference of 1.43 × 10⁻⁶.
+
+## Features, probe fits and decisions
+
+- The [signal replay](checks/signal.json) recomputed 19 descriptors per channel and 114 summaries per window. All 89,415 rows matched the v6 summaries exactly. F uses the 96 spectral columns. The whole-window MI block uses the mean, population SD, minimum, maximum, median and interquartile range of 18-bin δ→β Tort MI across leads. The v6 summaries retain their training-set imputation.
+- B adds 16 absolute left–right differences of natural log power, eight homologous lead pairs in each of [0.5, 4) and [13, 30) Hz. Each band sums squared raw FFT magnitudes. Either flat or unavailable lead makes its difference missing. A flat lead has zero range over the full 10 s.
+- Each token block contributes 2,048 columns. Average the pre-position frontend grid over 16 channels and 40 patches, retaining 16 bands × 128 coordinates. For the rotated model, also take the interleaved complex content before rotation. On the first batch of each split, this pooled content exactly matched the same weights with unit phase. The original classifier only scored unmodified validation inputs. Its first-batch logits were unchanged by feature capture.
+- For each pair, fit F, B, B + MI and B with each of the three token blocks separately. Fit remaining median imputation and column standardization on that training pair. Use balanced L2 logistic regression with an intercept, C = 0.1, L-BFGS and tolerance 10⁻⁶. All 24 fits converged in 202–1,163 iterations at the initial 5,000 cap. The [coefficient check](checks/probes.json) reconstructed each design and its validation scores. Maximum score discrepancy was 3.20 × 10⁻¹⁴. The largest absolute component of the weighted mean loss gradient including the penalty was 9.98 × 10⁻⁷ after rounding.
+- For the trained networks use the first class logit minus the second, with no filtering on the prediction. Compute AUROC with half credit for ties. For six-way decisions use the argmax over all logits and ordinary unweighted Cohen κ. Separate probes, logits and decisions answer different questions.
+
+## Paired uncertainty
+
+No verifiable patient-to-row map was available. Patient membership lists identify splits only. The primary analysis groups the original ordered validation sequence into 43 contiguous blocks of 368 windows, keeping the short final block. The 736-window check uses 22 blocks. Draw the full set of blocks with replacement 2,000 times per scheme, resetting NumPy's default random generator to 20261215 each time. Apply the same row multiplicities to all models and comparisons before filtering labels. Calculate both paired differences and equal-weight means within each draw. The two-sided percentile interval uses the 2.5th and 97.5th percentiles.
+
+All 390 reported intervals retained 2,000/2,000 draws. They condition on the fitted networks and probes. They approximate local dependence and cannot measure between-patient variation or training randomness. Only the mean waveform difference in logit AUROC was primary. The other estimates are descriptive, without multiplicity correction.
+
+| Difference in AUROC, rotated minus comparator | Identity probe | Same-weight pre-rotation probe | Identity logit margin |
+|---|---:|---:|---:|
+| LPD vs LRDA | +0.0734 [+0.0320, +0.1243] | +0.0725 [+0.0341, +0.1180] | −0.0278 [−0.0517, −0.0099] |
+| GPD vs GRDA | +0.0471 [+0.0278, +0.0726] | +0.0444 [+0.0260, +0.0681] | −0.0037 [−0.0096, +0.0021] |
+| Waveform mean | +0.0603 [+0.0384, +0.0870] | +0.0585 [+0.0381, +0.0831] | −0.0158 [−0.0276, −0.0064] |
+| LPD vs GPD | +0.0082 [−0.0030, +0.0200] | +0.0075 [−0.0047, +0.0196] | −0.0059 [−0.0158, +0.0007] |
+| LRDA vs GRDA | −0.0054 [−0.0197, +0.0073] | −0.0051 [−0.0157, +0.0059] | +0.0003 [−0.0175, +0.0157] |
+| Spatial mean | +0.0014 [−0.0075, +0.0099] | +0.0012 [−0.0065, +0.0092] | −0.0028 [−0.0126, +0.0051] |
+| Waveform minus spatial | +0.0589 [+0.0344, +0.0886] | +0.0573 [+0.0350, +0.0832] | −0.0130 [−0.0259, +0.0008] |
+
+All probes in these contrasts include B. With B as the comparator, the waveform gains were +0.0573 [+0.0381, +0.0819] for MI, +0.1079 [+0.0783, +0.1424] for rotated tokens, +0.0477 [+0.0217, +0.0740] for identity tokens and +0.0495 [+0.0256, +0.0745] for pre-rotation content.
+
+| Sensitivity check | Token waveform ΔAUROC vs identity | Logit waveform ΔAUROC vs identity | Six-class Δκ |
+|---|---:|---:|---:|
+| Primary, 15,778 windows | +0.0603 [+0.0384, +0.0870] | −0.0158 [−0.0276, −0.0064] | −0.0241 [−0.0413, −0.0070] |
+| 736-window blocks | +0.0603 [+0.0415, +0.0824] | −0.0158 [−0.0241, −0.0074] | −0.0241 [−0.0394, −0.0077] |
+| Exclude any flat lead, 15,188 windows | +0.0607 [+0.0385, +0.0875] | −0.0155 [−0.0274, −0.0062] | −0.0270 [−0.0453, −0.0090] |
+
+The last check keeps the original fits and 368-window draws, excluding 254 Other, 286 SZ, 8 LPD, 1 GPD, 31 LRDA and 10 GRDA windows. The number of blocks changes interval widths. Only exclusion changes the validation population.
+
+<a id="errors"></a>
+## Error counts
+
+Each cell gives identity → rotated. Percentages in the [matrices](figures/confusions.png) divide by all windows of the true class. Other and SZ predicted labels are separate below and combined for the planned decision criterion.
+
+| True label (n) | Correct | Wrong waveform only | Wrong space only | Both wrong | Other | SZ |
+|---|---:|---:|---:|---:|---:|---:|
+| LPD (2,240) | 1745 → 1522 | 87 → 91 | 152 → 165 | 11 → 56 | 113 → 175 | 132 → 231 |
+| LRDA (2,407) | 1218 → 865 | 138 → 171 | 312 → 468 | 2 → 4 | 387 → 432 | 350 → 467 |
+| GPD (2,402) | 1895 → 1874 | 73 → 85 | 6 → 14 | 5 → 0 | 89 → 76 | 334 → 353 |
+| GRDA (2,736) | 1635 → 1884 | 177 → 207 | 189 → 84 | 53 → 42 | 484 → 339 | 198 → 180 |
+
+For the four focal classes, the change in correct decisions was −348. The true Other and SZ rows contributed +21 and +22 correct decisions. Over all six labels this gives 10,053 → 9,748 (−305). The planned error ranking uses absolute row probabilities in the rotated model, with each focal row weighted equally. After excluding windows with any flat lead, the three largest errors still had the same order, Other/SZ 22.93%, spatial 7.64% and waveform 5.56%.
+
+## Execution and independent verification
+
+The main analysis used [signal controls](../../../scripts/experiments/iiic_shape_signal.py), [model extraction](../../../scripts/experiments/iiic_shape_models.py) and [paired statistics](../../../scripts/experiments/iiic_shape_stats.py) from commit `1951b62`. The model check ran separately. The [independent verifier](../../../scripts/experiments/iiic_shape_verify.py) used sorted tied scores and cumulative class weights in place of the original block win matrix, and explicit label destinations for the six-way checks. The [verification receipt](checks/bootstrap.json) covers 264,000 private bootstrap entries. AUROC and destination probabilities matched exactly, and the maximum κ discrepancy was 2.22 × 10⁻¹⁶.
+
+| Torch job | Task | Elapsed | Outcome |
+|---|---|---:|---|
+| 26686556 | Signal replay | 4 min 09 s | Passed |
+| 26686528 | Frozen neural replay | 4 min 39 s | Passed |
+| 26686678 | Model result verification | 16 s | Passed |
+| 26687214 | Probes and validation draws | 2 min 33 s | Passed |
+| 26687226 | Independent statistics | 30 s | Passed |
+| 26687227, 26687228 | Additional refit setup and dependent pilot | 9 s, 0 s | Argument binding failed before fitting. Withdrew the blocked pilot. Fixed and regression-tested in `4213705` |
+| 26687671 | Rebuild probe inputs and verify coefficients | 47 s | Passed |
+| 26687672 | First paired training draw | 2 min 48 s | Passed |
+
+The additional [training-block refits](../../../scripts/experiments/iiic_shape_refit.py) use independent training draws (20261216), the same primary validation draws and fixed imputation and scaling. Each draw refits B, B + MI and three B + token probes for each waveform pair. This sensitivity check is separate from the estimates above.
+
+All original waveforms, labels, individual predictions, weights, design matrices and resampling indices remain private. Only aggregate statistics, receipts and code are published.

@@ -1,0 +1,128 @@
+{
+  "plan": "81be45abf5d4e23cc516e92779f323f9ebe5b13199222663a2571ac02bb2fc74",
+  "code": "c559412098afb525b0332295d77e1d7d0aeeb4cc4a9faf9c5d4216543f473d2d",
+  "fits": "d242777173b61bf5bee8f9cc7ebd09612ef71a7bde04c10252599465d1ee9bf8",
+  "predictions": "0e0c1b67b995130b07a7a82c2da36494a281ea64f3569a6f3f98c0f60880c6dd",
+  "checks": {
+    "2v4_F": {
+      "max_score_error": 0.0,
+      "gradient_inf": 7.288073606741851e-07
+    },
+    "2v4_B": {
+      "max_score_error": 3.552713678800501e-15,
+      "gradient_inf": 8.199868016752235e-07
+    },
+    "2v4_MI": {
+      "max_score_error": 2.220446049250313e-15,
+      "gradient_inf": 8.886098555532247e-07
+    },
+    "2v4_measured": {
+      "max_score_error": 2.042810365310288e-14,
+      "gradient_inf": 9.87825136211614e-07
+    },
+    "2v4_identity": {
+      "max_score_error": 1.6653345369377348e-14,
+      "gradient_inf": 9.658332563117124e-07
+    },
+    "2v4_content": {
+      "max_score_error": 8.659739592076221e-15,
+      "gradient_inf": 9.805012105234733e-07
+    },
+    "3v5_F": {
+      "max_score_error": 1.3322676295501878e-15,
+      "gradient_inf": 9.485010555320726e-07
+    },
+    "3v5_B": {
+      "max_score_error": 1.7763568394002505e-15,
+      "gradient_inf": 9.293081655211978e-07
+    },
+    "3v5_MI": {
+      "max_score_error": 1.7763568394002505e-15,
+      "gradient_inf": 6.831379292513045e-07
+    },
+    "3v5_measured": {
+      "max_score_error": 3.197442310920451e-14,
+      "gradient_inf": 8.766662633878611e-07
+    },
+    "3v5_identity": {
+      "max_score_error": 1.7763568394002505e-15,
+      "gradient_inf": 9.980337095505953e-07
+    },
+    "3v5_content": {
+      "max_score_error": 6.217248937900877e-15,
+      "gradient_inf": 8.707436117859072e-07
+    },
+    "2v3_F": {
+      "max_score_error": 0.0,
+      "gradient_inf": 8.233513896238983e-07
+    },
+    "2v3_B": {
+      "max_score_error": 1.7763568394002505e-15,
+      "gradient_inf": 9.346211045958266e-07
+    },
+    "2v3_MI": {
+      "max_score_error": 1.7763568394002505e-15,
+      "gradient_inf": 8.234536370297154e-07
+    },
+    "2v3_measured": {
+      "max_score_error": 1.5987211554602254e-14,
+      "gradient_inf": 7.705206532043663e-07
+    },
+    "2v3_identity": {
+      "max_score_error": 1.7763568394002505e-15,
+      "gradient_inf": 9.404417289923881e-07
+    },
+    "2v3_content": {
+      "max_score_error": 6.217248937900877e-15,
+      "gradient_inf": 9.877554051725535e-07
+    },
+    "4v5_F": {
+      "max_score_error": 4.551914400963142e-15,
+      "gradient_inf": 9.61770284306939e-07
+    },
+    "4v5_B": {
+      "max_score_error": 2.220446049250313e-15,
+      "gradient_inf": 8.426226360190785e-07
+    },
+    "4v5_MI": {
+      "max_score_error": 2.6645352591003757e-15,
+      "gradient_inf": 7.435316344397744e-07
+    },
+    "4v5_measured": {
+      "max_score_error": 1.4210854715202004e-14,
+      "gradient_inf": 9.129376656033491e-07
+    },
+    "4v5_identity": {
+      "max_score_error": 1.7763568394002505e-14,
+      "gradient_inf": 9.065580541390055e-07
+    },
+    "4v5_content": {
+      "max_score_error": 8.43769498715119e-15,
+      "gradient_inf": 9.634170541780253e-07
+    }
+  },
+  "files": {
+    "2v4_B_train.npy": "57c4c1e0a19efa84699cbe467d522963344b5cdc499d712ded337ee6f18450b2",
+    "2v4_B_val.npy": "a522b5f41cdec0d1b33171faf3b5c2a958d95c8568fb7fb4706c5e33b828c917",
+    "2v4_MI_train.npy": "76b45ab2b6c470909628488aa02bc0b657a674ed7e6e6a1f284b9a83f9e20780",
+    "2v4_MI_val.npy": "1de7b60b6f0ddb8de1960141ab14c853690ac0800cbf589ae5f3e2596af08ea0",
+    "2v4_content_train.npy": "037530d5f9e8b422f92f04fec47add101be63e9300d552abe31d61c6878c406e",
+    "2v4_content_val.npy": "7270532c56882a07eb4b8fc5167d3349757ce57773133ddfc70778f8311f6c62",
+    "2v4_identity_train.npy": "20fccb3bf4b509da2e7276e9c9c183f79bff7985e4c329696ad88d789e16830d",
+    "2v4_identity_val.npy": "4b42382a72dab2e446ae4696f9e36ec56fc2d2ea59603db7a82a0a8c89c769c7",
+    "2v4_measured_train.npy": "140229de036d86ca0b7f2ebd37605b9a4360f3c31a41a4a417430b05827f9eab",
+    "2v4_measured_val.npy": "ee2f212c3838cab9d3b00b8a31b0d72b3c8ba8c2f2d7806e85f40f187f48a54d",
+    "3v5_B_train.npy": "91c0a04d8eaad8b519a29cebac70a4fa3e374e4310c5379951c47f78c63f53f5",
+    "3v5_B_val.npy": "7e45887c55c0799cf3d2001c161a84db5d9f60f12b2bcba8c42f0cf6830086a8",
+    "3v5_MI_train.npy": "0f75e57fea4de3ad404028ffb7b02e643662d70e39d6605cc14758e2b77b0ede",
+    "3v5_MI_val.npy": "b8636ca0679aef6b10c0dc405d5737ed65a332d83494cf582a6670bbfa421ee4",
+    "3v5_content_train.npy": "d26b8b429ecdc63c0b31900546d23fa3b53184996b160642900e57f7e371f26b",
+    "3v5_content_val.npy": "77e71eb4fa08383b6db2f37bf3604bb88ce6ba7b6519a08ec0ca89d2140c7cce",
+    "3v5_identity_train.npy": "7c4f32043b873d3f6f037dd2edc3f93fa2d227eaff370905a27f09b2b4a6efae",
+    "3v5_identity_val.npy": "d9ea7a2c20c59d2898e7f10ac1be65e73c21b1ce31ab91943318d62dd0ef9bfe",
+    "3v5_measured_train.npy": "56e3fbb0a10cf60efc3ae93342a479408b9b2e93a44b0a7136bc989732bd6c6b",
+    "3v5_measured_val.npy": "fc440f8676fa1b622febc596c666226ff8f289509dceb4b0c36a30fb6985a5ee",
+    "train.npy": "f4f8015283d08161eeb68768945a921053e7e5afa18a6bc17e2af77d3665cac8",
+    "val.npy": "8d99fa4c8b22d5f9de3de4079b7c7f0273ca88bab05cf7bcc5d5fe50b7adf16e"
+  }
+}

@@ -2,7 +2,7 @@
 
 **Morphology over nesting.** Waveform shape can produce phase–amplitude coupling (PAC). On [TUEV and IIIC](experiments/audits/v6-atlas.md), periodic discharges show stronger δ→β PAC than their respective reference classes. These measurements motivate testing which waveform distinctions a model can use. They do not identify the physiological origin of the coupling.
 
-**Couplet** rotates tokens using local cross-frequency phase relationships. The model uses a two-axis encoder over time and electrode–band combinations. Code and earlier records call it CfFT. [Matched TUEV comparisons](experiments/audits/v6-bridge.md) show better linear PAC readout from rotated tokens. The relationship between coupling persistence and classification gains remains uncertain. See [how these findings informed the design tests](docs/1-motivation.md#design-evidence) and the [proposed IIIC analysis](docs/5-progress.md#iiic-plan).
+**Couplet** rotates tokens using local cross-frequency phase relationships. The model uses a two-axis encoder over time and electrode–band combinations. Code and earlier records call it CfFT. [Matched TUEV comparisons](experiments/audits/v6-bridge.md) show better linear PAC readout from rotated tokens. The relationship between coupling persistence and classification gains remains uncertain. On [IIIC validation](experiments/audits/iiic-shape/analysis-report.md), the rotated tokens improved linear discrimination of periodic discharges from rhythmic delta activity. The final logit margins favored the separately trained identity model. See [how the findings informed the design tests](docs/1-motivation.md#design-evidence).
 
 ## Five core documents
 

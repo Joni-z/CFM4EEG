@@ -1,0 +1,85 @@
+{
+  "manifest_sha256": "3c9d3e148c6cb3f07d4e7861d321bf5a47bbba9327897850b265b6f2d71ab715",
+  "label_sha256": {
+    "train": "f4f8015283d08161eeb68768945a921053e7e5afa18a6bc17e2af77d3665cac8",
+    "val": "8d99fa4c8b22d5f9de3de4079b7c7f0273ca88bab05cf7bcc5d5fe50b7adf16e"
+  },
+  "signal_sha256": {
+    "train": "25e5483f8da38157046e47becc0e4a8e51a7afa9061f7b41c4238b77ffd49f6e",
+    "val": "83c566a523ac994972fa3fb3a12f89a6f4764d5e4000c72828dea56e589aa167"
+  },
+  "output_sha256": {
+    "train_content.npy": "79b74875e38f9a5df4f7f675e7b180487d375d1ce810ad079c173b3d560fa85c",
+    "train_identity.npy": "4f19c64acc3ae57232cbed338d42a68b0e296653211f4b5220321f03193296a5",
+    "train_labels.npy": "f4f8015283d08161eeb68768945a921053e7e5afa18a6bc17e2af77d3665cac8",
+    "train_measured.npy": "141d12ad6efa5155a7a32a6d23db684565894c4b80a1f2c96d8d0beb75d25bb1",
+    "val_content.npy": "9cc96a2d689599afadfbfe6d6e8edbcc249707e358e4afa91643ce0ed79e48b6",
+    "val_identity.npy": "be214bd9d943073953e61abd996867b919494ad2fa89980fd44f22dfcd384abe",
+    "val_labels.npy": "8d99fa4c8b22d5f9de3de4079b7c7f0273ca88bab05cf7bcc5d5fe50b7adf16e",
+    "val_logits_identity.npy": "8c2f71e30c97681831afe69391220702c0fe40ff5100f8672728785a024ac22d",
+    "val_logits_measured.npy": "374a192c76d79ed21baf7f2514adfd30fc093733334147c3d21c5c817b21e3b0",
+    "val_measured.npy": "198fcd6895f2007c6e2e8470d7f6bac2e3b713d1eb5ca06c35adeb38bc737fe3"
+  },
+  "class_counts": {
+    "train": [
+      13536,
+      14426,
+      10460,
+      11212,
+      11236,
+      12767
+    ],
+    "val": [
+      2901,
+      3092,
+      2240,
+      2402,
+      2407,
+      2736
+    ]
+  },
+  "models": {
+    "measured": {
+      "record_id": "5debb59344678e8d4308",
+      "checkpoint_sha256": "0cf6c9e5bd4241a49a3f2da6337570be607bf91eae86eb4494565cf9c901a269",
+      "config_sha256": "b86ecb23cdbcf9d3abe2455ad7ea760bfa67593da415c11e75ffda114b1f4f92",
+      "best_val": 0.5387612547710378,
+      "run": "iiic-range_twoaxis_measured_20260917",
+      "tag": "epoch  16 |",
+      "seed": 0,
+      "state_entries": 139,
+      "val_kappa": 0.5387612547710378
+    },
+    "identity": {
+      "record_id": "5c70a5e64af509aed8be",
+      "checkpoint_sha256": "cd7a1d9717be7e99173a8fa494c8d033b3b348f7c21d9dfb8b674fc2fb8b42e8",
+      "config_sha256": "e94360f3a6e283e808755578b5926373dceed48b072af7712274f03eebc60c27",
+      "best_val": 0.5629051374990394,
+      "run": "iiic-twoaxis_identity_torch_20261203",
+      "tag": "epoch   6 |",
+      "seed": 0,
+      "state_entries": 139,
+      "val_kappa": 0.5629051374990395
+    }
+  },
+  "batch_size": 32,
+  "test_evaluated": false,
+  "rows": "Stored order, all train + validation, no shuffle or augmentation",
+  "features": "Frontend before positional encoding, mean over channels and patches, 16 x 128",
+  "content": "Measured weights before rotation, checked against same-weight identity frontend",
+  "checks": "Strict state loading, config and data digests, unhooked validation first batch",
+  "software": {
+    "torch": "2.8.0+cu128",
+    "numpy": "2.0.2",
+    "python": "3.12.13",
+    "cuda": "12.8"
+  },
+  "plan_sha256": "81be45abf5d4e23cc516e92779f323f9ebe5b13199222663a2571ac02bb2fc74",
+  "extractor_sha256": "48e6dfa2459ba8a42b28edbdcb63c03c216fd99ecdea4f93c4905db20498b70d",
+  "gpu": "NVIDIA L40S",
+  "slurm_script_sha256": "fa98e48101c8c64f2e72794d23cd7d12e5efe07bff3af4e7a34e1885dd187615",
+  "slurm_job_id": "26686528",
+  "source_sha256": "a3f10c381a18c2310232f8bcc8825ffba0b10e40262c1de954e406d635596d31",
+  "elapsed_sec": 255.01540731999557,
+  "completed_utc": "2026-12-15T15:58:23.030965+00:00"
+}

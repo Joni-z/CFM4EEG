@@ -2,7 +2,7 @@
 
 | Question | Evidence | What was compared |
 |---|---|---|
-| Does rotation distinguish periodic discharges from rhythmic delta activity in IIIC? | [Frozen analysis plan](iiic-shape-plan-20261215.md) | Compare waveform and spatial labels in whole-window features, frozen tokens and six-way validation predictions. |
+| Does rotation distinguish periodic discharges from rhythmic delta activity in IIIC? | [Validation results](iiic-shape/analysis-report.md) · [Statistics](iiic-shape/stats-appendix.md) · [Frozen plan](iiic-shape-plan-20261215.md) | Waveform and spatial labels in whole-window features, frozen tokens and six-way predictions. |
 | Does more persistent coupling identify discharges that benefit more from rotation? | [TUEV paired analysis](v6-bridge.md) · [support counts](v6-support.md) · [overall readout and κ](v6-readout-sensitivity.md) | Independent models for two seeds, matched annotations, within-class slopes and sensitivity to repeated waveforms. |
 | Where does PAC add to spectral features? | [Six-task atlas](v6-atlas.md) · [TUEV duplicate sensitivity](v6-atlas-coblock.md) · [IIIC vote columns](v6-iiic.md) | Fixed spectral probes, three PAC descriptors, five permutation controls and label-specific enrichment. |
 | Which modulation patterns can the sleep rules detect? | [ISRUC and simulations](v6-sleep.md) | Separate five- and thirty-second rules, held-out synthetic detection, paired stage contrasts in ten subjects. |

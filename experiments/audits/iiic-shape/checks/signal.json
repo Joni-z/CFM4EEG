@@ -1,0 +1,304 @@
+{
+  "status": "passed",
+  "dataset": "iiic",
+  "splits": {
+    "train": {
+      "n": 73637,
+      "counts": {
+        "0": 13536,
+        "1": 14426,
+        "2": 10460,
+        "3": 11212,
+        "4": 11236,
+        "5": 12767
+      },
+      "flat_channels": 25256,
+      "flat_windows": 2547,
+      "missing_by_feature": [
+        25256,
+        25256,
+        25256,
+        25256,
+        25256,
+        25256,
+        25256,
+        25256,
+        25256,
+        25256,
+        25256,
+        25256,
+        25256,
+        25256,
+        25256,
+        25256,
+        25256,
+        25256,
+        25256
+      ],
+      "lateral_missing": [
+        2500,
+        2500,
+        2500,
+        2500,
+        1565,
+        1565,
+        1565,
+        1565,
+        2500,
+        2500,
+        2500,
+        2500,
+        1565,
+        1565,
+        1565,
+        1565
+      ],
+      "summary_columns_checked": 114,
+      "summary_max_abs_error": 0.0,
+      "summary_exact": true,
+      "shapes": {
+        "spectrum": [
+          73637,
+          96
+        ],
+        "lateral": [
+          73637,
+          16
+        ],
+        "mi": [
+          73637,
+          6
+        ],
+        "flat": [
+          73637
+        ],
+        "labels": [
+          73637
+        ]
+      }
+    },
+    "val": {
+      "n": 15778,
+      "counts": {
+        "0": 2901,
+        "1": 3092,
+        "2": 2240,
+        "3": 2402,
+        "4": 2407,
+        "5": 2736
+      },
+      "flat_channels": 6128,
+      "flat_windows": 590,
+      "missing_by_feature": [
+        6128,
+        6128,
+        6128,
+        6128,
+        6128,
+        6128,
+        6128,
+        6128,
+        6128,
+        6128,
+        6128,
+        6128,
+        6128,
+        6128,
+        6128,
+        6128,
+        6128,
+        6128,
+        6128
+      ],
+      "lateral_missing": [
+        582,
+        582,
+        582,
+        582,
+        377,
+        377,
+        377,
+        377,
+        582,
+        582,
+        582,
+        582,
+        377,
+        377,
+        377,
+        377
+      ],
+      "summary_columns_checked": 114,
+      "summary_max_abs_error": 0.0,
+      "summary_exact": true,
+      "shapes": {
+        "spectrum": [
+          15778,
+          96
+        ],
+        "lateral": [
+          15778,
+          16
+        ],
+        "mi": [
+          15778,
+          6
+        ],
+        "flat": [
+          15778
+        ],
+        "labels": [
+          15778
+        ]
+      }
+    }
+  },
+  "input_sha256": {
+    "iiic-shape-plan-20261215.md": "81be45abf5d4e23cc516e92779f323f9ebe5b13199222663a2571ac02bb2fc74",
+    "v6-atlas.json": "6e5d4f9d2ac53e03d94a8eb99df3a21eb9f70200c1d7e6c2906bcd0add3baad3",
+    "v6_atlas_features.py": "18d225555d03ead0638869838dbccb8bcc40b2707d260883d5f4dba589e20d08",
+    "manifest.json": "3c9d3e148c6cb3f07d4e7861d321bf5a47bbba9327897850b265b6f2d71ab715",
+    "train_signals.npy": "25e5483f8da38157046e47becc0e4a8e51a7afa9061f7b41c4238b77ffd49f6e",
+    "train_labels.npy": "f4f8015283d08161eeb68768945a921053e7e5afa18a6bc17e2af77d3665cac8",
+    "train_summaries.npy": "ae5a743ab07a067fbbd7e39321ca8969fcda227a66e4e76d82485f775ec62819",
+    "val_signals.npy": "83c566a523ac994972fa3fb3a12f89a6f4764d5e4000c72828dea56e589aa167",
+    "val_labels.npy": "8d99fa4c8b22d5f9de3de4079b7c7f0273ca88bab05cf7bcc5d5fe50b7adf16e",
+    "val_summaries.npy": "d0ed008d6ee945b2b67c357679f95dfd70e58aa88e146eca3e1f0c85bfc45548"
+  },
+  "output_sha256": {
+    "train_spectrum.npy": "c4c0e7df920337b1381bf2b6444a72e3a8c475eb3fae4d64046337144d985001",
+    "train_lateral.npy": "01a174d11f9d2253247c02dbc2b4fd3540daef02ff85d3900055b9b3ccefa362",
+    "train_mi.npy": "a1fc4950b89349d207eb3ed16232c94a547df815bbba024171f4cb5c3bdf1cca",
+    "train_flat.npy": "319350f3d2e03c57fa167f51a75a50da92cca31b13526fb6c47e5d41adaa9264",
+    "train_labels.npy": "f4f8015283d08161eeb68768945a921053e7e5afa18a6bc17e2af77d3665cac8",
+    "val_spectrum.npy": "d34ad51d30114a641e071112b15410a5d0b6b5b53dd2cce1b2119978e44b37d5",
+    "val_lateral.npy": "1aa0bce8f894df0b210b5479b958da8ef11568e6027e18fcea2f990b5af7e93a",
+    "val_mi.npy": "c3fa5a27f8283dd1aee2e0bea7f99e9cc404156a050cce0184eff43af9a6782c",
+    "val_flat.npy": "9ff96f5dee377ade71516a8f5bf50b15e3b61bd6fb8b15d60a7c494502e61844",
+    "val_labels.npy": "8d99fa4c8b22d5f9de3de4079b7c7f0273ca88bab05cf7bcc5d5fe50b7adf16e"
+  },
+  "label_sha256": {
+    "train": "f4f8015283d08161eeb68768945a921053e7e5afa18a6bc17e2af77d3665cac8",
+    "val": "8d99fa4c8b22d5f9de3de4079b7c7f0273ca88bab05cf7bcc5d5fe50b7adf16e"
+  },
+  "manifest_sha256": "3c9d3e148c6cb3f07d4e7861d321bf5a47bbba9327897850b265b6f2d71ab715",
+  "plan_sha256": "81be45abf5d4e23cc516e92779f323f9ebe5b13199222663a2571ac02bb2fc74",
+  "script_sha256": "fc4e9c23af04f5f02e547aac98f2a237e2b34996d3effda88a7ce661486364d4",
+  "extractor_sha256": "18d225555d03ead0638869838dbccb8bcc40b2707d260883d5f4dba589e20d08",
+  "source_bundle_sha256": "496da5067cdc30af9526a5d4bbaba91a0160fd3b8e21510be5968b1912e3031e",
+  "job_id": "26686556",
+  "wall_seconds": 243.94562796410173,
+  "python": "3.12.13",
+  "numpy": "2.0.2",
+  "scipy": "1.13.1",
+  "spectrum": "v6 columns 0:96",
+  "mi": "v6 columns 96:102 (delta-beta Tort MI, 18 bins)",
+  "imputation": "v6 per-descriptor training window x lead median before pooling",
+  "train_medians": [
+    10.14596939086914,
+    8.139388084411621,
+    7.010312080383301,
+    6.7814483642578125,
+    4.390462875366211,
+    0.7928335666656494,
+    0.10586802661418915,
+    0.03479403257369995,
+    0.027987483888864517,
+    0.0025554406456649303,
+    1.381017804145813,
+    3.103732109069824,
+    1.1385276317596436,
+    0.6171784400939941,
+    3.2114615440368652,
+    10.100000381469727,
+    0.0034810039214789867,
+    0.0005252364790067077,
+    0.00013555955956690013
+  ],
+  "lateral": "abs(log P_left - log P_right), natural log of summed squared raw rFFT magnitudes, [0.5,4) then [13,30) Hz, 200 Hz, uV/100. NaN for missing pairs.",
+  "flat": "at least one lead has peak-to-peak range zero over the full 10 s",
+  "montage": "LL/RL/LP/RP per preprocessing/iiic.py and montage.py _BIPOLAR_16",
+  "pairs": [
+    {
+      "indices": [
+        0,
+        4
+      ],
+      "leads": [
+        "FP1-F7",
+        "FP2-F8"
+      ]
+    },
+    {
+      "indices": [
+        1,
+        5
+      ],
+      "leads": [
+        "F7-T3",
+        "F8-T4"
+      ]
+    },
+    {
+      "indices": [
+        2,
+        6
+      ],
+      "leads": [
+        "T3-T5",
+        "T4-T6"
+      ]
+    },
+    {
+      "indices": [
+        3,
+        7
+      ],
+      "leads": [
+        "T5-O1",
+        "T6-O2"
+      ]
+    },
+    {
+      "indices": [
+        8,
+        12
+      ],
+      "leads": [
+        "FP1-F3",
+        "FP2-F4"
+      ]
+    },
+    {
+      "indices": [
+        9,
+        13
+      ],
+      "leads": [
+        "F3-C3",
+        "F4-C4"
+      ]
+    },
+    {
+      "indices": [
+        10,
+        14
+      ],
+      "leads": [
+        "C3-P3",
+        "C4-P4"
+      ]
+    },
+    {
+      "indices": [
+        11,
+        15
+      ],
+      "leads": [
+        "P3-O1",
+        "P4-O2"
+      ]
+    }
+  ],
+  "subject_mapping": "Unavailable. Retained split membership lists do not map rows."
+}

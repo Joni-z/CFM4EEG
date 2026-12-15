@@ -1,0 +1,39 @@
+{
+  "checks": {
+    "block368": {
+      "max_absolute_draw_errors": {
+        "auc": 0.0,
+        "kappa": 2.220446049250313e-16,
+        "destinations": 0.0
+      },
+      "summary_count": 130,
+      "max_summary_error": 1.1102230246251565e-16,
+      "bootstrap_values": 88000
+    },
+    "block736": {
+      "max_absolute_draw_errors": {
+        "auc": 0.0,
+        "kappa": 2.220446049250313e-16,
+        "destinations": 0.0
+      },
+      "summary_count": 130,
+      "max_summary_error": 1.1102230246251565e-16,
+      "bootstrap_values": 88000
+    },
+    "primary_no_flat": {
+      "max_absolute_draw_errors": {
+        "auc": 0.0,
+        "kappa": 2.220446049250313e-16,
+        "destinations": 0.0
+      },
+      "summary_count": 130,
+      "max_summary_error": 1.1102230246251565e-16,
+      "bootstrap_values": 88000
+    }
+  },
+  "plan": "81be45abf5d4e23cc516e92779f323f9ebe5b13199222663a2571ac02bb2fc74",
+  "source": "911a01f430b04dd317bfe191ce90ec4c85ffc51231c2482e7ac3c4ed53f5b32e",
+  "job": "26687226",
+  "report": "c561f55ee7b945856dc7036ec963946f1f87d41138bdefe69a7543c6cf8d2979",
+  "status": "passed"
+}

@@ -1,0 +1,19 @@
+{
+  "gpu_job": "26686528",
+  "check_job": "26686678",
+  "receipt_sha256": "97149f9abd40ed45c17d28eb1123a4be44635902c1a498fd4ec1c32b75801a72",
+  "script_sha256": "00c10e633dcf9947d7d5b1e862719cec63c150d5b52e2f65a95630332bb64f58",
+  "rows": {
+    "val": 15778,
+    "train": 73637
+  },
+  "verified_arrays": 10,
+  "byte_count": 2198936984,
+  "kappa_sklearn": {
+    "measured": 0.5387612547710378,
+    "identity": 0.5629051374990394
+  },
+  "G1_order_labels_identical": true,
+  "G1_measured_argmax_disagreements": 0,
+  "G1_measured_logit_max_abs_delta": 1.430511474609375e-06
+}
