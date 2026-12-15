@@ -49,7 +49,7 @@
 
 ### 1.1 台账字段
 
-所有训练和评估记录在 [`experiments/runs.csv`](../experiments/runs.csv)（2026-12-07 生成，1,770 条；说明见 [experiments/README.md](../experiments/README.md)）。分数据集的可读页面在 `experiments/datasets/`，本线记录的生成索引是 [two-axis.md](../experiments/two-axis.md)。
+所有训练和评估记录在 [`experiments/runs.csv`](../experiments/runs.csv)（2026-12-15 时 1,788 条；说明见 [experiments/README.md](../experiments/README.md)）。分数据集的可读页面在 `experiments/datasets/`，本线记录的生成索引是 [two-axis.md](../experiments/two-axis.md)。
 
 | 字段 | 含义 | 读数字前要看什么 |
 |---|---|---|

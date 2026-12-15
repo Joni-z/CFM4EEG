@@ -2,13 +2,13 @@
 
 > 五个核心文档之一：[1 背景与目标](1-motivation.md) · [2 方法与数据](2-method-data.md) · [3 实验](3-experiments.md) · [4 决策](4-decisions.md) · [5 进度](5-progress.md)
 >
-> 本页写“模型是什么、它看到什么数据”。结果数字在 [3 实验](3-experiments.md)，为什么这样设计、哪些方案被放弃在 [4 决策](4-decisions.md)。最后更新：2026-12-15（模型改称 Couplet，加入 A9 计划中的算子；代码未变），对应代码提交 `51a9635`。
+> 本页写“模型是什么、它看到什么数据”。结果数字在 [3 实验](3-experiments.md)，为什么这样设计、哪些方案被放弃在 [4 决策](4-decisions.md)。最后更新：2026-12-15（模型改称 Couplet；A9 的两个算子未通过分级检验，不属于模型），对应代码提交 `51a9635`。
 
 本页的每个数字都抄自所标出处。标“本次核对”的是 2026-12-14 用当前代码实例化模型得到的，脚本没有入库，做法写在对应小节。
 
 目录：
 
-- A 方法：[A1 总览](#a1-总览) · [A2 Couplet 分词器](#a2-couplet-分词器) · [A3 两轴编码器](#a3-两轴编码器) · [A4 参数量](#a4-参数量) · [A5 训练配方](#a5-训练配方) · [A6 改变算子的选项](#a6-改变算子的全部选项) · [A7 论文与代码的差异](#a7-论文与代码的差异) · [A8 分析工具](#a8-分析工具) · [A9 计划中的形态算子](#a9-计划中的形态算子未实现)
+- A 方法：[A1 总览](#a1-总览) · [A2 Couplet 分词器](#a2-couplet-分词器) · [A3 两轴编码器](#a3-两轴编码器) · [A4 参数量](#a4-参数量) · [A5 训练配方](#a5-训练配方) · [A6 改变算子的选项](#a6-改变算子的全部选项) · [A7 论文与代码的差异](#a7-论文与代码的差异) · [A8 分析工具](#a8-分析工具) · [A9 形态算子](#a9-形态算子未通过分级检验不属于模型)
 - B 数据：[B1 数据集总表](#b1-数据集总表) · [B2 逐个数据集](#b2-逐个数据集) · [B3 单位与归一化](#b3-单位与归一化) · [B4 基线](#b4-基线) · [B5 数据集选择](#b5-数据集选择未定稿)
 - [C 未能核实与不一致之处](#c-未能核实与不一致之处)
 
@@ -271,7 +271,7 @@ TUEV 6 分类主模型共 **1,224,486** 个可训练参数。分项与论文附�
 | 双窗口，中性起步 | `pac_patch_len: [50, 1000]` + `pac_scale_init: first` | 0.25 s 和 5 s 两个矩各旋转一遍；`scale_proj` 初始化成“只通过第一个窗口”，所以起点等于单窗口模型 | 同上（T2 臂同时开了宽频对齐） |
 | 伪迹混入（artifact mix） | 顶层 `artifact_mix: {root, labels, probability, scale}` | 训练增强，不改模型：每个训练窗口以 `probability` 的概率加上一个来自另一数据集、标签在 `labels` 内的训练窗口，幅度乘 `U(scale)`，起点随机，标签不变。TUSZ 上用的是 TUEV 的 EYEM/ARTF（标签 3、4），概率 0.3，幅度 [0.5, 1.5] | [tusz-select-artifactmix.yaml](../configs/model/tusz-select-artifactmix.yaml)；实现 [data/artifact_mix.py](../paclock_bench/data/artifact_mix.py) |
 
-> **占位**：第二步各臂的结果审计 `experiments/audits/coupling-selection-20261214.*` 在本页写成时还不存在，结果和导入台账的记录见 [3 实验](3-experiments.md)。
+第二步各臂的结果见 [coupling-selection-20261214.md](../experiments/audits/coupling-selection-20261214.md) 和 [3 实验 H1](3-experiments.md#h1)。
 
 ### A6.5 其他前端（不是主模型）
 
@@ -305,11 +305,14 @@ TUEV 6 分类主模型共 **1,224,486** 个可训练参数。分项与论文附�
 
 **算子本身的合成测量。** 原始滤波器组和局部矩在已知耦合的合成信号上的恢复能力：[pac-measurement/](../experiments/audits/pac-measurement/README.md)。独立的双谐波 `CFCOperator` 的验证记录在 [CFC_OPERATOR.md](CFC_OPERATOR.md)。
 
-## A9 计划中的形态算子（未实现）
+## A9 形态算子（未通过分级检验，不属于模型）
 
-> **状态（2026-12-15 更新）：已做分级检验，两个算子都不进主模型。** 一致性算子（A9.1）合成检验不过，没有实现进模型；重复算子（A9.2）已作为默认关闭的选项实现（`repetition: none | add | scrambled`，`repetition_max_lag` 默认 8），但冻结模型已含这部分信息，没有带来提升。结果见 [3 实验 H3](3-experiments.md#h3) 和 [报告](../experiments/audits/morphology-operators-20261215.md)。下面保留原定义。
+> **状态（2026-12-15，[D-079](4-decisions.md)）：两个算子都没有通过分级检验，不属于 Couplet。** Couplet 只有 A2–A3。结果见 [3 实验 H3](3-experiments.md#h3) 和 [报告](../experiments/audits/morphology-operators-20261215.md)。
 >
-> **原状态：未实现，没有结果。** 下面是 2026-12-15 定下的两个算子（[D-078](4-decisions.md)）的定义，写到可以动手实现的程度。标“待定”的取值在实现前写进冻结的方案（D-067），键名在实现时定。两个算子都默认关闭、零初始化，关闭或初始时模型等于 Couplet 核心（做法同 A6.4）。
+> - **一致性算子（A9.1）：** 合成检验没有通过（AUC 0.443 和 0.531，判据 0.90），没有实现进模型。原因是慢频段滤波器重叠；复数形状码 `s_j` 没有单独测过。
+> - **重复算子（A9.2）：** 合成检验通过（0.950、0.980）；加到冻结表示上 TUEV −0.0064、IIIC +0.0015，IIIC 冻结附加训练验证 κ 最好 0.5386、参照 0.5388，没有通过。已作为默认关闭的选项实现（`repetition: none | add | scrambled`，`repetition_max_lag` 默认 8）；实现里滞后上限是 8，写入用 τ = ±1…±8 共 32 个实数。
+>
+> 下面是检验前写下的定义（[D-078](4-decisions.md)），留作记录。其中“待定”“待冻结”是当时的写法；A9.3 的验证方案已由分级检验代替。
 
 出发点是 [机制图](../experiments/audits/tuev-mechanism-grid-20261214.md) 的结果：TUEV 的耦合是尖锐事件处的跨频段相位对齐，集中在周期性放电。A6.4 的“宽频对齐”标量只留了对齐的强度，[冻结附加试验](../experiments/audits/frozen-addon-20261215.md) 里它和功率对照没有差别（κ 0.6758 对 0.6759）。所以两个算子都保留相位。
 
@@ -568,7 +571,7 @@ Tang 的六个格子是 CBraMod–Siena/TUSL 和 LaBraM–MDD/Siena/TUSL/Stress�
 
 # C 未能核实与不一致之处
 
-1. **第二步结果未出。** `experiments/audits/coupling-selection-20261214.*` 不存在；A6.4 只描述了已提交的代码和计划。
+1. **第二步结果已出（2026-12-15 更正）。** 审计是 [coupling-selection-20261214.md](../experiments/audits/coupling-selection-20261214.md)，卡片 [3 实验 H1](3-experiments.md#h1)；A6.4 描述的是代码和计划。
 2. **IIIC 配置键与实际划分不符。** [iiic.yaml](../configs/datasets/iiic.yaml) 写 `split.mode: sort_subject_ratio`，实际执行的是 `preprocessing/iiic.py` 里的类别均衡病人划分（manifest 的 `qc.note` 也这样写）。以代码和 manifest 为准。
 3. **IIIC 的类别名与下标的对应没有记录。** 仓库只记录“发布版标签下标 0–5”的计数，没有写每个下标是哪种模式。
 4. **CHB-MIT 配置文件只描述富集协议。** [chbmit.yaml](../configs/datasets/chbmit.yaml) 的 `augment_seizure` 作用于所有划分，并标为 FROZEN；自然网格由 `preprocessing.rebuild_clinical --dataset chbmit` 生成，没有对应的 `configs/datasets/` 文件。
