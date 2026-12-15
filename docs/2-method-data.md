@@ -20,7 +20,7 @@
 
 主模型是 **Couplet**（两轴）：`tokenizer_mode: pac_interaction`、`pac_token_mode: measured`、`interaction_mode: rotation`、`waveform_modulation: quadrature`、`pac_patch_len: 50`（0.25 s 局部矩），配置见 [tuev-scratch.yaml](../configs/model/tuev-scratch.yaml)。
 
-**名字对应（2026-12-15，[D-078](4-decisions.md)）：** Couplet 是论文和项目文档里的名字，指的就是代码和早期记录里的 CfFT：`tokenizer_mode: pac_interaction`、前端类 `TriAxialFrontend`、模型类 `TriAxialPACLock`、包名 `paclock_bench`，以及配置、运行名和台账里的 `cfft` 字样。这些标识符都不改。本页其余地方出现的 CfFT 与 Couplet 同义；现有全部结果属于 Couplet 的核心（A2–A3），A9 的两个算子还没有实现。
+**名字对应（2026-12-15，[D-078](4-decisions.md)）：** Couplet 是论文和项目文档里的名字，指的就是代码和早期记录里的 CfFT：`tokenizer_mode: pac_interaction`、前端类 `TriAxialFrontend`、模型类 `TriAxialPACLock`、包名 `paclock_bench`，以及配置、运行名和台账里的 `cfft` 字样。这些标识符都不改。本页其余地方出现的 CfFT 与 Couplet 同义；现有全部结果属于 Couplet 的核心（A2–A3），A9 的两个算子不在其中（分级检验结果见 A9 开头）。
 
 输入 `x ∈ R^{C×T}`（C 个导联、T 个采样点，200 Hz），输出 `(C, n_b, P, d)` 的 token 网格：导联 × 16 个可学习频段 × 不重叠 patch × 128 维。流程：
 
@@ -307,7 +307,9 @@ TUEV 6 分类主模型共 **1,224,486** 个可训练参数。分项与论文附�
 
 ## A9 计划中的形态算子（未实现）
 
-> **状态：未实现，没有结果。** 下面是 2026-12-15 定下的两个算子（[D-078](4-decisions.md)）的定义，写到可以动手实现的程度。标“待定”的取值在实现前写进冻结的方案（D-067），键名在实现时定。两个算子都默认关闭、零初始化，关闭或初始时模型等于 Couplet 核心（做法同 A6.4）。
+> **状态（2026-12-15 更新）：已做分级检验，两个算子都不进主模型。** 一致性算子（A9.1）合成检验不过，没有实现进模型；重复算子（A9.2）已作为默认关闭的选项实现（`repetition: none | add | scrambled`，`repetition_max_lag` 默认 8），但冻结模型已含这部分信息，没有带来提升。结果见 [3 实验 H3](3-experiments.md#h3) 和 [报告](../experiments/audits/morphology-operators-20261215.md)。下面保留原定义。
+>
+> **原状态：未实现，没有结果。** 下面是 2026-12-15 定下的两个算子（[D-078](4-decisions.md)）的定义，写到可以动手实现的程度。标“待定”的取值在实现前写进冻结的方案（D-067），键名在实现时定。两个算子都默认关闭、零初始化，关闭或初始时模型等于 Couplet 核心（做法同 A6.4）。
 
 出发点是 [机制图](../experiments/audits/tuev-mechanism-grid-20261214.md) 的结果：TUEV 的耦合是尖锐事件处的跨频段相位对齐，集中在周期性放电。A6.4 的“宽频对齐”标量只留了对齐的强度，[冻结附加试验](../experiments/audits/frozen-addon-20261215.md) 里它和功率对照没有差别（κ 0.6758 对 0.6759）。所以两个算子都保留相位。
 

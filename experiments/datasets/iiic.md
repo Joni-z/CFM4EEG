@@ -2,11 +2,11 @@
 
 [返回总入口](../README.md)
 
-共 187 条记录。[完整精度及来源 CSV](iiic.csv)。
+共 189 条记录。[完整精度及来源 CSV](iiic.csv)。
 同一表中的数据协议、模型版本和训练配置可能不同，请先核对协议；本页不选择最佳 seed、不合并跨协议成绩。
 空白表示原记录缺失；没有测试结果的训练记录保留空白。显示六位小数，CSV 保留原始精度。
 
-## protocol_not_bound（187 条）
+## protocol_not_bound（189 条）
 
 | 记录 ID | 模型 / run | 初始化 | seed | 状态 / 类型 | κ | PR-AUC | AP | AUROC | Bal. acc. | wF1 |
 |---|---|---|---|---|---:|---:|---:|---:|---:|---:|
@@ -30,6 +30,8 @@
 | `edebbbc97c7b3917c5a5` | Duplex-F192 / own<br>iiic-cf2_v1d192own | not_explicitly_recorded | 0 | completed_record<br>clinical_run | 0.429823 |  |  |  | 0.522696 | 0.522683 |
 | `94b3e0a9756e4a3feafa` | Duplex-F192 / own<br>iiic-cf2_v1d192own | not_explicitly_recorded | 1 | completed_record<br>clinical_run | 0.433042 |  |  |  | 0.529848 | 0.527426 |
 | `be04eaea9be7e4afc9d7` | Duplex-F192 / own<br>iiic-cf2_v1d192own | not_explicitly_recorded | 2 | completed_record<br>clinical_run | 0.455543 |  |  |  | 0.547965 | 0.548297 |
+| `7a3679805dea32eebb8a` | Quad-Range<br>iiic-morph_rep_lr1e-3_torch_20261215 | not_explicitly_recorded | 0 | incomplete_status_unknown<br>training_progress |  |  |  |  |  |  |
+| `a94ad1420b898c58572d` | Quad-Range<br>iiic-morph_rep_lr1e-4_torch_20261215 | not_explicitly_recorded | 0 | incomplete_status_unknown<br>training_progress |  |  |  |  |  |  |
 | `5debb59344678e8d4308` | Quad-Range<br>iiic-range_twoaxis_measured_20260917 | not_explicitly_recorded | 0 | completed_record<br>clinical_run | 0.466509 |  |  |  | 0.552207 | 0.556319 |
 | `0b4ba305960abca745ae` | Quad-Range<br>iiic-twoaxis_aac_torch_20261124 | not_explicitly_recorded | 0 | completed_record<br>clinical_run | 0.485223 |  |  |  | 0.570640 | 0.571133 |
 | `5c70a5e64af509aed8be` | Quad-Range / identity<br>iiic-twoaxis_identity_torch_20261203 | not_explicitly_recorded | 0 | completed_record<br>clinical_run | 0.493132 |  |  |  | 0.579653 | 0.580175 |

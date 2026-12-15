@@ -45,6 +45,7 @@ FAMILIES = [
     (r'addon_align-power_torch_20261215', ABLATION, '冻结参照上只训练新增参数：宽带功率标量（B 的对照）'),
     (r'addon_both_torch_20261215', ABLATION, '冻结参照上只训练新增参数：5 s 第二窗口 + 宽带对齐标量（A+B）'),
     (r'addon-pilot_(long|align)_lr1e-[34]_torch_20261215', ABLATION, '冻结附加试验的预跑，只用验证集，没有测试分数'),
+    (r'morph_rep_lr1e-[34]_torch_20261215', ABLATION, '冻结参照上只训练重复算子的写入（A9.2），只用验证集，没有测试分数'),
     (r'range_twoaxis_own_20260917', ABLATION, '用目标频带自己的相位旋转'),
     (r'range_twoaxis_weight_20260917', ABLATION, '只用耦合强度，不对齐相位'),
     (r'range_twoaxis_envelope_20260917', ABLATION, '只保留包络内容'),

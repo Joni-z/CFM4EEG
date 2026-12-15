@@ -4,13 +4,13 @@
 
 **[下载完整实验工作簿](Experiment-Records.xlsx)** · [模型版本](models.csv) · [算子与表征实验](studies.csv) · [checkpoint 索引](checkpoints.csv) · [待核对记录](conflicts.csv)
 
-本次索引生成时间：`2026-12-15T03:27:37.372355+08:00`。共 **1786** 条运行/评估记录、**117** 个模型版本。生成索引不代表重新查询了集群任务，采集范围见 [summary.json](summary.json)。
+本次索引生成时间：`2026-12-15T09:21:44.791458+08:00`。共 **1788** 条运行/评估记录、**118** 个模型版本。生成索引不代表重新查询了集群任务，采集范围见 [summary.json](summary.json)。
 
 | 数据集 | 记录数 | 下载 |
 |---|---:|---|
 | [TUEV](datasets/tuev.md) | 278 | [CSV](datasets/tuev.csv) |
 | [CHB-MIT](datasets/chbmit.md) | 156 | [CSV](datasets/chbmit.csv) |
-| [IIIC](datasets/iiic.md) | 187 | [CSV](datasets/iiic.csv) |
+| [IIIC](datasets/iiic.md) | 189 | [CSV](datasets/iiic.csv) |
 | [TUSZ](datasets/tusz.md) | 126 | [CSV](datasets/tusz.csv) |
 | [TUAB](datasets/tuab.md) | 100 | [CSV](datasets/tuab.csv) |
 | [ISRUC](datasets/isruc.md) | 86 | [CSV](datasets/isruc.csv) |

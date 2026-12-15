@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-15T03:27:37.372355+08:00",
+  "updated_at": "2026-12-15T09:21:44.791458+08:00",
   "ownership": {
     "owner": "operator",
     "not_published_here": {
@@ -9,8 +9,8 @@
     }
   },
   "historical_unique_results": 2681,
-  "clinical_records": 1786,
-  "model_versions": 117,
+  "clinical_records": 1788,
+  "model_versions": 118,
   "study_and_trial_records": 488,
   "trial_rows": 406,
   "checkpoint_locations": 1792,
@@ -20,7 +20,7 @@
     "completed_record": 1760,
     "operator_stopped": 5,
     "budget_truncated": 13,
-    "incomplete_status_unknown": 6,
+    "incomplete_status_unknown": 8,
     "interim_eval": 2
   },
   "by_dataset": {
@@ -30,7 +30,7 @@
     "chbmit": 156,
     "eegmat": 15,
     "faced": 107,
-    "iiic": 187,
+    "iiic": 189,
     "isruc": 86,
     "mumtaz": 48,
     "physionet_mi": 97,
@@ -42,7 +42,7 @@
     "tuev": 278,
     "tusz": 126
   },
-  "input_files": 728,
+  "input_files": 732,
   "input_hashes": {
     "/Users/mr.z/Projects/CFM4EEG/cfm-operator/.local/legacy/experiments/raw-results-deduplicated.jsonl": "2b88344367d241d6d75306acb7bba7d3db28d133ef925142a43535f5d5b1b717",
     "/Users/mr.z/Projects/CFM4EEG/cfm-operator/.local/workspace/maintenance/original-cfft-pac-readout-20261102/full-token/scores.json": "870f761d780350819f5d6814381a8125a98b8f5970209c1ecb5be823551a33f3",
@@ -119,6 +119,10 @@
     "/Users/mr.z/Projects/CFM4EEG/cfm-operator/.local/workspace/maintenance/demod-cfc-readout-20261116/completed/results/chbmit/independent-check.json": "503aa868aee4c4766a4d3af4106cd001c8c9b5bdeb4c96e596d0394517059f98",
     "/Users/mr.z/Projects/CFM4EEG/cfm-operator/.local/workspace/maintenance/demod-cfc-readout-20261116/completed/results/chbmit/selection.json": "7ecc76b7a8b030f3cab7771fc54a77771cc4ce8d06a08ac6d133dc1c20434d54",
     "/Users/mr.z/Projects/CFM4EEG/cfm-operator/.local/workspace/maintenance/demod-cfc-readout-20261116/completed/results/chbmit/progress.json": "8ade1060443b3bc401b3874a27432c9d830689b5cf8c0b8b5896c9b5a5e8b832",
+    "/Users/mr.z/Projects/CFM4EEG/cfm-operator/.local/workspace/maintenance/op-morphology-operators-20261215/runs/iiic-morph_rep_lr1e-3_torch_20261215/seed0/provenance.json": "97b41ae26d5fe9199758fefe5978f09f36b5cda0ea57cbb8f1d9b5678517ec5a",
+    "/Users/mr.z/Projects/CFM4EEG/cfm-operator/.local/workspace/maintenance/op-morphology-operators-20261215/runs/iiic-morph_rep_lr1e-3_torch_20261215/seed0/progress.json": "158bd1b3b81d30d29533703626fa692e932a7e3da5a50ba299700df8144a633f",
+    "/Users/mr.z/Projects/CFM4EEG/cfm-operator/.local/workspace/maintenance/op-morphology-operators-20261215/runs/iiic-morph_rep_lr1e-4_torch_20261215/seed0/provenance.json": "d30401fa83e12270daeb8df2460e6ca60363c2286e20374da94d72914117a817",
+    "/Users/mr.z/Projects/CFM4EEG/cfm-operator/.local/workspace/maintenance/op-morphology-operators-20261215/runs/iiic-morph_rep_lr1e-4_torch_20261215/seed0/progress.json": "0a7bb13317dee5c679f3e0c6ea692f688c09120c4f6baab01a88df2312d63ded",
     "/Users/mr.z/Projects/CFM4EEG/cfm-operator/.local/workspace/maintenance/legacy-triaxial-validation-20261105/smoke-tuev/scores.json": "a52853cc51d14a7c346a09c449e146ae25a0a1fd1a4fd62c6c66de05af652e8d",
     "/Users/mr.z/Projects/CFM4EEG/cfm-operator/.local/workspace/maintenance/legacy-triaxial-validation-20261105/evaluations/chbmit-identity-s2-snapshot-20261105/result.json": "981b1e327c5fae8bd83c09904a998afbeedf5b47e272688178a9319142e282f4",
     "/Users/mr.z/Projects/CFM4EEG/cfm-operator/.local/workspace/maintenance/legacy-triaxial-validation-20261105/evaluations/chbmit-identity-s2-snapshot-20261105/independent-check.json": "b78ccb44662fd1f31ebdb1cd61fae85f1eca749c8ef15b2607b2e8814ffa91a6",

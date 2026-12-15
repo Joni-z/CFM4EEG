@@ -2,12 +2,12 @@
 
 这条线的模型都接双轴编码器（时间 / 电极×频带）。三轴编码器的实验在 demodulation 仓库。本页由 `scripts/experiments/two_axis_index.py` 从 [runs.csv](runs.csv) 生成，分数照抄台账，没有重算。
 
-共 **402** 条本仓库专属记录，其中双轴 **235** 条。基线在各[数据集页面](README.md)。
+共 **404** 条本仓库专属记录，其中双轴 **237** 条。基线在各[数据集页面](README.md)。
 
 | 类别 | 记录数 | 数据集 |
 |---|---:|---|
 | [主模型：双轴 CfFT（measured 旋转）](#main) | 20 | adfd, caueeg, chbmit, iiic, isruc, sleepedf, tuab, tuar, tuep, tuev, tusz |
-| [消融与对照（双轴）](#ablation) | 47 | adfd, caueeg, chbmit, iiic, isruc, sleepedf, tuar, tuep, tuev, tusz |
+| [消融与对照（双轴）](#ablation) | 49 | adfd, caueeg, chbmit, iiic, isruc, sleepedf, tuar, tuep, tuev, tusz |
 | [PAC 测量方式的变体（双轴）](#operator) | 17 | chbmit, tuev |
 | [早期双轴变体（8 频带 Duplex / 原始频带波形，不是现在的 CfFT）](#history) | 153 | adfd, caueeg, chbmit, iiic, isruc, siena, sleepedf, tuab, tuar, tuep, tuev, tusz |
 | [前端迁移：接 BIOT、CBraMod、LaBraM、REVE 自己的编码器（不是双轴编码器）](#host) | 137 | adfd, bci_iv_2a, caueeg, chbmit, iiic, isruc, siena, sleepedf, tuab, tuar, tuep, tuev, tusz |
@@ -68,6 +68,8 @@
 | chbmit | range_twoaxis_identity_20260917 | 不旋转 | legacy_enriched_17386 | 2 | pr_auc | 0.6504 | 0.5977 | budget_truncated | `ac965137018aef2d5c33` |
 | chbmit | range_twoaxis_own_20260917 | 用目标频带自己的相位旋转 | legacy_enriched_17386 | 2 | pr_auc | 0.5071 | 0.6448 | budget_truncated | `5c06d8b88be1bbc52455` |
 | chbmit | twoaxis_aac_torch_20261124 | PAC 换成 AAC | legacy_enriched_17386 | 0 | pr_auc | 0.5768 | 0.5289 | completed_record | `33d4496eb15ae337a2e4` |
+| iiic | morph_rep_lr1e-3_torch_20261215 | 冻结参照上只训练重复算子的写入（A9.2），只用验证集，没有测试分数 | protocol_not_bound | 0 | cohen_kappa | — | — | incomplete_status_unknown | `7a3679805dea32eebb8a` |
+| iiic | morph_rep_lr1e-4_torch_20261215 | 冻结参照上只训练重复算子的写入（A9.2），只用验证集，没有测试分数 | protocol_not_bound | 0 | cohen_kappa | — | — | incomplete_status_unknown | `a94ad1420b898c58572d` |
 | iiic | twoaxis_aac_torch_20261124 | PAC 换成 AAC | protocol_not_bound | 0 | cohen_kappa | 0.4852 | 0.5706 | completed_record | `0b4ba305960abca745ae` |
 | iiic | twoaxis_identity_torch_20261203 | 不旋转（Torch H100） | protocol_not_bound | 0 | cohen_kappa | 0.4931 | 0.5797 | completed_record | `5c70a5e64af509aed8be` |
 | isruc | twoaxis_aac_torch_20261124 | PAC 换成 AAC | protocol_not_bound | 0 | cohen_kappa | 0.7446 | 0.7774 | completed_record | `a6deedcf034e1f887cfa` |
