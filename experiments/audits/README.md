@@ -2,6 +2,10 @@
 
 | Question | Evidence | What was compared |
 |---|---|---|
+| Does more persistent coupling identify discharges that benefit more from rotation? | [TUEV paired analysis](v6-bridge.md) · [support counts](v6-support.md) · [overall readout and κ](v6-readout-sensitivity.md) | Independent models for two seeds, matched annotations, within-class slopes and sensitivity to repeated waveforms. |
+| Where does PAC add to spectral features? | [Six-task atlas](v6-atlas.md) · [TUEV duplicate sensitivity](v6-atlas-coblock.md) · [IIIC vote columns](v6-iiic.md) | Fixed spectral probes, three PAC descriptors, five permutation controls and label-specific enrichment. |
+| Which modulation patterns can the sleep rules detect? | [ISRUC and simulations](v6-sleep.md) | Separate five- and thirty-second rules, held-out synthetic detection, paired stage contrasts in ten subjects. |
+| What characterizes the unassigned TUEV units? | [Label-blind profiles](v6-cluster.md) | Waveform-level sampling, stability and sensitivity to the carrier feature and gate. |
 | Can the original CfFT operator recover known coupling? | [Synthetic measurement](pac-measurement/README.md) | The original filterbank and local moment on signals with a prescribed coupling relationship, before token construction. |
 | Does CfFT make PAC readable from its tokens? | [Two-axis tokenizer ablations](pac-token-readout-twoaxis-20261113.json) | Four token constructions on TUEV, seed 2, with a common reader and the same three PAC readout targets. |
 | Does a 5 s local moment measure coupling better, and what does it cost? | [5 s window on TUEV](pac-window-5s-20261203.md) | The same two-axis model with `pac_patch_len` 1000 instead of 50: known-PAC assay, test scores and frozen readout against the same-host seed-0 control. |
