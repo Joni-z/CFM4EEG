@@ -72,6 +72,10 @@ Each cell gives identity → rotated. Percentages in the [matrices](figures/conf
 
 For the four focal classes, the change in correct decisions was −348. The true Other and SZ rows contributed +21 and +22 correct decisions. Over all six labels this gives 10,053 → 9,748 (−305). The planned error ranking uses absolute row probabilities in the rotated model, with each focal row weighted equally. After excluding windows with any flat lead, the three largest errors still had the same order, Other/SZ 22.93%, spatial 7.64% and waveform 5.56%.
 
+### Paired decision counts · post hoc scope
+
+After seeing the two marginal confusion matrices in `7d8627d`, we specified a descriptive check of the net counts. A loss and a recovery on different windows can cancel. For each true class on the same 15,778 validation windows, tabulate the identity prediction against the rotated prediction. Reconcile both margins, report agreement, both correct, correct only under identity, correct only under rotation, and both wrong. Split the two directions of discordant correctness for the focal classes by the erroneous prediction (Other, SZ, waveform, space, both attributes). Report only aggregate counts. This check adds no inferential endpoints and leaves the [frozen plan](../iiic-shape-plan-20261215.md) and its decision intact.
+
 ## Execution and independent verification
 
 The main analysis used [signal controls](../../../scripts/experiments/iiic_shape_signal.py), [model extraction](../../../scripts/experiments/iiic_shape_models.py) and [paired statistics](../../../scripts/experiments/iiic_shape_stats.py) from commit `1951b62`. The model check ran separately. The [independent verifier](../../../scripts/experiments/iiic_shape_verify.py) used sorted tied scores and cumulative class weights in place of the original block win matrix, and explicit label destinations for the six-way checks. The [verification receipt](checks/bootstrap.json) covers 264,000 private bootstrap entries. AUROC and destination probabilities matched exactly, and the maximum κ discrepancy was 2.22 × 10⁻¹⁶.
