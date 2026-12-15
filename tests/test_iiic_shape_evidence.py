@@ -128,3 +128,26 @@ def test_post_hoc_decisions_match_full_matrices():
     assert cube[comparison & ((measured == 2) | (measured == 4))].sum() == 125
     assert cube[lateral & (true != identity) & (true == measured) & (identity < 2)].sum() == 92
     assert cube[5, 0, 5] == 187
+
+
+def test_first_draw_checks_compressed_weights_against_literal_repetition():
+    receipt = read("checks/literal.json")
+    assert receipt["source_sha256"] == digest(SOURCES / "iiic_shape_literal.py")
+    assert receipt["input_sha256"]["cache"] == digest(DATA / "checks/probes.json")
+    assert receipt["input_sha256"]["refit"] == digest(SOURCES / "iiic_shape_refit.py")
+    assert (
+        receipt["input_sha256"]["resampling"]
+        == read("report.json")["arrays_sha256"]["resampling_block368.npz"]
+    )
+    assert receipt["draw"] == 0 and receipt["block"] == 368
+    pairs = receipt["pairs"]
+    assert set(pairs) == {"2v4", "3v5"}
+    assert all(v["max_abs_weight_delta"] == 0 for v in pairs.values())
+    results = [fit for obj in pairs.values() for fit in obj["fits"].values()]
+    assert len(results) == receipt["n_converged"] == 10
+    assert all(t["compressed"]["converged"] and t["literal"]["converged"] for t in results)
+    assert all(len(t["literal"]["attempts"]) == 1 and not t["compressed"]["retry"] for t in results)
+    assert max(abs(t["validation_expansion_delta"]) for t in results) == 0
+    delta = max(abs(t["compressed"]["auc"] - t["literal"]["auc"]) for t in results)
+    assert delta == pytest.approx(receipt["max_abs_auc_delta"])
+    assert delta == pytest.approx(5.587802429096733e-6)

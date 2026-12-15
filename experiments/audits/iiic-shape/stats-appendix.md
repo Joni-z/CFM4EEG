@@ -36,7 +36,7 @@ Both [checkpoint digests and configuration hashes](checks/models.json) matched. 
 
 No verifiable patient-to-row map was available. Patient membership lists identify splits only. The primary analysis groups the original ordered validation sequence into 43 contiguous blocks of 368 windows, keeping the short final block. The 736-window check uses 22 blocks. Draw the full set of blocks with replacement 2,000 times per scheme, resetting NumPy's default random generator to 20261215 each time. Apply the same row multiplicities to all models and comparisons before filtering labels. Calculate both paired differences and equal-weight means within each draw. The two-sided percentile interval uses the 2.5th and 97.5th percentiles.
 
-All 390 reported intervals retained 2,000/2,000 draws. They condition on the fitted networks and probes. They approximate local dependence and cannot measure between-patient variation or training randomness. Only the mean waveform difference in logit AUROC was primary. The other estimates are descriptive, without multiplicity correction.
+All 390 fixed-fit intervals retained 2,000/2,000 draws. They condition on the fitted networks and probes. They approximate local dependence and cannot measure between-patient variation or training randomness. Only the mean waveform difference in logit AUROC was primary. The other estimates are descriptive, without multiplicity correction.
 
 | Difference in AUROC, rotated minus comparator | Identity probe | Same-weight pre-rotation probe | Identity logit margin |
 |---|---:|---:|---:|
@@ -118,5 +118,9 @@ The main analysis used [signal controls](../../../scripts/experiments/iiic_shape
 | 26687672 | First paired training draw | 2 min 48 s | Passed |
 
 The additional [training-block refits](../../../scripts/experiments/iiic_shape_refit.py) use independent training draws (20261216), the same primary validation draws and fixed imputation and scaling. Each draw refits B, B + MI and three B + token probes for each waveform pair. This sensitivity check is separate from the estimates above.
+
+### Numerical check on draw zero
+
+A bootstrap draw can represent the same sampled window several times. The refit code stores one copy with weight equal to the multiplicity times the class weight recalculated on the sampled population. In a separate [literal replay](../../../scripts/experiments/iiic_shape_literal.py), we repeated the rows in the first draw and refitted the same ten probes with identical feature scaling and solver settings. Torch job `26712977` took 259 seconds. The [comparison](checks/literal.json) matched every training weight and reproduced each validation AUROC exactly when holding the fitted scores fixed. Both fits converged without retries for all ten comparisons. After fitting separately, nine iteration counts differed and the largest absolute AUROC difference was 5.59 × 10⁻⁶. This checks the numerical implementation on one draw only.
 
 All original waveforms, labels, individual predictions, weights, design matrices and resampling indices remain private. Only aggregate statistics, receipts and code are published.
