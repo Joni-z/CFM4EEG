@@ -1,0 +1,39 @@
+# S2 · ISRUC sleep contrast — analysis plan
+
+Frozen 2026-12-15 before any S2 train or test measurements. This is a new descriptive analysis of an existing benchmark test set that has already been used for model evaluation. D-067 and D-079 apply. No neural fitting. The fixed TUEV reference is the [mechanism grid](tuev-mechanism-grid-20261214.md). Only measured signatures and stage associations are estimable here. There are no event-level spindle labels or observations of physiological generators.
+
+## Data and units
+
+Use the accepted ISRUC Subgroup I cache bound to manifest SHA-256 `bb08a6596a766d4ced275edeb9a6ce362703092198f2ad1967ee1ea2f53063d8`. Check signal and label hashes against ACCEPTED.json, dimensions and class counts. Use the 69,420 training epochs only to set MI gates. Hold validation aside. Test all 8,700 held-out 30 s epochs, six EEG derivations, 200 Hz, already filtered at 0.3–35 Hz. Flatten sequences in order, 20 epochs each. W/N1/N2/N3/REM codes are 0–4. Include every stage and channel. Exclude and count only undefined units (nonfinite input, no power in either band or an empty phase bin) and fail on a nonfinite input array.
+
+The ten test subjects contribute 49, 43, 43, 42, 43, 42, 45, 44, 41 and 43 sequences in numeric subject order, totalling 435. These counts are from the successful original preparation log `prep-isruc-363516.out`, SHA-256 `1a123c6c431b536b5ae753432f9343cd184c6940bee7dfaf7d321871d97e3d3e`. The archived ISRUC preprocessor (`3921af89af0bb3712b899a0efea78a1e87c8c8942db2712c1b131f6cb11afffe`) sorts numerically before concatenation. The manifest separately sorts ID strings lexicographically. No equal-length or randomly formed subject groups.
+
+## Three protocols
+
+For each channel and window use rectangular positive-frequency FFT bands [low, high) in Hz, doubled analytic coefficients and 18-bin Tort MI from `mechanism_indicators.py`. Gate at or above q90 of valid ISRUC train units separately for each protocol. Also report q75 as a sensitivity analysis with the same detector. The gates define relative strength within ISRUC.
+
+1. **5 s δ–β**, [0.5,4) and [13,30). Use six non-overlapping pieces per epoch. Apply the existing TUEV grid unchanged, including its seven broadband subbands (last nominally extends to 45 Hz, beyond ISRUC's preprocessing passband). Tabulate N, W, T, unassigned among gated units and the fraction with ≥4 full slow cycles as defined by the prior wrap rule. The dataset, passband, montage and numeric gate differ from TUEV. Report the pooled gated fraction for denominator comparability, with no cross-dataset test.
+2. **5 s slow–sigma**, [0.5,1.25) and [11,16). Same grid and denominators. Short windows may rarely contain four cycles. This is a feasibility diagnostic.
+3. **30 s slow–sigma**, same slow and sigma bands on the intact epoch. Use a separate burst-sensitive rule because an isolated packet need not persist through half of a 5 s window. Require ≥8 complete slow cycles. Take the six largest local maxima of sigma analytic amplitude, greedily enforcing ≥0.75 s separation and excluding 0.25 s at each edge. Compute the resultant length R of slow phase at these peaks and sigma selectivity S, the RMS sigma analytic amplitude divided by the quadratic mean of the RMS amplitudes at [6,11) and [16,21) Hz. Classify a candidate when gated, cycle-eligible, six peaks exist, R ≥ r and S ≥ s. This definition can miss sparse or broad events. Its rate cannot be directly compared with TUEV N occupancy.
+
+## Synthetic controls and frozen decision rule
+
+Before computing test indicators, validate each protocol on separate calibration and evaluation sets of 600 independently generated signals per family per protocol per split (base seeds 20261215 and 20261216, deterministic family and protocol streams). Synthetic signals use 200 Hz and matched duration. Add 1/f-like noise, SNR uniform 0–20 dB, and apply the same nominal [0.3,35) Hz FFT passband. Synthetic controls are idealized tests of the rules.
+
+- Sustained modulation of a separate fast carrier by drifting slow phase. Carrier frequencies leave room for sidebands where possible.
+- Intermittent fast packets centred at a fixed, randomly chosen slow phase with small jitter, independent carrier phases. For slow–sigma use a slow frequency in 0.65–1.10 Hz and 12.5–14.5 Hz carriers. Use eight packets in 30 s and two in 5 s. Include a sparse two-packet stress test in 30 s.
+- Negative controls are otherwise similar packets at random times, a non-sinusoidal sawtooth, repeated sharp waves with variable amplitude, isolated sharp transients and coloured noise. Include a slow oscillation in the random-time packet control. Report gated and unconditional confusion counts, cycle coverage and miss rates, including unassigned and below-gate units.
+
+The 5 s thresholds are frozen. For 30 s only, on calibration signals at q90 search r in {0.55, 0.60, ..., 0.95} and s in {1, 1.25, 1.5, 2, 2.5, 3}. Among pairs with an unconditional false-positive rate ≤3% in each negative family, maximize unconditional sensitivity to eight packets. Break ties by lower worst negative rate, then higher r then higher s. If none qualifies retain r=0.95 and s=3 for diagnostics and mark calibration failed. Save thresholds before independent evaluation. No selection on ISRUC test outcomes or stages.
+
+For each protocol, qualify a detection rule for the corresponding positive family only when its unconditional evaluation sensitivity is ≥60% and every negative family has unconditional evaluation false-positive rate ≤5% at q90. Qualification is family-specific. In particular, high sustained sensitivity does not imply intermittent sensitivity. Show Wilson 95% intervals for these operating characteristics. If a detector fails, still tabulate its output and MI by stage, explicitly mark the signature as unvalidated for that family and draw no absence conclusion. If all fail, report measurement limitations. No threshold revisions.
+
+## Test summary and contrasts
+
+For each protocol report all-stage and stage-specific valid units, gated counts, cycle eligibility, pooled fractions, mean MI and subject means. For 5 s report all rows, with N occupancy among gated units and N hits among valid units. For 30 s report candidate rates among valid and gated units. Use the equal-subject mean as the main summary and the paired subject mean difference for pooled N2+N3 minus wake, pooling epochs within each subject before averaging. Exclude subjects missing either denominator only for that contrast and report n. Report SD and percentile 95% CIs using 10,000 whole-subject bootstrap resamples (seed 20261217). These are exploratory intervals given ten subjects.
+
+The primary contrast is the 30 s q90 candidate rate among all valid units in pooled N2+N3 versus wake. Require successful eight-packet qualification and ≥8 paired subjects to interpret a stage enrichment of the candidate signature. A planned second contrast compares mean 30 s MI over all valid units between the same stages. Use two-sided exact paired sign-flip tests of mean subject differences under independent symmetric differences. Apply Holm across these two tests, retain both even when candidate qualification fails. Require the 95% CI to exclude zero and adjusted p < 0.05 for directional evidence. All other stage, protocol and q75 comparisons are descriptive. A cross-stage or cross-dataset difference cannot establish a cause, clinical utility or tokenization benefit.
+
+## Outputs
+
+Run on CPU, keep raw arrays and individual results in private scratch, publish aggregate results with hashes, denominators, calibration and holdout metrics, and execution instructions. Check short-window indicators against the original implementation on a synthetic fixture, validate counts, and retain any failed checks in the report.
