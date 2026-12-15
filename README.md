@@ -1,13 +1,15 @@
 # CFM4EEG: CFM operator line
 
-**Morphology over nesting.** Neuroscience treats phase–amplitude coupling produced by non-sinusoidal waveforms as spurious; in clinical scalp EEG this morphology-driven coupling is the diagnostic signal: cross-band phase alignment at sharp, often periodically repeated discharges, which tokenizers that keep only per-band power destroy. This line measures what cross-frequency coupling in clinical EEG is (mechanism × source), shows when it matters for downstream tasks, and derives a tokenizer from that, **Couplet**, which writes the coupling phase into the tokens. Couplet is the model called CfFT in the code, configurations and earlier records; all models use a two-axis encoder (time / electrode × band).
+**Morphology over nesting.** Waveform shape can produce phase–amplitude coupling (PAC). On [TUEV and IIIC](experiments/audits/v6-atlas.md), periodic discharges show stronger δ→β PAC than their respective reference classes. These measurements motivate testing which waveform distinctions a model can use. They do not identify the physiological origin of the coupling.
+
+**Couplet** rotates tokens using local cross-frequency phase relationships. The model uses a two-axis encoder over time and electrode–band combinations. Code and earlier records call it CfFT. [Matched TUEV comparisons](experiments/audits/v6-bridge.md) show better linear PAC readout from rotated tokens. The relationship between coupling persistence and classification gains remains uncertain. See [how these findings informed the design tests](docs/1-motivation.md#design-evidence) and the [proposed IIIC analysis](docs/5-progress.md#iiic-plan).
 
 ## Five core documents
 
 | Document | Contents |
 |---|---|
 | [1 Motivation and goals](docs/1-motivation.md) | Why we do this, the morphology-over-nesting argument, the mechanism × source grid, the design principles, what is out of scope |
-| [2 Method and data](docs/2-method-data.md) | The Couplet algorithm (CfFT in the code) and every configuration switch, the two planned morphology operators, encoder and training recipe, datasets, preprocessing, how baselines are compared |
+| [2 Method and data](docs/2-method-data.md) | The Couplet tokenizer, encoder and training recipe, datasets, preprocessing and baseline comparisons. The two morphology operators were evaluated separately and remain outside the model |
 | [3 Experiments](docs/3-experiments.md) | Configuration, results, conclusions and links to raw records for every experiment |
 | [4 Decisions](docs/4-decisions.md) | The path taken, the reason for each decision, abandoned ideas and the conditions for reopening them |
 | [5 Progress](docs/5-progress.md) | Where we are, what is running, next steps, open decisions |
