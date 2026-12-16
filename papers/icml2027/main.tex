@@ -53,7 +53,6 @@
 \newcommand{\vs}{\mathbf{s}}
 \newcommand{\TableStyle}{\fontsize{8}{9.2}\selectfont\setlength{\tabcolsep}{2.8pt}\renewcommand{\arraystretch}{1.03}}
 
-
 \icmltitlerunning{Cross-Frequency Coupling in Clinical EEG: Morphology over Nesting}
 
 \begin{document}
@@ -84,22 +83,26 @@ The shape of a single sharp wave can produce phase--amplitude coupling (PAC). Th
 \section{Introduction}
 \label{sec:intro}
 
-Two waveforms can have identical power spectra and very different peaks. When harmonics line up in phase, they can form a sharp wave. Dispersing their phases flattens the peak (\cref{fig:nesting-morphology}). In clinical electroencephalography (EEG), the shape and repetition of such events help define the labels \citep{kane2017glossary,hirsch2021acns}.
+In \cref{fig:couplet}a, a fast burst peaks as a slower wave rises. Aligned harmonics can produce such a sharp wave. Dispersing their phases flattens the peak at fixed power (\cref{fig:nesting-morphology}). In clinical electroencephalography (EEG), the shape and repetition of such events help define the labels \citep{kane2017glossary,hirsch2021acns}.
 
 Phase--amplitude coupling (PAC) describes how the amplitude of a fast band varies with the phase of a slower band. Interacting rhythms can produce this dependence \citep{canolty2010functional,hyafil2015neural}, with examples studied in memory, sleep and epilepsy \citep{daume2024control,staresina2024coupled,amiri2016phase,edakawa2016detection}. A single non-sinusoidal waveform can produce it too \citep{kramer2008sharp,aru2015untangling,lozano2016neuronal,gerber2016nonsinusoidal,jensen2016discriminating}. A sharp wave thus complicates the interpretation of PAC as evidence for nesting, yet its shape may be precisely what an event classifier needs \citep{cole2017brain}.
 
 \begin{figure*}[t]
 \centering
-\includegraphics[width=\linewidth]{figures/v7_overview.pdf}
-\caption{\textbf{Which distinctions does phase alignment expose?} (a) IIIC validation windows. Comparing columns within a row tests waveform discrimination (periodic discharges, PD, versus rhythmic delta activity, RDA). Comparing rows within a column tests spatial discrimination (lateralized versus generalized). (b,c) Points show the mean change in AUROC across the two corresponding pairs, weighted equally. We add left--right power differences to spectral features, then test the modulation index (MI) or tokens on that common baseline. Token probes compare separately trained models and the same weights before and after rotation. Classifier scores use the difference of two logits from each six-class model. Lines give paired 95\% intervals from 2,000 block resamples. Both networks and all probes are fixed during resampling (\cref{app:iiic}).}
-\label{fig:overview}
+\includegraphics[width=\linewidth]{figures/v8_couplet.pdf}
+\caption{\textbf{From a sharp wave to a phase-aligned token.}
+\textbf{a} At the fast-envelope peak (dots) the slow wave is rising. Filtered traces have separate scales.
+\textbf{b} Each stem gives $|Z|$ for one $250$\,ms patch. In the shaded patch the blue path sums 50 slow-phase vectors weighted by centred fast amplitude. The arrow gives $Z$ for this pair ($-85^\circ$).
+\textbf{c} Couplet aligns and combines 12 projected slow phases to rotate 64 complex coordinates individually. The largest input coordinate turns $47^\circ$ at fixed radius.
+\textbf{d} Across $29{,}421$ TUEV test annotations, probes recover 18 PAC targets better from rotation models than from separately trained identity controls (mean clipped $R^2$). Panels a--c trace a spike/sharp wave selected for high $\delta$--$\beta$ coupling (\cref{app:trace}).}
+\label{fig:couplet}
 \end{figure*}
 
-Where should a model make these distinctions available? Several EEG foundation models embed waveform patches or spectral features \citep{yang2023biot,jiang2024labram,wang2025cbramod,elouahidi2025reve,pradeepkumar2026tfm}. Frozen representations often expose power more readily than cross-frequency features \citep{tang2026capture,wang2026deeperbrain}. A contextual encoder can still recover relationships across bands. We study what changes when the tokenizer itself expresses each fast band relative to a local phase reference.
+How can a model retain the timing of that burst? Several EEG foundation models embed waveform patches or spectral features \citep{yang2023biot,jiang2024labram,wang2025cbramod,elouahidi2025reve,pradeepkumar2026tfm}. Frozen representations often expose power more readily than cross-frequency features \citep{tang2026capture,wang2026deeperbrain}. A contextual encoder can still recover relationships across bands. We study what changes when the tokenizer itself expresses each fast band relative to a local phase reference.
 
 Our central comparison uses two types of repeated activity. Both periodic discharges and rhythmic delta activity can be lateralized or generalized. This gives us two ways to change a label while holding one attribute fixed (\cref{fig:overview}). If phase alignment exposes waveform structure, its benefit should be larger for separating the two waveforms than for separating their spatial labels. A classifier must also distinguish both patterns from other events.
 
-We test this idea with \textbf{Couplet}, a model trained from scratch that rotates paired waveform and envelope features. We also probe released foundation models to see when their representations make PAC accessible.
+\textbf{Couplet}, trained from scratch, rotates paired waveform and envelope features (\cref{fig:couplet}b,c). We also probe released foundation models.
 \begin{enumerate}[leftmargin=*,itemsep=1pt,topsep=2pt]
 \item We identify the events for which PAC adds the most to spectral features and test how often their coupling meets a sustained nesting criterion (\cref{sec:what-coupling}).
 \item We derive how rotation changes a linear readout and measure PAC recovery before and after contextual encoding (\cref{sec:method,sec:experiments}).
@@ -137,8 +140,11 @@ We fit logistic probes on 96 spectral features with and without the 18 PAC featu
 
 \begin{figure*}[t]
 \centering
-\includegraphics[width=\linewidth]{figures/v7_sources.pdf}
-\caption{\textbf{Periodic discharges stand out along three dimensions in TUEV.} (a) Median channel-mean $\delta$--$\beta$ MI relative to background (BCKG). (b) One-vs-background AUROC gain from adding 18 PAC summaries to 96 spectral features. Points use the displayed numbers of test annotations, with 95\% intervals from $2{,}000$ resamples of consecutive 368-row blocks. (c) Fraction spanning at least ten effective patches among the indicated numbers of channel--windows at or above the $\delta$--$\beta$ gate. These post hoc shares are descriptive. Only 22 eye-movement units reach the gate.}
+\includegraphics[width=\linewidth]{figures/v8_classes.pdf}
+\caption{\textbf{Periodic discharges have stronger and more persistent coupling on TUEV.}
+\textbf{a} Median channel-mean modulation index (MI) divided by the background median. Shading follows log ratio.
+\textbf{b} One-vs-background AUROC gain over spectral features (95\% block intervals).
+\textbf{c} Channel--windows passing the $\delta$--$\beta$ gate, split by effective patch count. Percentages give the share with at least ten effective patches. Only 22 eye-movement units pass (\cref{new:app:origins}).}
 \label{new:fig:origins}
 \end{figure*}
 
@@ -154,45 +160,11 @@ Pooling the two discharge classes gives $3.12$ times background MI, falling to $
 
 \begin{figure*}[t]
 \centering
-\definecolor{oiBlue}{HTML}{0072B2}
-\definecolor{oiVermilion}{HTML}{D55E00}
-\definecolor{oiGray}{HTML}{555555}
-\begin{tikzpicture}
-\begin{groupplot}[
-  group style={group size=3 by 2, horizontal sep=0.55cm, vertical sep=0.22cm},
-  width=0.36\textwidth, height=2.75cm,
-  domain=-0.25:1.25, samples=500, xmin=-0.25, xmax=1.25,
-  axis lines*=left, ytick=\empty,
-  xtick={0,0.5,1.0},
-  tick label style={font=\scriptsize}, label style={font=\scriptsize},
-  title style={font=\scriptsize\bfseries, yshift=-4pt},
-  every axis plot/.append style={line width=0.55pt, line join=round},
-  clip=false,
-]
-\nextgroupplot[title={(a) Nesting: two rhythms}, xticklabels=\empty, xtick=\empty, axis x line=none, ymin=-1.7, ymax=1.7, ylabel={signal}]
-\addplot[black] {cos(720*x)+0.5*(1+cos(720*x))/2*cos(7200*x)};
-\nextgroupplot[title={(b) Morphology: one sharp waveform}, xticklabels=\empty, xtick=\empty, axis x line=none, ymin=-2.6, ymax=5.9]
-\addplot[black] {1.0000*cos(720*x+0)+0.7071*cos(1440*x+0)+0.5774*cos(2160*x+0)+0.5000*cos(2880*x+0)+0.4472*cos(3600*x+0)+0.4082*cos(4320*x+0)+0.3780*cos(5040*x+0)+0.3536*cos(5760*x+0)+0.3333*cos(6480*x+0)+0.3162*cos(7200*x+0)+0.3015*cos(7920*x+0)+0.2887*cos(8640*x+0)};
-\nextgroupplot[title={(c) Same power spectrum as (b)}, xticklabels=\empty, xtick=\empty, axis x line=none, ymin=-2.6, ymax=5.9]
-\addplot[black] {1.0000*cos(720*x+324)+0.7071*cos(1440*x+216)+0.5774*cos(2160*x+36)+0.5000*cos(2880*x+144)+0.4472*cos(3600*x+180)+0.4082*cos(4320*x+144)+0.3780*cos(5040*x+36)+0.3536*cos(5760*x+216)+0.3333*cos(6480*x+324)+0.3162*cos(7200*x+0)+0.3015*cos(7920*x+324)+0.2887*cos(8640*x+216)};
-\nextgroupplot[xlabel={time (s)}, ymin=-1.15, ymax=1.15, ylabel={bands}]
-\addplot[oiBlue] {cos(720*x)};
-\addplot[oiVermilion, line width=0.4pt] {0.5*(1+cos(720*x))/2*cos(7200*x)};
-\addplot[oiGray, densely dashed] {0.5*(1+cos(720*x))/2};
-\nextgroupplot[xlabel={time (s)}, ymin=-1.75, ymax=1.75]
-\addplot[oiBlue] {cos(720*x)};
-\addplot[oiVermilion, line width=0.4pt] {0.3536*cos(5760*x+0)+0.3333*cos(6480*x+0)+0.3162*cos(7200*x+0)+0.3015*cos(7920*x+0)+0.2887*cos(8640*x+0)};
-\addplot[oiGray, densely dashed] {sqrt((0.3536*cos(-1440*x+0)+0.3333*cos(-720*x+0)+0.3162*cos(0*x+0)+0.3015*cos(720*x+0)+0.2887*cos(1440*x+0))^2+(0.3536*sin(-1440*x+0)+0.3333*sin(-720*x+0)+0.3162*sin(0*x+0)+0.3015*sin(720*x+0)+0.2887*sin(1440*x+0))^2)};
-\nextgroupplot[xlabel={time (s)}, ymin=-1.75, ymax=1.75]
-\addplot[oiBlue] {cos(720*x-36)};
-\addplot[oiVermilion, line width=0.4pt] {0.3536*cos(5760*x+216)+0.3333*cos(6480*x+324)+0.3162*cos(7200*x+0)+0.3015*cos(7920*x+324)+0.2887*cos(8640*x+216)};
-\addplot[oiGray, densely dashed] {sqrt((0.3536*cos(-1440*x+216)+0.3333*cos(-720*x+324)+0.3162*cos(0*x+0)+0.3015*cos(720*x+324)+0.2887*cos(1440*x+216))^2+(0.3536*sin(-1440*x+216)+0.3333*sin(-720*x+324)+0.3162*sin(0*x+0)+0.3015*sin(720*x+324)+0.2887*sin(1440*x+216))^2)};
-\end{groupplot}
-\end{tikzpicture}
-\vspace{-8pt}
-\caption{\textbf{Two ways a fast envelope can follow a slow phase.} The top traces show analytic examples. Below are their slow and fast bands (blue and vermilion) and fast envelopes (dashed). \textbf{(a)} A $2$\,Hz wave modulates the amplitude of a separate $20$\,Hz oscillator. \textbf{(b)} A sharp wave consists of 12 harmonics of $2$\,Hz with amplitudes $1/\sqrt{k}$ and zero phases. Its $16$--$24$\,Hz envelope locks to the slow phase. \textbf{(c)} With the same amplitudes and phases $\theta_k=-\pi k^2/5$, the power spectrum is unchanged, the spike disappears and several envelope peaks emerge per cycle.}
-\label{fig:nesting-morphology}
-\vspace{-4pt}
+\includegraphics[width=\linewidth]{figures/v8_bands.pdf}
+\caption{\textbf{Which bands contribute to the reference?}
+\textbf{a,b} The high-MI sharp wave in \cref{fig:couplet} and a median-ranked background example from TUEV. Each column spans $250$\,ms. Rows give learned source-band centres for the same $20.3$--$27.7$\,Hz target. Both maps use one square-root colour scale.
+\textbf{c} Normalizing the outlined column by its sum gives the weights in \cref{eq:weights}. The marked pair contributes $17.6\%$ of the weight (\cref{app:trace}).}
+\label{fig:bands}
 \end{figure*}
 
 \paragraph{Mechanism signatures.}
@@ -205,28 +177,29 @@ Persistence separates the groups more clearly than broadband alignment. Among ga
 In ISRUC, a separate $30$\,s slow--sigma detector flags $31$ of $52{,}200$ channel--epochs. The N2+N3 versus wake contrast is unresolved across ten subjects. This detector recovers $598/600$ synthetic examples with eight aligned packets but only $17/600$ with two. An ISRUC-calibrated five-second rule misses all two-packet simulations (\cref{app:sleep}). Sparse modulation can therefore escape detection. The TUEV fraction quantifies detection under a sustained rule. The physiological prevalence of nesting remains unknown.
 
 \paragraph{From measurement to design.}
-The waveforms in \cref{fig:nesting-morphology}b,c have identical harmonic amplitudes. Changing harmonic phases redistributes fast-envelope peaks within the slow cycle. An MI value summarizes the strength of this nonuniformity but discards its location in the cycle. We therefore retain a local phase reference. Because most pathological units fit no mechanism rule, Couplet computes that reference for every patch without requiring a source or mechanism assignment.
+The fast envelope in \cref{fig:couplet}a peaks at $2.43$\,s as the slower wave rises. Changing harmonic phases can shift that peak even with the same spectrum (\cref{fig:nesting-morphology}b,c). An MI value summarizes the strength of this nonuniformity but discards its location in the cycle. We therefore retain a local phase reference. Because most pathological units fit no mechanism rule, Couplet computes that reference for every patch without requiring a source or mechanism assignment.
 
 \section{Couplet}
 \label{sec:method}
 
-\begin{figure*}[t]
-\centering
-\includegraphics[width=\textwidth]{figures/couplet_architecture.pdf}
-\vspace{-6pt}
-\caption{\textbf{Couplet and its two-axis encoder on TUEV.} \textbf{(1)} Each electrode passes through $n_b=16$ learnable 201-tap Sinc bandpass filters and a full-record FFT Hilbert transform to produce waveforms $x_b$, envelopes $A_b$, and guarded phase vectors $p_b$. \textbf{(2)} On each $0.25$\,s patch, Couplet computes the local phase--amplitude moment $Z_{ij}$ ($i<j$), builds a conjugate-aligned phase reference $\vu_j$, and applies a guarded rotation to paired log-envelope and waveform content $\vq_j = \va_j + i\vw_j$ with no fusion parameters. \textbf{(3)} Six two-axis Transformer blocks alternate temporal RoPE attention over $P$ patches with joint attention over $C \times n_b$ rows ($1.22\text{M}$ total parameters).}
-\label{fig:architecture}
-\end{figure*}
-
-Couplet pairs the waveform and envelope of a fast band and rotates this pair according to the phases of slower bands (\cref{fig:architecture,app:trace}). A six-block Transformer then compares the resulting tokens across time and electrode--band pairs. The model trains from scratch.
+Couplet pairs the waveform and envelope of a fast band and rotates this pair according to the phases of slower bands (\cref{fig:couplet,fig:bands}). A six-block Transformer then compares the resulting tokens across time and electrode--band pairs. The model trains from scratch.
 
 \subsection{What Belongs in a Token?}
 \label{sec:consequences}
 
-Persistence describes a sequence of patches. The tokenizer needs a quantity that can be computed for each occurrence, including a single transient. We assign a phase reference to each $0.25$\,s content patch and let temporal attention compare occurrences. A separate descriptor of recurring phase patterns reaches validation AUROCs of $0.795$ to $0.911$ across four discharge labels. Adding it to frozen encoder embeddings changes mean AUROC by $-0.0036$ on TUEV and $+0.0012$ on IIIC. Both intervals include zero (\cref{app:repetition}). Couplet uses no explicit repetition module. We test patch duration and learned gates in \cref{tab:phase}.
+We give each $0.25$\,s patch a phase reference and let temporal attention compare occurrences. A separate repetition descriptor reaches validation AUROCs of $0.795$ to $0.911$ across four discharge labels. Adding it to frozen encoder embeddings changes mean AUROC by $-0.0036$ on TUEV and $+0.0012$ on IIIC. Both intervals include zero (\cref{app:repetition}). We omit that module and test patch duration and learned gates in \cref{tab:phase}.
 
 \subsection{Learnable Sinc Filterbank and Analytic Split}
 \label{sec:filterbank}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/v8_encoding.pdf}
+\caption{\textbf{How Couplet presents a patch to the encoder.}
+\textbf{a} Real and imaginary parts of the same fast-band token in \cref{fig:couplet}c, on a common scale. The marked coordinate is the one traced by the arc. Rotation redistributes each pair between axes while preserving its radius in this patch.
+\textbf{b} Attention pattern on TUEV. The highlighted token attends first across time, then across all lead--band combinations at its time step. Dots indicate positions. Six blocks precede pooling and classification.}
+\label{fig:encoding}
+\end{figure*}
 
 Each electrode passes through $n_b = 16$ learnable 201-tap Hamming-windowed Sinc bandpass filters \citep{ravanelli2018sincnet}, initialized log-spaced over $0.5$--$75$\,Hz at $f_s = 200$\,Hz (\cref{app:impl}); indices follow this initial order, so $i < j$ denotes lower initial frequency. A full-record fast Fourier transform (FFT) Hilbert transform maps band $x_b \in \R^T$ ($b \in \{0, \dots, n_b - 1\}$) to $z_b(t) \in \C$, split as
 \begin{equation}
@@ -238,12 +211,22 @@ with $\epsilon_a = 10^{-6}$ guarding flat channels.
 \subsection{Local Phase--Amplitude Moment}
 \label{sec:moment}
 
-We average over a patch to set its phase reference. Filtering and the Hilbert transform use context outside the patch. For a window $\cW_p$ of $L_{\mathrm{pac}}=L=50$ samples ($0.25$\,s), we compute
+After full-window filtering and the Hilbert transform, we split the signal into patches. Each $\cW_p$ contains $L_{\mathrm{pac}}=L=50$ samples ($0.25$\,s). The local moment is
 \begin{equation}
 Z_{ij}^{(p)} = \frac{1}{c_Z L_{\mathrm{pac}}} \sum_{t \in \cW_p} \bigl(A_j(t) - \bar{A}_j^{(p)}\bigr)\, p_i(t), \qquad i < j,
 \label{eq:local-moment}
 \end{equation}
-where $\bar{A}_j^{(p)} = L_{\mathrm{pac}}^{-1} \sum_{t \in \cW_p} A_j(t)$ centers the amplitude to reduce phase-clustering bias \citep{vandriel2015phase} and $c_Z = 100$ is a fixed scale. A large positive deviation of the fast envelope contributes a vector pointing along the simultaneous slow phase. The sum retains a direction when these contributions agree. This local first moment over learned bands serves a different purpose from fixed-band, whole-window MI. We assess its sensitivity to sustained modulation in \cref{app:synthetic}.
+where $\bar{A}_j^{(p)} = L_{\mathrm{pac}}^{-1} \sum_{t \in \cW_p} A_j(t)$ centers the amplitude to reduce phase-clustering bias \citep{vandriel2015phase} and $c_Z = 100$ is a fixed scale. Above-average fast amplitude contributes a vector along the slow phase. Summation gives the direction in \cref{fig:couplet}b. This moment uses local samples and learned bands. We use fixed-band MI to describe whole windows and test the moment on sustained modulation in \cref{app:synthetic}.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/v8_readout.pdf}
+\caption{\textbf{What a linear probe recovers from TUEV representations.}
+\textbf{a} Rotation minus identity for 63 descriptors from \citet{tang2026capture}. Darker cells indicate larger gains. \Cref{new:tab:profile} gives paired intervals.
+\textbf{b} Frozen $\delta$--$\beta$ PAC readout at the tokenizer and validation-selected encoder layer. Couplet uses a separate seed-0 model trained from scratch ($\kappa=0.6932$). The other three models use released weights.
+\textbf{c} Token gain for all 18 PAC summaries by $\delta$--$\beta$ rule, with paired 95\% block intervals. The groups contain $2{,}142$, $6{,}090$, $91$ and $21{,}098$ annotations from top to bottom.}
+\label{fig:stage}
+\end{figure*}
 
 \subsection{Aligning the Reference and Rotating Content}
 \label{sec:rotation}
@@ -257,12 +240,12 @@ We omit the patch index and project the envelope, waveform and source phase to $
 \end{aligned}
 \label{eq:projections}
 \end{equation}
-with affine $L_a$, scale $\vs_a$ initialized to $\mathbf{1}$, zero-initialized bias-free $L_w$, and bias-free real $L_p$ shared across real and imaginary parts ($L_p(e^{i\delta} p_i) = e^{i\delta} L_p(p_i)$). For $j>0$, several lower bands can contribute to the same event. We weight them by moment magnitude. Define $D_j=\sum_{i<j}|Z_{ij}|$ and $\epsilon_z=10^{-8}$. The weight and conjugate phase factor are
+with affine $L_a$, scale $\vs_a$ initialized to $\mathbf{1}$, zero-initialized bias-free $L_w$, and bias-free real $L_p$ shared across real and imaginary parts ($L_p(e^{i\delta} p_i) = e^{i\delta} L_p(p_i)$). For $j>0$, each slower band contributes in proportion to its moment magnitude. In \cref{fig:bands}c the $3.7$\,Hz band carries the most weight. Define $D_j=\sum_{i<j}|Z_{ij}|$ and $\epsilon_z=10^{-8}$. The weight and conjugate phase factor are
 \begin{equation}
 \alpha_{ij} = \frac{|Z_{ij}|}{\max(D_j, \epsilon_z)}, \qquad \eta_{ij} = \frac{Z_{ij}^*}{\max(|Z_{ij}|, \epsilon_z)},
 \label{eq:weights}
 \end{equation}
-respectively. The lowest band uses its own phase. A weak row falls back to an unaligned average. Together these rules give
+respectively. We use the lowest band's own phase at $j=0$ and an unaligned average for weak rows, giving
 \begin{equation}
 \vu_j =
 \begin{cases}
@@ -277,7 +260,7 @@ With $\vq_j=\va_j+i\vw_j$, the tokenizer applies the guarded rotation
 \vh_j = \vq_j \odot \frac{\vu_j}{\max(|\vu_j|, \epsilon)}, \qquad \epsilon = 10^{-6},
 \label{eq:rotation}
 \end{equation}
-and interleaves the real and imaginary parts into $\R^{128}$. The rotation adds no trainable fusion parameters.
+and interleaves the real and imaginary parts into $\R^{128}$. \Cref{fig:encoding}a shows the redistribution across coordinates. The rotation adds no trainable fusion parameters.
 
 For any source with $|Z_{ij}|\geq\epsilon_z$, multiplying $\vp_i$ by $\eta_{ij}$ subtracts the moment angle. A constant shift of the source phase also shifts that angle, so the two shifts cancel. This statement concerns intermediate features (\cref{app:impl}).
 \begin{proposition}[Guarded rotation and joint phase shifts]
@@ -302,7 +285,7 @@ Under identity, $\theta=0$ and the two coefficients are fixed. With rotation, th
 \subsection{Compact Two-Axis Transformer Encoder}
 \label{sec:encoder}
 
-On TUEV, Couplet's tokenizer maps $x \in \R^{C \times T}$ to $16 \times 16 \times 20 = 5{,}120$ tokens with learned band-index and two-layer GELU electrode embeddings. We use six Transformer blocks \citep{vaswani2017attention} with pre-layer normalization. Each applies temporal attention with rotary position embeddings (RoPE, \citealt{su2024roformer}) followed by joint electrode--band attention ($d = 128$, four heads, width $256$, dropout $0.35$). We then apply mean-pooling, LayerNorm and a linear head ($1{,}224{,}486$ parameters, trained from scratch with AdamW, \citealt{loshchilov2019decoupled}, \cref{app:impl}).
+On TUEV, Couplet's tokenizer maps $x \in \R^{C \times T}$ to $16 \times 16 \times 20 = 5{,}120$ tokens with learned band-index and two-layer GELU electrode embeddings (\cref{fig:encoding}b). We use six Transformer blocks \citep{vaswani2017attention} with pre-layer normalization. Each applies temporal attention with rotary position embeddings (RoPE, \citealt{su2024roformer}) followed by joint electrode--band attention ($d = 128$, four heads, width $256$, dropout $0.35$). We then apply mean-pooling, LayerNorm and a linear head ($1{,}224{,}486$ parameters, trained from scratch with AdamW, \citealt{loshchilov2019decoupled}, \cref{app:impl}).
 
 \section{How Models Represent Coupling}
 \label{sec:experiments}
@@ -310,193 +293,28 @@ On TUEV, Couplet's tokenizer maps $x \in \R^{C \times T}$ to $16 \times 16 \time
 \subsection{Tokenizer Feature Profile}
 \label{sec:represent}
 
-\begin{figure}[t]
-\centering
-\definecolor{oiBlue}{HTML}{0072B2}
-\definecolor{oiVermilion}{HTML}{D55E00}
-\definecolor{oiGray}{HTML}{666666}
-\begin{tikzpicture}
-\begin{axis}[
-  width=\linewidth,
-  height=3.8cm,
-  axis lines*=left,
-  xmajorgrids,
-  grid style={dotted, gray!45},
-  xmin=-0.055, xmax=0.270,
-  xtick={0, 0.05, 0.10, 0.15, 0.20, 0.25},
-  xticklabels={$0$, $0.05$, $0.10$, $0.15$, $0.20$, $0.25$},
-  xlabel={Tokenizer $\Delta R^2$ (rotation $-$ identity)},
-  ymin=0.4, ymax=7.6,
-  ytick={1, 2, 3, 4, 5, 6, 7},
-  yticklabels={Cross-chan., Complexity, Time--freq., Time domain, Frequency, AAC {\tiny(expl.)}, \textbf{PAC (H1)}},
-  tick label style={font=\scriptsize},
-  label style={font=\scriptsize},
-  xlabel style={yshift=2pt},
-  legend style={
-    font=\scriptsize,
-    at={(0.46,1.02)},
-    anchor=south,
-    legend columns=3,
-    draw=none,
-    fill=none,
-    /tikz/every even column/.style={column sep=3pt},
-  },
-  legend cell align=left,
-  unbounded coords=jump,
-  clip=false,
-]
-% Non-inferiority shaded zone (below -0.02 margin)
-\fill[oiVermilion!8] (axis cs:-0.055,0.4) rectangle (axis cs:-0.02,5.5);
-% Reference lines: 0 (solid) and -0.02 H2 margin (dashed)
-\draw[oiGray, line width=0.7pt] (axis cs:0,0.4) -- (axis cs:0,7.6);
-\draw[oiVermilion!80!black, dashed, line width=0.7pt] (axis cs:-0.02,0.4) -- (axis cs:-0.02,5.5);
-% Separator between cross-frequency (PAC/AAC) and five H2 families
-\draw[gray!55, densely dotted, line width=0.6pt] (axis cs:-0.055,5.5) -- (axis cs:0.270,5.5);
-
-% Seed 0 (y + 0.16): exact 95% CI segments (lo to hi)
-\addplot[oiBlue, line width=1.0pt, forget plot] coordinates {
-  (0.053, 7.16) (0.242, 7.16)
-  (nan, nan)
-  (-0.036, 6.16) (0.148, 6.16)
-  (nan, nan)
-  (-0.016, 5.16) (0.249, 5.16)
-  (nan, nan)
-  (0.071, 4.16) (0.163, 4.16)
-  (nan, nan)
-  (-0.000, 3.16) (0.115, 3.16)
-  (nan, nan)
-  (-0.024, 2.16) (0.219, 2.16)
-  (nan, nan)
-  (0.056, 1.16) (0.156, 1.16)
-};
-\addplot[only marks, mark=*, mark size=1.75pt, color=oiBlue] coordinates {
-  (0.156, 7.16)
-  (0.038, 6.16)
-  (0.072, 5.16)
-  (0.109, 4.16)
-  (0.031, 3.16)
-  (0.043, 2.16)
-  (0.104, 1.16)
-};
-\addlegendentry{Seed 0}
-
-% Seed 2 (y - 0.16): exact 95% CI segments (lo to hi)
-\addplot[oiVermilion, line width=1.0pt, forget plot] coordinates {
-  (0.083, 6.84) (0.190, 6.84)
-  (nan, nan)
-  (0.006, 5.84) (0.134, 5.84)
-  (nan, nan)
-  (0.076, 4.84) (0.250, 4.84)
-  (nan, nan)
-  (0.127, 3.84) (0.211, 3.84)
-  (nan, nan)
-  (0.010, 2.84) (0.090, 2.84)
-  (nan, nan)
-  (0.012, 1.84) (0.195, 1.84)
-  (nan, nan)
-  (0.067, 0.84) (0.140, 0.84)
-};
-\addplot[only marks, mark=square*, mark size=1.6pt, color=oiVermilion] coordinates {
-  (0.142, 6.84)
-  (0.061, 5.84)
-  (0.170, 4.84)
-  (0.171, 3.84)
-  (0.034, 2.84)
-  (0.087, 1.84)
-  (0.104, 0.84)
-};
-\addlegendentry{Seed 2}
-
-\addlegendimage{oiVermilion!80!black, dashed, line width=0.7pt}
-\addlegendentry{H2 ($-0.02$)}
-\end{axis}
-\end{tikzpicture}
-\vspace{-9pt}
-\caption{\textbf{Preregistered TUEV tokenizer feature profile ($\Delta R^2$, rotation minus identity on $29{,}421$ windows).} Paired 95\% intervals from $2{,}000$ resamples of 368-row blocks, which can split identical waveforms. We use the 63 descriptors of \citet{tang2026capture}. PAC (H1) clears zero in both seeds ($+0.156$, $+0.142$). H2 clears $-0.02$ for all five families in seed 2 and four of five in seed 0 (Complexity lower bound $-0.024$).}
-\label{new:fig:profile}
-\vspace{-4pt}
-\end{figure}
-
 A linear probe tests how easily a representation exposes a known signal statistic. We fit ridge regressions on mean-pooled frozen TUEV tokens to predict six channel summaries for each of 63 descriptors adapted from \citet{tang2026capture}. For the \emph{identity} control we train the same architecture with $\vu_j=\mathbf{1}$, retaining both content projections. We clip each summary's test $R^2$ at zero before averaging.
 
-Across 18 PAC summaries, the preregistered rotation-minus-identity differences are $+0.156$ $[0.053,0.242]$ and $+0.142$ $[0.083,0.190]$ (seeds 0 and 2). Nine of ten comparisons across five other families meet the $-0.02$ noninferiority margin (\cref{new:fig:profile,new:tab:profile}). Giving each distinct waveform equal weight reduces the PAC gains to $0.114$ and $0.098$ (\cref{tab:readout-sensitive}). At the encoder, selecting the layer and ridge penalty on validation for each descriptor and model gives exploratory differences of $-0.029$ and $-0.087$ (\cref{new:app:use}).
+Across 18 PAC summaries, the preregistered rotation-minus-identity differences are $+0.156$ $[0.053,0.242]$ and $+0.142$ $[0.083,0.190]$ (seeds 0 and 2). Nine of ten comparisons across five other families meet the $-0.02$ noninferiority margin (\cref{fig:stage}a, \cref{new:tab:profile}). Giving each distinct waveform equal weight reduces the PAC gains to $0.114$ and $0.098$ (\cref{tab:readout-sensitive}). At the encoder, selecting the layer and ridge penalty on validation for each descriptor and model gives exploratory differences of $-0.029$ and $-0.087$ (\cref{new:app:use}).
 
 \subsection{When Does PAC Become Accessible?}
 
-\begin{figure}[t]
-\centering
-\definecolor{oiBlue}{HTML}{0072B2}
-\definecolor{oiVermilion}{HTML}{D55E00}
-\definecolor{oiTeal}{HTML}{009E73}
-\definecolor{oiGray}{HTML}{555555}
-\begin{tikzpicture}
-\begin{groupplot}[
-  group style={group size=2 by 1, horizontal sep=1.45cm},
-  height=4.1cm,
-  unbounded coords=jump,
-  tick label style={font=\scriptsize},
-  label style={font=\scriptsize},
-  title style={font=\scriptsize\bfseries, yshift=-4pt},
-]
-% (a) tokenizer -> encoder, delta-beta PAC readout R^2 (cfc-stage-comparison-20261116)
-\nextgroupplot[
-  width=0.50\linewidth,
-  axis lines*=left,
-  ymajorgrids, grid style={dotted, gray!45},
-  xmin=-0.80, xmax=2.05, xtick={0,1}, xticklabels={Token, Encoder},
-  ymin=0, ymax=0.68, ytick={0,0.2,0.4,0.6},
-  ylabel={$\delta$--$\beta$ PAC readout $R^2$}, ylabel style={yshift=-3pt},
-  title={(a) Stage},
-  clip=false,
-]
-\addplot[oiVermilion, line width=1.1pt, mark=*, mark size=1.7pt] coordinates {(0,0.391) (1,0.589)};
-\addplot[oiGray, line width=0.8pt, mark=square*, mark size=1.4pt] coordinates {(0,0.421) (1,0.537)};
-\addplot[oiBlue, line width=0.8pt, mark=triangle*, mark size=1.7pt] coordinates {(0,0.151) (1,0.383)};
-\addplot[oiTeal, line width=0.8pt, mark=diamond*, mark size=1.7pt] coordinates {(0,0.083) (1,0.283)};
-\node[font=\tiny, anchor=west, text=oiVermilion!85!black] at (axis cs:1.06,0.612) {Couplet};
-\node[font=\tiny, anchor=west, text=oiGray] at (axis cs:1.06,0.520) {TFM-Tok.};
-\node[font=\tiny, anchor=west, text=oiBlue!85!black] at (axis cs:1.05,0.383) {CBraMod};
-\node[font=\tiny, anchor=west, text=oiTeal!80!black] at (axis cs:1.05,0.283) {LaBraM};
-\node[font=\tiny, anchor=east, text=oiBlue!85!black] at (axis cs:-0.10,0.165) {0.151};
-\node[font=\tiny, anchor=east, text=oiTeal!80!black] at (axis cs:-0.10,0.070) {0.083};
-\node[font=\tiny, anchor=east, text=oiVermilion!85!black] at (axis cs:-0.10,0.358) {0.391};
-\node[font=\tiny, anchor=east, text=oiGray] at (axis cs:-0.10,0.456) {0.421};
-% (b) rotation minus identity tokenizer PAC R^2 within delta-beta mechanism rows (tuev-mechanism-grid-20261214)
-\nextgroupplot[
-  width=0.50\linewidth,
-  axis lines*=left,
-  xmajorgrids, grid style={dotted, gray!45},
-  xmin=-0.04, xmax=0.20, xtick={0,0.1,0.2}, xticklabels={$0$,$0.1$,$0.2$},
-  xlabel={$\Delta R^2$ (rotation $-$ identity)}, xlabel style={yshift=2pt},
-  ymin=-0.6, ymax=3.6, ytick={0,1,2,3},
-  yticklabels={Below gate, Waveform, Unassigned, Transient},
-  title={(b) Signal group},
-  clip=false,
-]
-\draw[oiGray, line width=0.6pt] (axis cs:0,-0.6) -- (axis cs:0,3.6);
-\addplot[oiBlue, line width=0.9pt, forget plot] coordinates {(0.033,3.14) (0.179,3.14) (nan,nan) (0.028,2.14) (0.110,2.14) (nan,nan) (-0.016,1.14) (0.113,1.14) (nan,nan) (0.000,0.14) (0.006,0.14)};
-\addplot[oiVermilion, line width=0.9pt, forget plot] coordinates {(0.063,2.86) (0.162,2.86) (nan,nan) (0.016,1.86) (0.090,1.86) (nan,nan) (-0.025,0.86) (0.082,0.86) (nan,nan) (0.000,-0.14) (0.005,-0.14)};
-\addplot[only marks, mark=*, mark size=1.6pt, color=oiBlue] coordinates {(0.093,3.14) (0.053,2.14) (0.039,1.14) (0.000,0.14)};
-\addplot[only marks, mark=square*, mark size=1.4pt, color=oiVermilion] coordinates {(0.123,2.86) (0.042,1.86) (0.021,0.86) (0.000,-0.14)};
-\node[font=\tiny, anchor=west, text=oiBlue!85!black] at (axis cs:0.125,0.40) {seed 0};
-\node[font=\tiny, anchor=west, text=oiVermilion!85!black] at (axis cs:0.125,0.00) {seed 2};
-\end{groupplot}
-\end{tikzpicture}
-\vspace{-9pt}
-\caption{\textbf{TUEV readout depends on stage and signal.} (a) Frozen $\delta$--$\beta$ test $R^2$ at tokens and the validation-selected encoder layer. Couplet uses a separate seed-0 rebuild ($\kappa=0.6932$). (b) Rotation minus identity for all 18 PAC targets, grouping annotations by the $\delta$--$\beta$ rule. Lines show paired 95\% block intervals. The groups contain $2{,}142$ transient, $6{,}090$ unassigned, 91 waveform and $21{,}098$ below-gate annotations.}
-\label{fig:stage}
-\vspace{-4pt}
-\end{figure}
-
-For the $\delta$--$\beta$ target alone, readout $R^2$ rises from $0.083$ at the tokenizer to $0.283$ at a selected encoder layer for released LaBraM and from $0.151$ to $0.383$ for released CBraMod. Couplet goes from $0.391$ to $0.589$ and released TFM-Tokenizer from $0.421$ to $0.537$ (\cref{fig:stage}a). When trained from scratch on TUEV, LaBraM and CBraMod reach token scores of $0.415$ and $0.393$ (\cref{tab:app-tokenizer-readout}). These comparisons reflect both architecture and training history.
+For the $\delta$--$\beta$ target alone, readout $R^2$ rises from $0.083$ at the tokenizer to $0.283$ at a selected encoder layer for released LaBraM and from $0.151$ to $0.383$ for released CBraMod. Couplet goes from $0.391$ to $0.589$ and released TFM-Tokenizer from $0.421$ to $0.537$ (\cref{fig:stage}b). When trained from scratch on TUEV, LaBraM and CBraMod reach token scores of $0.415$ and $0.393$ (\cref{tab:app-tokenizer-readout}). These comparisons reflect both architecture and training history.
 
 \paragraph{Which windows contribute?}
 \label{sec:mech-readout}
-Compared with identity, the two token gains are $+0.093$ and $+0.123$ in transient windows and $+0.053$ and $+0.042$ in unassigned windows (\cref{fig:stage}b). These groups contain 172 and $1{,}032$ distinct waveforms. Both gains round to zero below the gate. Thus even the large group that escaped mechanism assignment carries phase structure that a probe can recover.
+Compared with identity, the two token gains are $+0.093$ and $+0.123$ in transient windows and $+0.053$ and $+0.042$ in unassigned windows (\cref{fig:stage}c). These groups contain 172 and $1{,}032$ distinct waveforms. Both gains round to zero below the gate. Thus even the large group that escaped mechanism assignment carries phase structure that a probe can recover.
 
 \paragraph{Does the reference have to match the input?}
 \label{sec:dependence}
 Swapping the coupling tensor between random annotation rows lowers test $\kappa$ from $0.685$ to $0.173$ and from $0.713$ to $0.182$ in the frozen rotation models. Same-class donors restore only part of the loss ($0.245$ and $0.253$, \cref{new:tab:swap,new:fig:swap}). Such swaps also disrupt the learned coordinates. We next compare models trained and evaluated with each reference intact.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/v7_overview.pdf}
+\caption{\textbf{Which distinctions does phase alignment expose on IIIC?} (a) Comparing columns tests waveform discrimination (periodic discharges versus rhythmic delta activity). Comparing rows tests spatial discrimination. (b,c) Mean change in validation AUROC over the two pairs per comparison. We add left--right power differences to spectral features, then MI or tokens. Token probes compare separate models and the same weights before and after rotation. Classifier margins use the difference of two logits. Lines give paired 95\% intervals from 2,000 block resamples with fixed models and probes (\cref{app:iiic}).}
+\label{fig:overview}
+\end{figure*}
 
 \subsection{Which Parts of the Reference Matter?}
 
@@ -537,38 +355,31 @@ With magnitude weights and source phases intact, removing the coupling angles lo
 \paragraph{Duration and selection.}
 We retain the $0.25$\,s patch. Extending the moment to $1$\,s changes $\kappa$ by $-0.007$ in one pair and extending it to $5$\,s by $+0.003$ in another. In the latter pair, synthetic $\delta$--$\beta$ detection AUROC rises from $0.525$ to $0.909$ using each model's learned filters. The longer window helps estimate sustained modulation but gives little change in this classification comparison. Neither learned gate resolves a benefit over pooling all lower bands (\cref{tab:phase}C,D).
 
-\begin{figure*}[t]
-\centering
-\includegraphics[width=\linewidth]{figures/v6_bridge.pdf}
-\caption{\textbf{Coupling, readout and prediction on the same TUEV windows.} At least one channel reaches the training $\delta$--$\beta$ MI gate in $3{,}954$ GPED and $1{,}475$ PLED windows. (a) Persistence across windows. (b) Reduction in squared PAC probe error with rotation, normalized by full-test target variance. (c) Recall change from rotation. (d) Change in this advantage per four additional effective patches, adjusting for band energy and slow cycles. Duplicate-aware block intervals are 95\% in (b,c) and 98.75\% in (d) for four comparisons.}
-\label{fig:bridge}
-\end{figure*}
-
 \section{From Waveform Labels to Decisions}
 \label{sec:design-study}
 
-A token that exposes MI could simply distinguish repeated activity from background. IIIC offers a stricter test. Can a probe use the token to tell two types of repeated activity apart, and does the classifier make the same distinction?
+Two types of repeated activity in IIIC can have similar spatial distributions. Can the tokens distinguish their waveforms, and does the classifier benefit on the same windows?
 
 \subsection{Waveform and Spatial Comparisons on IIIC}
 \label{sec:iiic}
 
-We specified an exploratory analysis after seeing aggregate test scores (\cref{tab:rotation-effect}). We used only training and validation data for this comparison. We compare periodic discharges (PD) with rhythmic delta activity (RDA) within lateralized and generalized labels. For the spatial control, we compare lateralized with generalized patterns within PD and within RDA (\cref{fig:overview}a). We average two pairwise AUROCs equally for each comparison ($9{,}785$ focal validation windows). Both seed-0 models were selected on this validation split and trained on different hardware (\cref{app:iiic}).
+After seeing aggregate test scores (\cref{tab:rotation-effect}), we specified an exploratory training and validation analysis. We compare periodic discharges (PD) with rhythmic delta activity (RDA) at fixed spatial labels, then compare lateralized and generalized patterns at fixed waveform (\cref{fig:overview}a). We weight the two AUROCs equally in each comparison ($9{,}785$ focal validation windows). Both seed-0 models were selected on this split and trained on different hardware (\cref{app:iiic}).
 
 \paragraph{Signal and tokens.}
-Adding left--right power differences to the spectral probe improves spatial AUROC by $0.0625$. With these features in place, adding whole-window $\delta$--$\beta$ MI improves waveform AUROC by $0.0573$. We then replace MI with frozen tokens pooled over time and leads while retaining band identity. Rotated tokens outperform identity tokens by $0.0603$ $[0.0384,0.0870]$ for waveform and $0.0014$ $[-0.0075,0.0099]$ for space. The paired difference between these gains is $0.0589$ $[0.0344,0.0886]$. The two waveform comparisons agree in direction. The gain is $0.0734$ for lateralized and $0.0471$ for generalized patterns.
+Adding left--right power differences to the spectral probe improves spatial AUROC by $0.0625$. With these features in place, adding whole-window $\delta$--$\beta$ MI improves waveform AUROC by $0.0573$. We then replace MI with frozen tokens pooled over time and leads while retaining band identity. Rotated tokens outperform identity tokens by $0.0603$ $[0.0384,0.0870]$ for waveform and $0.0014$ $[-0.0075,0.0099]$ for space. The paired difference between these gains is $0.0589$ $[0.0344,0.0886]$. The waveform gain is $0.0734$ for lateralized and $0.0471$ for generalized patterns.
 
 \paragraph{Holding the network fixed.}
-The two models learned different filters and content projections. To separate that variation from the effect in \cref{eq:readout}, we read out the same model's content $\vq_j$ and its rotated output $\vh_j$. Probing after versus before rotation gives a waveform gain of $0.0585$ $[0.0381,0.0831]$ at fixed weights. Refitting the probes across $2{,}000$ training resamples gives a similar median gain, $0.0594$ (\cref{fig:iiic-robustness}).
+To hold filters and projections fixed, we probe $\vq_j$ and $\vh_j$ from the same model (\cref{eq:readout}). Probing after versus before rotation gives a waveform gain of $0.0585$ $[0.0381,0.0831]$ at fixed weights. Refitting the probes across $2{,}000$ training resamples gives a similar median gain, $0.0594$ (\cref{fig:iiic-robustness}).
 
 \paragraph{Scores and decisions.}
-For each true label pair, we rank the same windows by the difference of their two logits from the original six-class model. The mean waveform AUROC reaches $0.9518$ for rotation and $0.9676$ for identity. Both exceed the respective token-probe scores ($0.9387$ and $0.8784$), yet the primary paired difference favors identity ($-0.0158$ $[-0.0276,-0.0064]$). The difference is larger for lateralized patterns ($-0.0278$) than for generalized ones ($-0.0037$). The binary probes and six-class networks solve different problems, so this reversal cannot locate a loss of information in the encoder.
+For each pair we rank these windows by the two labels' logit difference in the six-class model. The mean waveform AUROC reaches $0.9518$ for rotation and $0.9676$ for identity. Both exceed the respective token-probe scores ($0.9387$ and $0.8784$), yet the primary paired difference favors identity ($-0.0158$ $[-0.0276,-0.0064]$). The difference is larger for lateralized patterns ($-0.0278$) than for generalized ones ($-0.0037$). The binary probes and six-class networks solve different problems, so this reversal cannot locate a loss of information in the encoder.
 
-The six-class decision requires the correct logit to beat four additional alternatives. Across the four focal classes, the rotation model predicts Other or seizure on $23.08\%$ of windows and swaps only the waveform on $5.57\%$, giving each class equal weight (\cref{fig:iiic-confusion,fig:iiic-decisions}). A post hoc comparison finds 785 lateralized windows that only identity classifies correctly. Rotation assigns 421 of them to Other or seizure. The waveform probes never evaluate those boundaries.
+The winning logit must beat four other alternatives too. Across the four focal classes, the rotation model predicts Other or seizure on $23.08\%$ of windows and swaps only the waveform on $5.57\%$, giving each class equal weight (\cref{fig:iiic-confusion,fig:iiic-decisions}). A post hoc comparison finds 785 lateralized windows that only identity classifies correctly. Rotation assigns 421 of them to Other or seizure. The waveform probes never evaluate those boundaries.
 
 \subsection{Does Persistence Predict a Gain on TUEV?}
 \label{sec:rotation-effect}
 
-On TUEV, rotation changes $\kappa$ by $+0.068$ and $+0.014$. Both intervals span zero when repeated waveforms share a resampling block (\cref{tab:readout-sensitive}). Persistence distinguishes discharges from background. Within a discharge class, does a more persistent pattern predict a larger benefit?
+On TUEV, rotation changes $\kappa$ by $+0.068$ and $+0.014$. Both intervals span zero when repeated waveforms share a resampling block (\cref{tab:readout-sensitive}). Within each discharge class, does persistence predict a larger benefit?
 
 In a post hoc comparison on the same gated GPED windows, both rotation models reduce PAC probe error. Recall changes by $+22.28$ and $-11.10$ percentage points (\cref{fig:bridge}). Adjusting for five band energies and slow-cycle count, the slope of recall change against persistence changes sign across seeds for both GPED and PLED. All four adjusted intervals span zero (\cref{app:bridge}).
 
@@ -606,19 +417,19 @@ CSBrain (4.9M) & 0.6833 & 0.8333 & 0.7406 & 0.7990 \\
 
 A sharp wave can produce useful coupling even when its physiological origin is ambiguous. Few high-MI TUEV channel--windows meet our sustained nesting criterion, and sparse modulation can escape detection. Persistence distinguishes periodic discharges from background, yet within each discharge class its association with recall gains remains uncertain.
 
-Couplet uses local phase to mix waveform and envelope features before pooling. This makes PAC easier to recover from TUEV tokens. On IIIC the advantage extends to waveform labels, even at fixed network weights. The six-class model must also recognize Other and seizure, the largest combined destination for errors on the four focal classes.
+The sharp wave in \cref{fig:couplet} illustrates what the operator retains. The fast envelope reaches its maximum on a particular flank of the slow wave. Couplet uses that timing to mix waveform and envelope features before pooling. This makes PAC easier to recover from TUEV tokens. On IIIC the advantage extends to waveform labels, even at fixed network weights. The six-class model must also recognize Other and seizure, the largest combined destination for errors on the four focal classes.
 
 For foundation model tokenizers, we suggest evaluating early readout and final decisions together. On IIIC a probe alone would overstate the benefit for classification, while the final score alone would conceal the difference in early representations. Couplet trains from scratch. Transfer after pretraining remains open.
 \FloatBarrier
 \section*{Impact Statement}
-We study retrospective EEG benchmarks. The experiments measure label prediction and feature readout. Clinical use would require prospective validation across recording settings, evaluation of error rates at realistic prevalence and oversight by qualified clinicians.
+We evaluate retrospective EEG recordings. Clinical use would require prospective validation across sites, error estimates at realistic prevalence and clinician oversight.
 
 \section*{AI Disclosure Statement}
-Generative AI tools assisted with literature synthesis, analysis design, implementation, job coordination, statistical analysis, figure preparation, drafting and manuscript review. Verification included checking source papers and experiment records, replaying stored predictions, testing analysis code against known inputs and recomputing key contrasts. The reported model comparisons use the recorded EEG inputs and dataset labels. The authors are responsible for the submission.
+Generative AI tools assisted with literature synthesis, analysis design, implementation, job coordination, statistical analysis, figure preparation, drafting and manuscript review. Verification included checking source papers and experiment records, replaying stored predictions, testing analysis code against known inputs and recomputing key contrasts. Comparisons use recorded EEG and dataset labels. The authors are responsible for the submission.
 
+\clearpage
 \bibliography{references}
 \bibliographystyle{icml2027}
-
 
 \clearpage
 \appendix
@@ -665,17 +476,56 @@ Hence $\vu_j$ is invariant, and by \cref{eq:rotation} $\vh_j$ is invariant whene
 The reference TUEV recipe trains from scratch in \texttt{float32} with AdamW \citep{loshchilov2019decoupled} (learning rate $10^{-4}$, weight decay $0.05$, cosine decay, gradient clipping at $1.0$, batch size $32$, cross-entropy with $0.1$ label smoothing), selecting checkpoints by validation $\kappa$ over up to $20$ epochs. Each training batch draws one augmentation: time reversal ($p=0.5$), Gaussian jitter ($0.05$), masking $\lfloor 0.2T \rfloor$ samples or $\lfloor 0.2C \rfloor$ channels, or masking each real-FFT bin with probability $0.2$.
 
 \FloatBarrier
-\section{One Window Through the Operator}
+\section{Recorded and Analytic Waveforms}
 \label{app:trace}
 
-\Cref{fig:operator-trace} traces one real TUEV test window (SPSW, channel F4--C4) through the trained seed-2 Couplet core operator (\cref{sec:method}).
+\Cref{fig:couplet,fig:bands,fig:encoding} follow the same test example through a trained Couplet tokenizer. The upper trace shows the preprocessed bipolar input in $\mu$V. We ranked TUEV test windows by the maximum whole-window $\delta$--$\beta$ MI across channels. Among spikes and sharp waves (SPSW) we took the highest-ranked window and its maximizing channel (F4--C4). For comparison we took the median-ranked background window and its maximizing channel. The two windows illustrate the calculation. \Cref{new:fig:origins} describes the class distributions.
+
+The illustrated source and target bands span $3.1$--$4.3$ and $20.3$--$27.7$\,Hz. For this pair, $|Z|$ peaks in the patch from $2.25$ to $2.50$\,s. The dotted line in \cref{fig:couplet}a marks the fast-envelope maximum. In panel b each dot along the blue path marks five more terms of \cref{eq:local-moment}. This pair's angle enters \cref{eq:reference} alongside eleven other angles and their projected source phases. The arc in panel c tracks the coordinate with largest $|q|$. All 64 coordinates preserve their magnitudes in this patch.
+
+\Cref{fig:nesting-morphology} isolates the ambiguity of interpreting the recorded example. The first two columns show how a fast envelope can peak at a preferred slow phase. One uses a separate amplitude-modulated oscillator. The other uses the harmonics of a single waveform. The final column changes only the harmonic phases.
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=\textwidth]{figures/couplet_operator_trace.pdf}
-\vspace{-14pt}
-\caption{\textbf{One real TUEV test window (SPSW, F4--C4) through the trained Couplet operator (seed 2).} \textbf{(a)} Raw EEG. \textbf{(b)} A learned slow band (3.1--4.3\,Hz) coloured by its Hilbert phase. \textbf{(c)} A learned fast band (20--28\,Hz) and its envelope. \textbf{(d)} The local moment $Z_{ij}$ of this band pair per $0.25$\,s patch: arrow length is coupling strength and angle the preferred phase; it is large only at the sharp event near 2.4\,s (grey: a background window, at the same scale). \textbf{(e,f)} The 64 complex coordinates of the fast-band token (real parts below, imaginary parts above) before and after rotation: norms are unchanged, and the coupling phase from all slower bands redistributes envelope content between the two halves where coupling is strong. The window was selected for high $\delta$--$\beta$ PAC.}
-\label{fig:operator-trace}
+\definecolor{oiBlue}{HTML}{0072B2}
+\definecolor{oiVermilion}{HTML}{D55E00}
+\definecolor{oiGray}{HTML}{555555}
+\begin{tikzpicture}
+\begin{groupplot}[
+  group style={group size=3 by 2, horizontal sep=0.55cm, vertical sep=0.22cm},
+  width=0.36\textwidth, height=2.75cm,
+  domain=-0.25:1.25, samples=500, xmin=-0.25, xmax=1.25,
+  axis lines*=left, ytick=\empty,
+  xtick={0,0.5,1.0},
+  tick label style={font=\scriptsize}, label style={font=\scriptsize},
+  title style={font=\scriptsize\bfseries, yshift=-4pt},
+  every axis plot/.append style={line width=0.55pt, line join=round},
+  clip=false,
+]
+\nextgroupplot[title={(a) Nesting: two rhythms}, xticklabels=\empty, xtick=\empty, axis x line=none, ymin=-1.7, ymax=1.7, ylabel={signal}]
+\addplot[black] {cos(720*x)+0.5*(1+cos(720*x))/2*cos(7200*x)};
+\nextgroupplot[title={(b) Morphology: one sharp waveform}, xticklabels=\empty, xtick=\empty, axis x line=none, ymin=-2.6, ymax=5.9]
+\addplot[black] {1.0000*cos(720*x+0)+0.7071*cos(1440*x+0)+0.5774*cos(2160*x+0)+0.5000*cos(2880*x+0)+0.4472*cos(3600*x+0)+0.4082*cos(4320*x+0)+0.3780*cos(5040*x+0)+0.3536*cos(5760*x+0)+0.3333*cos(6480*x+0)+0.3162*cos(7200*x+0)+0.3015*cos(7920*x+0)+0.2887*cos(8640*x+0)};
+\nextgroupplot[title={(c) Same power spectrum as (b)}, xticklabels=\empty, xtick=\empty, axis x line=none, ymin=-2.6, ymax=5.9]
+\addplot[black] {1.0000*cos(720*x+324)+0.7071*cos(1440*x+216)+0.5774*cos(2160*x+36)+0.5000*cos(2880*x+144)+0.4472*cos(3600*x+180)+0.4082*cos(4320*x+144)+0.3780*cos(5040*x+36)+0.3536*cos(5760*x+216)+0.3333*cos(6480*x+324)+0.3162*cos(7200*x+0)+0.3015*cos(7920*x+324)+0.2887*cos(8640*x+216)};
+\nextgroupplot[xlabel={time (s)}, ymin=-1.15, ymax=1.15, ylabel={bands}]
+\addplot[oiBlue] {cos(720*x)};
+\addplot[oiVermilion, line width=0.4pt] {0.5*(1+cos(720*x))/2*cos(7200*x)};
+\addplot[oiGray, densely dashed] {0.5*(1+cos(720*x))/2};
+\nextgroupplot[xlabel={time (s)}, ymin=-1.75, ymax=1.75]
+\addplot[oiBlue] {cos(720*x)};
+\addplot[oiVermilion, line width=0.4pt] {0.3536*cos(5760*x+0)+0.3333*cos(6480*x+0)+0.3162*cos(7200*x+0)+0.3015*cos(7920*x+0)+0.2887*cos(8640*x+0)};
+\addplot[oiGray, densely dashed] {sqrt((0.3536*cos(-1440*x+0)+0.3333*cos(-720*x+0)+0.3162*cos(0*x+0)+0.3015*cos(720*x+0)+0.2887*cos(1440*x+0))^2+(0.3536*sin(-1440*x+0)+0.3333*sin(-720*x+0)+0.3162*sin(0*x+0)+0.3015*sin(720*x+0)+0.2887*sin(1440*x+0))^2)};
+\nextgroupplot[xlabel={time (s)}, ymin=-1.75, ymax=1.75]
+\addplot[oiBlue] {cos(720*x-36)};
+\addplot[oiVermilion, line width=0.4pt] {0.3536*cos(5760*x+216)+0.3333*cos(6480*x+324)+0.3162*cos(7200*x+0)+0.3015*cos(7920*x+324)+0.2887*cos(8640*x+216)};
+\addplot[oiGray, densely dashed] {sqrt((0.3536*cos(-1440*x+216)+0.3333*cos(-720*x+324)+0.3162*cos(0*x+0)+0.3015*cos(720*x+324)+0.2887*cos(1440*x+216))^2+(0.3536*sin(-1440*x+216)+0.3333*sin(-720*x+324)+0.3162*sin(0*x+0)+0.3015*sin(720*x+324)+0.2887*sin(1440*x+216))^2)};
+\end{groupplot}
+\end{tikzpicture}
+\vspace{-8pt}
+\caption{\textbf{Two ways a fast envelope can follow a slow phase.} The top traces show idealized signals for comparison with the recorded event in \cref{fig:couplet}. Below are their slow and fast bands (blue and vermilion) and fast envelopes (dashed). \textbf{(a)} A $2$\,Hz wave modulates the amplitude of a separate $20$\,Hz oscillator. \textbf{(b)} A sharp wave consists of 12 harmonics of $2$\,Hz with amplitudes $1/\sqrt{k}$ and zero phases. Its $16$--$24$\,Hz envelope locks to the slow phase. \textbf{(c)} With the same amplitudes and phases $\theta_k=-\pi k^2/5$, the power spectrum is unchanged, the spike disappears and several envelope peaks emerge per cycle.}
+\label{fig:nesting-morphology}
+\vspace{-4pt}
 \end{figure}
 
 \FloatBarrier
@@ -979,7 +829,6 @@ Seed 2 (single run in \cref{tab:published}) & 0.6387 & 0.6404 & 0.7134 & 0.8513 
 \caption{\textbf{Published-protocol benchmark Cohen's $\kappa$ versus parameter count (log scale; data from \cref{tab:published,tab:app-tuev-seeds}).} \textbf{(a)} TUEV: single-run scratch Couplet ($1.2\text{M}$, seed 2: $0.7134$; 3-seed mean $0.6988$, range $0.6846$--$0.7134$) exceeds all compared author-reported pretrained means ($1.9\text{M}$--$369\text{M}$) on $\kappa$. \textbf{(b)} ISRUC: single-run scratch Couplet ($1.2\text{M}$, seed 0: $0.7680$, single 30\,s epochs) exceeds all five available author-reported pretrained means (CBraMod, REVE-Base, and CSBrain classify 20-epoch sequences). Baselines are multi-seed author-reported pretrained means under their native preprocessing (\cref{app:data}); Couplet is trained from scratch.}
 \label{new:fig:published}
 \end{figure}
-
 
 \paragraph{Shared-protocol results and reproduced versus reported baselines.}
 \Cref{tab:same-pipeline} summarizes 14 baseline families on TUSZ, IIIC and enriched CHB-MIT. \Cref{tab:app-repro-vs-reported} compares the seven pretrained families on the other tasks. On ISRUC the three rows with both values (BIOT, LaBraM-Base and CBraMod) exceed their reported comparators. CBraMod and LaBraM-Base are lower on TUEV and TUAB, as is REVE-Base on TUAB. \citet[Table~19]{zhou2025csbrain} list $0.8606$ TUAB AUROC for CBraMod, while \citet[Table~14]{wang2025cbramod} report $0.9227$.
@@ -1581,19 +1430,25 @@ CHB$_{\text{enr}}$ (PR) & \textbf{0.415}$^{(1)}$ & 0.274$^{(1)}$ \\
 \label{new:fig:rotation}
 \end{figure}
 
-
 \Cref{tab:transplants,tab:app-hosts,tab:app-tuev-controls} report every audited transplant cell across both host encoders and the reverse swap.
 
 \FloatBarrier
 \section{Source and Mechanism of TUEV Coupling: Methods and Full Tables}
 \label{new:app:origins}
 
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/v7_sources.pdf}
+\caption{\textbf{Intervals for the class contrasts in \cref{new:fig:origins}.} (a) Median channel-mean $\delta$--$\beta$ MI relative to background (BCKG). (b) One-vs-background AUROC gain from adding 18 PAC summaries to 96 spectral features. Points use the displayed numbers of test annotations, with 95\% intervals from $2{,}000$ resamples of consecutive 368-row blocks. (c) Fraction spanning at least ten effective patches among the indicated numbers of channel--windows at or above the $\delta$--$\beta$ gate. These post hoc shares are descriptive. Only 22 eye-movement units reach the gate.}
+\label{fig:class-intervals}
+\end{figure}
+
 This section supports \cref{new:sec:origins}. Both analyses are evaluated on the $29{,}421$ TUEV test windows; the mechanism indicators involve no fitting, the source AUCs use logistic regression fitted on training windows, and the per-row AUCs are cross-fitted inside the test set. Classes, statistics and reading rules of each analysis were written and committed before its test-set statistics were computed. In this section each interval is a 95\% percentile interval from a block bootstrap over contiguous blocks of 368 test windows ($2{,}000$ resamples, one draw shared by all statistics). Coupling strength is the whole-window Tort modulation index \citep{tort2010measuring} of the $\delta$--$\beta$, $\theta$--$\gamma$ and $\alpha$--$\gamma$ pairs (bands $[0.5,4)$, $[4,8)$, $[8,13)$, $[13,30)$ and $[30,45)$\,Hz).
 
 The ordered annotation blocks approximate local dependence. Of $3{,}243$ distinct waveforms, $1{,}336$ span multiple blocks ($19{,}972$ rows). These intervals, including the same block design for the feature profiles and swaps below, are conditional on the annotation order and fitted models. We group exact copies together in the separate sensitivity analyses in \cref{app:bridge,app:atlas}.
 
 \paragraph{Sources.}
-TUEV labels one event class per window. We group SPSW, GPED and PLED as pathological, BCKG as background, and EYEM and ARTF as non-brain. Strength is the median over a class's test windows of the channel-mean MI, divided by the same median over BCKG windows (\cref{new:tab:app-origins-strength}). Label information is the one-vs-BCKG test AUC of a class-weighted $L_2$ logistic regression fit on the training windows of the two classes, with inputs $z$-scored by training statistics and $C\in\{0.001,0.01,0.1,1\}$ chosen by validation AUC. Inputs are the 18 PAC summaries (six channel summaries of each pair), the 96 frequency-family summaries, or both (\cref{new:tab:app-origins-auc}). For a source the positive class pools its classes.
+\Cref{fig:class-intervals} reports the $\delta$--$\beta$ contrasts alongside their sampling intervals. TUEV labels one event class per window. We group SPSW, GPED and PLED as pathological, BCKG as background, and EYEM and ARTF as non-brain. Strength is the median over a class's test windows of the channel-mean MI, divided by the same median over BCKG windows (\cref{new:tab:app-origins-strength}). Label information is the one-vs-BCKG test AUC of a class-weighted $L_2$ logistic regression fit on the training windows of the two classes, with inputs $z$-scored by training statistics and $C\in\{0.001,0.01,0.1,1\}$ chosen by validation AUC. Inputs are the 18 PAC summaries (six channel summaries of each pair), the 96 frequency-family summaries, or both (\cref{new:tab:app-origins-auc}). For a source the positive class pools its classes.
 
 \begin{table}[htbp]
 \centering\small\setlength{\tabcolsep}{5pt}
@@ -1794,7 +1649,6 @@ $\alpha$--$\gamma$ & Noise & 3 & 0 & 0 & 0 &  &  \\
 \caption{\textbf{Synthetic confusion matrices conditional on the MI gate.} Counts include unassigned examples (Unass.). \textbf{(a)} For $\delta$--$\beta$, 20 of the 26 missed W examples remain unassigned. \textbf{(b,c)} Many gated W examples enter N for the two higher-frequency pairs. The resulting N precision is $0.65$ and $0.55$ under this simulation mix.}
 \label{new:fig:synth-confusion}
 \end{figure}
-
 
 \paragraph{Grid on the test set.}
 \Cref{new:tab:app-origins-occ,new:tab:app-origins-share,new:tab:app-origins-other} report conditional counts, MI shares and window assignments. At q90, $72/52{,}202$ gated $\delta$--$\beta$ annotation--channel pairs meet N. All are GPED and correspond to seven distinct waveform--channel pairs out of $5{,}246$. Among gated units, $10{,}858$ lack four complete slow cycles and cannot satisfy N. No window has a majority of gated MI in N. T accounts for $79.6\%$ of gated background units. W appears only in pathological windows. Across the test set, $53.6\%$ of $\delta$--$\beta$ MI lies below the gate. At q75 the N count rises to $1{,}178/106{,}142$ ($195/12{,}806$ distinct). The W, T and unassigned shares at q75 are $3.0\%$, $19.0\%$ and $76.9\%$.
@@ -2120,10 +1974,9 @@ Cross-channel & $+0.104$ & $[0.056,\,0.156]$ & $+0.104$ & $[0.067,\,0.140]$ \\
 \end{groupplot}
 \end{tikzpicture}
 \vspace{-4pt}
-\caption{\textbf{Per-class within-class tokenizer PAC readout on TUEV ($29{,}421$ test windows, seeds 0 and 2; 95\% block-bootstrap CIs).} Mean clipped test $R^2$ across X001--X003 when the ridge predictions of \cref{new:fig:profile} are re-scored within each class without refitting (window counts in parentheses; dotted horizontal lines separate pathological, normal, and non-brain classes). Vertical lines mark pooled tokenizer PAC $R^2$ for rotation ($0.224$ s0, $0.239$ s2) and identity ($0.068$ s0, $0.097$ s2). Within-class readout is substantial only inside BCKG ($0.166/0.214$ rotation; $0.130/0.136$ identity) and stays near zero ($\le 0.068$) in all five event classes.}
+\caption{\textbf{Per-class within-class tokenizer PAC readout on TUEV ($29{,}421$ test windows, seeds 0 and 2; 95\% block-bootstrap CIs).} Mean clipped test $R^2$ across X001--X003 when the ridge predictions of \cref{fig:stage}a are re-scored within each class without refitting (window counts in parentheses; dotted horizontal lines separate pathological, normal, and non-brain classes). Vertical lines mark pooled tokenizer PAC $R^2$ for rotation ($0.224$ s0, $0.239$ s2) and identity ($0.068$ s0, $0.097$ s2). Within-class readout is substantial only inside BCKG ($0.166/0.214$ rotation; $0.130/0.136$ identity) and stays near zero ($\le 0.068$) in all five event classes.}
 \label{new:fig:within-class}
 \end{figure}
-
 
 \paragraph{Dependence tests on frozen rotation models.}
 On frozen TUEV rotation checkpoints from seeds 0 and 2, we replace $Z$ at inference while holding the signal fixed. A permutation uses a different annotation row, either unrestricted or within the same class. We specified the latter control after inspecting the unrestricted swap. The donor and recipient waveforms are identical for 13 of $29{,}421$ unrestricted assignments and 68 same-class assignments. The swaps test sensitivity to pairing and can disrupt any learned phase reference. A score change alone cannot identify the physiological source of PAC. \Cref{new:tab:swap} includes the separately trained identity control.
@@ -2245,7 +2098,6 @@ Recall ARTF ($n=2{,}204$) & 0.608 & 0.498 & 0.494 & 0.623 & 0.599 & 0.434 & 0.44
 \caption{\textbf{Coupling-swap dependence tests on frozen TUEV rotation models ($29{,}421$ test windows, seeds 0 and 2).} Bars show test Cohen's $\kappa$ with 95\% block-bootstrap CIs (368-window blocks, $2{,}000$ resamples). Replacing each test window's coupling tensor $Z$ with a randomly assigned row's tensor collapses $\kappa$ from $0.685/0.713$ to $0.173/0.182$; swapping within the same class restores only $+0.072/+0.071$ ($0.245/0.253$), far below the separately trained in-distribution identity model ($0.616/0.699$).}
 \label{new:fig:swap}
 \end{figure}
-
 
 \paragraph{Coupling-selection study.}
 Measured PAC can arise from several signal mechanisms and from pathological, background and non-brain groups, and Couplet rotates by one local $0.25$\,s moment whatever its origin. We tested whether training can treat kinds of coupling differently. The plan (arms, metrics, intervals and predictions) was fixed before any arm was trained. Each arm is a single run at seed 2 of two-axis Couplet with measured rotation, compared with a reference trained in the same environment (one L40S per run). Every added parameter is initialized so that the arm initially computes its reference.
@@ -2485,10 +2337,16 @@ TUSZ & 0.1087 & $+0.0266$ & $+0.0689$ & $+0.0143$ & $+0.0178$ & $+0.0149$ \\
 
 Time--frequency descriptors gave the largest placebo-adjusted validation gain on each task. The separate held-out TUEV experiment in \cref{sec:raw-pac} used PAC alone with a coarser power baseline.
 
-
 \FloatBarrier
 \section{Which TUEV Windows Benefit from Rotation?}
 \label{app:bridge}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/v6_bridge.pdf}
+\caption{\textbf{Coupling, readout and prediction on the same TUEV windows.} At least one channel reaches the training $\delta$--$\beta$ MI gate in $3{,}954$ GPED and $1{,}475$ PLED windows. (a) Persistence across windows. (b) Reduction in squared PAC probe error with rotation, normalized by full-test target variance. (c) Recall change from rotation. (d) Change in this advantage per four additional effective patches, adjusting for band energy and slow cycles. Duplicate-aware block intervals are 95\% in (b,c) and 98.75\% in (d) for four comparisons.}
+\label{fig:bridge}
+\end{figure}
 
 \paragraph{Matched comparison.}
 This exploratory analysis reuses the TUEV test set. We fixed the contrast after inspecting class-level results but before computing persistence slopes. Natural-order logits reproduce $\kappa=0.6846/0.6164$ for seed 0 and $0.7134/0.6991$ for seed 2 (rotation/identity). The seed-0 window ablation uses a different checkpoint.

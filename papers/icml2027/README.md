@@ -4,20 +4,22 @@
 
 [Manuscript](main.tex) · [Bibliography](references.bib) · [IIIC analysis](../../experiments/audits/iiic-shape/analysis-report.md) · [Numerical appendix](../../experiments/audits/iiic-shape/stats-appendix.md) · [Earlier evidence by claim](../icml2027-v6/analysis-report.md)
 
-The anonymous v7 preprint asks what local phase alignment makes accessible to a linear probe and whether a six-class classifier uses the same distinction. Couplet is the two-axis model called CfFT in the code. It trains from scratch. This revision uses existing evidence under [D-086](../../docs/4-decisions.md#d086) and [D-087](../../docs/4-decisions.md#d087). The network, data, weights and training records are unchanged.
+The anonymous v8 preprint asks what local phase alignment makes accessible to a linear probe and whether a six-class classifier uses the same distinction. Couplet is the two-axis model called CfFT in the code. It trains from scratch. This revision uses existing evidence under [D-086](../../docs/4-decisions.md#d086) and [D-087](../../docs/4-decisions.md#d087). The network, data, weights and training records are unchanged.
 
 ## Reading guide
 
-The preprint has 38 pages. The main text ends on page 8. Start with Figure 1 on page 2, Equation 7 on page 5 and Section 6 on pages 7–8. Appendix C on pages 13–16 documents the exploratory IIIC validation comparisons.
+The preprint has 39 pages. The main text ends on page 8. Start with Figure 1 on page 2, Equation 7 on page 5 and Section 6 on pages 7–8. Appendix C on pages 13–16 documents the exploratory IIIC validation comparisons.
 
 | Question | Paper and data | Scope |
 |---|---|---|
-| Which events have stronger coupling? | [Figure 3](figures/v7_sources.pdf) combines [classwise contrasts](../../experiments/audits/tuev-source-attribution-20261213.md) with [persistence](../../experiments/audits/tuev-mechanism-grid-20261214.md). | Rows in the first two panels count annotations. Persistence is conditional on the gate and counts channel–windows. |
-| How can phase affect linear access? | Equation 7 expands the score of a linear probe in the original waveform and envelope coordinates. [Figure 1](figures/v7_overview.pdf) compares signal, tokens and decisions on the [same IIIC labels](../../experiments/audits/iiic-shape/report.json). | Two independently trained seed-0 models used different hardware. The pre/post comparison holds the rotated network fixed. |
-| Does the probe fitting sample matter? | [Figure 10](figures/v7_robustness.pdf) compares the original estimates with [2,000 paired refits](../../experiments/audits/iiic-shape/refit.json). | Fixed networks throughout. The reported refit points are medians across draws. |
-| How do pairwise scores relate to six-class decisions? | [Figure 11](figures/v7_confusion.pdf) shows the full validation matrices. [Figure 12](figures/v7_decisions.pdf) uses [paired counts](../../experiments/audits/iiic-shape/switches.json). | The four focal labels cover 9,785 windows. The six-class decision covers 15,778. The per-window comparison is post hoc. |
+| What does a single patch contribute? | [Figure 1](figures/v8_couplet.pdf) traces the signal, the moment and the rotated token. [Figure 4](figures/v8_bands.pdf) shows the source bands and weights. [Figure 5](figures/v8_encoding.pdf) shows the coordinates and attention axes. | The high-MI spike/sharp wave and the median-ranked background window illustrate the calculation. Appendix B specifies the selection. |
+| Which events have stronger coupling? | [Figure 3](figures/v8_classes.pdf) combines [classwise contrasts](../../experiments/audits/tuev-source-attribution-20261213.md) with [persistence](../../experiments/audits/tuev-mechanism-grid-20261214.md). | Rows in the first two panels count annotations. Persistence is conditional on the gate and counts channel–windows. |
+| Where can a probe recover coupling? | [Figure 6](figures/v8_readout.pdf) combines [feature families](../../experiments/audits/feature-profile-tuev-20261213.md), [model stages](../../experiments/audits/cfc-stage-comparison-20261116.md) and [signal groups](../../experiments/audits/tuev-mechanism-grid-20261214.md). | The stage comparison uses one band pair and different training histories. The PAC family and signal groups use all 18 summaries. |
+| How can phase affect linear access? | Equation 7 expands the score of a linear probe in the original waveform and envelope coordinates. [Figure 7](figures/v7_overview.pdf) compares signal, tokens and decisions on the [same IIIC labels](../../experiments/audits/iiic-shape/report.json). | Two independently trained seed-0 models used different hardware. The pre/post comparison holds the rotated network fixed. |
+| Does the probe fitting sample matter? | [Figure 9](figures/v7_robustness.pdf) compares the original estimates with [2,000 paired refits](../../experiments/audits/iiic-shape/refit.json). | Fixed networks throughout. The reported refit points are medians across draws. |
+| How do pairwise scores relate to six-class decisions? | [Figure 10](figures/v7_confusion.pdf) shows the full validation matrices. [Figure 11](figures/v7_decisions.pdf) uses [paired counts](../../experiments/audits/iiic-shape/switches.json). | The four focal labels cover 9,785 windows. The six-class decision covers 15,778. The per-window comparison is post hoc. |
 
-Five new vector plots replace one earlier chart and add four figures. The paper contains 21 figures and 38 tables including the appendix. The authors can build the paper from one TeX file, the bibliography, the style files and the PDFs in `figures/`. No data processing runs during compilation.
+Five redrawn figures anchor the main text. The paper contains 22 figures and 38 tables including the appendix. The authors can build the paper from one TeX file, the bibliography, the style files and the PDFs in `figures/`. No data processing runs during compilation.
 
 ## Earlier evidence retained from v6
 
@@ -27,6 +29,8 @@ Five new vector plots replace one earlier chart and add four figures. The paper 
 
 ## Verification
 
+The [v8 plotting code](evidence/v8/) reads saved outputs. The [trace extractor](../../presentations/20261211-group-meeting/operator_trace.py) originally recorded the preprocessed signal, learned filters, local moments and content before and after rotation. The private NPZ and JSON remain outside the repository. The print artwork contains no embedded input files. The highest-magnitude input coordinate rotates by 47° in this example. Its angle comes from a weighted combination of projected phases across twelve bands. The −85° angle belongs to the single band pair in Figure 1b.
+
 The current source retains all 55 bibliography keys from the [v6 citation review](../icml2027-v6/CITATION_AUDIT.md). For the earlier analyses see the [v6 audit](../icml2027-v6/PAPER_CLAIM_AUDIT.md) and [v6 plot environment](../icml2027-v6/figure-catalog.md). The [v7 checker](evidence/v7/check.py) verifies published aggregate receipts, the two new tables, selected text values, the paired decision counts and the five rendered figures. From the repository root run
 
 ```sh
@@ -34,11 +38,12 @@ python3 papers/icml2027/evidence/check_v6.py --skip-plots
 python3 papers/icml2027/evidence/v7/check.py --skip-plots
 python3 papers/icml2027/evidence/check_v6.py
 python3 papers/icml2027/evidence/v7/check.py
+python3 papers/icml2027/evidence/v8/check.py
 cd papers/icml2027
 tectonic main.tex
 ```
 
-The first two commands use the Python standard library. The full v7 check uses Matplotlib 3.11.2 and NumPy 2.5.1. The full v6 check also needs pubfig 0.3.0. Each plot has its own [script](evidence/v7/), for example `python3 papers/icml2027/evidence/v7/overview.py --out /tmp/couplet-plots` from the repository root. Checks use stored aggregates and do not train models or refit probes. Git ignores the compiled paper.
+The first two commands use the Python standard library. The full v7 and v8 checks use Matplotlib 3.11.2 and NumPy 2.5.1. The full v6 check also needs pubfig 0.3.0. The v8 command rebuilds the public cohort plots and checks the class and feature tables. With local access to the archived trace, add `--trace /path/to/operator_trace.npz` and keep its JSON alongside it. This verifies both file digests, all 5,120 saved moments on the selected lead and the 64 displayed coordinate magnitudes. It also regenerates the three signal-dependent PDFs and compares all five PDFs byte for byte. Checks use stored aggregates and do not train models or refit probes. Git ignores the compiled paper.
 
 ## Before submission
 

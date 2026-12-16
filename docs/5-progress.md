@@ -13,9 +13,9 @@
 
 ## 现状
 
-[Couplet v7](../papers/icml2027/README.md) 已将 [K1](3-experiments.md#k1) 写进摘要、引言、第 6 节和附录 C。保留标题、匿名预印本格式和双轴结构。正文 8 页，全文 38 页。五张新数据图中一张替换旧图，共 21 张图、38 张表。此次改稿使用已归档的分析，没有新增实验。
+[Couplet v8](../papers/icml2027/README.md) 正文 8 页，全文 39 页，共 22 张图、38 张表。重画 5 张正文图，保留标题、匿名格式、双轴模型和 [K1](3-experiments.md#k1) 的验证结果。没有新增实验。
 
-快速阅读可从[图 1](../papers/icml2027/figures/v7_overview.pdf)开始。第 5 页式 7 解释相位如何进入线性读出。第 7 页比较同一模型旋转前后的表示，再对照原六分类器的结果。第 16 页[混淆矩阵](../papers/icml2027/figures/v7_confusion.pdf)和[同窗判断](../papers/icml2027/figures/v7_decisions.pdf)说明最常见的误判去了哪里。研究依据见 [D-086](4-decisions.md#d086)、[D-087](4-decisions.md#d087) 和 [J1–J4](3-experiments.md#j1)。
+从第 2 页[图 1](../papers/icml2027/figures/v8_couplet.pdf)看一段真实的 TUEV 尖波。第 4 页[图 4](../papers/icml2027/figures/v8_bands.pdf)比较它和背景的局部矩，展示 12 个低频带各占多少权重。第 5 页[图 5](../papers/icml2027/figures/v8_encoding.pdf)展示实际 token 坐标，式 7 解释相位如何改变线性读出。第 6 页[图 6](../papers/icml2027/figures/v8_readout.pdf)比较特征、模型阶段和窗口分组。第 7 页[图 7](../papers/icml2027/figures/v7_overview.pdf)对照 IIIC 波形探针与原六分类器，第 16 页[混淆矩阵](../papers/icml2027/figures/v7_confusion.pdf)和[同窗判断](../papers/icml2027/figures/v7_decisions.pdf)解释误判去向。研究依据见 [D-086](4-decisions.md#d086)、[D-087](4-decisions.md#d087) 和 [J1–J4](3-experiments.md#j1)。
 
 | 问题 | 当前证据 |
 |---|---|
