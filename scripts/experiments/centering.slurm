@@ -26,6 +26,7 @@ echo "stage=$stage dataset=$dataset index=$id source=$1 job=$SLURM_JOB_ID host=$
 py=$root/miniconda3/envs/py312/bin/python
 case "$stage" in
     inputs) "$py" -Bu scripts/experiments/centering_inputs.py "$root" "$dataset" "$out" ;;
+    features) "$py" -Bu scripts/experiments/centering_features.py "$root" "$dataset" "$work" "$out" "$id" ;;
     *) exit 2 ;;
 esac
 ln -sT "$out" "$work/$stage-$id"
