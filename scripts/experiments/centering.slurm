@@ -30,6 +30,7 @@ case "$stage" in
     stats) "$py" -Bu scripts/experiments/centering_stats.py "$root" "$dataset" "$work" "$out" ;;
     cross|tokens) test "$dataset" = iiic; "$py" -Bu scripts/experiments/centering_followup.py "$stage" "$root" "$work" "$out" "$id" ;;
     compare) test "$dataset" = iiic; "$py" -Bu scripts/experiments/centering_compare.py "$root" "$work" "$out" ;;
+    aac|aac_fit|aac_collect) test "$dataset" = iiic; "$py" -Bu scripts/experiments/centering_aac.py "$stage" "$root" "$work" "$out" "$id" ;;
     *) exit 2 ;;
 esac
 ln -sT "$out" "$work/$stage-$id"
