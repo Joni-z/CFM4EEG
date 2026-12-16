@@ -17,7 +17,7 @@ BLUE, GREEN, RUST = "#0072B2", "#007C69", "#BB4A13"
 plt.rcParams.update(
     {
         "font.size": 8,
-        "font.family": "DejaVu Sans",
+        "font.family": "STIXGeneral",
         "pdf.fonttype": 42,
         "xtick.labelsize": 7,
         "ytick.labelsize": 7.5,
@@ -33,7 +33,7 @@ plt.rcParams.update(
         "ytick.color": INK,
         "axes.labelcolor": INK,
         "text.color": INK,
-        "mathtext.fontset": "dejavusans",
+        "mathtext.fontset": "stix",
     }
 )
 
@@ -60,9 +60,9 @@ def rule(fig, x0, y0, x1, y1):
     fig.add_artist(Line2D([x0, x1], [y0, y1], transform=fig.transFigure, lw=0.6, color=LINE))
 
 
-def label(fig, x, y, text, size=7.6, align="center", color=INK, bold=False):
+def label(fig, x, y, text, size=7.6, align="center", color=INK):
     return fig.text(
-        x, y, text, size=size, color=color, ha=align, va="center", weight="bold" if bold else "normal"
+        x, y, text, size=size, color=color, ha=align, va="center"
     )
 
 

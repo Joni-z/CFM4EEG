@@ -10,26 +10,28 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.ticker import PercentFormatter
 import numpy as np
-from pubfig import save_figure
+from pubfig import FigureSpec, save_figure
 
+PRINT = FigureSpec(name="couplet", font_family="STIXGeneral")
 PAPER = Path(__file__).resolve().parents[1]
 AUDIT = PAPER.parents[1] / "experiments" / "audits"
 INK, GRID, BLUE, RUST, GREEN = "#142F43", "#dce4ea", "#0072B2", "#C64D0C", "#007C69"
-plt.rcParams.update({"font.size": 8, "font.family": "DejaVu Sans", "pdf.fonttype": 42,
+plt.rcParams.update({"font.size": 8, "font.family": "STIXGeneral", "pdf.fonttype": 42,
                      "xtick.labelsize": 7, "ytick.labelsize": 7.5, "axes.labelsize": 8,
                      "axes.spines.top": False, "axes.spines.right": False,
                      "axes.spines.left": False, "axes.edgecolor": "#97a7b3",
                      "axes.linewidth": .6, "xtick.major.size": 2.5, "ytick.major.size": 0,
                      "xtick.color": INK, "ytick.color": INK, "axes.labelcolor": INK,
-                     "text.color": INK, "mathtext.fontset": "dejavusans"})
+                     "text.color": INK, "mathtext.fontset": "stix"})
 
 
 def load(name):
     return json.loads((AUDIT / f"v6-{name}.json").read_text())
 
 
-def title(ax, s):
-    ax.set_title(s, loc="left", color=INK, weight="bold", pad=8, fontsize=8.5)
+def column(ax, s):
+    ax.text(.5, 1.08, s, color=INK, ha="center", va="bottom", fontsize=8.2,
+            transform=ax.transAxes, clip_on=False)
 
 
 def grid(ax, zero=None):
@@ -48,14 +50,13 @@ def profiles():
     data = load("cluster")
     centers = np.array([c["mean_imputed"] for c in data["partitions"]["3"]["profiles"]])
     fig = plt.figure(figsize=(6.72, 2.1))
-    ax = fig.add_axes([.018, .12, .414, .69])
-    title(ax, "(a)  Profile means")
+    ax = fig.add_axes([.018, .10, .414, .82])
     ax.set_xlim(-.12, 4.7)
     ax.set_ylim(-.63, 4.6)
     ax.axis("off")
     colors = [RUST, BLUE, GREEN]
     for j, color in enumerate(colors):
-        ax.text(2.04 + j, 4.02, "ABC"[j], color=color, weight="bold", ha="center")
+        ax.text(2.04 + j, 4.02, "Profile " + "ABC"[j], color=color, fontsize=7.9, ha="center")
     for i, lab in enumerate(["Persistence", "Alignment", "Carrier", "Recurrence"]):
         y = 3.2 - .96*i
         ax.text(-.12, y, lab, va="center", fontsize=7.5)
@@ -64,7 +65,7 @@ def profiles():
             ax.text(2.04+j, y, f"{centers[j,i]:.2f}", va="center", ha="center", color=INK)
     groups = ["BCKG", "GPED", "PLED", "pathological_unassigned"]
     ax = fig.add_axes([.595, .23, .38, .58])
-    title(ax, "(b)  Share in profiles B and C")
+    column(ax, "Share in profiles B and C")
     for i, g in enumerate(groups):
         row = data["composition"][g]
         y = 3-i
@@ -86,13 +87,13 @@ def profiles():
 def bridge():
     src = load("bridge")["classes"]
     fig = plt.figure(figsize=(6.72, 1.78))
-    specs = [(.096, .164, "(a)  Persistence", (4, 16), [5, 10, 15], "Effective patches"),
-             (.317, .18, "(b)  PAC readout", (-.20, 1.9), [0, .8, 1.6], "Error reduction"),
-             (.555, .172, "(c)  Recall", (-30, 60), [-25, 0, 25, 50], "Change (pp)"),
-             (.790, .192, "(d)  Adjusted slope", (-35, 35), [-30, 0, 30], "pp per 4 patches")]
+    specs = [(.096, .164, "Persistence", (4, 16), [5, 10, 15], "Effective patches"),
+             (.317, .18, "PAC readout", (-.20, 1.9), [0, .8, 1.6], "Error reduction"),
+             (.555, .172, "Recall", (-30, 60), [-25, 0, 25, 50], "Change (pp)"),
+             (.790, .192, "Adjusted slope", (-35, 35), [-30, 0, 30], "pp per 4 patches")]
     for j, (left, width, heading, limits, ticks, xlabel) in enumerate(specs):
         ax = fig.add_axes([left, .33, width, .465])
-        title(ax, heading)
+        column(ax, heading)
         ax.set(xlim=limits, ylim=(-.48, 1.48), yticks=[0, 1],
                yticklabels=["PLED", "GPED"] if not j else [], xticks=ticks, xlabel=xlabel)
         grid(ax, 0 if j else None)
@@ -122,25 +123,23 @@ def sleep():
     synth = src["evaluation"]["protocols"]["slow_sigma_30s"]["counts"]
     real = src["test"]["protocols"]["slow_sigma_30s"]["q90"]["stages"]
     fig = plt.figure(figsize=(6.72, 1.96))
-    ax = fig.add_axes([.175, .26, .235, .55])
-    title(ax, "(a)  Synthetic controls")
+    ax = fig.add_axes([.175, .26, .235, .654])
     for y, key in enumerate(["random_packets", "sparse", "packets", "sustained"]):
         v = synth[key]["unconditional"]
         interval(ax, y, v["rate"]*100, np.array(v["ci95"])*100, BLUE if y >= 2 else RUST)
         ax.text(1.05, y, f"{synth[key]['hits']}/600", transform=ax.get_yaxis_transform(),
                 va="center", fontsize=7)
     ax.set(yticks=range(4), yticklabels=["Random timing", "Two packets", "Eight packets", "Sustained"],
-           xticks=[0, 25, 50, 75, 100], xlim=(-4,104), ylim=(-.42,3.42), xlabel="Detection rate (%)")
+           xticks=[0, 25, 50, 75, 100], xlim=(-4,104), ylim=(-.42,3.42), xlabel="Detection rate on synthetic signals (%)")
     grid(ax)
-    ax = fig.add_axes([.665, .26, .244, .55])
-    title(ax, "(b)  ISRUC sleep stages")
+    ax = fig.add_axes([.665, .26, .244, .654])
     for y, key in enumerate(["REM", "N3", "N2", "N1", "W"]):
         v = real[key]["subjects"]["hit_rate"]
         interval(ax, y, v["mean"]*100, np.array(v["ci95"])*100, GREEN)
         ax.text(1.03, y, f"{real[key]['counts']['hits']} hits", va="center", fontsize=7,
                 transform=ax.get_yaxis_transform())
     ax.set(yticks=range(5), yticklabels=["REM", "N3", "N2", "N1", "Wake"], xticks=[0,.1,.2],
-           xlim=(-.012,.25), ylim=(-.5,4.5), xlabel="Mean per subject (%)")
+           xlim=(-.012,.25), ylim=(-.5,4.5), xlabel="ISRUC detection rate per subject (%)")
     grid(ax)
     return fig
 
@@ -150,10 +149,8 @@ def atlas():
     groups = [("tuev", "TUEV", "periodic"), ("iiic", "IIIC", "periodic"), ("isruc", "ISRUC", "N2"),
               ("tusz", "TUSZ", "Seizure"), ("chbmit", "CHB-MIT*", "Seizure"), ("tuab", "TUAB", "Abnormal")]
     fig = plt.figure(figsize=(6.72, 2.38))
-    ax = fig.add_axes([.13, .21, .233, .635])
-    bx = fig.add_axes([.687, .21, .285, .635])
-    title(ax, "(a)  Added PAC features")
-    title(bx, "(b)  δ–β enrichment")
+    ax = fig.add_axes([.13, .21, .233, .733])
+    bx = fig.add_axes([.687, .21, .285, .733])
     delta, ratio = [], []
     for i,(key, name, group) in enumerate(groups):
         d = src[key]
@@ -188,8 +185,8 @@ def atlas():
         for y in (2.5,.5):
             a.axhline(y, color=GRID, lw=.7)
         a.locator_params(axis="x", nbins=4)
-    ax.set(yticks=range(6), yticklabels=[r[1] for r in groups[::-1]], xlabel="Change in task score")
-    bx.set(yticks=[], xlabel="Median MI ratio")
+    ax.set(yticks=range(6), yticklabels=[r[1] for r in groups[::-1]], xlabel="Test score change with PAC")
+    bx.set(yticks=[], xlabel="Median δ–β MI ratio")
     return fig
 
 
@@ -205,7 +202,7 @@ def main():
             continue
         fig = fn()
         w, h = fig.get_size_inches() * 25.4
-        save_figure(fig, args.out / f"v6_{key}.pdf", width=float(w), height_mm=float(h), trim=False)
+        save_figure(fig, args.out / f"v6_{key}.pdf", spec=PRINT, width=float(w), height_mm=float(h), trim=False)
         plt.close(fig)
 
 

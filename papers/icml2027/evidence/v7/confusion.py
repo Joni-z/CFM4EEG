@@ -11,7 +11,7 @@ def confusion():
     fig = plt.figure(figsize=(6.75, 2.96))
     colors = LinearSegmentedColormap.from_list("ink", ["#ffffff", "#b6d9e8", "#006394", "#002e4c"])
     labels = read("iiic-shape/report")["classes"]
-    for left, key, heading in [(0.064, "identity", "(a)  Identity"), (0.563, "measured", "(b)  Rotation")]:
+    for left, key, heading in [(0.064, "identity", "Identity"), (0.563, "measured", "Rotation")]:
         ax = fig.add_axes([left, 0.119, 0.431, 0.723])
         matrix = np.array(d["confusions"][key])
         rates = np.asarray(d["row_percent"][key])
@@ -22,7 +22,7 @@ def confusion():
         ax.xaxis.tick_top()
         ax.tick_params(which="both", pad=1.7, length=0, labelsize=7.2)
         ax.spines["bottom"].set_visible(False)
-        label(fig, left + 0.2155, 0.965, heading, 8.2, bold=True)
+        label(fig, left + 0.2155, 0.965, heading, 8.2)
         for i, j in np.ndindex(matrix.shape):
             rate = rates[i, j]
             color = "white" if rate >= 50 else INK

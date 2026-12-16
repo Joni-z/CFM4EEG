@@ -12,7 +12,7 @@ The preprint has 39 pages. The main text ends on page 8. Start with Figure 1 on 
 
 | Question | Paper and data | Scope |
 |---|---|---|
-| What does a single patch contribute? | [Figure 1](figures/v8_couplet.pdf) traces the signal, the moment and the rotated token. [Figure 4](figures/v8_bands.pdf) shows the source bands and weights. [Figure 5](figures/v8_encoding.pdf) shows the coordinates and attention axes. | The high-MI spike/sharp wave and the median-ranked background window illustrate the calculation. Appendix B specifies the selection. |
+| What does a single patch contribute? | [Figure 1](figures/v8_couplet.pdf) links a real EEG excerpt to one rotated coordinate and compares PAC readout across models. [Figure 4](figures/v8_bands.pdf) shows the source bands and weights. [Figure 5](figures/v8_encoding.pdf) shows the coordinates and attention axes. | The high-MI spike/sharp wave and the median-ranked background window illustrate the calculation. Appendix B specifies the selection. |
 | Which events have stronger coupling? | [Figure 3](figures/v8_classes.pdf) combines [classwise contrasts](../../experiments/audits/tuev-source-attribution-20261213.md) with [persistence](../../experiments/audits/tuev-mechanism-grid-20261214.md). | Rows in the first two panels count annotations. Persistence is conditional on the gate and counts channel–windows. |
 | Where can a probe recover coupling? | [Figure 6](figures/v8_readout.pdf) combines [feature families](../../experiments/audits/feature-profile-tuev-20261213.md), [model stages](../../experiments/audits/cfc-stage-comparison-20261116.md) and [signal groups](../../experiments/audits/tuev-mechanism-grid-20261214.md). | The stage comparison uses one band pair and different training histories. The PAC family and signal groups use all 18 summaries. |
 | How can phase affect linear access? | Equation 7 expands the score of a linear probe in the original waveform and envelope coordinates. [Figure 7](figures/v7_overview.pdf) compares signal, tokens and decisions on the [same IIIC labels](../../experiments/audits/iiic-shape/report.json). | Two independently trained seed-0 models used different hardware. The pre/post comparison holds the rotated network fixed. |
@@ -21,7 +21,7 @@ The preprint has 39 pages. The main text ends on page 8. Start with Figure 1 on 
 
 Five redrawn figures anchor the main text. The paper contains 22 figures and 38 tables including the appendix. The authors can build the paper from one TeX file, the bibliography, the style files and the PDFs in `figures/`. No data processing runs during compilation.
 
-The [Figure 1 layout](evidence/v8/lead.py) uses a 486 × 175 pt canvas with 7 pt headings and 6.4 pt ticks. To reuse the layout, edit the headings in `PANELS` and replace individual plotting functions in `compose()`. The `frame()` function draws the panel letters and dividers.
+The [Figure 1 layout](evidence/v8/lead.py) uses a 486 × 129 pt canvas with 7–9 pt STIX text. The functions `signal()`, `rotation()` and `readout()` draw independent parts of the figure. The first two share the archived example. The last reads the two seed pairs from the [TUEV feature audit](../../experiments/audits/feature-profile-tuev-20261213.json). Across the paper, captions identify plots by their content or position.
 
 ## Earlier evidence retained from v6
 
@@ -31,7 +31,7 @@ The [Figure 1 layout](evidence/v8/lead.py) uses a 486 × 175 pt canvas with 7 pt
 
 ## Verification
 
-The [v8 plotting code](evidence/v8/) reads saved outputs. The [trace extractor](../../presentations/20261211-group-meeting/operator_trace.py) originally recorded the preprocessed signal, learned filters, local moments and content before and after rotation. The private NPZ and JSON remain outside the repository. The print artwork contains no embedded input files. The highest-magnitude input coordinate rotates by 47° in this example. Its angle comes from a weighted combination of projected phases across twelve bands. The −85° angle belongs to the single band pair in Figure 1b.
+The [v8 plotting code](evidence/v8/) reads saved outputs. The [trace extractor](../../presentations/20261211-group-meeting/operator_trace.py) originally recorded the preprocessed signal, learned filters, local moments and content before and after rotation. The private NPZ and JSON remain outside the repository. The print artwork contains no embedded input files. The highest-magnitude input coordinate rotates by 47° in this example. Its angle comes from a weighted combination of projected phases across twelve bands. The −85° angle reported in Appendix B describes only the band pair shown at the left of Figure 1.
 
 The current source retains all 55 bibliography keys from the [v6 citation review](../icml2027-v6/CITATION_AUDIT.md). For the earlier analyses see the [v6 audit](../icml2027-v6/PAPER_CLAIM_AUDIT.md) and [v6 plot environment](../icml2027-v6/figure-catalog.md). The [v7 checker](evidence/v7/check.py) verifies published aggregate receipts, the two new tables, selected text values, the paired decision counts and the five rendered figures. From the repository root run
 

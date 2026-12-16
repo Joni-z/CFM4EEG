@@ -9,27 +9,27 @@ def sources():
     grid = read("tuev-mechanism-grid-20261214")["grid"]
     order = ("GPED", "PLED", "SPSW", "EYEM", "ARTF", "BCKG")
     specs = (
-        (0.127, 0.193, "(a)  MI ratio", (0, 5.8), [1, 3, 5], 1),
-        (0.407, 0.205, "(b)  ΔAUROC", (-0.011, 0.042), [0, 0.02, 0.04], 0),
-        (0.718, 0.145, "(c)  Sustained", (0, 0.67), [0, 0.30, 0.60], 0),
+        (0.127, 0.193, "MI ratio", (0, 5.8), [1, 3, 5], 1),
+        (0.407, 0.205, "ΔAUROC", (-0.011, 0.042), [0, 0.02, 0.04], 0),
+        (0.718, 0.145, "Sustained", (0, 0.67), [0, 0.30, 0.60], 0),
     )
     fig = plt.figure(figsize=(6.75, 1.59))
-    label(fig, 0.002, 0.94, "Class", 7.5, "left", bold=True)
-    label(fig, 0.109, 0.94, "Rows", 7.5, "right", bold=True)
-    label(fig, 0.998, 0.94, "Gated", 7.5, "right", bold=True)
+    label(fig, 0.002, 0.94, "Class", 7.5, "left")
+    label(fig, 0.109, 0.94, "Rows", 7.5, "right")
+    label(fig, 0.998, 0.94, "Gated", 7.5, "right")
     for col, (left, width, heading, limits, ticks, null) in enumerate(specs):
         ax = fig.add_axes([left, 0.139, width, 0.737])
         ax.set(xlim=limits, ylim=(-0.5, 5.5), xticks=ticks, yticks=[])
         ax.tick_params(pad=1.6)
         ax.axvline(null, color=GREY, lw=0.8, ls="--")
-        label(fig, left + width * 0.57, 0.94, heading, 8.2, bold=True)
+        label(fig, left + width * 0.57, 0.94, heading, 8.2)
         if col == 2:
             ax.set_xticklabels([f"{t:.0%}" for t in ticks])
         for y, name in enumerate(reversed(order)):
             fy = 0.139 + 0.737 * (y + 0.5) / 6
             color, marker = (RUST, "o") if y >= 4 else (BLUE, "s")
             if col == 0:
-                label(fig, 0.002, fy, name, 7.7, "left", INK, y >= 4)
+                label(fig, 0.002, fy, name, 7.7, "left", INK)
                 label(fig, 0.109, fy, f"{signal['n_test'][name]:,}", 7.25, "right")
             if col < 2:
                 if name == "BCKG":

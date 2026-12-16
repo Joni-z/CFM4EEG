@@ -13,11 +13,10 @@ PAPER = Path(__file__).resolve().parents[2]
 AUDITS = PAPER.parents[1] / "experiments" / "audits"
 INK, SLATE, LIGHT = "#17232C", "#465763", "#C4CDD0"
 BLUE, VERM, TEAL = "#29569A", "#B43E18", "#00695F"
-GOLD = "#FFEDC8"
 plt.rcParams.update(
     {
-        "font.family": "DejaVu Sans",
-        "mathtext.fontset": "dejavusans",
+        "font.family": "STIXGeneral",
+        "mathtext.fontset": "stix",
         "font.size": 7.6,
         "pdf.fonttype": 42,
         "lines.solid_capstyle": "round",
@@ -67,10 +66,6 @@ class Page:
             weight="bold" if bold else "normal",
             **kwargs,
         )
-
-    def title(self, letter, x, y, title):
-        self.text(x, y - 0.4, letter, 11.5, bold=True)
-        self.text(x + 13, y, title, 8.7, bold=True)
 
     def line(self, x, y, x2, y2, color=LIGHT, lw=0.65, **kw):
         self.fig.add_artist(

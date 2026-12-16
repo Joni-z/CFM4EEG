@@ -25,7 +25,7 @@ def robustness():
         ("measured-content", "After vs. before"),
     ]
     for n, (key, heading) in enumerate(
-        [("2v4", "(a)  LPD vs. LRDA"), ("3v5", "(b)  GPD vs. GRDA"), ("morphology", "(c)  Waveform mean")]
+        [("2v4", "LPD vs. LRDA"), ("3v5", "GPD vs. GRDA"), ("morphology", "Waveform mean")]
     ):
         left = 0.213 + 0.266 * n
         ax = fig.add_axes([left, 0.165, 0.219, 0.694])
@@ -33,7 +33,7 @@ def robustness():
         ax.set_xticklabels(["−.04", "0", ".04", ".08", ".12"])
         ax.tick_params(pad=1.5)
         ax.axvline(0, color=GREY, lw=0.8, ls="--")
-        label(fig, left + 0.109, 0.938, heading, 8, bold=True)
+        label(fig, left + 0.109, 0.938, heading, 8)
         for i, (comp, name) in enumerate(comparisons):
             y = 3 - i
             draw_interval(ax, y + 0.135, d["auc"][key]["contrasts"][comp], BLUE)
@@ -43,7 +43,7 @@ def robustness():
         if n == 0:
             label(fig, 0.005, 0.165 + 0.694 * 0.51 / 4.05, "Classifier margins", 7.55, "left")
         draw_interval(ax, 0, d["auc"][key]["contrasts"]["logit_measured-logit_identity"], RUST, "D")
-    label(fig, 0.005, 0.046, "ΔAUROC", 7.7, "left", bold=True)
+    label(fig, 0.005, 0.046, "ΔAUROC", 7.7, "left")
     for x, c, m, txt in [
         (0.22, BLUE, "o", "Fixed probes"),
         (0.443, GREEN, "s", "Refitted probes (median)"),

@@ -30,9 +30,9 @@ def classes(out):
     grid = audit("tuev-mechanism-grid-20261214")["grid"]
     order = ["GPED", "PLED", "SPSW", "EYEM", "ARTF", "BCKG"]
     g = Page(132)
-    g.title("a", 0, 7, "Coupling relative to background")
-    g.title("b", 184, 7, "Added PAC")
-    g.title("c", 287, 7, "Gated channel–windows")
+    g.text(121, 7, "MI relative to background", 8.1, ha="center")
+    g.text(230, 7, "Gain from adding PAC", 8.1, ha="center")
+    g.text(372, 7, "Effective patches per gated unit", 8.1, ha="center")
     g.text(1, 23, "Class")
     g.text(64, 23, "Annots.", 7.2, ha="right")
     pairs = ["delta-beta", "theta-gamma", "alpha-gamma"]
@@ -44,7 +44,7 @@ def classes(out):
     for x, col, t in zip((325, 378, 441), shades, ("≥10", "(6, 10)", "≤6")):
         tile(g, x, 19, 9, 7, col)
         g.text(x + 12, 23, t, size=7.35)
-    g.text(484, 7, "Sustained", 7.4, TEAL, ha="right", bold=True)
+    g.text(484, 7, "Sustained", 7.5, TEAL, ha="right")
     g.line(325, 118, 449, 118, SLATE, 0.5)
     for x, label in [(325, "0%"), (387, "50%"), (449, "100%")]:
         g.line(x, 118, x, 120, SLATE, 0.5)
@@ -52,7 +52,7 @@ def classes(out):
     g.text(
         0,
         126,
-        "Annots. = test annotations. Shading in c denotes effective patch count.",
+        "Annots. = test annotations. Each gated unit is one channel in one window.",
         7,
         SLATE,
     )
@@ -117,9 +117,9 @@ def stages():
 def readout(out):
     """All-target differences, one-pair layer readouts and gated error contrasts."""
     g = Page(133)
-    g.title("a", 0, 7, "Feature recovery")
-    g.title("b", 168, 7, "Stage of readout")
-    g.title("c", 330, 7, "Signal group")
+    g.text(0, 7, "Rotation − identity", 8.1)
+    g.text(168, 7, "Frozen representations", 8.1)
+    g.text(330, 7, "Rotation − identity by signal group", 8.1)
     g.text(0, 24, "Token ΔR²", 7.4)
     for x, seed in [(91, 0), (133, 2)]:
         g.text(x, 24, f"Seed {seed}", ha="center")

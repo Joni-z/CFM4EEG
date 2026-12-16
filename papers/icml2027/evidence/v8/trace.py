@@ -78,10 +78,10 @@ def bands(a, out):
         "moment", ["#fbfaf5", "#d5e7e7", "#6eacb9", "#245b86", "#201a49"]
     )
     norm = PowerNorm(0.5, vmin=0, vmax=4)
-    g.title("a", 0, 7, "Sharp wave")
-    g.title("b", 175, 7, "Background")
-    g.title("c", 351, 7, "Source weights")
-    g.text(351, 23, "Sharp wave, 2.25–2.50 s", 7.6)
+    g.text(93.5, 6, "Sharp wave", 8.2, ha="center")
+    g.text(268.5, 6, "Background", 8.2, ha="center")
+    g.text(425, 6, "Source weight", 8.2, ha="center")
+    g.text(425, 18, "Sharp wave, 2.25–2.50 s", 7.5, ha="center")
     ctr = (a.high[:J] + a.low[:J]) / 2
     for x, matrix in ((0, a.matrix), (175, a.bg)):
         z = abs(matrix[:, :J, J].T) * 1e3
@@ -113,7 +113,6 @@ def bands(a, out):
                 7.1,
                 VERM,
                 ha="center",
-                bold=True,
             )
     g.text(23, 126, r"Moment magnitude   $|Z_{ij}|\,(\times 10^{-3})$", 7.6)
     cb = g.axes(161, 120, 177, 6, (0, 1), (0, 1))
@@ -152,14 +151,14 @@ def bands(a, out):
 def encoding(a, out):
     """Show the same 64 coordinates in two bases and the support of both attentions."""
     g = Page(122)
-    g.title("a", 0, 7, "One fast-band token")
+    g.text(20, 7, "Fast-band token", 8.2)
     g.text(166, 7, r"$\|q\|=\|h\|=$" + f"{np.linalg.norm(a.h):.2f}", 7.6, SLATE)
     k = np.argmax(abs(a.q))
     for col, (value, label, color) in enumerate(
         [(a.q, "Before   q", INK), (a.h, "After   h", TEAL)]
     ):
         x = 20 + 122 * col
-        g.text(x + 55, 23, label, 8.1, color, ha="center", bold=True)
+        g.text(x + 55, 23, label, 8.1, color, ha="center")
         for row, (part, name) in enumerate(((value.real, "Re"), (value.imag, "Im"))):
             y = 32 + row * 40
             if col == 0:
@@ -174,9 +173,9 @@ def encoding(a, out):
         g.text(x + 55, 115, "Coordinate", 7.2, SLATE, ha="center")
     g.line(130, 72, 130, 72 + 34 / 3.3, SLATE, 0.8)
     g.text(132, 77, "1", 6.7, SLATE)
-    g.title("b", 270, 7, "Two attention steps per block")
+    g.text(270, 7, "Attention within each block", 8.2)
     # Both displays are indexing diagrams, never attention values.
-    g.text(270, 23, "Time", 8, bold=True)
+    g.text(270, 23, "Time", 8)
     g.text(307, 23, "20 patches at fixed lead and band", 7.5)
     ax = g.axes(270, 31, 210, 10.5, (-0.5, 19.5), (-0.5, 0.5))
     for j in range(20):
@@ -188,7 +187,7 @@ def encoding(a, out):
     g.line(cx, 42, cx, 49, SLATE, 0.7)
     g.line(cx - 2.2, 47, cx, 49.5, SLATE, 0.7)
     g.line(cx + 2.2, 47, cx, 49.5, SLATE, 0.7)
-    g.text(270, 63, "Lead × band", 8, bold=True)
+    g.text(270, 63, "Lead × band", 8)
     g.text(270, 77, "256 tokens at", 7.6)
     g.text(270, 88, "a fixed patch", 7.6)
     g.text(270, 107, "2.25–2.50 s", 7.5, VERM)
@@ -198,7 +197,7 @@ def encoding(a, out):
     ax.plot(J, a.ch, "o", color=VERM, ms=4.9, mec="white", mew=0.75)
     g.text(cx, 117, "16 bands", 7.1, ha="center")
     g.text(cx + 36, 80, "16 leads", 7.1, ha="center", rotation=90)
-    g.text(420, 63, "6 blocks", 8, bold=True)
+    g.text(420, 63, "6 blocks", 8)
     g.text(420, 82, "Mean pool", 7.6)
     g.text(420, 94, "Layer norm", 7.6)
     g.text(420, 106, "Linear head", 7.6)
