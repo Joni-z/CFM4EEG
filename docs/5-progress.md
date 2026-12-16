@@ -4,18 +4,22 @@
 >
 > 本页只写“现在”：做到哪、在跑什么、卡在哪、下一步。每次有新结果或新决定就更新，旧内容移到 [4 决策](4-decisions.md) 或 [3 实验](3-experiments.md)。最后更新：2026-12-16。
 
-## 截止时间
-
-| 事项 | 时间 |
-|---|---|
-| ICML 2027 摘要 | 2027-01-14 AOE |
-| ICML 2027 全文 | 2027-01-22 AOE |
-
 ## 现状
 
-[Couplet v8.3](../papers/icml2027/README.md) 正文 8 页，全文 38 页，共 22 张图、36 张表。按 [D-088](4-decisions.md#d088) 每项比较展示一个 seed，主表和附录共用[运行索引](../papers/icml2027/evidence/single-runs.csv)。首图右侧直接对比无旋转和旋转模型的读出。保留匿名格式、双轴模型和 [K1](3-experiments.md#k1) 的验证结果。没有新增实验。
+**已完成六个数据集的测量和 IIIC 验证集分析。保留现有 Couplet，下一轮实验尚未启动。** [研究主线](1-motivation.md#story)从一段脑电解释为什么要在短片段里保留相位关系。
 
-从第 2 页[图 1](../papers/icml2027/figures/v8_couplet.pdf)看一段真实的 TUEV 尖波。第 4 页[图 4](../papers/icml2027/figures/v8_bands.pdf)比较它和背景的局部矩，展示 12 个低频带各占多少权重。第 5 页[图 5](../papers/icml2027/figures/v8_encoding.pdf)展示实际 token 坐标，式 7 解释相位如何改变线性读出。第 6 页[图 6](../papers/icml2027/figures/v8_readout.pdf)比较特征、模型阶段和窗口分组。第 7 页[图 7](../papers/icml2027/figures/v7_overview.pdf)对照 IIIC 波形探针与原六分类器，第 16 页[混淆矩阵](../papers/icml2027/figures/v7_confusion.pdf)和[同窗判断](../papers/icml2027/figures/v7_decisions.pdf)解释误判去向。研究依据见 [D-086](4-decisions.md#d086)、[D-087](4-decisions.md#d087) 和 [J1–J4](3-experiments.md#j1)。
+在 IIIC 上，简单的线性分类器更容易从旋转后的表示中分清周期性放电和节律性慢波。为什么原模型的六分类输出没有保持这个优势？
+
+<a id="next-research"></a>
+## 下一步研究建议（待验证）
+
+1. **先查分数。** [偏侧两类](3-experiments.md#k1-lateral)净少判对 576 窗，误判成 Other 或发作净增 323 窗，两种偏侧波形之间互判只净增 37 窗。核对现有验证集的逐窗分数，分别检查真实类别的分数何时落后于同波形的广泛型、另一种偏侧波形、Other 或发作类。另查两类之间的分数排序，避免把六分类错误直接当成波形辨别能力下降。
+2. **再查各层。** 用相同的训练与验证窗口、特征汇总方式和线性分类器，在旋转前后、各编码器层和分类头前分别测波形与空间标签。现有 [K1](3-experiments.md#k1) 使用两种读出方法，单靠首尾比较无法定位变化发生在哪一层。
+3. **用一对训练检查能否复现。** 原训练分别使用 MI210 和 H100。在 Torch 上拟用同型号 GPU、同一份初始权重、seed 0、相同样本顺序和增强，跑满 20 轮，只改变是否旋转。比较同轮和同一选模规则下的六分类 κ、波形排序和误判去向。以上诊断只用训练集和验证集。
+
+若差异未复现，保留现模型。若排序相近但类别分数整体偏移，先按相同方法在独立校准数据上为两个模型分别拟合类别偏置，再到留出的窗口上比较。若空间区分持续下降，优先检查左右导联如何汇总。形态辅助头仍按 [D-087](4-decisions.md#d087) 的条件评估。以上均为研究建议，尚无新模型或新分数。
+
+## 已有证据
 
 | 问题 | 当前证据 |
 |---|---|
@@ -33,7 +37,7 @@
 
 **[训练样本重抽](../experiments/audits/iiic-shape/stats-appendix.md#refits)完成。** 2,000 组、20,000 个探针首次拟合全部收敛。旋转相对恒等对照的波形读出 AUROC 差值中位数为 +0.0610，95% 分块区间为 [+0.0363, +0.0907]。28 个计算任务及 72 个汇总数经独立复算。最后一组于北京时间 07:44 结束，统计复核于 07:49 完成。没有新增神经网络训练或测试集结果。
 
-**偏侧两类的错误已作为事后分析写入附录。** [事后逐窗对照](../experiments/audits/iiic-shape/stats-appendix.md#paired)中，LPD 与 LRDA 只有恒等模型判对 785 窗，只有旋转模型判对 209 窗。前一组有 421 窗被判成 Other 或 SZ。本轮只改稿，不安排额外训练。
+**偏侧两类的逐窗对照。** [同窗核查](../experiments/audits/iiic-shape/stats-appendix.md#paired)中，只有无旋转模型判对 785 窗，只有旋转模型判对 209 窗。前一组有 421 窗被判成 Other 或 SZ。[误判分解](3-experiments.md#k1-lateral)另列所有偏侧窗口上的净变化。
 
 ## 运行与数据
 
@@ -41,6 +45,19 @@ v6 补充分析已结束。Torch 的图谱和独立复核、同块补充、睡�
 
 - Torch 沿用原有 Slurm 调度。图谱沿用四套已验证缓存，补算富集 CHB-MIT 与旧版 TUAB。原始数组和逐窗输出留在非公开目录。
 - 145 只允许使用空闲的 GPU 4–7，不终止任何现有任务。项目已有数据与新增数据的峰值总量不得超过 200 GB。v6 补充分析和本次 IIIC 工作均未在 145 写入数据或提交任务。
+
+## 论文状态
+
+[Couplet v8.3](../papers/icml2027/README.md) 正文 8 页，全文 38 页，共 22 张图、36 张表。按 [D-088](4-decisions.md#d088) 每项比较展示一个 seed，主表和附录共用[运行索引](../papers/icml2027/evidence/single-runs.csv)。首图右侧直接对比无旋转和旋转模型的读出。保留匿名格式、双轴模型和 [K1](3-experiments.md#k1) 的验证结果。没有新增实验。
+
+从第 2 页[图 1](../papers/icml2027/figures/v8_couplet.pdf)看一段真实的 TUEV 尖波。第 4 页[图 4](../papers/icml2027/figures/v8_bands.pdf)比较它和背景的局部矩，展示 12 个低频带各占多少权重。第 5 页[图 5](../papers/icml2027/figures/v8_encoding.pdf)展示实际 token 坐标，式 7 解释相位如何改变线性读出。第 6 页[图 6](../papers/icml2027/figures/v8_readout.pdf)比较特征、模型阶段和窗口分组。第 7 页[图 7](../papers/icml2027/figures/v7_overview.pdf)对照 IIIC 波形探针与原六分类器，第 16 页[混淆矩阵](../papers/icml2027/figures/v7_confusion.pdf)和[同窗判断](../papers/icml2027/figures/v7_decisions.pdf)解释误判去向。研究依据见 [D-086](4-decisions.md#d086)、[D-087](4-decisions.md#d087) 和 [J1–J4](3-experiments.md#j1)。
+
+## 截止时间
+
+| 事项 | 时间 |
+|---|---|
+| ICML 2027 摘要 | 2027-01-14 AOE |
+| ICML 2027 全文 | 2027-01-22 AOE |
 
 ## 投稿准备
 

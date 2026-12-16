@@ -2,7 +2,7 @@
 
 > 五个核心文档之一：[1 背景与目标](1-motivation.md) · [2 方法与数据](2-method-data.md) · [3 实验](3-experiments.md) · [4 决策](4-decisions.md) · [5 进度](5-progress.md)
 >
-> 本页列出 CFM Operator 这条线的全部实验，每个实验写清配置，保证任何一个数字都能查到它是怎么来的。原始审计（`experiments/audits/`）和台账（`experiments/runs.csv`）保持原样，本页是它们的整理入口。所有数字照抄来源，没有重算；来源之间不一致的地方在 [第 4 节](#inconsistencies) 集中列出。最近增补为 2026-12-16 的 [K1](#k1)。
+> 本页列出 CFM Operator 这条线的全部实验，每个实验写清配置，保证任何一个数字都能查到它是怎么来的。原始审计（`experiments/audits/`）和台账（`experiments/runs.csv`）保持原样，本页是它们的整理入口。原始结果按来源记录，另行汇总的数字注明计算方法。来源之间不一致的地方在 [第 4 节](#inconsistencies) 集中列出。最近增补为 2026-12-16 的 [K1](#k1)。
 >
 > **命名（2026-12-15）：** 模型在论文和项目文档里改称 Couplet（[D-078](4-decisions.md)）。本页卡片、台账和审计里的 CfFT 就是 Couplet 的核心，卡片和数字保持原样。
 
@@ -86,9 +86,9 @@
 ### 1.4 “单 seed” 和 “最好的单 seed”
 
 - 本线绝大多数实验是**每个臂一次训练**。表中没有 ± 的数字都是单次结果。
-- 主模型 TUEV 的 0.7134 是同一配置三个 seed 中的 seed 2（三个 seed 为 0.6846 / 0.6985 / 0.7134，均值 ± 样本标准差 0.6988 ± 0.0144）。seed 2 的验证集 κ 也是三者最高，所以这个选择等同于按验证集选 seed（[主 checkpoint 审计](../experiments/audits/tuev-main-checkpoint-20261123.md)）。论文主表用单 seed 0.713。
+- 主模型 TUEV 的 0.7134 是同一配置三个 seed 中的 seed 2（三个 seed 为 0.6846 / 0.6985 / 0.7134，均值 ± 样本标准差 0.6988 ± 0.0144）。seed 2 的验证集 κ 也是三者最高，所以这个选择等同于按验证集选 seed（[主 checkpoint 审计](../experiments/audits/tuev-main-checkpoint-20261123.md)）。论文主表用 seed 2 的 0.7134。
 - 审计里的置信区间多数来自测试窗口的配对重采样，只反映测试样本的不确定性，不包含训练随机性。
-- 基线列通常是三个 seed 的均值，CfFT 列是单 seed，两者并列时要记得这一点。
+- 历史卡片保留当时的汇总方式。论文按 [D-088](4-decisions.md#d088) 展示单次运行，具体选择见[运行索引](../papers/icml2027/evidence/single-runs.csv)。
 
 ### 1.5 硬件
 
@@ -644,6 +644,8 @@ TUEV 主 checkpoint（2026-11-23 起统一用它报告）：
 <a id="e2"></a>
 
 #### E2. 与同一流程内复现的基线比较
+
+本卡保留早期基线均值。按 [D-088](4-decisions.md#d088) 选择的单次运行见[完整模型比较](1-motivation.md#benchmark)。例如 TUEV 上 REVE 的三次均值为 0.6846，现稿选用的单次得分为 0.7188，二者与 Couplet 0.7134 的高低关系不同。
 
 | 项 | 内容 |
 |---|---|
@@ -1382,6 +1384,23 @@ Torch CPU。ISRUC 训练集 69,420 个 epoch 确定 MI 门限。测试集 10 人
 
 **事后逐窗核查。** 原矩阵给出净差。[逐窗配对](../experiments/audits/iiic-shape/stats-appendix.md#paired)后，偏侧两类只有恒等对照判对 785 窗，只有旋转模型判对 209 窗。前 785 窗中，旋转模型在 421 窗判成 Other 或 SZ，125 窗只错波形。全六类两模型预测不同的 3,993 窗中，996 窗两边都错。[配对图](../experiments/audits/iiic-shape/figures/paired-decisions.png)按真类列出各自独有的正确预测。该核查不参与原判据。
 
+<a id="k1-lateral"></a>
+##### 偏侧两类净少判对的 576 窗，错误去了哪里？
+
+对[原始计数](../experiments/audits/iiic-shape/stats-appendix.md#error-counts)中 LPD 和 LRDA 两行按去向分别相加，并用[逐窗交叉表](../experiments/audits/iiic-shape/switches.json)复核。两模型使用同一批 4,647 个验证窗。下表是事后汇总，差值为旋转减无旋转。
+
+| 六分类结果 | 无旋转 | 旋转 | 窗数净变化 |
+|---|---:|---:|---:|
+| 判对 | 2,963 | 2,387 | −576 |
+| 判成 Other 或发作（SZ） | 982 | 1,305 | +323 |
+| 只错空间，偏侧判成广泛 | 464 | 633 | +169 |
+| 空间和波形都错 | 13 | 60 | +47 |
+| 只错波形，LPD 与 LRDA 互判 | 225 | 262 | +37 |
+
+净差包含两个方向的变化。上文的 421 窗只统计无旋转判对、旋转判为 Other 或 SZ 的窗口。这里的 +323 比较两模型在全部偏侧窗口上判为 Other 或 SZ 的总数。
+
+只错空间的净增中，LRDA 判成 GRDA 从 312 增至 468（+156）。这两类的[最终排序 AUROC 差](../experiments/audits/iiic-shape/stats-appendix.md#paired-uncertainty)为 +0.0003，95% 区间为 [−0.0175, +0.0157]。后续可分开检查两类分数差的分布和其他类别胜出的次数，见[比较方法](2-method-data.md#iiic-的三个比较分别回答什么)。以上计数不改变 [D-087](4-decisions.md#d087) 的判据。
+
 ## 3. 一个数字出现在多处时用哪个
 
 | 数字 | 是什么 | 不是什么 |
@@ -1393,7 +1412,7 @@ Torch CPU。ISRUC 训练集 69,420 个 epoch 确定 MI 门限。测试集 10 人
 | TUEV κ 0.7040 | 有两个：CFC reference（145，seed 0，`80ba96b1cc023e1d1146`）和线性加注入（Torch，seed 2，`d7b923178841e657ad2b`，台账四舍五入为 0.7041） | 两个不同实验 |
 | CHB-MIT 0.6047 / 0.6238 | 双轴 measured seed 0 / 2，enriched，梯形 PR-AUC | 不是自然网格（同一 seed 0 checkpoint 为 0.4038）；不是三轴模型的 0.6969 / 0.7098 |
 | CHB-MIT 0.4857 | 三轴 checkpoint 在自然网格上的分数 | 不是本线结果 |
-| CHB-MIT 0.6142 ± 0.0135 | 双轴 measured seed 0 和 2 的均值（论文主表的 0.614 ± 0.014） | 只有两个 seed |
+| CHB-MIT 0.6142 ± 0.0135 | 双轴 measured seed 0 和 2 的历史均值，见 E2 | [现稿](../papers/icml2027/evidence/single-runs.csv)选用富集协议 seed 0 的 0.6047 |
 
 <a id="inconsistencies"></a>
 
