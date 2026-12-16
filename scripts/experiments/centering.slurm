@@ -28,6 +28,7 @@ case "$stage" in
     inputs) "$py" -Bu scripts/experiments/centering_inputs.py "$root" "$dataset" "$out" ;;
     features) "$py" -Bu scripts/experiments/centering_features.py "$root" "$dataset" "$work" "$out" "$id" ;;
     stats) "$py" -Bu scripts/experiments/centering_stats.py "$root" "$dataset" "$work" "$out" ;;
+    cross|tokens) test "$dataset" = iiic; "$py" -Bu scripts/experiments/centering_followup.py "$stage" "$root" "$work" "$out" "$id" ;;
     *) exit 2 ;;
 esac
 ln -sT "$out" "$work/$stage-$id"
