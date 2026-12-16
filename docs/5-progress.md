@@ -13,7 +13,9 @@
 
 ## 现状
 
-[Couplet v6](../papers/icml2027/README.md) 保留 D-079 的标题和双轴结构。P0 与 S1–S3 已完成，四张新图、验证口径和敏感性分析已写进匿名预印本。关键解释见 [D-086](4-decisions.md#d086)。实验卡片和结果入口在 [J1–J4](3-experiments.md#j1)。
+[Couplet v7](../papers/icml2027/README.md) 已将 [K1](3-experiments.md#k1) 写进摘要、引言、第 6 节和附录 C。保留标题、匿名预印本格式和双轴结构。正文 8 页，全文 38 页。五张新数据图中一张替换旧图，共 21 张图、38 张表。此次改稿使用已归档的分析，没有新增实验。
+
+快速阅读可从[图 1](../papers/icml2027/figures/v7_overview.pdf)开始。第 5 页式 7 解释相位如何进入线性读出。第 7 页比较同一模型旋转前后的表示，再对照原六分类器的结果。第 16 页[混淆矩阵](../papers/icml2027/figures/v7_confusion.pdf)和[同窗判断](../papers/icml2027/figures/v7_decisions.pdf)说明最常见的误判去了哪里。研究依据见 [D-086](4-decisions.md#d086)、[D-087](4-decisions.md#d087) 和 [J1–J4](3-experiments.md#j1)。
 
 | 问题 | 当前证据 |
 |---|---|
@@ -31,7 +33,7 @@
 
 **[训练样本重抽](../experiments/audits/iiic-shape/stats-appendix.md#refits)完成。** 2,000 组、20,000 个探针首次拟合全部收敛。旋转相对恒等对照的波形读出 AUROC 差值中位数为 +0.0610，95% 分块区间为 [+0.0363, +0.0907]。28 个计算任务及 72 个汇总数经独立复算。最后一组于北京时间 07:44 结束，统计复核于 07:49 完成。没有新增神经网络训练或测试集结果。
 
-**后续优先核查偏侧两类的错误。** [事后逐窗对照](../experiments/audits/iiic-shape/stats-appendix.md#paired)中，LPD 与 LRDA 只有恒等模型判对 785 窗，只有旋转模型判对 209 窗。前一组有 421 窗被判成 Other 或 SZ。若开展下一轮，先在相同硬件、配方和共享初始化下检查这些误判能否复现，再决定是否调整训练目标。该对照尚未启动。
+**偏侧两类的错误已作为事后分析写入附录。** [事后逐窗对照](../experiments/audits/iiic-shape/stats-appendix.md#paired)中，LPD 与 LRDA 只有恒等模型判对 785 窗，只有旋转模型判对 209 窗。前一组有 421 窗被判成 Other 或 SZ。本轮只改稿，不安排额外训练。
 
 ## 运行与数据
 
