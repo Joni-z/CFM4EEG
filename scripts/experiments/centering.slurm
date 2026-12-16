@@ -27,6 +27,7 @@ py=$root/miniconda3/envs/py312/bin/python
 case "$stage" in
     inputs) "$py" -Bu scripts/experiments/centering_inputs.py "$root" "$dataset" "$out" ;;
     features) "$py" -Bu scripts/experiments/centering_features.py "$root" "$dataset" "$work" "$out" "$id" ;;
+    stats) "$py" -Bu scripts/experiments/centering_stats.py "$root" "$dataset" "$work" "$out" ;;
     *) exit 2 ;;
 esac
 ln -sT "$out" "$work/$stage-$id"
