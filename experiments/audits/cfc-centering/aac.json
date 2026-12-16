@@ -1,0 +1,778 @@
+{
+  "shards": [
+    {
+      "index": 0,
+      "split": "train",
+      "start": 0,
+      "end": 12272,
+      "masked": 14176,
+      "sha256": "f8ec7a145a3bd924b3e3f114a062abc92b7092e3a164aafe55a00958cc59937b",
+      "job": "26786092",
+      "plan": "b678ae5677270eb19265b508328756220a9f49b205925eb472555434d45973cf",
+      "prior": "f4fbee96baa86c33829420f7708e18595cc806988924ce0ff630922edddd23ac"
+    },
+    {
+      "index": 1,
+      "split": "train",
+      "start": 12272,
+      "end": 24545,
+      "masked": 5864,
+      "sha256": "f0a83cac1dc3cfbd3580ac1ff0fd57d9b36d66966973b863f263d74576f8b318",
+      "job": "26786093",
+      "plan": "b678ae5677270eb19265b508328756220a9f49b205925eb472555434d45973cf",
+      "prior": "f4fbee96baa86c33829420f7708e18595cc806988924ce0ff630922edddd23ac"
+    },
+    {
+      "index": 2,
+      "split": "train",
+      "start": 24545,
+      "end": 36818,
+      "masked": 3672,
+      "sha256": "2cf689b0323d94df0f9ef1a7bed78188108bb843ff60be19ebc3b388bfd504e5",
+      "job": "26786094",
+      "plan": "b678ae5677270eb19265b508328756220a9f49b205925eb472555434d45973cf",
+      "prior": "f4fbee96baa86c33829420f7708e18595cc806988924ce0ff630922edddd23ac"
+    },
+    {
+      "index": 3,
+      "split": "train",
+      "start": 36818,
+      "end": 49091,
+      "masked": 3264,
+      "sha256": "536b02617df5b7cb190edb2b67ecee337136329b6a33508f40ee7223ddc0b2b0",
+      "job": "26786095",
+      "plan": "b678ae5677270eb19265b508328756220a9f49b205925eb472555434d45973cf",
+      "prior": "f4fbee96baa86c33829420f7708e18595cc806988924ce0ff630922edddd23ac"
+    },
+    {
+      "index": 4,
+      "split": "train",
+      "start": 49091,
+      "end": 61364,
+      "masked": 3232,
+      "sha256": "7266417c40bf2eda3044825c8a58997b46d84947506f394c71e696259c0b0ea0",
+      "job": "26786096",
+      "plan": "b678ae5677270eb19265b508328756220a9f49b205925eb472555434d45973cf",
+      "prior": "f4fbee96baa86c33829420f7708e18595cc806988924ce0ff630922edddd23ac"
+    },
+    {
+      "index": 5,
+      "split": "train",
+      "start": 61364,
+      "end": 73637,
+      "masked": 2312,
+      "sha256": "3d59e172be75b083daf1c2ace79bce05bb52eda77bd3cd90d21724dfb2b0d566",
+      "job": "26786097",
+      "plan": "b678ae5677270eb19265b508328756220a9f49b205925eb472555434d45973cf",
+      "prior": "f4fbee96baa86c33829420f7708e18595cc806988924ce0ff630922edddd23ac"
+    },
+    {
+      "index": 6,
+      "split": "val",
+      "start": 0,
+      "end": 7889,
+      "masked": 5264,
+      "sha256": "19eb0e8146533ae714c50a69f33cf9cc8807e3c3df7e00ac16f8cf6d48194c8d",
+      "job": "26786098",
+      "plan": "b678ae5677270eb19265b508328756220a9f49b205925eb472555434d45973cf",
+      "prior": "f4fbee96baa86c33829420f7708e18595cc806988924ce0ff630922edddd23ac"
+    },
+    {
+      "index": 7,
+      "split": "val",
+      "start": 7889,
+      "end": 15778,
+      "masked": 2408,
+      "sha256": "86314dac0cde2719efcc8d233c6409bfef3ff7b7f1072234fe7593d6d8349598",
+      "job": "26786089",
+      "plan": "b678ae5677270eb19265b508328756220a9f49b205925eb472555434d45973cf",
+      "prior": "f4fbee96baa86c33829420f7708e18595cc806988924ce0ff630922edddd23ac"
+    }
+  ],
+  "fits": [
+    {
+      "pair": "LPD-LRDA",
+      "fits": {
+        "marginals": {
+          "iterations": 745,
+          "columns": 2208,
+          "n": 21696
+        },
+        "simultaneous": {
+          "iterations": 741,
+          "columns": 2214,
+          "n": 21696
+        }
+      },
+      "parents": [
+        "f8ec7a145a3bd924b3e3f114a062abc92b7092e3a164aafe55a00958cc59937b",
+        "f0a83cac1dc3cfbd3580ac1ff0fd57d9b36d66966973b863f263d74576f8b318",
+        "2cf689b0323d94df0f9ef1a7bed78188108bb843ff60be19ebc3b388bfd504e5",
+        "536b02617df5b7cb190edb2b67ecee337136329b6a33508f40ee7223ddc0b2b0",
+        "7266417c40bf2eda3044825c8a58997b46d84947506f394c71e696259c0b0ea0",
+        "3d59e172be75b083daf1c2ace79bce05bb52eda77bd3cd90d21724dfb2b0d566",
+        "19eb0e8146533ae714c50a69f33cf9cc8807e3c3df7e00ac16f8cf6d48194c8d",
+        "86314dac0cde2719efcc8d233c6409bfef3ff7b7f1072234fe7593d6d8349598"
+      ],
+      "sha256": "08531de6eedab15bf75ce5a63ed4eaa51bc2447d0bc9c19c4b11c4663e696822",
+      "job": "26786179",
+      "plan": "b678ae5677270eb19265b508328756220a9f49b205925eb472555434d45973cf",
+      "prior": "f4fbee96baa86c33829420f7708e18595cc806988924ce0ff630922edddd23ac"
+    },
+    {
+      "pair": "LPD-LRDA",
+      "fits": {
+        "shifted": {
+          "iterations": 738,
+          "columns": 2214,
+          "n": 21696
+        },
+        "mirrored": {
+          "iterations": 736,
+          "columns": 2214,
+          "n": 21696
+        }
+      },
+      "parents": [
+        "f8ec7a145a3bd924b3e3f114a062abc92b7092e3a164aafe55a00958cc59937b",
+        "f0a83cac1dc3cfbd3580ac1ff0fd57d9b36d66966973b863f263d74576f8b318",
+        "2cf689b0323d94df0f9ef1a7bed78188108bb843ff60be19ebc3b388bfd504e5",
+        "536b02617df5b7cb190edb2b67ecee337136329b6a33508f40ee7223ddc0b2b0",
+        "7266417c40bf2eda3044825c8a58997b46d84947506f394c71e696259c0b0ea0",
+        "3d59e172be75b083daf1c2ace79bce05bb52eda77bd3cd90d21724dfb2b0d566",
+        "19eb0e8146533ae714c50a69f33cf9cc8807e3c3df7e00ac16f8cf6d48194c8d",
+        "86314dac0cde2719efcc8d233c6409bfef3ff7b7f1072234fe7593d6d8349598"
+      ],
+      "sha256": "d684dd84be853cad9e5d2656a4a8c1423e59ed2d1560163731cc516a51a0de2b",
+      "job": "26786180",
+      "plan": "b678ae5677270eb19265b508328756220a9f49b205925eb472555434d45973cf",
+      "prior": "f4fbee96baa86c33829420f7708e18595cc806988924ce0ff630922edddd23ac"
+    },
+    {
+      "pair": "GPD-GRDA",
+      "fits": {
+        "marginals": {
+          "iterations": 456,
+          "columns": 2208,
+          "n": 23979
+        },
+        "simultaneous": {
+          "iterations": 439,
+          "columns": 2214,
+          "n": 23979
+        }
+      },
+      "parents": [
+        "f8ec7a145a3bd924b3e3f114a062abc92b7092e3a164aafe55a00958cc59937b",
+        "f0a83cac1dc3cfbd3580ac1ff0fd57d9b36d66966973b863f263d74576f8b318",
+        "2cf689b0323d94df0f9ef1a7bed78188108bb843ff60be19ebc3b388bfd504e5",
+        "536b02617df5b7cb190edb2b67ecee337136329b6a33508f40ee7223ddc0b2b0",
+        "7266417c40bf2eda3044825c8a58997b46d84947506f394c71e696259c0b0ea0",
+        "3d59e172be75b083daf1c2ace79bce05bb52eda77bd3cd90d21724dfb2b0d566",
+        "19eb0e8146533ae714c50a69f33cf9cc8807e3c3df7e00ac16f8cf6d48194c8d",
+        "86314dac0cde2719efcc8d233c6409bfef3ff7b7f1072234fe7593d6d8349598"
+      ],
+      "sha256": "0de5dd780df4850f7abb48e26f4b2136c8aad90b19b273d0124553059ccf91e3",
+      "job": "26786181",
+      "plan": "b678ae5677270eb19265b508328756220a9f49b205925eb472555434d45973cf",
+      "prior": "f4fbee96baa86c33829420f7708e18595cc806988924ce0ff630922edddd23ac"
+    },
+    {
+      "pair": "GPD-GRDA",
+      "fits": {
+        "shifted": {
+          "iterations": 463,
+          "columns": 2214,
+          "n": 23979
+        },
+        "mirrored": {
+          "iterations": 452,
+          "columns": 2214,
+          "n": 23979
+        }
+      },
+      "parents": [
+        "f8ec7a145a3bd924b3e3f114a062abc92b7092e3a164aafe55a00958cc59937b",
+        "f0a83cac1dc3cfbd3580ac1ff0fd57d9b36d66966973b863f263d74576f8b318",
+        "2cf689b0323d94df0f9ef1a7bed78188108bb843ff60be19ebc3b388bfd504e5",
+        "536b02617df5b7cb190edb2b67ecee337136329b6a33508f40ee7223ddc0b2b0",
+        "7266417c40bf2eda3044825c8a58997b46d84947506f394c71e696259c0b0ea0",
+        "3d59e172be75b083daf1c2ace79bce05bb52eda77bd3cd90d21724dfb2b0d566",
+        "19eb0e8146533ae714c50a69f33cf9cc8807e3c3df7e00ac16f8cf6d48194c8d",
+        "86314dac0cde2719efcc8d233c6409bfef3ff7b7f1072234fe7593d6d8349598"
+      ],
+      "sha256": "178099ada34097a07273222dabdec35e0cba16d86871ba06ee5f2bddd496b2b6",
+      "job": "26786182",
+      "plan": "b678ae5677270eb19265b508328756220a9f49b205925eb472555434d45973cf",
+      "prior": "f4fbee96baa86c33829420f7708e18595cc806988924ce0ff630922edddd23ac"
+    },
+    {
+      "pair": "LPD-GPD",
+      "fits": {
+        "marginals": {
+          "iterations": 523,
+          "columns": 2208,
+          "n": 21672
+        },
+        "simultaneous": {
+          "iterations": 514,
+          "columns": 2214,
+          "n": 21672
+        }
+      },
+      "parents": [
+        "f8ec7a145a3bd924b3e3f114a062abc92b7092e3a164aafe55a00958cc59937b",
+        "f0a83cac1dc3cfbd3580ac1ff0fd57d9b36d66966973b863f263d74576f8b318",
+        "2cf689b0323d94df0f9ef1a7bed78188108bb843ff60be19ebc3b388bfd504e5",
+        "536b02617df5b7cb190edb2b67ecee337136329b6a33508f40ee7223ddc0b2b0",
+        "7266417c40bf2eda3044825c8a58997b46d84947506f394c71e696259c0b0ea0",
+        "3d59e172be75b083daf1c2ace79bce05bb52eda77bd3cd90d21724dfb2b0d566",
+        "19eb0e8146533ae714c50a69f33cf9cc8807e3c3df7e00ac16f8cf6d48194c8d",
+        "86314dac0cde2719efcc8d233c6409bfef3ff7b7f1072234fe7593d6d8349598"
+      ],
+      "sha256": "4473467ceac5d3f65ec3ce9117dca7185e230ca7b1bfe492afc8ff326bc7aaad",
+      "job": "26786183",
+      "plan": "b678ae5677270eb19265b508328756220a9f49b205925eb472555434d45973cf",
+      "prior": "f4fbee96baa86c33829420f7708e18595cc806988924ce0ff630922edddd23ac"
+    },
+    {
+      "pair": "LPD-GPD",
+      "fits": {
+        "shifted": {
+          "iterations": 518,
+          "columns": 2214,
+          "n": 21672
+        },
+        "mirrored": {
+          "iterations": 519,
+          "columns": 2214,
+          "n": 21672
+        }
+      },
+      "parents": [
+        "f8ec7a145a3bd924b3e3f114a062abc92b7092e3a164aafe55a00958cc59937b",
+        "f0a83cac1dc3cfbd3580ac1ff0fd57d9b36d66966973b863f263d74576f8b318",
+        "2cf689b0323d94df0f9ef1a7bed78188108bb843ff60be19ebc3b388bfd504e5",
+        "536b02617df5b7cb190edb2b67ecee337136329b6a33508f40ee7223ddc0b2b0",
+        "7266417c40bf2eda3044825c8a58997b46d84947506f394c71e696259c0b0ea0",
+        "3d59e172be75b083daf1c2ace79bce05bb52eda77bd3cd90d21724dfb2b0d566",
+        "19eb0e8146533ae714c50a69f33cf9cc8807e3c3df7e00ac16f8cf6d48194c8d",
+        "86314dac0cde2719efcc8d233c6409bfef3ff7b7f1072234fe7593d6d8349598"
+      ],
+      "sha256": "a2856c94def0b86fef8ecb848d12c53d3407815495d3fcfe2355de10a7e88ec1",
+      "job": "26786184",
+      "plan": "b678ae5677270eb19265b508328756220a9f49b205925eb472555434d45973cf",
+      "prior": "f4fbee96baa86c33829420f7708e18595cc806988924ce0ff630922edddd23ac"
+    },
+    {
+      "pair": "LRDA-GRDA",
+      "fits": {
+        "marginals": {
+          "iterations": 804,
+          "columns": 2208,
+          "n": 24003
+        },
+        "simultaneous": {
+          "iterations": 836,
+          "columns": 2214,
+          "n": 24003
+        }
+      },
+      "parents": [
+        "f8ec7a145a3bd924b3e3f114a062abc92b7092e3a164aafe55a00958cc59937b",
+        "f0a83cac1dc3cfbd3580ac1ff0fd57d9b36d66966973b863f263d74576f8b318",
+        "2cf689b0323d94df0f9ef1a7bed78188108bb843ff60be19ebc3b388bfd504e5",
+        "536b02617df5b7cb190edb2b67ecee337136329b6a33508f40ee7223ddc0b2b0",
+        "7266417c40bf2eda3044825c8a58997b46d84947506f394c71e696259c0b0ea0",
+        "3d59e172be75b083daf1c2ace79bce05bb52eda77bd3cd90d21724dfb2b0d566",
+        "19eb0e8146533ae714c50a69f33cf9cc8807e3c3df7e00ac16f8cf6d48194c8d",
+        "86314dac0cde2719efcc8d233c6409bfef3ff7b7f1072234fe7593d6d8349598"
+      ],
+      "sha256": "dbade7f70a4d1bcaa7b556fa771085c61cc55e298fd51f81dc0985df82dac230",
+      "job": "26786185",
+      "plan": "b678ae5677270eb19265b508328756220a9f49b205925eb472555434d45973cf",
+      "prior": "f4fbee96baa86c33829420f7708e18595cc806988924ce0ff630922edddd23ac"
+    },
+    {
+      "pair": "LRDA-GRDA",
+      "fits": {
+        "shifted": {
+          "iterations": 851,
+          "columns": 2214,
+          "n": 24003
+        },
+        "mirrored": {
+          "iterations": 837,
+          "columns": 2214,
+          "n": 24003
+        }
+      },
+      "parents": [
+        "f8ec7a145a3bd924b3e3f114a062abc92b7092e3a164aafe55a00958cc59937b",
+        "f0a83cac1dc3cfbd3580ac1ff0fd57d9b36d66966973b863f263d74576f8b318",
+        "2cf689b0323d94df0f9ef1a7bed78188108bb843ff60be19ebc3b388bfd504e5",
+        "536b02617df5b7cb190edb2b67ecee337136329b6a33508f40ee7223ddc0b2b0",
+        "7266417c40bf2eda3044825c8a58997b46d84947506f394c71e696259c0b0ea0",
+        "3d59e172be75b083daf1c2ace79bce05bb52eda77bd3cd90d21724dfb2b0d566",
+        "19eb0e8146533ae714c50a69f33cf9cc8807e3c3df7e00ac16f8cf6d48194c8d",
+        "86314dac0cde2719efcc8d233c6409bfef3ff7b7f1072234fe7593d6d8349598"
+      ],
+      "sha256": "19e848c50778718f9f2fa888685b5c00149b19da50de72f971cdad440ed68cb7",
+      "job": "26786090",
+      "plan": "b678ae5677270eb19265b508328756220a9f49b205925eb472555434d45973cf",
+      "prior": "f4fbee96baa86c33829420f7708e18595cc806988924ce0ff630922edddd23ac"
+    }
+  ],
+  "checks": 32,
+  "main": {
+    "LPD-LRDA": {
+      "marginals": {
+        "point": 0.9068774482165114,
+        "low": 0.8631700960502294,
+        "high": 0.9423066874473494
+      },
+      "simultaneous": {
+        "point": 0.9099902071339545,
+        "low": 0.8672204121132179,
+        "high": 0.944562101393798
+      },
+      "shifted": {
+        "point": 0.9069026722654163,
+        "low": 0.8633359730123095,
+        "high": 0.9423249638135833
+      },
+      "mirrored": {
+        "point": 0.9075162101608404,
+        "low": 0.8638880927777486,
+        "high": 0.9431399297324862
+      },
+      "simultaneous_minus_marginals": {
+        "point": 0.0031127589174431147,
+        "low": 0.0012968312519754637,
+        "high": 0.005376192248569261
+      },
+      "simultaneous_minus_shifted": {
+        "point": 0.0030875348685381887,
+        "low": 0.0012354100558139125,
+        "high": 0.005483494545141048
+      },
+      "simultaneous_minus_mirrored": {
+        "point": 0.002473996973114123,
+        "low": 0.0006602593538413804,
+        "high": 0.0044344066933501534
+      }
+    },
+    "GPD-GRDA": {
+      "marginals": {
+        "point": 0.9743869022403358,
+        "low": 0.949753641681965,
+        "high": 0.9902118075395734
+      },
+      "simultaneous": {
+        "point": 0.9747778106451251,
+        "low": 0.9504294800556014,
+        "high": 0.9904127765996728
+      },
+      "shifted": {
+        "point": 0.9743920758042761,
+        "low": 0.949800982882421,
+        "high": 0.9901620461428324
+      },
+      "mirrored": {
+        "point": 0.9748710869596974,
+        "low": 0.9506669337584948,
+        "high": 0.9904760894555384
+      },
+      "simultaneous_minus_marginals": {
+        "point": 0.0003909084047893918,
+        "low": -0.0002962539376247048,
+        "high": 0.0012780491097873598
+      },
+      "simultaneous_minus_shifted": {
+        "point": 0.000385734840849028,
+        "low": -0.0003034918516577084,
+        "high": 0.001297014294857995
+      },
+      "simultaneous_minus_mirrored": {
+        "point": -9.327631457223262e-05,
+        "low": -0.0008628529113997752,
+        "high": 0.0005593482572083139
+      }
+    },
+    "LPD-GPD": {
+      "marginals": {
+        "point": 0.9603228708219341,
+        "low": 0.9337040594438687,
+        "high": 0.9771649250703455
+      },
+      "simultaneous": {
+        "point": 0.9643213988343048,
+        "low": 0.9408817451077259,
+        "high": 0.978802770239915
+      },
+      "shifted": {
+        "point": 0.9604539000237897,
+        "low": 0.9341170559561799,
+        "high": 0.9772285798071665
+      },
+      "mirrored": {
+        "point": 0.9652962189247056,
+        "low": 0.9414880272012471,
+        "high": 0.9792665469979904
+      },
+      "simultaneous_minus_marginals": {
+        "point": 0.003998528012370661,
+        "low": 8.731314935189749e-05,
+        "high": 0.01020408352102438
+      },
+      "simultaneous_minus_shifted": {
+        "point": 0.0038674988105150687,
+        "low": -4.298725984303303e-05,
+        "high": 0.010152061761000529
+      },
+      "simultaneous_minus_mirrored": {
+        "point": -0.0009748200904008408,
+        "low": -0.0035246614338145547,
+        "high": 0.0014170665598242384
+      }
+    },
+    "LRDA-GRDA": {
+      "marginals": {
+        "point": 0.8513416946673567,
+        "low": 0.7948300435575628,
+        "high": 0.8986043546800623
+      },
+      "simultaneous": {
+        "point": 0.8524864734193884,
+        "low": 0.7972262409235288,
+        "high": 0.8991024829554317
+      },
+      "shifted": {
+        "point": 0.8516169942929613,
+        "low": 0.7948650158787238,
+        "high": 0.8989353103736742
+      },
+      "mirrored": {
+        "point": 0.8509847010546724,
+        "low": 0.794295079149845,
+        "high": 0.8985611287511885
+      },
+      "simultaneous_minus_marginals": {
+        "point": 0.0011447787520317831,
+        "low": -0.0006393332848203453,
+        "high": 0.0030860087821225173
+      },
+      "simultaneous_minus_shifted": {
+        "point": 0.0008694791264270973,
+        "low": -0.0009114783314480429,
+        "high": 0.0027869201399218658
+      },
+      "simultaneous_minus_mirrored": {
+        "point": 0.0015017723647160475,
+        "low": -0.00031867292402970316,
+        "high": 0.003310440406764775
+      }
+    },
+    "waveform": {
+      "marginals": {
+        "point": 0.9406321752284236,
+        "low": 0.9169959408170394,
+        "high": 0.9595843733090544
+      },
+      "simultaneous": {
+        "point": 0.9423840088895399,
+        "low": 0.9189609195179514,
+        "high": 0.9607643841759701
+      },
+      "shifted": {
+        "point": 0.9406473740348462,
+        "low": 0.9170021196099561,
+        "high": 0.9595549957178763
+      },
+      "mirrored": {
+        "point": 0.9411936485602689,
+        "low": 0.917784026212512,
+        "high": 0.9600627895142372
+      },
+      "simultaneous_minus_marginals": {
+        "point": 0.0017518336611162533,
+        "low": 0.000778469878624774,
+        "high": 0.0029242356125074097
+      },
+      "simultaneous_minus_shifted": {
+        "point": 0.0017366348546936083,
+        "low": 0.000740123204038562,
+        "high": 0.0029645599233206446
+      },
+      "simultaneous_minus_mirrored": {
+        "point": 0.0011903603292709453,
+        "low": 0.00010994482714656586,
+        "high": 0.00226741624729063
+      }
+    },
+    "spatial": {
+      "marginals": {
+        "point": 0.9058322827446454,
+        "low": 0.8764794408879598,
+        "high": 0.9303802865367296
+      },
+      "simultaneous": {
+        "point": 0.9084039361268466,
+        "low": 0.8801600825417781,
+        "high": 0.9315255437862794
+      },
+      "shifted": {
+        "point": 0.9060354471583756,
+        "low": 0.8766854521733093,
+        "high": 0.9305504469485907
+      },
+      "mirrored": {
+        "point": 0.908140459989689,
+        "low": 0.8794416254843029,
+        "high": 0.9318507758895326
+      },
+      "simultaneous_minus_marginals": {
+        "point": 0.002571653382201222,
+        "low": 0.00039252824834939834,
+        "high": 0.0059498189375461275
+      },
+      "simultaneous_minus_shifted": {
+        "point": 0.002368488968471083,
+        "low": 9.634070347136897e-05,
+        "high": 0.005800848785222082
+      },
+      "simultaneous_minus_mirrored": {
+        "point": 0.0002634761371576033,
+        "low": -0.0013048827676453308,
+        "high": 0.0017404782117663709
+      }
+    }
+  },
+  "no_flat": {
+    "LPD-LRDA": {
+      "marginals": {
+        "point": 0.9082253991528185,
+        "low": 0.8640833015196933,
+        "high": 0.9437749411960367
+      },
+      "simultaneous": {
+        "point": 0.9113655597190543,
+        "low": 0.8680732462923443,
+        "high": 0.9460856586659889
+      },
+      "shifted": {
+        "point": 0.9082636776969214,
+        "low": 0.8641937412648545,
+        "high": 0.9438550326642638
+      },
+      "mirrored": {
+        "point": 0.9090269858078998,
+        "low": 0.8648580789530698,
+        "high": 0.9445586495576712
+      },
+      "simultaneous_minus_marginals": {
+        "point": 0.0031401605662357834,
+        "low": 0.0013314404733680396,
+        "high": 0.005405698764571459
+      },
+      "simultaneous_minus_shifted": {
+        "point": 0.003101882022132907,
+        "low": 0.0012494657822614108,
+        "high": 0.005487008656235572
+      },
+      "simultaneous_minus_mirrored": {
+        "point": 0.002338573911154551,
+        "low": 0.0005234129601308701,
+        "high": 0.004328282534733283
+      }
+    },
+    "GPD-GRDA": {
+      "marginals": {
+        "point": 0.9743435038530962,
+        "low": 0.949665862699056,
+        "high": 0.9902068552978958
+      },
+      "simultaneous": {
+        "point": 0.9747535799921957,
+        "low": 0.9504359606240552,
+        "high": 0.9904198419316961
+      },
+      "shifted": {
+        "point": 0.9743511431254341,
+        "low": 0.9497206105048128,
+        "high": 0.9901570686479093
+      },
+      "mirrored": {
+        "point": 0.9748502931799938,
+        "low": 0.9506667302535063,
+        "high": 0.9904936352739165
+      },
+      "simultaneous_minus_marginals": {
+        "point": 0.00041007613909949114,
+        "low": -0.0002908718881990097,
+        "high": 0.0013155872501438531
+      },
+      "simultaneous_minus_shifted": {
+        "point": 0.00040243686676155743,
+        "low": -0.000298475820944924,
+        "high": 0.0013256974478079158
+      },
+      "simultaneous_minus_mirrored": {
+        "point": -9.671318779813642e-05,
+        "low": -0.0008642288252607766,
+        "high": 0.000546278170402145
+      }
+    },
+    "LPD-GPD": {
+      "marginals": {
+        "point": 0.9604424828961649,
+        "low": 0.9337624893427425,
+        "high": 0.9773123472236408
+      },
+      "simultaneous": {
+        "point": 0.964455521071716,
+        "low": 0.9410329329979679,
+        "high": 0.9788605714389458
+      },
+      "shifted": {
+        "point": 0.960574223105964,
+        "low": 0.9340064839980355,
+        "high": 0.9774139764288317
+      },
+      "mirrored": {
+        "point": 0.9654275249709275,
+        "low": 0.9414931212277301,
+        "high": 0.9794077575008773
+      },
+      "simultaneous_minus_marginals": {
+        "point": 0.004013038175551098,
+        "low": 8.834686531965786e-05,
+        "high": 0.010204040288779971
+      },
+      "simultaneous_minus_shifted": {
+        "point": 0.003881297965751984,
+        "low": -5.252655033678721e-05,
+        "high": 0.01015762583220171
+      },
+      "simultaneous_minus_mirrored": {
+        "point": -0.0009720038992115931,
+        "low": -0.003559215592525583,
+        "high": 0.0014076409996465413
+      }
+    },
+    "LRDA-GRDA": {
+      "marginals": {
+        "point": 0.8543531734562549,
+        "low": 0.7972766645228907,
+        "high": 0.9019163888669477
+      },
+      "simultaneous": {
+        "point": 0.8553741746148202,
+        "low": 0.799472099564313,
+        "high": 0.9018850625146114
+      },
+      "shifted": {
+        "point": 0.8546448219045432,
+        "low": 0.7975813125555891,
+        "high": 0.9020273189368165
+      },
+      "mirrored": {
+        "point": 0.8540286392909283,
+        "low": 0.7972385349491292,
+        "high": 0.9017901926158254
+      },
+      "simultaneous_minus_marginals": {
+        "point": 0.0010210011585652934,
+        "low": -0.0008169929125329489,
+        "high": 0.0030067375062188787
+      },
+      "simultaneous_minus_shifted": {
+        "point": 0.0007293527102770758,
+        "low": -0.0010952929255437227,
+        "high": 0.0026681609267746108
+      },
+      "simultaneous_minus_mirrored": {
+        "point": 0.001345535323891922,
+        "low": -0.0005446870326769243,
+        "high": 0.0032098195701091106
+      }
+    },
+    "waveform": {
+      "marginals": {
+        "point": 0.9412844515029574,
+        "low": 0.9173847493702216,
+        "high": 0.9603074015127869
+      },
+      "simultaneous": {
+        "point": 0.943059569855625,
+        "low": 0.9195383703833462,
+        "high": 0.9617661242184974
+      },
+      "shifted": {
+        "point": 0.9413074104111778,
+        "low": 0.9174741119065604,
+        "high": 0.9602980912702773
+      },
+      "mirrored": {
+        "point": 0.9419386394939468,
+        "low": 0.9184262406854938,
+        "high": 0.9608960463310197
+      },
+      "simultaneous_minus_marginals": {
+        "point": 0.0017751183526676373,
+        "low": 0.0008157248065529879,
+        "high": 0.0029492805712323903
+      },
+      "simultaneous_minus_shifted": {
+        "point": 0.0017521594444472322,
+        "low": 0.0007521729527038099,
+        "high": 0.0029729700291115544
+      },
+      "simultaneous_minus_mirrored": {
+        "point": 0.0011209303616782074,
+        "low": 5.609346385539865e-05,
+        "high": 0.0021950310883060453
+      }
+    },
+    "spatial": {
+      "marginals": {
+        "point": 0.9073978281762098,
+        "low": 0.8778559139321865,
+        "high": 0.9320123577494822
+      },
+      "simultaneous": {
+        "point": 0.9099148478432681,
+        "low": 0.8811888167761454,
+        "high": 0.9334608352814497
+      },
+      "shifted": {
+        "point": 0.9076095225052536,
+        "low": 0.8781966907826648,
+        "high": 0.9322290207026882
+      },
+      "mirrored": {
+        "point": 0.9097280821309279,
+        "low": 0.8809827870411113,
+        "high": 0.9333477680945211
+      },
+      "simultaneous_minus_marginals": {
+        "point": 0.0025170196670581957,
+        "low": 0.00029959478918246686,
+        "high": 0.005883842023419444
+      },
+      "simultaneous_minus_shifted": {
+        "point": 0.00230532533801453,
+        "low": 1.9869330195088088e-05,
+        "high": 0.005785870065113513
+      },
+      "simultaneous_minus_mirrored": {
+        "point": 0.00018676571234016448,
+        "low": -0.0013875076468211275,
+        "high": 0.0016728997592230718
+      }
+    }
+  },
+  "job": "26786091",
+  "plan": "b678ae5677270eb19265b508328756220a9f49b205925eb472555434d45973cf",
+  "prior": "f4fbee96baa86c33829420f7708e18595cc806988924ce0ff630922edddd23ac"
+}

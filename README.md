@@ -4,7 +4,7 @@
 
 **Couplet** rotates tokens using local cross-frequency phase relationships. The model uses a two-axis encoder over time and electrode–band combinations. Code and earlier records call it CfFT. [Matched TUEV comparisons](experiments/audits/v6-bridge.md) show better linear PAC readout from rotated tokens. The relationship between coupling persistence and classification gains remains uncertain. On [IIIC validation](experiments/audits/iiic-shape/analysis-report.md), the rotated tokens improved linear discrimination of periodic discharges from rhythmic delta activity. The final logit margins favored the separately trained identity model. See [how the findings informed the design tests](docs/1-motivation.md#design-evidence).
 
-[研究主线](docs/1-motivation.md#story) · [IIIC 误判分解](docs/3-experiments.md#k1-lateral) · [下一步研究建议](docs/5-progress.md#next-research)
+[研究主线](docs/1-motivation.md#story) · [IIIC 误判分解](docs/3-experiments.md#k1-lateral) · [片段内外的耦合对照](docs/3-experiments.md#l1) · [下一步研究建议](docs/5-progress.md#next-research)
 
 ## Five core documents
 
