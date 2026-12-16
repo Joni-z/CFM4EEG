@@ -6,8 +6,8 @@ import json
 from pathlib import Path
 
 import numpy as np
-from art import BLUE, GOLD, INK, LIGHT, PAPER, SLATE, TEAL, VERM, Page, profile
-from matplotlib.patches import Circle, FancyArrowPatch
+from art import BLUE, INK, LIGHT, PAPER, SLATE, TEAL, VERM, Page
+from lead import hero
 
 FS, LENGTH = 200, 50
 I, J = 6, 12  # learned pair used in the original operator figure
@@ -66,185 +66,6 @@ class Trace:
         z = np.einsum("ipl,jpl->pij", u, ac) / (100 * LENGTH)
         np.testing.assert_allclose(z, self.matrix, atol=np.finfo(np.float32).eps)
         print("Checked 20 x 16 x 16 moments and 64 coordinate magnitudes.")
-
-
-def signal(g, a):
-    g.title("a", 0, 7, "A sharp wave in scalp EEG")
-    g.text(213, 7, "TUEV   F4–C4", color=SLATE, ha="right")
-    raw = g.axes(1, 17, 212, 44, (0, 5), (-95, 105))
-    raw.axvspan(1.75, 3.0, color="#EFF2F3", lw=0)
-    raw.axvspan(*a.bounds, color=GOLD, lw=0)
-    raw.plot(a.t, a.raw, color=INK, lw=0.68, rasterized=True)
-    raw.plot([0.29, 0.29, 0.79], [40, 90, 90], lw=0.95, color=INK)
-    raw.text(0.89, 85, "50 µV", size=7.1, ha="left", va="center")
-    raw.text(0.59, 53, "0.5 s", size=6.9, ha="center", va="center")
-    for left, right in [(1.75, 1), (3.0, 213)]:
-        g.line(1 + left * 212 / 5, 61, right, 68, color="#9BA9AE", lw=0.65)
-    g.line(1 + 1.75 * 212 / 5, 61, 1 + 3 * 212 / 5, 61, lw=0.65)
-    g.text(2, 73, "Slow band", color=BLUE, bold=True)
-    g.text(212, 73, "3.1–4.3 Hz", color=BLUE, ha="right")
-    ax = g.axes(1, 79, 212, 80, (1.75, 3), (-1.1, 3.32))
-    # Keep continuous EEG traces as print-resolution artwork only.
-    ax.set_rasterized(True)
-    ax.axvspan(*a.bounds, color=GOLD, lw=0)
-    ax.axvline(a.t[a.peak], ls=(0, (1.4, 1.6)), lw=0.7, color=INK)
-    ax.axhline(2.42, color=LIGHT, lw=0.5)
-    ax.plot(a.t, 2.42 + 0.75 * a.x[I] / abs(a.x[I]).max(), c=BLUE, lw=1.15)
-    ax.plot(a.t, a.x[J] / a.amp[J].max(), color="#82472D", lw=0.62)
-    ax.fill_between(
-        a.t,
-        -a.amp[J] / a.amp[J].max(),
-        a.amp[J] / a.amp[J].max(),
-        color=VERM,
-        alpha=0.10,
-        lw=0,
-    )
-    ax.plot(a.t, a.amp[J] / a.amp[J].max(), color=VERM, lw=1.12)
-    ax.plot(a.t[a.peak], 1, "o", ms=4.4, mec="white", mew=0.6, color=VERM)
-    ax.plot(
-        a.t[a.peak],
-        2.42 + 0.75 * a.x[I, a.peak] / abs(a.x[I]).max(),
-        "o",
-        ms=4.4,
-        mec="white",
-        mew=0.6,
-        color=BLUE,
-    )
-    g.text(2, 115.5, "Fast envelope", color=VERM, bold=True)
-    g.text(212, 115.5, "20.3–27.7 Hz", ha="right", color=VERM)
-    g.line(1, 159, 213, 159, SLATE)
-    for t in np.arange(1.75, 3.01, 0.25):
-        x = 1 + (t - 1.75) * 212 / 1.25
-        g.line(x, 159, x, 161.5, SLATE)
-        g.text(
-            x,
-            168,
-            f"{t:.2f}" + (" s" if t == 3 else ""),
-            7.2,
-            ha={1.75: "left", 3: "right"}.get(t, "center"),
-        )
-
-
-def moment(g, a):
-    g.title("b", 229, 7, "Local moment")
-    g.text(230, 22, r"One band pair    $|Z|\,(\times 10^{-3})$", 7.3, SLATE)
-    ax = g.axes(240, 31, 98, 44, (0, 5), (0, 4))
-    ax.axvspan(*a.bounds, color=GOLD, lw=0)
-    for v in (0, 2, 4):
-        ax.axhline(v, color=LIGHT, lw=0.45, clip_on=False)
-        ax.text(-0.19, v, str(v), size=7, ha="right", va="center")
-    x, y = (np.arange(len(a.z)) + 0.5) * LENGTH / FS, abs(a.z) * 1000
-    for i, (t, v) in enumerate(zip(x, y)):
-        col = VERM if i == a.p else SLATE
-        ax.plot([t, t], [0, v], lw=1.05, color=col)
-        ax.plot(t, v, "o", ms=3 if i != a.p else 4.4, color=col, clip_on=False)
-    ax.text(
-        2.67, 3.5, f"{y[a.p]:.2f}", size=7.6, color=VERM, va="center", weight="bold"
-    )
-    for t in (0, 2.5, 5):
-        ax.text(
-            t,
-            -0.66,
-            f"{t:g}" + (" s" if t == 5 else ""),
-            size=7.2,
-            ha="center",
-            va="center",
-        )
-    g.text(230, 97, "Selected 250 ms", size=7.6, bold=True)
-    path = 1000 * a.path
-    ax = g.axes(231, 104, 105, 69, (-1.9, 5.1), (-4.05, 0.55))
-    ax.plot([-1.75, 3.85], [0, 0], lw=0.65, color=SLATE)
-    ax.plot([0, 0], [-4.0, 0.5], lw=0.65, color=SLATE)
-    ax.text(-1, -0.52, "Im", ha="right", va="center", size=7.1, color=SLATE)
-    ax.text(4.02, 0, "Re", ha="left", va="center", size=7.1, color=SLATE)
-    ax.plot(path.real, path.imag, color=BLUE, lw=0.85)
-    ax.plot(path.real[::5], path.imag[::5], "o", ms=2.1, color=BLUE)
-    ax.add_patch(
-        FancyArrowPatch(
-            (0, 0),
-            (path[-1].real, path[-1].imag),
-            color=VERM,
-            shrinkA=0,
-            shrinkB=0,
-            mutation_scale=8,
-            lw=1.25,
-            arrowstyle="-|>",
-        )
-    )
-    ax.text(1.08, -1.29, "Running sum", color=BLUE, size=7.15)
-    ax.text(
-        1.08,
-        -3.17,
-        rf"$\angle Z$  {np.angle(path[-1], deg=True):.0f}°",
-        color=VERM,
-        size=8.1,
-        weight="bold",
-    )
-
-
-def token(g, a):
-    g.title("c", 353, 7, "Token rotation")
-    ax = g.axes(351, 14, 106, 97, (-1.95, 2.29), (-1.94, 1.94))
-    ax.plot([-1.87, 1.86], [0, 0], lw=0.55, color=SLATE)
-    ax.plot([0, 0], [-1.82, 1.86], lw=0.55, color=SLATE)
-    ax.text(0.12, 1.68, "Im", color=SLATE, size=6.9, va="center")
-    ax.text(1.76, -0.32, "Re", color=SLATE, size=6.9, ha="center")
-    # Track the largest input coordinate, chosen solely by pre-rotation magnitude.
-    k = np.argmax(abs(a.q))
-    q, h = a.q[k], a.h[k]
-    ax.add_patch(
-        Circle((0, 0), abs(q), lw=0.62, fc="none", ec="#9FAAAE", ls=(0, (2, 2)))
-    )
-    theta = np.linspace(0, np.angle(h / q), 40)
-    arc = q * np.exp(1j * theta)
-    ax.plot(arc.real, arc.imag, color=VERM, lw=1.05)
-    ax.add_patch(
-        FancyArrowPatch(
-            (arc[-9].real, arc[-9].imag),
-            (h.real, h.imag),
-            color=VERM,
-            mutation_scale=8,
-            lw=1,
-            arrowstyle="-|>",
-        )
-    )
-    ax.scatter(a.q.real, a.q.imag, s=8, edgecolor=INK, facecolor="white", lw=0.65)
-    ax.scatter(a.h.real, a.h.imag, s=9, color=TEAL, lw=0.24, edgecolor="white")
-    ax.plot(q.real, q.imag, "o", mfc="white", mec=VERM, mew=1.05, ms=4.8)
-    ax.plot(h.real, h.imag, "o", mfc=VERM, mec="white", mew=0.5, ms=5)
-    ax.text(
-        -1.94,
-        -1.58,
-        f"{np.angle(h / q, deg=True):+.0f}°",
-        color=VERM,
-        size=7.6,
-        weight="bold",
-    )
-    ax.plot(1.52, 1.3, "o", ms=3.8, mfc="white", mec=INK, mew=0.8)
-    ax.plot(1.52, 0.74, "o", ms=3.8, color=TEAL)
-    g.text(444, 30, r"$q$  before", color=INK, size=7.8)
-    g.text(444, 44, r"$h$  after", color=TEAL, size=7.8, bold=True)
-    g.text(444, 84, "12 bands", color=SLATE, size=7.1)
-    g.text(444, 95, "64 angles", color=SLATE, size=7.1)
-    g.title("d", 353, 121, "TUEV PAC readout  R²")
-    g.text(402, 135, "Identity", 7.2, SLATE, ha="center")
-    g.text(459, 135, "Rotation", 7.2, TEAL, ha="center")
-    for y, seed, estimates in zip((149, 164), (0, 2), profile()):
-        est = estimates["PAC (X001-X003)"]
-        g.text(354, y, f"Seed {seed}", size=7.4)
-        g.text(402, y, f"{est['b']:.3f}", 8, ha="center")
-        g.line(419, y, 441, y, SLATE, 0.75)
-        g.line(438, y - 2, 441, y, SLATE, 0.75)
-        g.line(438, y + 2, 441, y, SLATE, 0.75)
-        g.text(459, y, f"{est['a']:.3f}", 8, TEAL, ha="center", bold=True)
-
-
-def hero(a, out):
-    g = Page(175)
-    signal(g, a)
-    moment(g, a)
-    token(g, a)
-    g.save(out, "couplet")
 
 
 def bands(a, out):
@@ -390,6 +211,6 @@ if __name__ == "__main__":
     parser.add_argument("--out", type=Path, default=PAPER / "figures")
     args = parser.parse_args()
     event = Trace(args.trace)
-    hero(event, args.out)
+    hero(event, args.out, I, J)
     bands(event, args.out)
     encoding(event, args.out)

@@ -21,6 +21,8 @@ The preprint has 39 pages. The main text ends on page 8. Start with Figure 1 on 
 
 Five redrawn figures anchor the main text. The paper contains 22 figures and 38 tables including the appendix. The authors can build the paper from one TeX file, the bibliography, the style files and the PDFs in `figures/`. No data processing runs during compilation.
 
+The [Figure 1 layout](evidence/v8/lead.py) uses a 486 × 175 pt canvas with 7 pt headings and 6.4 pt ticks. To reuse the layout, edit the headings in `PANELS` and replace individual plotting functions in `compose()`. The `frame()` function draws the panel letters and dividers.
+
 ## Earlier evidence retained from v6
 
 - [Whole-window probes](../../experiments/audits/v6-atlas.md) compare the same 96 spectral and 18 PAC summaries on six tasks. The periodic-discharge enrichment recurs on IIIC. The appendix separates the earlier TUEV 30-feature power comparison from this study.
