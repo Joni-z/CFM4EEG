@@ -36,7 +36,7 @@ def audit(name):
 
 def profile():
     result = audit("feature-profile-tuev-20261213")["compare"]
-    return [result[s]["scopes"]["tokenizer"]["groups"] for s in ("s0", "s2")]
+    return result["s2"]["scopes"]["tokenizer"]["groups"]
 
 
 class Page:

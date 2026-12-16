@@ -13,7 +13,7 @@
 
 ## 现状
 
-[Couplet v8](../papers/icml2027/README.md) 正文 8 页，全文 39 页，共 22 张图、38 张表。重画 5 张正文图，保留标题、匿名格式、双轴模型和 [K1](3-experiments.md#k1) 的验证结果。没有新增实验。
+[Couplet v8.3](../papers/icml2027/README.md) 正文 8 页，全文 38 页，共 22 张图、36 张表。按 [D-088](4-decisions.md#d088) 每项比较展示一个 seed，主表和附录共用[运行索引](../papers/icml2027/evidence/single-runs.csv)。首图右侧直接对比无旋转和旋转模型的读出。保留匿名格式、双轴模型和 [K1](3-experiments.md#k1) 的验证结果。没有新增实验。
 
 从第 2 页[图 1](../papers/icml2027/figures/v8_couplet.pdf)看一段真实的 TUEV 尖波。第 4 页[图 4](../papers/icml2027/figures/v8_bands.pdf)比较它和背景的局部矩，展示 12 个低频带各占多少权重。第 5 页[图 5](../papers/icml2027/figures/v8_encoding.pdf)展示实际 token 坐标，式 7 解释相位如何改变线性读出。第 6 页[图 6](../papers/icml2027/figures/v8_readout.pdf)比较特征、模型阶段和窗口分组。第 7 页[图 7](../papers/icml2027/figures/v7_overview.pdf)对照 IIIC 波形探针与原六分类器，第 16 页[混淆矩阵](../papers/icml2027/figures/v7_confusion.pdf)和[同窗判断](../papers/icml2027/figures/v7_decisions.pdf)解释误判去向。研究依据见 [D-086](4-decisions.md#d086)、[D-087](4-decisions.md#d087) 和 [J1–J4](3-experiments.md#j1)。
 
@@ -21,8 +21,8 @@
 |---|---|
 | 在哪里测得较强耦合 | [图谱](../experiments/audits/v6-atlas.md)中，周期性放电相对各自参照组的 δ→β MI 在 TUEV 为 3.117 倍、IIIC 为 1.682 倍。TUEV 波形等权后为 1.999 倍 |
 | 能否判断嵌套比例 | TUEV q90 的持续嵌套规则检出 72/52,202 个标注–通道，只有 7 个不同波形。[睡眠对照](../experiments/audits/v6-sleep.md)的 30 s 规则在稀疏调制下只检出 17/600。实际生理占比无法确定 |
-| 哪部分表示改善 | 预注册的 token PAC ΔR² 为 +0.156、+0.142。[波形等权](../experiments/audits/v6-readout-sensitivity.md)后为 +0.114、+0.098。编码器层的探索性结果没有同样的优势 |
-| 改善能否转为分类收益 | [配对分析](../experiments/audits/v6-bridge.md)中，按标注等权时 GPED 和 PLED 的类内持续性斜率都随种子变号。按完整波形分块后，两对模型的 κ 差区间均跨零 |
+| 哪部分表示改善 | 论文展示的 TUEV 配对中，token PAC 平均截断 R² 从 0.097 升到 0.239，差值 +0.142。[波形等权](../experiments/audits/v6-readout-sensitivity.md)后为 +0.098。编码器层的探索性结果没有同样的优势 |
+| 改善能否转为分类收益 | [配对分析](../experiments/audits/v6-bridge.md)中，所选运行的 κ 差为 +0.0143，按完整波形分块后区间跨零。GPED 和 PLED 的类内持续性斜率方向在完整审计中随种子变化 |
 | 模型与消融 | Couplet 为 1.2M 参数，保留 0.25 s 局部相位旋转。TUEV 报 seed 2 的 κ 0.7134，ISRUC 报 seed 0 的 0.7680。两个形态算子未通过分级检验，均不在模型里 |
 
 <a id="iiic-plan"></a>

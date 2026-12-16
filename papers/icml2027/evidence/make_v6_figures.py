@@ -88,12 +88,12 @@ def bridge():
     src = load("bridge")["classes"]
     fig = plt.figure(figsize=(6.72, 1.78))
     specs = [(.096, .164, "Persistence", (4, 16), [5, 10, 15], "Effective patches"),
-             (.317, .18, "PAC readout", (-.20, 1.9), [0, .8, 1.6], "Error reduction"),
-             (.555, .172, "Recall", (-30, 60), [-25, 0, 25, 50], "Change (pp)"),
+             (.317, .18, "PAC readout", (-.20, 1.9), [0, .8, 1.6], "Normalized error reduction"),
+             (.555, .172, "Recall", (-30, 12), [-30, -20, -10, 0, 10], "Change (pp)"),
              (.790, .192, "Adjusted slope", (-35, 35), [-30, 0, 30], "pp per 4 patches")]
     for j, (left, width, heading, limits, ticks, xlabel) in enumerate(specs):
         ax = fig.add_axes([left, .33, width, .465])
-        column(ax, heading)
+        column(ax, heading + (" (98.75% CI)" if j == 3 else " (95% CI)" if j else ""))
         ax.set(xlim=limits, ylim=(-.48, 1.48), yticks=[0, 1],
                yticklabels=["PLED", "GPED"] if not j else [], xticks=ticks, xlabel=xlabel)
         grid(ax, 0 if j else None)
@@ -103,17 +103,15 @@ def bridge():
                 _, lo, median, hi, _ = row["slope"]["persistence_q10_25_50_75_90"]
                 interval(ax, y, median, [lo, hi], GREEN, "D", 4.5)
                 continue
-            for seed, dy, marker, color in [("s0", .133, "o", BLUE), ("s2", -.133, "s", RUST)]:
-                if j == 3:
-                    v = row["slope"][seed]["adjusted"]
-                else:
-                    v = row["coupled"][seed]["pac_error_reduction" if j == 1 else "delta_pp"]
-                ci = v["ci98_75" if j == 3 else "ci95"]
-                assert limits[0] <= min(ci) <= max(ci) <= limits[1]
-                interval(ax, y+dy, v["estimate"], ci, color, marker, 4.6)
+            if j == 3:
+                v = row["slope"]["s2"]["adjusted"]
+            else:
+                v = row["coupled"]["s2"]["pac_error_reduction" if j == 1 else "delta_pp"]
+            ci = v["ci98_75" if j == 3 else "ci95"]
+            assert limits[0] <= min(ci) <= max(ci) <= limits[1]
+            interval(ax, y, v["estimate"], ci, BLUE, "o", 4.6)
     fig.text(.091, .026, "◆   Median and IQR", color=GREEN, fontsize=7.1)
-    fig.text(.317, .026, "●   Seed 0", color=BLUE, fontsize=7.1)
-    fig.text(.47, .026, "■   Seed 2", color=RUST, fontsize=7.1)
+    fig.text(.317, .026, "●   Estimate and interval", color=BLUE, fontsize=7.1)
     fig.text(.64, .026, "pp = percentage points", fontsize=7.1)
     return fig
 

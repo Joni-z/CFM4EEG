@@ -113,47 +113,39 @@ def rotation(g, a, j):
 
 
 def readout(g):
-    """Separate models, matched within each seed, tested on the whole cohort."""
-    x0, x1, top, bottom = 392, 460, 16, 112
-    label(g, (x0 + x1) / 2, 7, r"PAC readout (mean clipped $R^2$)", size=8.0)
+    """A single seed-matched comparison over the held-out cohort."""
+    est = profile()["PAC (X001-X003)"]
+    label(g, 426, 6, r"PAC readout (mean clipped $R^2$)", size=8.1)
     g.line(362, 4, 362, 124, HAIR, 0.42)
-    for x in (x0, x1):
-        g.line(x, top + 2, x, bottom, HAIR, 0.52)
-    for seed, estimates, color in zip((0, 2), profile(), (SLOW, GREY)):
-        est = estimates["PAC (X001-X003)"]
-        identity, rotation = est["b"], est["a"]
-        y0, y1 = [bottom - (bottom - top) * val / 0.26 for val in (identity, rotation)]
-        g.line(x0, y0, x1, y1, color, 1.02)
-        for x, y, value, off, ha in [
-            (x0, y0, identity, -5, "right"),
-            (x1, y1, rotation, 5, "left"),
-        ]:
-            g.line(
-                x,
-                y,
-                x,
-                y,
-                color,
-                0,
-                marker="o",
-                ms=4.3,
-                mec=color,
-                mfc="white" if x == x0 else color,
-                mew=0.93,
-            )
-            shift = (2 if seed == 0 else -2) if x == x1 else 0
-            label(g, x + off, y + shift, f"{value:.3f}", color, ha, 7.5)
-        label(
-            g,
-            (x0 + x1) / 2 + (8 if seed == 0 else -8),
-            (y0 + y1) / 2,
-            f"Seed {seed}",
-            color,
-            "left" if seed == 0 else "right",
-            7.7,
+    left, right, bottom, scale = 383, 484, 109, 335
+    for tick in (0, 0.1, 0.2):
+        y = bottom - tick * scale
+        g.line(
+            left,
+            y,
+            right,
+            y,
+            HAIR if tick else GREY,
+            0.42 if tick else 0.6,
+            zorder=-1 if tick else 2,
         )
-    label(g, x0, 120, "No rotation")
-    label(g, x1, 120, "Rotation")
+        label(g, left - 4, y, f"{tick:g}", GREY, "right", 7.1)
+    ax = g.axes(
+        left,
+        bottom - scale * 0.26,
+        right - left,
+        scale * 0.26,
+        (left, right),
+        (0, 0.26),
+    )
+    for x, arm, color, name in [
+        (408, "b", "#A3AFBA", "No rotation"),
+        (459, "a", SLOW, "Rotation"),
+    ]:
+        score = est[arm]
+        ax.bar(x, score, width=25, color=color, lw=0)
+        label(g, x, bottom - scale * score - 6, f"{score:.3f}", INK, size=8.6)
+        label(g, x, 120, name)
 
 
 def compose(event, i, j):

@@ -5,7 +5,7 @@ import re
 from pathlib import Path
 
 import numpy as np
-from art import AUDITS, BLUE, INK, LIGHT, PAPER, SLATE, TEAL, VERM, Page, audit, profile
+from art import AUDITS, BLUE, INK, LIGHT, PAPER, SLATE, TEAL, Page, audit, profile
 from matplotlib import colors
 from matplotlib.patches import Rectangle
 
@@ -117,14 +117,14 @@ def stages():
 def readout(out):
     """All-target differences, one-pair layer readouts and gated error contrasts."""
     g = Page(133)
-    g.text(0, 7, "Rotation − identity", 8.1)
-    g.text(168, 7, "Frozen representations", 8.1)
-    g.text(330, 7, "Rotation − identity by signal group", 8.1)
-    g.text(0, 24, "Token ΔR²", 7.4)
-    for x, seed in [(91, 0), (133, 2)]:
-        g.text(x, 24, f"Seed {seed}", ha="center")
+    g.text(0, 7, "Token readout by feature family", 8.1)
+    g.text(168, 7, "Separate checkpoints", 8.1)
+    g.text(330, 7, "PAC readout by signal group", 8.1)
+    g.text(0, 24, "Mean clipped R²", 7.4)
+    for x, arm in [(89, "No rotation"), (133, "Rotation")]:
+        g.text(x, 24, arm, ha="center")
     cmap = colors.LinearSegmentedColormap.from_list(
-        "delta", ["#FAFAF6", "#9FCEC4", "#00564F"]
+        "scores", ["#F6F9FB", "#ADCFE5", "#225C99"]
     )
     rows = [
         ("PAC (X001-X003)", "PAC"),
@@ -135,25 +135,19 @@ def readout(out):
         ("complexity", "Complexity"),
         ("cross_channel", "Cross-channel"),
     ]
-    for col, values in enumerate(profile()):
-        for i, (key, label) in enumerate(rows):
-            x, y = 91 + col * 42, 38 + i * 14.25
-            if col == 0:
-                g.text(0, y, label, 7.55, bold=i == 0)
-            gain = values[key]["delta"]
-            assert 0 < gain < 0.18
-            tile(g, x - 20.4, y - 6.55, 40.8, 13.1, cmap(gain / 0.18))
+    estimates = profile()
+    for i, (key, label) in enumerate(rows):
+        y = 38 + i * 14.25
+        g.text(0, y, label, 7.55)
+        for x, arm in [(89, "b"), (133, "a")]:
+            score = estimates[key][arm]
+            assert 0 <= score <= 1
+            tile(g, x - 21.5, y - 6.55, 43, 13.1, cmap(score))
             g.text(
-                x,
-                y,
-                f"{gain:+.3f}",
-                7.5,
-                "white" if gain > 0.13 else INK,
-                ha="center",
-                bold=i == 0,
+                x, y, f"{score:.3f}", 7.5, "white" if score > 0.73 else INK, ha="center"
             )
     g.line(0, 30, 154, 30, INK)
-    g.text(168, 24, "δ–β PAC   R²", 7.5)
+    g.text(168, 24, "δ–β PAC   Clipped R²", 7.5)
     g.text(193, 126, "Token", 7.5, ha="center")
     g.text(254, 126, "Encoder", 7.5, ha="center")
     yy = lambda v: 117 - 129 * v
@@ -178,27 +172,21 @@ def readout(out):
         ("W", "Waveform"),
         ("uncoupled", "Below gate"),
     ]
-    ax = g.axes(385, 32, 98, 83, (-0.035, 0.19), (-0.55, 3.55))
-    for t in (0, 0.08, 0.16):
+    ax = g.axes(385, 32, 98, 83, (-0.049, 0.19), (-0.55, 3.55))
+    for t in (-0.04, 0, 0.08, 0.16):
         ax.axvline(t, color=LIGHT if t else SLATE, lw=0.5)
-        ax.text(t, -1.05, f"{t:g}", size=7.15, va="center", ha="center")
-    for name, y, marker, color, x in [
-        ("s0", 0.15, "o", BLUE, 389),
-        ("s2", -0.15, "s", VERM, 441),
-    ]:
-        g.line(x, 24, x, 24, color, 0, marker=marker, markersize=3.8)
-        g.text(x + 6, 24, f"Seed {name[1]}", 7.2, color)
-        for i, (key, label) in enumerate(groups):
-            center = 3 - i
-            if name == "s0":
-                ax.text(-0.045, center, label, size=7.4, ha="right", va="center")
-            d = details[name][key]["delta"]
-            lo, hi = d["ci"]
-            assert -0.035 < lo <= d["value"] <= hi < 0.19
-            ax.plot([lo, hi], [center + y] * 2, lw=1.05, color=color)
-            ax.plot(
-                d["value"], center + y, marker, ms=4, mew=0.45, mec="white", color=color
-            )
+        ax.text(
+            t, -1.05, f"{t:g}".replace("-", "−"), size=7.15, va="center", ha="center"
+        )
+    g.text(385, 24, "Rotation − no rotation", 7.4)
+    for i, (key, label) in enumerate(groups):
+        center = 3 - i
+        ax.text(-0.059, center, label, size=7.4, ha="right", va="center")
+        d = details["s2"][key]["delta"]
+        lo, hi = d["ci"]
+        assert -0.035 < lo <= d["value"] <= hi < 0.19
+        ax.plot([lo, hi], [center] * 2, lw=1.05, color=BLUE)
+        ax.plot(d["value"], center, "o", ms=4.6, mew=0.45, mec="white", color=BLUE)
     g.save(out, "readout")
 
 

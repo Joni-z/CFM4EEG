@@ -4,11 +4,11 @@
 
 [Manuscript](main.tex) · [Bibliography](references.bib) · [IIIC analysis](../../experiments/audits/iiic-shape/analysis-report.md) · [Numerical appendix](../../experiments/audits/iiic-shape/stats-appendix.md) · [Earlier evidence by claim](../icml2027-v6/analysis-report.md)
 
-The anonymous v8 preprint asks what local phase alignment makes accessible to a linear probe and whether a six-class classifier uses the same distinction. Couplet is the two-axis model called CfFT in the code. It trains from scratch. This revision uses existing evidence under [D-086](../../docs/4-decisions.md#d086) and [D-087](../../docs/4-decisions.md#d087). The network, data, weights and training records are unchanged.
+The anonymous v8.3 preprint asks what local phase alignment makes accessible to a linear probe and whether a six-class classifier uses the same distinction. Couplet is the two-axis model called CfFT in the code. It trains from scratch. This revision uses existing evidence under [D-086](../../docs/4-decisions.md#d086) and [D-087](../../docs/4-decisions.md#d087). The network, data, weights and training records are unchanged.
 
 ## Reading guide
 
-The preprint has 39 pages. The main text ends on page 8. Start with Figure 1 on page 2, Equation 7 on page 5 and Section 6 on pages 7–8. Appendix C on pages 13–16 documents the exploratory IIIC validation comparisons.
+The preprint has 38 pages. The main text ends on page 8. Start with Figure 1 on page 2, Equation 7 on page 5 and Section 6 on pages 7–8. Appendix C on pages 13–16 documents the exploratory IIIC validation comparisons.
 
 | Question | Paper and data | Scope |
 |---|---|---|
@@ -19,9 +19,17 @@ The preprint has 39 pages. The main text ends on page 8. Start with Figure 1 on 
 | Does the probe fitting sample matter? | [Figure 9](figures/v7_robustness.pdf) compares the original estimates with [2,000 paired refits](../../experiments/audits/iiic-shape/refit.json). | Fixed networks throughout. The reported refit points are medians across draws. |
 | How do pairwise scores relate to six-class decisions? | [Figure 10](figures/v7_confusion.pdf) shows the full validation matrices. [Figure 11](figures/v7_decisions.pdf) uses [paired counts](../../experiments/audits/iiic-shape/switches.json). | The four focal labels cover 9,785 windows. The six-class decision covers 15,778. The per-window comparison is post hoc. |
 
-Five redrawn figures anchor the main text. The paper contains 22 figures and 38 tables including the appendix. The authors can build the paper from one TeX file, the bibliography, the style files and the PDFs in `figures/`. No data processing runs during compilation.
+Five redrawn figures anchor the main text. The paper contains 22 figures and 36 tables including the appendix. The authors can build the paper from one TeX file, the bibliography, the style files and the PDFs in `figures/`. No data processing runs during compilation.
 
-The [Figure 1 layout](evidence/v8/lead.py) uses a 486 × 129 pt canvas with 7–9 pt STIX text. The functions `signal()`, `rotation()` and `readout()` draw independent parts of the figure. The first two share the archived example. The last reads the two seed pairs from the [TUEV feature audit](../../experiments/audits/feature-profile-tuev-20261213.json). Across the paper, captions identify plots by their content or position.
+The [Figure 1 layout](evidence/v8/lead.py) uses a 486 × 129 pt canvas with 7–9 pt STIX text. The functions `signal()`, `rotation()` and `readout()` draw independent parts of the figure. The first two share the archived example. The last compares the selected TUEV model and its matched no-rotation control from the [TUEV feature audit](../../experiments/audits/feature-profile-tuev-20261213.json). Across the paper, captions identify plots by their content or position.
+
+## Which runs are shown
+
+The paper shows one training run per comparison under [D-088](../../docs/4-decisions.md#d088). We chose this reporting rule after the experiments. We use the highest recorded validation score in each eligible pool. A paired intervention uses the seed of the measured reference. Fixed-checkpoint studies keep their original models. Resampling intervals condition on fitted models. Published baselines keep the authors' summary statistics.
+
+- The [selection index](evidence/single-runs.csv) lists 87 local benchmark and control records with their selection metrics, recipes, seeds and candidate IDs. The [checker](evidence/single_runs.py) reads the ledger, the [split counts](evidence/main-table.csv) and the [host-transfer audit](evidence/host-transfer-table-20261204.csv). The separate 23-channel TUSZ cohort is ineligible. For EEGPT on TUAB the original three runs used two validation schedules.
+- TUEV seed 2 has the highest validation κ (0.6387) of three. Mean clipped token PAC R² rises from 0.097 to 0.239. The middle of Figure 6 uses a separate fixed checkpoint and a single frequency pair. The complexity margin did not hold in every run in the original [feature profile](../../experiments/audits/feature-profile-tuev-20261213.md).
+- The selected enriched CHB-MIT reference uses seed 0. The local REVE reproduction reaches κ 0.7188 on TUEV, above Couplet's 0.7134. The published REVE comparison uses the authors' reported mean.
 
 ## Earlier evidence retained from v6
 
@@ -36,6 +44,7 @@ The [v8 plotting code](evidence/v8/) reads saved outputs. The [trace extractor](
 The current source retains all 55 bibliography keys from the [v6 citation review](../icml2027-v6/CITATION_AUDIT.md). For the earlier analyses see the [v6 audit](../icml2027-v6/PAPER_CLAIM_AUDIT.md) and [v6 plot environment](../icml2027-v6/figure-catalog.md). The [v7 checker](evidence/v7/check.py) verifies published aggregate receipts, the two new tables, selected text values, the paired decision counts and the five rendered figures. From the repository root run
 
 ```sh
+python3 papers/icml2027/evidence/single_runs.py
 python3 papers/icml2027/evidence/check_v6.py --skip-plots
 python3 papers/icml2027/evidence/v7/check.py --skip-plots
 python3 papers/icml2027/evidence/check_v6.py

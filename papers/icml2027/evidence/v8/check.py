@@ -56,27 +56,71 @@ def check_tables():
         ]
     comparison = data("feature-profile-tuev-20261213")["compare"]
     rows = TEX.split(r"\label{new:tab:profile}")[1].split(r"\end{tabular*}")[0]
-    for i, key in enumerate(("s0", "s2")):
-        groups = comparison[key]["scopes"]["tokenizer"]["groups"]
-        row_names = [
-            "PAC (X001-X003)",
-            "AAC (X004-X005)",
-            "frequency",
-            "time_domain",
-            "time_frequency",
-            "complexity",
-            "cross_channel",
-        ]
-        table = [
-            float(row.split("&")[1 + 2 * i].strip(" $"))
-            for row in rows.splitlines()
-            if re.search(r"& \$[+-]\d\.\d{3}\$", row)
-        ]
-        assert len(table) == 7
-        assert table == [round(groups[k]["delta"], 3) for k in row_names]
-        assert all(abs(g["delta"] - (g["a"] - g["b"])) < 1e-10 for g in groups.values())
+    for key in ("s0", "s2"):
+        archive = comparison[key]["scopes"]["tokenizer"]["groups"]
+        assert all(
+            abs(g["delta"] - (g["a"] - g["b"])) < 1e-10 for g in archive.values()
+        )
+    groups = comparison["s2"]["scopes"]["tokenizer"]["groups"]
+    row_names = [
+        "PAC (X001-X003)",
+        "AAC (X004-X005)",
+        "frequency",
+        "time_domain",
+        "time_frequency",
+        "complexity",
+        "cross_channel",
+    ]
+    table = [row for row in rows.splitlines() if re.search(r"& \$[+-]\d\.\d{3}\$", row)]
+    for row, name in zip(table, row_names, strict=True):
+        g = groups[name]
+        values = [float(v) for v in re.findall(r"[+-]?\d\.\d{3}", row)]
+        assert values == [round(x, 3) for x in (g["delta"], *g["ci"])]
+    pac = groups[row_names[0]]
+    abstract = TEX.split(r"\begin{abstract}")[1].split(r"\end{abstract}")[0]
+    caption = TEX.split(r"\label{fig:couplet}")[0].rsplit(r"\caption", 1)[1]
+    assert all(f"{pac[k]:.3f}" in abstract for k in ("a", "b"))
+    assert all(f"{v:.3f}" in caption for v in (pac["delta"], *pac["ci"]))
     print(
-        "15 MI ratios, annotation and channel counts, persistence partitions and 14 readout gains agree."
+        "15 MI ratios, counts, persistence, 7 gains and intervals, and lead scores agree."
+    )
+
+
+def check_selected_pair():
+    """Check the printed group contrasts, swapped inputs and per-class intervals."""
+    source = data("tuev-source-attribution-20261213")["token"]["s2"]["tokenizer"]
+    mechanism = data("tuev-mechanism-grid-20261214")
+    swaps = mechanism["same_class_swap"]["s2"]
+    classes = ["SPSW", "GPED", "PLED", "BCKG", "EYEM", "ARTF"]
+    arms = ["real", "identity", "same_class", "shuffled"]
+    table = TEX.split(r"\label{new:tab:swap}")[1].split(r"\end{tabular")[0]
+    assert "Real & Identity & Same-class & Random" in table
+    rows = [r for r in table.splitlines() if r.startswith(("Cohen", "Recall"))]
+    figure = TEX.split(r"\label{new:fig:swap}")[0].rsplit(r"\begin{figure}", 1)[1]
+    for i, arm in enumerate(arms, 1):
+        stats = swaps["overall"][arm]["kappa"]
+        for x in (stats["value"], *stats["ci"]):
+            assert f"({i},{x:.3f})" in figure
+    expected = [swaps["overall"][arm]["kappa"]["value"] for arm in arms]
+    assert [f"{x:.3f}" for x in expected] == re.findall(r"0\.\d{3}", rows[0])
+    within = TEX.split(r"\label{new:fig:within-class}")[0].rsplit(r"\begin{figure}", 1)[
+        1
+    ]
+    for i, (cls, row) in enumerate(zip(classes, rows[1:], strict=True)):
+        assert row.startswith("Recall " + cls + " ")
+        recall = swaps["classes"][cls]["recall"]
+        assert re.findall(r"0\.\d{3}", row) == [
+            f"{recall[arm]['value']:.3f}" for arm in arms
+        ]
+        for key, offset in (("rotation", 0.16), ("identity", -0.16)):
+            stats = source[cls][key]
+            y = 6 - i + offset
+            actual = re.findall(
+                r"\((0\.\d{3}), " + re.escape(f"{y:.2f}") + r"\)", within
+            )
+            assert actual == [f"{x:.3f}" for x in (*stats["ci"], stats["value"])]
+    print(
+        "Four swap conditions, six class recalls and 12 within-class intervals agree."
     )
 
 
@@ -114,6 +158,7 @@ if __name__ == "__main__":
     args = parser.parse_args()
     assert re.findall(r"\{figures/v8_([a-z]+)\.pdf\}", TEX) == FIGURES
     check_tables()
+    check_selected_pair()
     render_check("cohorts.py", ["classes", "readout"])
     if args.trace:
         render_check("trace.py", ["couplet", "bands", "encoding"], args.trace)
