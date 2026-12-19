@@ -321,6 +321,10 @@ TUEV 6 分类主模型共 **1,224,486** 个可训练参数。分项与论文附�
 
 **旧规则的适用范围。** [G2](3-experiments.md#g2) 仅对 MI 达到训练集第 90 百分位的窗口–导联–频带对应用联合规则。瞬态 T 要求 P ≤ 6、B ≥ 1.2。波形 W 要求 P ≥ 10、nH² ≥ 4.6。嵌套候选 N 要求 P ≥ 10、nH² ≤ 3.0、B ≤ 0.6。其余未归类。阈值来自[合成校准](../experiments/audits/mechanism-grid-plan-20261214.md)。θ→γ 和 α→γ 上 W 的检出较差。R 后来才加入 [J4 聚类](3-experiments.md#j4)，没有参与上述规则。
 
+**[L2 校准](../experiments/audits/cfc-structure-20261219/calibration.md)限定了这些量的解释。** 一阶相位方向会在对称双峰中相消，旧 N 命中率不能估计生理嵌套比例。P 对同组片段的排列不敏感，B 会受活跃带数影响，H 要检查可用周期数，R 对连续增强也会响应。保留四项连续值和旧规则的历史记录。
+
+**全窗探针。** [L2](3-experiments.md#l2) 沿用六库频谱 F 的 96 维输入，三对整窗 MI 再加 18 维。每个 δ→β 结构量跨导联取六项统计。训练集按导联窗中位数填补缺失。138 维完整输入对照同维四个 β 子带功率或两条包络各自的变异系数和一阶相关。另测两对整窗有符号 AAC、同步与错位包络相关、θ 与 δ 的 2∶1 相位锁定。[特征代码](../scripts/experiments/cfc_structure_features.py) · [拟合与计分](../scripts/experiments/cfc_structure_probe.py)
+
 **算子本身的合成测量。** 原始滤波器组和局部矩在已知耦合的合成信号上的恢复能力：[pac-measurement/](../experiments/audits/pac-measurement/README.md)。独立的双谐波 `CFCOperator` 的验证记录在 [CFC_OPERATOR.md](CFC_OPERATOR.md)。
 
 ## A9 形态算子（未通过分级检验，不属于模型）
@@ -563,13 +567,17 @@ FFCL、SPaRCNet、ContraWR、CNN-Transformer、ST-Transformer 是 BIOT 仓库里
 ## B5 六个主数据集与历史候选
 
 <a id="cohort-selection"></a>
-### 下一轮选库依据（2026-12-19 提案）
+### 选库依据与实测（2026-12-19）
+
+[六库选库检验](../experiments/audits/cfc-structure-20261219/selection.json)中，训练集 δ→β MI 绝对对数比与同一对 MI 在验证集的 AUROC 增量秩相关为 −0.029，逐库剔除后为 −0.300 至 +0.700。保留原六库，按问题分工。五库恢复了验证和测试逐窗患者归属，IIIC 只能按块评估。Siena 完成跨中心复核。[队列、标注与患者证据](../experiments/audits/cfc-structure-20261219/cohort.md)
+
+#### 设计依据
 
 **先按任务、公开使用记录、标签和患者划分选候选，再在开发数据上检验跨频特征的价值。** [TUH](https://isip.piconepress.com/projects/nedc/html/tuh_eeg/) 的 TUEV 有 BCKG 标签。[IIIC](https://www.bdsp.io/content/bdsp-sparcnet/1.1/) 的 Other 表示五种指定模式均未出现。清醒、非发作、正常记录也各有含义。比值只在库内解释。
 
 - **库内富集。** 每窗先跨导联平均 MI，再求目标组中位数与参照组中位数之比。固定频带、窗长和标签，同时列出两组中位数、差值、有效患者数与患者重采样区间。参照接近零时不按比值判断。TUEV [波形等权](../experiments/audits/v6-atlas-coblock.md)使周期放电比值从 3.117 降至 1.999。
 - **验证选库规则。** 对同一频带、同一标签对，在训练患者上估计富集，先记录预测，再在不相交的验证患者上测该特征相对频谱的增量。另报全任务成绩。例见[六库图谱](../experiments/audits/v6-atlas.md)，TUSZ 的 δ→β 发作比为 0.935，三对 MI 合用时测试 PR-AUC 仍增 0.0170。单对强度不能替代联合预测。可先检验训练集比值偏离 1 的幅度（对数比绝对值）与验证增量的秩相关，逐库留出检查方向。六库数量少且测试结果已知，分析仅作探索，保留全部队列及无增益结果。
-- **扩展候选。** 优先核查 [Siena](https://doi.org/10.13026/5d4a-j060) 的患者、导联映射和自然时间窗。[SzCORE](https://epilepsybenchmarks.com/contribute/) 与 [Tang 等](https://arxiv.org/html/2605.11410v2) 均使用过。14 位患者可作小规模跨中心发作迁移检验，不能验证周期性放电。其 [73 条历史记录](../experiments/datasets/siena.md) 在台账中均为 `protocol_not_bound`，单列新协议，先在 TUSZ 锁定模型和映射。另核对 [HMS](https://www.kaggle.com/competitions/hms-harmful-brain-activity-classification/data) 与 IIIC 的患者、波形及标签重叠，独立性未证实前不计为外部复现。
+- **扩展候选的依据。** 本轮核查了 [Siena](https://doi.org/10.13026/5d4a-j060) 的患者、导联映射和自然时间窗。[SzCORE](https://epilepsybenchmarks.com/contribute/) 与 [Tang 等](https://arxiv.org/html/2605.11410v2) 均使用过。14 位患者可作小规模跨中心发作迁移检验，不能验证周期性放电。其 [73 条历史记录](../experiments/datasets/siena.md) 在台账中均为 `protocol_not_bound`，本轮单列新协议，在 TUSZ 锁定模型和映射。缺少 [HMS](https://www.kaggle.com/competitions/hms-harmful-brain-activity-classification/data) 与 IIIC 的患者对应表，无法核实两者的独立性，暂不计为外部复现。
 
 ### 原六库的研究动机
 
