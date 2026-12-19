@@ -2,7 +2,7 @@
 
 > 五个核心文档之一：[1 背景与目标](1-motivation.md) · [2 方法与数据](2-method-data.md) · [3 实验](3-experiments.md) · [4 决策](4-decisions.md) · [5 进度](5-progress.md)
 >
-> 本页写“模型是什么、它看到什么数据”。结果数字在 [3 实验](3-experiments.md)，为什么这样设计、哪些方案被放弃在 [4 决策](4-decisions.md)。模型说明对应代码提交 `51a9635`。2026-12-16 补充 IIIC 读出与决策的比较方法，更新章节指引。
+> 本页写“模型是什么、它看到什么数据”。结果数字在 [3 实验](3-experiments.md)，为什么这样设计、哪些方案被放弃在 [4 决策](4-decisions.md)。模型说明对应代码提交 `51a9635`。2026-12-19 复核 [PAC 结构指标](#structure-metrics)与[选库依据](#cohort-selection)，模型未改。
 
 本页的每个数字都抄自所标出处。标“本次核对”的是 2026-12-14 用当前代码实例化模型得到的，脚本没有入库，做法写在对应小节。
 
@@ -85,6 +85,7 @@ A_b(t) = |z_b(t)|          p_b(t) = z_b(t) / max(A_b(t), 1e-6)
 
 全程不算角度（没有 `atan2`），相位始终以单位复数表示。
 
+<a id="local-moment"></a>
 ### A2.3 局部相位–幅度矩 Z（Eq. 2）
 
 估计窗长 `L_pac`（`pac_patch_len`，默认等于 `patch_len` = 50 个采样点 = 0.25 s）。对每个导联、每个窗口 p、每对频段 (i, j)：
@@ -303,7 +304,22 @@ TUEV 6 分类主模型共 **1,224,486** 个可训练参数。分项与论文附�
 
 **来源归因（source attribution）。** 脚本 [source_attribution.py](../scripts/experiments/source_attribution.py)、[source_attribution_logits.py](../scripts/experiments/source_attribution_logits.py)。把 TUEV 六类按来源分成病理（SPSW、GPED、PLED）、正常（BCKG）、非脑（EYEM、ARTF），逐类回答三个问题：Q1 原始信号里有多少 PAC（相对 BCKG 的中位数比值；一对一 AUC）；Q2 冻结 token 里读得出多少（类内 R²，旋转对不旋转）；Q3 模型是否依赖它（真实耦合对 `sample_shuffle` 换来的耦合、对不旋转检查点的召回和 AUC）。后续加了“同类交换”对照：只在同一类别的窗口之间交换耦合。[计划](../experiments/audits/source-attribution-plan-20261213.md)、[结果](../experiments/audits/tuev-source-attribution-20261213.md)。
 
-**机制图指标（mechanism grid）。** 脚本 [mechanism_indicators.py](../scripts/experiments/mechanism_indicators.py)、[mechanism_synthetic.py](../scripts/experiments/mechanism_synthetic.py)、[mechanism_grid.py](../scripts/experiments/mechanism_grid.py)。单元是（窗口，导联，频段对）；Tort MI 不低于训练集第 90 百分位的算“耦合单元”。三个指标：**持续性**（各 0.25 s patch 对整窗耦合的正贡献的参与比，1–20）、**宽频对齐**（7 个窄子带里幅度升高且相位对齐的数量，按耦合贡献加权）、**谐波性**（每个慢周期内快频段最大幅度处的相位在周期间的锁定，Rayleigh 统计量）。规则：T 瞬态 = 持续性 ≤ 6 且宽频 ≥ 1.2；W 波形 = 持续性 ≥ 10 且 Rayleigh ≥ 4.6；N 嵌套 = 持续性 ≥ 10、Rayleigh ≤ 3.0 且宽频 ≤ 0.6；其余为未归类。阈值在合成信号上定好后冻结。合成验证表明只有 δ→β 三行都能分开；θ→γ 和 α→γ 上谐波性指标失效，N 行只能读作“持续、未锁定”。[计划与合成验证](../experiments/audits/mechanism-grid-plan-20261214.md)、[结果](../experiments/audits/tuev-mechanism-grid-20261214.md)。
+<a id="structure-metrics"></a>
+### PAC 的强度与结构分别测什么
+
+**MI 有标准定义。P、B、H、R 是本项目借鉴已有方法构造的四个描述量。** 下表区分文献依据、实际代码和需要排除的混淆。文献支持各自的测量思路，各指标的辨别能力及其适用条件需要逐项验证。
+
+| 量 | 依据 | 实际计算与解释边界 |
+|---|---|---|
+| MI，整窗强度 | [Tort 等，2010](https://pmc.ncbi.nlm.nih.gov/articles/PMC2941206/)，三对频带与 18 箱沿用 [Tang 等，附录 A 式 34–35](https://arxiv.org/html/2605.11410v2) | 慢相位分箱后，快包络的箱内均值归一化，与均匀分布计算归一化 KL 散度。须检查周期数、空箱和滤波带宽 |
+| P，有效片段数 | [Canolty 等，2006](https://pubmed.ncbi.nlm.nih.gov/16973878/) 的复向量思路及 [van Driel 等，2015](https://doi.org/10.1016/j.jneumeth.2015.07.014) 的去偏思路 | 快包络减全窗均值，乘慢相位单位向量，每 0.25 s 求和得 z。各片段沿全窗合向量的正投影 w 给出 P = (Σw)²/Σw²。调换片段顺序后 P 不变，无法区分连续和间断 |
+| B，宽频对齐 | [Kovach 等，2018](https://pubmed.ncbi.nlm.nih.gov/29481965/) 讨论如何辨别瞬态与嵌套 | 7 个子带中保留包络达到各自窗内中位数两倍的子带。相位单位向量求和取模，再按逐时刻正投影加权。活跃带数和方向同时影响 B，只有一带活跃时模长也为 1 |
+| H，载波锁定 | [Dellavale 等，2020](https://doi.org/10.1016/j.clinph.2020.04.160) 的时间锁定和 [Giehl 等，2021](https://doi.org/10.1016/j.neuroimage.2020.117648) 的谐波分析提供动机 | 每个完整慢周期在快包络峰值处取快载波相位，求单位向量均值的模。周期数 n 小于 4 时缺失。聚类用 H，规则用 nH²。周期少或彼此相关时阈值不能直接解释为显著性 |
+| R，滞后相似度峰值 | 本项目将归一化自相关用于投影前的复数 z，见 [patch_statistics](../scripts/experiments/v6_cluster.py) | 比较相隔 2–8 片的向量，复内积实部求和除以全窗片段总能量，取最大值。20 个相同非零 z 在滞后 2 时得 18/20 = 0.90。高 R 可来自持续相似，也可来自规律重复 |
+
+**整窗 MI、片段向量和模型内部的局部矩有何区别？** [机制脚本](../scripts/experiments/mechanism_indicators.py)中的全窗中心化复向量只保留一阶相位关系。理想情况下，相隔半周的对称双峰能使整窗向量抵消，MI 仍可大于零。全窗合向量接近零时 P、B 的投影方向也不稳定。[A2.3](#local-moment) 中 Couplet 在片段内部中心化。[原重复算子](../paclock_bench/models/paclock/frontend/morphology.py)还比较了 120 对频带的局部模式，其合成成绩不能移用到单对 δ→β 的 R。
+
+**旧规则的适用范围。** [G2](3-experiments.md#g2) 仅对 MI 达到训练集第 90 百分位的窗口–导联–频带对应用联合规则。瞬态 T 要求 P ≤ 6、B ≥ 1.2。波形 W 要求 P ≥ 10、nH² ≥ 4.6。嵌套候选 N 要求 P ≥ 10、nH² ≤ 3.0、B ≤ 0.6。其余未归类。阈值来自[合成校准](../experiments/audits/mechanism-grid-plan-20261214.md)。θ→γ 和 α→γ 上 W 的检出较差。R 后来才加入 [J4 聚类](3-experiments.md#j4)，没有参与上述规则。
 
 **算子本身的合成测量。** 原始滤波器组和局部矩在已知耦合的合成信号上的恢复能力：[pac-measurement/](../experiments/audits/pac-measurement/README.md)。独立的双谐波 `CFCOperator` 的验证记录在 [CFC_OPERATOR.md](CFC_OPERATOR.md)。
 
@@ -546,15 +562,26 @@ FFCL、SPaRCNet、ContraWR、CNN-Transformer、ST-Transformer 是 BIOT 仓库里
 
 ## B5 六个主数据集与历史候选
 
-**现在的理由。** 按“这个数据集里跨频相位结构主要是哪一种”来选和解释（[PAC 成因笔记](../papers/icml2027/evidence/pac-origins-20261213.md) 第 4 节）：
+<a id="cohort-selection"></a>
+### 下一轮选库依据（2026-12-19 提案）
 
-| 主导类型 | 数据集 | 依据 |
+**先按任务、公开使用记录、标签和患者划分选候选，再在开发数据上检验跨频特征的价值。** [TUH](https://isip.piconepress.com/projects/nedc/html/tuh_eeg/) 的 TUEV 有 BCKG 标签。[IIIC](https://www.bdsp.io/content/bdsp-sparcnet/1.1/) 的 Other 表示五种指定模式均未出现。清醒、非发作、正常记录也各有含义。比值只在库内解释。
+
+- **库内富集。** 每窗先跨导联平均 MI，再求目标组中位数与参照组中位数之比。固定频带、窗长和标签，同时列出两组中位数、差值、有效患者数与患者重采样区间。参照接近零时不按比值判断。TUEV [波形等权](../experiments/audits/v6-atlas-coblock.md)使周期放电比值从 3.117 降至 1.999。
+- **验证选库规则。** 对同一频带、同一标签对，在训练患者上估计富集，先记录预测，再在不相交的验证患者上测该特征相对频谱的增量。另报全任务成绩。例见[六库图谱](../experiments/audits/v6-atlas.md)，TUSZ 的 δ→β 发作比为 0.935，三对 MI 合用时测试 PR-AUC 仍增 0.0170。单对强度不能替代联合预测。可先检验训练集比值偏离 1 的幅度（对数比绝对值）与验证增量的秩相关，逐库留出检查方向。六库数量少且测试结果已知，分析仅作探索，保留全部队列及无增益结果。
+- **扩展候选。** 优先核查 [Siena](https://doi.org/10.13026/5d4a-j060) 的患者、导联映射和自然时间窗。[SzCORE](https://epilepsybenchmarks.com/contribute/) 与 [Tang 等](https://arxiv.org/html/2605.11410v2) 均使用过。14 位患者可作小规模跨中心发作迁移检验，不能验证周期性放电。其 [73 条历史记录](../experiments/datasets/siena.md) 在台账中均为 `protocol_not_bound`，单列新协议，先在 TUSZ 锁定模型和映射。另核对 [HMS](https://www.kaggle.com/competitions/hms-harmful-brain-activity-classification/data) 与 IIIC 的患者、波形及标签重叠，独立性未证实前不计为外部复现。
+
+### 原六库的研究动机
+
+以下是选择任务时的[研究假设](../papers/icml2027/evidence/pac-origins-20261213.md)，各库的主要生理机制仍待验证。
+
+| 研究假设 | 数据集 | 依据 |
 |---|---|---|
 | 波形与瞬态型（放电形态的相位指纹） | TUEV、IIIC、TUSZ、CHB-MIT | TUEV、IIIC 有周期性放电富集。TUSZ、CHB-MIT 有发作标签 |
 | 嵌套型候选 | ISRUC（睡眠） | 已测慢波–纺锤频段候选，阶段差异未确定 |
 | 混合 / 对照 | TUAB | 异常主要是频谱变慢 |
 
-分类用于选择数据集。来源分组限于 TUEV，其他队列按自身标签比较。S1 的六项结果、S2 的睡眠规则及各自适用范围见 B6。
+原方案的来源分组限于 TUEV，其他队列按自身标签比较。S1 的六项结果、S2 的睡眠规则及各自适用范围见 B6。
 
 **讨论过的候选清单（约 10 个，2026-12-10 会话中提出，用户未最终确认）。** 思路是“上游先验对应下游任务”：已有的 6 个，加上 Tang et al. 发现擦除跨频特征后下降最大的 4 个任务。
 
