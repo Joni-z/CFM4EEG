@@ -1,0 +1,1133 @@
+{
+  "source_sha256": {
+    "cfc_cohort_data.py": "0ef516232706bd5d52a7e6e707e33c64b032dd620b5d69a89f06b8a8867c5963",
+    "cfc_cohort_groups.py": "3234446430c7c3d402ed663007fb0f16ba67eba02efec3ff51f4180104f8ef36",
+    "cfc_cohort_labels.py": "a3f5f0e37566ccc03b0188deff3812b9a1613eaf77c82cf2ddd0d8976c15154a",
+    "cfc_cohort_patients.py": "9d276dc343872c99f942651864c04c2fcf24bfec889591d371ba2b3c46513637",
+    "cfc_cohort_probe.py": "7373b25514adda2311f60b8d840de7dba48344042bf076fe782754b33a6921c9",
+    "cfc_cohort_score.py": "55c2069e31a86b4001ca8453482ad8417605972d3396ca58cdd86935b68dc0a8",
+    "cfc_cohort_structure.py": "72e98b02dde836812723f7532a61924b3b60b7748f138f7128399140b90a535e",
+    "cfc_cohort_transfer.py": "9172dc4750e27189d477f33d2525af861b4612e852e487f5406153b59199b9c6",
+    "cfc_cohort_tuh.py": "b033bdbea31fcb9b443701f3d31f0bc93cd865ef5ea0464e282df73bf7940b48",
+    "cfc_cohort_verify.py": "0c833d2c648a451e3f3e2bec06311ae4ea3737a711bf247f106ca3dd2ae6f083",
+    "cfc_structure_features.py": "b4e285655bec1be9dbb3f68c5b90b9aaefee295fa9e7ab3609f03e83139b49a0",
+    "v6_atlas.py": "26a664ae3d038594987bff53678a26d19a486ec4a385657c8f2534b60fa9c19d",
+    "v6_atlas_features.py": "18d225555d03ead0638869838dbccb8bcc40b2707d260883d5f4dba589e20d08"
+  },
+  "inventory": {
+    "tuev": {
+      "subject_counts": [
+        232,
+        58,
+        80
+      ],
+      "overlap": {
+        "train/val": 0,
+        "train/test": 0,
+        "val/test": 0
+      },
+      "row_keys": []
+    },
+    "iiic": {
+      "subject_counts": [
+        862,
+        545,
+        540
+      ],
+      "overlap": {
+        "train/val": 0,
+        "train/test": 0,
+        "val/test": 0
+      },
+      "row_keys": []
+    },
+    "tusz": {
+      "subject_counts": [
+        579,
+        53,
+        43
+      ],
+      "overlap": {
+        "train/val": 0,
+        "train/test": 0,
+        "val/test": 0
+      },
+      "row_keys": []
+    },
+    "isruc": {
+      "subject_counts": [
+        78,
+        10,
+        10
+      ],
+      "overlap": {
+        "train/val": 0,
+        "train/test": 0,
+        "val/test": 0
+      },
+      "row_keys": []
+    },
+    "tuab": {
+      "subject_counts": [
+        1655,
+        424,
+        253
+      ],
+      "overlap": {
+        "train/val": 3,
+        "train/test": 0,
+        "val/test": 0
+      },
+      "row_keys": []
+    },
+    "chbmit": {
+      "subject_counts": [
+        20,
+        2,
+        2
+      ],
+      "overlap": {
+        "train/val": 0,
+        "train/test": 0,
+        "val/test": 0
+      },
+      "row_keys": [],
+      "merged_overlap": {
+        "train/val": 0,
+        "train/test": 0,
+        "val/test": 0
+      },
+      "merged_counts": [
+        19,
+        2,
+        2
+      ]
+    },
+    "tu_family": {
+      "tuab-tusz": {
+        "train/train": 128,
+        "train/val": 15,
+        "train/test": 7,
+        "val/train": 26,
+        "val/val": 7,
+        "val/test": 1,
+        "test/train": 9,
+        "test/val": 3,
+        "test/test": 1
+      },
+      "tuab-tuev": {
+        "train/train": 14,
+        "train/val": 4,
+        "train/test": 0,
+        "val/train": 0,
+        "val/val": 0,
+        "val/test": 0,
+        "test/train": 1,
+        "test/val": 0,
+        "test/test": 0
+      },
+      "tusz-tuev": {
+        "train/train": 6,
+        "train/val": 3,
+        "train/test": 0,
+        "val/train": 1,
+        "val/val": 0,
+        "val/test": 0,
+        "test/train": 1,
+        "test/val": 0,
+        "test/test": 0
+      }
+    }
+  },
+  "annotations": {
+    "counts": {
+      "kept_intervals": 42,
+      "added_positive": 56,
+      "removed_positive": 0,
+      "records_with_changed_labels": 7,
+      "outside_recording": 1,
+      "excluded_positive_cached": 197,
+      "registration_conflict": 2,
+      "alternative_times": 2,
+      "verified_texts": 14,
+      "checked_headers": 41,
+      "listed_intervals": 47,
+      "included": 36,
+      "excluded": 5,
+      "n": 43819,
+      "positive": 299
+    },
+    "source_sha256": "855450dd7c7b1ea40c042a195eff8385994e6718b1c4c17951498ada78d5e568",
+    "output_sha256": "e648f0f8e05ccf80c8609d361f6b8c05219cefdd66285f1b317fa4c0ea94eec6"
+  },
+  "siena": {
+    "manifest_sha256": "a5eee83d0bfc2591d8233d89d62a5eb28adc1667e303109643ab86cca784c921",
+    "left": [
+      0,
+      10,
+      12,
+      14,
+      1,
+      11,
+      13,
+      15,
+      0,
+      2,
+      4,
+      6,
+      1,
+      3,
+      5,
+      7
+    ],
+    "right": [
+      10,
+      12,
+      14,
+      8,
+      11,
+      13,
+      15,
+      9,
+      2,
+      4,
+      6,
+      8,
+      3,
+      5,
+      7,
+      9
+    ],
+    "splits": {
+      "train": {
+        "n": 34472,
+        "positive": 326,
+        "patients": 9,
+        "recordings": 27,
+        "sha256": {
+          "signals": "30edba04508de86a86e2752860e15d953544a9e34ee01bbc3c0d0d4c758653d1",
+          "labels": "44cfc4f1b1330b655155e1861b3855d31e1d7da75e51ff8f1de87e861bdd70c1",
+          "subject_ids": "5099c17d44e8666c31e201b082db29f6315c5fa5deecb8572a8dde451e04bc32",
+          "recording_ids": "01e6bd34f5f2f8e7c0f773424dccbcf499795cac606119846e894133b569e3d9"
+        },
+        "missing_by_feature": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "val": {
+        "n": 5312,
+        "positive": 53,
+        "patients": 2,
+        "recordings": 6,
+        "sha256": {
+          "signals": "cf82ee54ec0e29aafd7cd123f842ef3fa0900e9b0f3fd7f5f6d5356415a3c170",
+          "labels": "8bb7d478f2a8e5f4847a95c7c07eb3996e4cfccdbfc3964d41d9a9b0953f5afd",
+          "subject_ids": "29c5f09f7d96bc617c8f234c444ae994815c63b94ed2b253be72d001bcd02e75",
+          "recording_ids": "fca3b25e7ad46b4db0093b9adba263943f8de71e97c2feb1ad7f6045abacc1e1"
+        },
+        "missing_by_feature": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "test": {
+        "n": 10965,
+        "positive": 61,
+        "patients": 3,
+        "recordings": 8,
+        "sha256": {
+          "signals": "94146338206b95df946fd7dab043bc7af4fcf9b7a5d7a262baf4e2a4f870118f",
+          "labels": "571b62bd29ef743da5aeb5f9ac1bc660f3bae5edc15d6bea6dced5805a440c57",
+          "subject_ids": "4fc07ddd533ddced24e69f160657bae08289eb25267f91ad41703c389a481680",
+          "recording_ids": "6c309ad799ff72596e1c3a6aba425952f2b71ab4c85214970392eb8f19231d6e"
+        },
+        "missing_by_feature": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "sha256_X": "9384b68f3c6361c3bfdad4945713c6a7702f7ca4048ec2d9329d84ead2d79209",
+    "sha256_y": "9814d00eba999507dfe3b96cbc00082e0bf92effef24a77dd7bbe4e992279860",
+    "sha256_groups": "2338bec7e756ad87742839e2f7086350aae7764cc149c42c61bef9b756da20f4"
+  },
+  "chbmit-baseline": {
+    "source_replay": {
+      "F": {
+        "val": 0.04304558573256599,
+        "test": 0.19799089868036848,
+        "error": 0.0
+      },
+      "F+P": {
+        "val": 0.0755066680109529,
+        "test": 0.3300190291976361,
+        "error": 0.0
+      }
+    },
+    "C": 0.1,
+    "masks": {
+      "val": "072fb03fe566c80bcf489e46a709f7cd1c9aeb1b7dbda73826531b76a4e7dd08",
+      "test": "be4d4481c441159b1ac74786ae02c91ddf32e803fb528f85f5c12c6bf54fe7ce"
+    },
+    "val": {
+      "enriched": {
+        "n": 21184,
+        "positive": 150,
+        "F": 0.04304558573256599,
+        "F_MI": 0.0755066680109529,
+        "delta": 0.03246108227838691
+      },
+      "natural": {
+        "n": 21094,
+        "positive": 60,
+        "F": 0.019266002786797024,
+        "F_MI": 0.04499669789450372,
+        "delta": 0.0257306951077067
+      }
+    },
+    "test": {
+      "enriched": {
+        "n": 17386,
+        "positive": 276,
+        "F": 0.19799089868036848,
+        "F_MI": 0.3300190291976361,
+        "delta": 0.1320281305172676
+      },
+      "natural": {
+        "n": 17224,
+        "positive": 114,
+        "F": 0.08489696898754595,
+        "F_MI": 0.18653266218206455,
+        "delta": 0.1016356931945186
+      }
+    }
+  },
+  "tusz-baseline": {
+    "source_replay": {
+      "F": {
+        "val": 0.1087234130356057,
+        "test": 0.2793135523414758,
+        "error": 0.0
+      },
+      "F+P": {
+        "val": 0.1202605072052349,
+        "test": 0.2962805299411473,
+        "error": 0.0
+      }
+    },
+    "C": 0.01,
+    "prediction_sha256": "a5efc4c0b39728aa629ac9fb1560fdadcdf22df95ca081a8562d34a73d6dd0fd"
+  },
+  "transfer": {
+    "names": [
+      "P",
+      "B",
+      "H",
+      "R",
+      "fine1",
+      "fine2",
+      "fine3",
+      "fine4",
+      "env1",
+      "env2",
+      "env3",
+      "env4"
+    ],
+    "train_missing": [
+      1470,
+      1470,
+      1548,
+      1470,
+      1470,
+      1470,
+      1470,
+      1470,
+      1470,
+      1470,
+      1470,
+      1470
+    ],
+    "target_missing": [
+      0,
+      0,
+      11,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "medians": [
+      13.682710647583008,
+      0.6773645877838135,
+      0.24839934706687927,
+      0.13323944807052612,
+      5.656999588012695,
+      5.183972358703613,
+      4.764738082885742,
+      4.585580825805664,
+      0.5615317225456238,
+      0.583067774772644,
+      0.48256298899650574,
+      0.19662795960903168
+    ],
+    "code": "b4e285655bec1be9dbb3f68c5b90b9aaefee295fa9e7ab3609f03e83139b49a0",
+    "source": "b90ff3c13827b6ff006d762beaaa2fa9667d690777dcb9d45331774d547f0572",
+    "target": "1a84a852d03c546fbadf2ae5d565fa5c68c1d166d196317639f6faa179056f6f"
+  },
+  "transfer-check": {
+    "main": "22d1125a86cc37525f9072b5adc4f15f621ebfa3471a858ffcdfa546feb885aa",
+    "source": "b90ff3c13827b6ff006d762beaaa2fa9667d690777dcb9d45331774d547f0572",
+    "train_shape": [
+      326668,
+      72
+    ],
+    "summaries_identical": true,
+    "medians_identical": true
+  },
+  "structure-score": {
+    "audited": {
+      "n": 43819,
+      "positive": 299,
+      "patients": 14,
+      "patients_with_both_classes": 14,
+      "pr_auc": {
+        "scores": {
+          "F": {
+            "value": 0.044634473995731914,
+            "ci": [
+              0.020215425029928256,
+              0.09063464078022712
+            ],
+            "discarded": 0
+          },
+          "F_MI": {
+            "value": 0.042377300987272506,
+            "ci": [
+              0.020212025211601425,
+              0.08794423532237819
+            ],
+            "discarded": 0
+          },
+          "PBHR": {
+            "value": 0.06884725057094879,
+            "ci": [
+              0.026728749131899987,
+              0.13858218305627315
+            ],
+            "discarded": 0
+          },
+          "fine": {
+            "value": 0.04403595867241476,
+            "ci": [
+              0.020654510717588396,
+              0.09259959502159403
+            ],
+            "discarded": 0
+          },
+          "env": {
+            "value": 0.057315029227738505,
+            "ci": [
+              0.023494498442572308,
+              0.1110470858431112
+            ],
+            "discarded": 0
+          }
+        },
+        "F_MI_vs_F": {
+          "value": -0.002257173008459408,
+          "ci": [
+            -0.005531877890036812,
+            0.0032195937662406237
+          ],
+          "discarded": 0,
+          "patients_positive": 10,
+          "patients_negative": 4,
+          "median_subject_delta": 0.0010965085910360096
+        },
+        "PBHR_vs_F_MI": {
+          "value": 0.02646994958367628,
+          "ci": [
+            0.005205884126259929,
+            0.06358308096975383
+          ],
+          "discarded": 0,
+          "patients_positive": 8,
+          "patients_negative": 6,
+          "median_subject_delta": 0.0019811985424629096
+        },
+        "fine_vs_F_MI": {
+          "value": 0.0016586576851422563,
+          "ci": [
+            0.00018063672072944877,
+            0.004997227704650754
+          ],
+          "discarded": 0,
+          "patients_positive": 10,
+          "patients_negative": 4,
+          "median_subject_delta": 0.001002420992316383
+        },
+        "env_vs_F_MI": {
+          "value": 0.014937728240465999,
+          "ci": [
+            0.002758137115670915,
+            0.028530385518843043
+          ],
+          "discarded": 0,
+          "patients_positive": 8,
+          "patients_negative": 6,
+          "median_subject_delta": 0.005070881987083752
+        },
+        "PBHR_vs_fine": {
+          "value": 0.024811291898534024,
+          "ci": [
+            0.00469401707295341,
+            0.06076534305459547
+          ],
+          "discarded": 0,
+          "patients_positive": 7,
+          "patients_negative": 7,
+          "median_subject_delta": -0.00025500847875728353
+        },
+        "PBHR_vs_env": {
+          "value": 0.011532221343210282,
+          "ci": [
+            -0.00011165836154376409,
+            0.041456246874772444
+          ],
+          "discarded": 0,
+          "patients_positive": 7,
+          "patients_negative": 7,
+          "median_subject_delta": -0.0054707927588078
+        }
+      },
+      "auroc": {
+        "scores": {
+          "F": {
+            "value": 0.7802873856482393,
+            "ci": [
+              0.7274020431468217,
+              0.8294261239962378
+            ],
+            "discarded": 0
+          },
+          "F_MI": {
+            "value": 0.7779318008557937,
+            "ci": [
+              0.7255353062742794,
+              0.8285935696505352
+            ],
+            "discarded": 0
+          },
+          "PBHR": {
+            "value": 0.766066883484163,
+            "ci": [
+              0.7130411024451722,
+              0.8220439473529513
+            ],
+            "discarded": 0
+          },
+          "fine": {
+            "value": 0.7768477646075151,
+            "ci": [
+              0.7267932754566939,
+              0.8243084056159181
+            ],
+            "discarded": 0
+          },
+          "env": {
+            "value": 0.777298178364155,
+            "ci": [
+              0.7241268619237347,
+              0.8346179075204537
+            ],
+            "discarded": 0
+          }
+        },
+        "F_MI_vs_F": {
+          "value": -0.0023555847924455753,
+          "ci": [
+            -0.013452551913194385,
+            0.008324724977545302
+          ],
+          "discarded": 0,
+          "patients_positive": 7,
+          "patients_negative": 7,
+          "median_subject_delta": 0.00011791220054990781
+        },
+        "PBHR_vs_F_MI": {
+          "value": -0.011864917371630757,
+          "ci": [
+            -0.035171907298317186,
+            0.009095223332688468
+          ],
+          "discarded": 0,
+          "patients_positive": 6,
+          "patients_negative": 8,
+          "median_subject_delta": -0.010410615604523
+        },
+        "fine_vs_F_MI": {
+          "value": -0.0010840362482785748,
+          "ci": [
+            -0.009707069953691454,
+            0.008487386235861165
+          ],
+          "discarded": 0,
+          "patients_positive": 5,
+          "patients_negative": 9,
+          "median_subject_delta": -0.0018820128013264381
+        },
+        "env_vs_F_MI": {
+          "value": -0.0006336224916386746,
+          "ci": [
+            -0.030574851316506363,
+            0.026511403334625604
+          ],
+          "discarded": 0,
+          "patients_positive": 6,
+          "patients_negative": 8,
+          "median_subject_delta": -0.002899785629294327
+        },
+        "PBHR_vs_fine": {
+          "value": -0.010780881123352182,
+          "ci": [
+            -0.030938630934944714,
+            0.006686362869708303
+          ],
+          "discarded": 0,
+          "patients_positive": 6,
+          "patients_negative": 8,
+          "median_subject_delta": -0.009915829291191891
+        },
+        "PBHR_vs_env": {
+          "value": -0.011231294879992082,
+          "ci": [
+            -0.03545540242811007,
+            0.012308545240203164
+          ],
+          "discarded": 0,
+          "patients_positive": 7,
+          "patients_negative": 7,
+          "median_subject_delta": -0.004118014992074759
+        }
+      }
+    },
+    "cached": {
+      "n": 50749,
+      "positive": 440,
+      "patients": 14,
+      "patients_with_both_classes": 12,
+      "pr_auc": {
+        "scores": {
+          "F": {
+            "value": 0.02923274702329073,
+            "ci": [
+              0.013461325222367647,
+              0.0789714445356552
+            ],
+            "discarded": 0
+          },
+          "F_MI": {
+            "value": 0.027796976734397495,
+            "ci": [
+              0.013659595063662894,
+              0.07571559400617342
+            ],
+            "discarded": 0
+          },
+          "PBHR": {
+            "value": 0.04529252266551663,
+            "ci": [
+              0.018775259319262383,
+              0.12260203482848397
+            ],
+            "discarded": 0
+          },
+          "fine": {
+            "value": 0.02888534599967372,
+            "ci": [
+              0.014318785754366186,
+              0.07905248779994342
+            ],
+            "discarded": 0
+          },
+          "env": {
+            "value": 0.03724292505262087,
+            "ci": [
+              0.015525346713287825,
+              0.09548463275369591
+            ],
+            "discarded": 0
+          }
+        },
+        "F_MI_vs_F": {
+          "value": -0.0014357702888932351,
+          "ci": [
+            -0.005466007215213733,
+            0.001432917642903524
+          ],
+          "discarded": 0,
+          "patients_positive": 8,
+          "patients_negative": 4,
+          "median_subject_delta": 0.0006087312601926495
+        },
+        "PBHR_vs_F_MI": {
+          "value": 0.017495545931119134,
+          "ci": [
+            0.0032067856738702714,
+            0.05397315201141172
+          ],
+          "discarded": 0,
+          "patients_positive": 7,
+          "patients_negative": 5,
+          "median_subject_delta": 0.01645609890370186
+        },
+        "fine_vs_F_MI": {
+          "value": 0.0010883692652762234,
+          "ci": [
+            0.0001876109352286126,
+            0.0038383971120106745
+          ],
+          "discarded": 0,
+          "patients_positive": 8,
+          "patients_negative": 4,
+          "median_subject_delta": 0.001954363117700245
+        },
+        "env_vs_F_MI": {
+          "value": 0.009445948318223374,
+          "ci": [
+            0.001674714406511991,
+            0.022055569695753247
+          ],
+          "discarded": 0,
+          "patients_positive": 9,
+          "patients_negative": 3,
+          "median_subject_delta": 0.02396035544747635
+        },
+        "PBHR_vs_fine": {
+          "value": 0.01640717666584291,
+          "ci": [
+            0.002860594820187548,
+            0.05118442508860675
+          ],
+          "discarded": 0,
+          "patients_positive": 6,
+          "patients_negative": 6,
+          "median_subject_delta": 0.0002419392672579181
+        },
+        "PBHR_vs_env": {
+          "value": 0.00804959761289576,
+          "ci": [
+            -0.00025962809213052167,
+            0.0336844330035773
+          ],
+          "discarded": 0,
+          "patients_positive": 7,
+          "patients_negative": 5,
+          "median_subject_delta": 0.0009436331779272842
+        }
+      },
+      "auroc": {
+        "scores": {
+          "F": {
+            "value": 0.5827764415909678,
+            "ci": [
+              0.4323585773592517,
+              0.8035503011525973
+            ],
+            "discarded": 0
+          },
+          "F_MI": {
+            "value": 0.5846096577695298,
+            "ci": [
+              0.43701055069405187,
+              0.8066178531148582
+            ],
+            "discarded": 0
+          },
+          "PBHR": {
+            "value": 0.5958973091747546,
+            "ci": [
+              0.4616828017095728,
+              0.8072966598369248
+            ],
+            "discarded": 0
+          },
+          "fine": {
+            "value": 0.5916076375273537,
+            "ci": [
+              0.4448992008703039,
+              0.8053194103032512
+            ],
+            "discarded": 0
+          },
+          "env": {
+            "value": 0.6104033888749347,
+            "ci": [
+              0.4821419802728864,
+              0.8044121416724513
+            ],
+            "discarded": 0
+          }
+        },
+        "F_MI_vs_F": {
+          "value": 0.001833216178562025,
+          "ci": [
+            -0.009348349889087438,
+            0.011056389362856701
+          ],
+          "discarded": 0,
+          "patients_positive": 6,
+          "patients_negative": 6,
+          "median_subject_delta": 0.001984865187026452
+        },
+        "PBHR_vs_F_MI": {
+          "value": 0.011287651405224808,
+          "ci": [
+            -0.023255685837654694,
+            0.033217855660667116
+          ],
+          "discarded": 0,
+          "patients_positive": 6,
+          "patients_negative": 6,
+          "median_subject_delta": -0.007240818063570187
+        },
+        "fine_vs_F_MI": {
+          "value": 0.006997979757823902,
+          "ci": [
+            -0.0087009742514008,
+            0.018531995862391227
+          ],
+          "discarded": 0,
+          "patients_positive": 6,
+          "patients_negative": 6,
+          "median_subject_delta": 0.0004338549219514709
+        },
+        "env_vs_F_MI": {
+          "value": 0.02579373110540495,
+          "ci": [
+            -0.02767042489420578,
+            0.05088221629206843
+          ],
+          "discarded": 0,
+          "patients_positive": 6,
+          "patients_negative": 6,
+          "median_subject_delta": 0.0021132088976141272
+        },
+        "PBHR_vs_fine": {
+          "value": 0.0042896716474009056,
+          "ci": [
+            -0.019591072745634125,
+            0.028710045501093212
+          ],
+          "discarded": 0,
+          "patients_positive": 6,
+          "patients_negative": 6,
+          "median_subject_delta": -0.006295162161041368
+        },
+        "PBHR_vs_env": {
+          "value": -0.014506079700180141,
+          "ci": [
+            -0.03589700842910417,
+            0.019139652796073825
+          ],
+          "discarded": 0,
+          "patients_positive": 6,
+          "patients_negative": 6,
+          "median_subject_delta": -0.00410709206224541
+        }
+      }
+    }
+  },
+  "tuab-groups": {
+    "verified": "64883d51935fb8c8f7614189507b494f350729209d9483e25c783588043bf1c9",
+    "overlap": {
+      "train/val": 0,
+      "train/test": 0,
+      "val/test": 0
+    },
+    "rebuilt": {
+      "train": {
+        "n": 299774,
+        "patients": 1660
+      },
+      "val": {
+        "n": 72736,
+        "patients": 416
+      },
+      "test": {
+        "n": 36945,
+        "patients": 253
+      }
+    },
+    "legacy": {
+      "val": {
+        "n": 75407,
+        "unmatched": 0,
+        "ambiguous": 0,
+        "patients": 424,
+        "recovered": true,
+        "sha": "8dcc0c7dbd576d63528adc33f971180cab092e8f2f6ca3c17237e8fcb260dc50"
+      },
+      "test": {
+        "n": 36945,
+        "unmatched": 0,
+        "ambiguous": 0,
+        "patients": 253,
+        "recovered": true,
+        "sha": "b77b09419df6464e1cfc6cbee18986dc8faf9b0c3844cd41cfce6dab6569f6c3"
+      },
+      "train": {
+        "n": 297103,
+        "unmatched": 0,
+        "ambiguous": 542,
+        "patients": 1654,
+        "recovered": false
+      }
+    }
+  },
+  "val_noleak": {
+    "kept": 74712,
+    "excluded": 695,
+    "patients_excluded": 3,
+    "sha256": "51d31d2906fe7888657ac65f0844710d8f488a64a8033961aee854ebf1d22d1d"
+  },
+  "PBHR": {
+    "features": [
+      "P",
+      "B",
+      "H",
+      "R"
+    ],
+    "C": 0.01,
+    "dimensions": 138,
+    "prediction_sha256": "f9799a055020c7b1b5f66ce8520539dfda8bd48c729477ed9fb10fa152efb5c2",
+    "iterations": 276,
+    "job": "27153781"
+  },
+  "fine": {
+    "features": [
+      "fine1",
+      "fine2",
+      "fine3",
+      "fine4"
+    ],
+    "C": 0.01,
+    "dimensions": 138,
+    "prediction_sha256": "9bff7004ea157152c073629ac879fabf00091ea598a6e5dca747ea02946d84f7",
+    "iterations": 293,
+    "job": "27153784"
+  },
+  "env": {
+    "features": [
+      "env1",
+      "env2",
+      "env3",
+      "env4"
+    ],
+    "C": 0.01,
+    "dimensions": 138,
+    "prediction_sha256": "6acaa9aee925c3c3e2ae2f886b939b26d2d40d66d40456f2644b6957959e9775",
+    "iterations": 252,
+    "job": "27153785"
+  },
+  "schema": {
+    "F": "spectral 96",
+    "F_MI": "F + 18 MI summaries",
+    "PBHR": "F_MI + P,B,H,R",
+    "fine": "F_MI + four beta subband log powers",
+    "env": "F_MI + four envelope statistics"
+  },
+  "bootstrap": {
+    "unit": "whole Siena subject, pooled window metric",
+    "draws": 2000,
+    "seed": 1219,
+    "interval": "percentile 95%, paired",
+    "refit": false
+  },
+  "verify": {
+    "groups": {
+      "chbmit": {
+        "val": {
+          "rows": 21184,
+          "patients": 2,
+          "sha": "0e3942a5a272c4a61e0d0369b40a1f27dd14b23c544a19166ff861b0e38d5a02"
+        },
+        "test": {
+          "rows": 17386,
+          "patients": 2,
+          "sha": "490fbddc58ddd9a3495c2074711df800d981be111b1680eea41dd1d03dbaa8e4"
+        }
+      },
+      "tusz": {
+        "val": {
+          "dataset": "tusz",
+          "split": "val",
+          "n": 156395,
+          "patients": 53,
+          "sha": "f5761afe294f02d6ad6da1bd83f7ba268d160d0572dac1ef66c6205892a5e051",
+          "sha256": "f5761afe294f02d6ad6da1bd83f7ba268d160d0572dac1ef66c6205892a5e051",
+          "source": "Original accepted EDF SHA-256 insertion order and full annotation replay",
+          "manifest_sha256": "e751cc2012f4a47aa55ea77e24cab32e8d09c32e8609dcd817556338330947bf",
+          "annotation_list_sha256": "600ffc3ddfdda42454f34226df17de6fad251f3a6881946703784be399900798",
+          "records_verified": 1885,
+          "tail": 659600
+        },
+        "test": {
+          "dataset": "tusz",
+          "split": "test",
+          "n": 46091,
+          "patients": 43,
+          "sha": "92260156c2972fb9663c778257c9ad075f63dfa8d915319e01a39b851a964a94",
+          "sha256": "92260156c2972fb9663c778257c9ad075f63dfa8d915319e01a39b851a964a94",
+          "source": "Original accepted EDF SHA-256 insertion order and full annotation replay",
+          "manifest_sha256": "e751cc2012f4a47aa55ea77e24cab32e8d09c32e8609dcd817556338330947bf",
+          "annotation_list_sha256": "042b08a6e4949bfe74c268573cc3bc0412a48ce8881374b7255cb8dbd2679191",
+          "records_verified": 880,
+          "tail": 381600
+        }
+      },
+      "tuev": {
+        "val": {
+          "dataset": "tuev",
+          "split": "val",
+          "n": 15487,
+          "patients": 58,
+          "sha": "5608ea0fe0ede8753df67fa0302d9e86e8b5e2a5ff270f1215c9d817938ab95b",
+          "sha256": "5608ea0fe0ede8753df67fa0302d9e86e8b5e2a5ff270f1215c9d817938ab95b",
+          "source": "Original accepted EDF SHA-256 insertion order and full annotation replay",
+          "manifest_sha256": "5fd1f6a4162aecc165a53a9de38832f5e9c81e02c2e201704ee41032c184f661",
+          "annotation_list_sha256": "27c51123ba779c7d72a049c4278c6c6bee74da441489f9984279dd7000e4f409",
+          "records_verified": 62,
+          "tail": 0
+        },
+        "test": {
+          "dataset": "tuev",
+          "split": "test",
+          "n": 29421,
+          "patients": 80,
+          "sha": "743d545cad1ff7167f1b4dadad749c144e527ca426d3025774187b646860398e",
+          "sha256": "743d545cad1ff7167f1b4dadad749c144e527ca426d3025774187b646860398e",
+          "source": "Original accepted EDF SHA-256 insertion order and full annotation replay",
+          "manifest_sha256": "5fd1f6a4162aecc165a53a9de38832f5e9c81e02c2e201704ee41032c184f661",
+          "annotation_list_sha256": "b17104d93e4d1cb5d8be86639beba4f173b1f640086dc0d823e7f4a8bdd1f31b",
+          "records_verified": 159,
+          "tail": 0
+        }
+      },
+      "tuab": {
+        "val": {
+          "dataset": "tuab",
+          "split": "val",
+          "n": 75407,
+          "patients": 424,
+          "sha": "8dcc0c7dbd576d63528adc33f971180cab092e8f2f6ca3c17237e8fcb260dc50",
+          "sha256": "8dcc0c7dbd576d63528adc33f971180cab092e8f2f6ca3c17237e8fcb260dc50",
+          "source": "Exact row SHA-256 match to rebuild, all labels aligned",
+          "manifest_sha256": "e8ba289fb18e6b9cea0330fcefafb5bd676bdc9384b2ea2ce5ac3f6e7faab292",
+          "reference": "64883d51935fb8c8f7614189507b494f350729209d9483e25c783588043bf1c9"
+        },
+        "test": {
+          "dataset": "tuab",
+          "split": "test",
+          "n": 36945,
+          "patients": 253,
+          "sha": "b77b09419df6464e1cfc6cbee18986dc8faf9b0c3844cd41cfce6dab6569f6c3",
+          "sha256": "b77b09419df6464e1cfc6cbee18986dc8faf9b0c3844cd41cfce6dab6569f6c3",
+          "source": "Exact row SHA-256 match to rebuild, all labels aligned",
+          "manifest_sha256": "e8ba289fb18e6b9cea0330fcefafb5bd676bdc9384b2ea2ce5ac3f6e7faab292",
+          "reference": "64883d51935fb8c8f7614189507b494f350729209d9483e25c783588043bf1c9"
+        }
+      },
+      "isruc": {
+        "val": {
+          "dataset": "isruc",
+          "split": "val",
+          "n": 9360,
+          "patients": 10,
+          "sha": "67adea5dbecefee9b3f52e012ac871fdb087247d88ee9beaa53b03f005a18a31",
+          "sha256": "67adea5dbecefee9b3f52e012ac871fdb087247d88ee9beaa53b03f005a18a31",
+          "source": "Numeric subject order of archive preprocessing/isruc.py and original sequence log",
+          "source_sha256": "1a123c6c431b536b5ae753432f9343cd184c6940bee7dfaf7d321871d97e3d3e",
+          "manifest_sha256": "bb08a6596a766d4ced275edeb9a6ce362703092198f2ad1967ee1ea2f53063d8"
+        },
+        "test": {
+          "dataset": "isruc",
+          "split": "test",
+          "n": 8700,
+          "patients": 10,
+          "sha": "5f07869e3fd91fc48605d0115acb60d64d234a568f774ec77bd084a62139e3b9",
+          "sha256": "5f07869e3fd91fc48605d0115acb60d64d234a568f774ec77bd084a62139e3b9",
+          "source": "Numeric subject order of archive preprocessing/isruc.py and original sequence log",
+          "source_sha256": "1a123c6c431b536b5ae753432f9343cd184c6940bee7dfaf7d321871d97e3d3e",
+          "manifest_sha256": "bb08a6596a766d4ced275edeb9a6ce362703092198f2ad1967ee1ea2f53063d8"
+        }
+      }
+    },
+    "channels": {
+      "files": 41,
+      "required_unique_leads": 19,
+      "derived_pairs": 16
+    },
+    "points": {
+      "checked": 20,
+      "max_error": 1.1102230246251565e-16
+    }
+  }
+}
