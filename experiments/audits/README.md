@@ -2,6 +2,7 @@
 
 | Question | Evidence | What was compared |
 |---|---|---|
+| Can any of P, B, H and R be recovered from the other three? | [Proof and counterexample](pbhr-geometry-20261220/proof.md) · [Interval certificate](pbhr-geometry-20261220/certificate.json) | Local variation at fixed spectrum, PAC bin means, patch envelopes and active count. A nonpeak lag can change while all four summaries stay fixed. |
 | What do P, B, H and R add beyond power and MI? | [Six tasks](cfc-structure-20261219/analysis-report.md) · [Calibration](cfc-structure-20261219/calibration.md) · [Patient checks and Siena](cfc-structure-20261219/cohort.md) · [All contrasts](cfc-structure-20261219/stats-appendix.md) | Matched power and envelope controls, temporal and spatial contrasts, task selection and cross-center seizure detection. |
 | Does aligning stronger patches to slow phase add to existing tokens? | [IIIC and TUEV](cfc-centering/analysis-report.md) · [Screen](cfc-centering-plan-20261216.md) · [Filter swaps](cfc-centering-followup-20261216.md) · [AAC controls](cfc-centering-aac-20261216.md) | Within-patch and whole-window centering, shuffled phase, synchronized envelopes and conditional token probes. |
 | Does rotation distinguish periodic discharges from rhythmic delta activity in IIIC? | [Validation results](iiic-shape/analysis-report.md) · [Statistics](iiic-shape/stats-appendix.md) · [Frozen plan](iiic-shape-plan-20261215.md) | Waveform and spatial labels in whole-window features, frozen tokens and six-way predictions. |
