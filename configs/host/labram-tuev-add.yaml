@@ -1,0 +1,45 @@
+name: labram-tuev-add
+group: P
+dataset: tuev
+data_root: $PACLOCK_PROC/processed/tuev
+loader_signal_mode: uv_div100
+model: labram_host
+pretrained: true
+pretrained_path: $PACLOCK_LABRAM_WEIGHTS
+pretrained_sha256: 7c50583826afac76c4ab18f43d958df40496c8229accc09ed6a227c9bb57c37c
+optimizer: adamw
+weight_decay: 0.05
+epochs: 50
+batch_size: 64
+patience: 0
+device: cuda
+eval_every_steps: 0
+num_classes: 6
+sample_rate: 200
+loss: cross_entropy
+label_smoothing: 0.1
+seed: 0
+scheduler_min_lr: 1.0e-06
+run_monitor: true
+save_checkpoint: true
+lr: 0.0005
+layer_decay: 0.65
+warmup_epochs: 5
+warmup_start_lr: 0.0
+accum_steps: 8
+drop_incomplete_accumulation: true
+scheduler: labram_cosine
+grad_clip: null
+num_workers: 8
+train_drop_last: true
+select_metric: accuracy
+amp: false
+model_kwargs:
+  source_dir: $PACLOCK_LABRAM_SOURCE
+  dropout: 0.0
+  drop_path_rate: 0.1
+  coupling:
+    kinds: [pac, aac]
+    scale: strength
+    surrogate: none
+    upper_hz: 45.0

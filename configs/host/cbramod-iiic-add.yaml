@@ -1,0 +1,41 @@
+name: cbramod-iiic-add
+group: P
+dataset: iiic
+data_root: $PACLOCK_PROC/processed/iiic
+loader_signal_mode: uv_div100
+model: cbramod_host
+pretrained: true
+pretrained_path: $PACLOCK_CBRAMOD_WEIGHTS
+pretrained_sha256: 0792cb808c14e6b7a2bb2ce1dff379bc47bc54c49a779825bdfeb33bf8157178
+optimizer: adamw
+weight_decay: 0.05
+epochs: 50
+batch_size: 64
+patience: 0
+device: cuda
+eval_every_steps: 0
+num_classes: 6
+sample_rate: 200
+loss: cross_entropy
+label_smoothing: 0.1
+seed: 0
+scheduler_min_lr: 1.0e-06
+run_monitor: true
+save_checkpoint: true
+lr: 0.0001
+multi_lr: true
+scheduler: cosine_updates
+grad_clip: 1.0
+num_workers: 0
+train_drop_last: false
+select_metric: cohen_kappa
+amp: false
+model_kwargs:
+  source_dir: $PACLOCK_CBRAMOD_SOURCE
+  dropout: 0.1
+  classifier_hidden_dim: 1000
+  coupling:
+    kinds: [pac, aac]
+    scale: strength
+    surrogate: none
+    upper_hz: 40.0

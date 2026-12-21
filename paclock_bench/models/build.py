@@ -1,4 +1,4 @@
-"""Construct CfFT or its explicit waveform control; baselines use author trainers."""
+"""Construct CfFT, waveform controls, and foundation models with coupling."""
 from __future__ import annotations
 
 import torch.nn as nn
@@ -6,6 +6,10 @@ from ..paths import expand
 
 
 def build_model(cfg: dict, input_shape: tuple[int, ...]) -> nn.Module:
+    if cfg["model"] in ("cbramod_host", "labram_host"):
+        from .foundation_host import build_foundation_host
+
+        return build_foundation_host(cfg, input_shape)
     if cfg["model"] not in ("paclock", "wave_patch_twoaxis", "wave_patch_threeaxis"):
         raise ValueError(
             f"Baseline {cfg['model']!r} must use its original entrypoint under "

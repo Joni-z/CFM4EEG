@@ -115,6 +115,51 @@ def evaluate(model, loader: DataLoader, device, criterion, num_classes: int,
     return float(np.mean(losses)), m
 
 
+def build_optimizer(model, cfg):
+    # Group A calibrates against published numbers, so it must train the way
+    # those numbers were trained: BIOT uses plain Adam. AdamW decouples weight
+    # decay, which at wd=1e-5 is a small but real difference in the objective.
+    opt_name = cfg.get("optimizer", "adamw").lower()
+    opt_cls = {"adam": torch.optim.Adam, "adamw": torch.optim.AdamW}[opt_name]
+    opt_kwargs = {}
+    if "optimizer_betas" in cfg:
+        opt_kwargs["betas"] = tuple(cfg["optimizer_betas"])
+    if "optimizer_eps" in cfg:
+        opt_kwargs["eps"] = float(cfg["optimizer_eps"])
+    lr = cfg.get("lr", 1e-4)
+    wd = cfg.get("weight_decay", 1e-5)
+    if cfg.get("layer_decay"):
+        # LaBraM scales the LR by depth (--layer_decay 0.65). Without it the
+        # pretrained blocks train at the head's rate and the recipe is not
+        # LaBraM's any more.
+        from .param_groups import layer_decay_param_groups, paclock_layer_decay_param_groups
+
+        if hasattr(model, "encoder") and hasattr(model.encoder, "blocks"):
+            groups = paclock_layer_decay_param_groups(model, lr, wd, cfg["layer_decay"])
+        else:
+            groups = layer_decay_param_groups(model, lr, wd, cfg["layer_decay"])
+        optimizer = opt_cls(groups, **opt_kwargs)
+        lrs = sorted({round(g["lr"], 8) for g in groups})
+        print(f"  layer_decay={cfg['layer_decay']}: {len(groups)} groups, "
+              f"lr {lrs[0]:.2e} .. {lrs[-1]:.2e}", flush=True)
+    elif cfg.get("multi_lr") and hasattr(model, "backbone_parameters"):
+        # CBraMod's finetune_trainer.py gives the pretrained backbone the
+        # configured lr and the fresh head a batch-scaled one:
+        #   {'params': other_params, 'lr': 0.001*(batch_size/256)**0.5}
+        head_lr = 0.001 * (cfg.get("batch_size", 64) / 256) ** 0.5
+        optimizer = opt_cls(
+            [{"params": list(model.backbone_parameters()), "lr": lr},
+             {"params": list(model.head_parameters()), "lr": head_lr}],
+            weight_decay=wd,
+            **opt_kwargs,
+        )
+        print(f"  multi_lr: backbone={lr:g} head={head_lr:g}", flush=True)
+    else:
+        optimizer = opt_cls((p for p in model.parameters() if p.requires_grad),
+                            lr=lr, weight_decay=wd, **opt_kwargs)
+    return optimizer
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--config", required=True)
@@ -229,47 +274,7 @@ def main():
     print(f"  input {info['input_shape']} | samples {info['n_samples']}", flush=True)
     print(f"  primary metric: {key} | loss: {cfg['loss']}", flush=True)
 
-    # Group A calibrates against published numbers, so it must train the way
-    # those numbers were trained: BIOT uses plain Adam. AdamW decouples weight
-    # decay, which at wd=1e-5 is a small but real difference in the objective.
-    opt_name = cfg.get("optimizer", "adamw").lower()
-    opt_cls = {"adam": torch.optim.Adam, "adamw": torch.optim.AdamW}[opt_name]
-    opt_kwargs = {}
-    if "optimizer_betas" in cfg:
-        opt_kwargs["betas"] = tuple(cfg["optimizer_betas"])
-    if "optimizer_eps" in cfg:
-        opt_kwargs["eps"] = float(cfg["optimizer_eps"])
-    lr = cfg.get("lr", 1e-4)
-    wd = cfg.get("weight_decay", 1e-5)
-    if cfg.get("layer_decay"):
-        # LaBraM scales the LR by depth (--layer_decay 0.65). Without it the
-        # pretrained blocks train at the head's rate and the recipe is not
-        # LaBraM's any more.
-        from .param_groups import layer_decay_param_groups, paclock_layer_decay_param_groups
-
-        if hasattr(model, "encoder") and hasattr(model.encoder, "blocks"):
-            groups = paclock_layer_decay_param_groups(model, lr, wd, cfg["layer_decay"])
-        else:
-            groups = layer_decay_param_groups(model, lr, wd, cfg["layer_decay"])
-        optimizer = opt_cls(groups, **opt_kwargs)
-        lrs = sorted({round(g["lr"], 8) for g in groups})
-        print(f"  layer_decay={cfg['layer_decay']}: {len(groups)} groups, "
-              f"lr {lrs[0]:.2e} .. {lrs[-1]:.2e}", flush=True)
-    elif cfg.get("multi_lr") and hasattr(model, "backbone_parameters"):
-        # CBraMod's finetune_trainer.py gives the pretrained backbone the
-        # configured lr and the fresh head a batch-scaled one:
-        #   {'params': other_params, 'lr': 0.001*(batch_size/256)**0.5}
-        head_lr = 0.001 * (cfg.get("batch_size", 64) / 256) ** 0.5
-        optimizer = opt_cls(
-            [{"params": list(model.backbone_parameters()), "lr": lr},
-             {"params": list(model.head_parameters()), "lr": head_lr}],
-            weight_decay=wd,
-            **opt_kwargs,
-        )
-        print(f"  multi_lr: backbone={lr:g} head={head_lr:g}", flush=True)
-    else:
-        optimizer = opt_cls((p for p in model.parameters() if p.requires_grad),
-                            lr=lr, weight_decay=wd, **opt_kwargs)
+    optimizer = build_optimizer(model, cfg)
     epochs = cfg.get("epochs", 20)
     scheduler = make_schedule(optimizer, cfg, len(train_loader))
     # Persist the effective parameter grouping, rather than just requested YAML.

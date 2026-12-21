@@ -133,8 +133,15 @@ def vendor_source_hashes(cfg):
     Only the model used by this configuration is inspected. Model payloads are
     handled separately, so this never walks other models' checkpoints or data.
     """
-    from paclock_bench.paths import vendored
+    from paclock_bench.paths import expand, vendored
     model = cfg.get('model')
+    if model in ('cbramod_host', 'labram_host'):
+        name = model.removesuffix('_host')
+        directory = Path(expand(cfg.get('model_kwargs', {}).get('source_dir', vendored(name))))
+        sources = (('models/cbramod.py', 'models/criss_cross_transformer.py') if name == 'cbramod'
+                   else ('modeling_finetune.py', 'utils.py'))
+        return {f'vendor/{name}/{source}': hashlib.sha256((directory / source).read_bytes()).hexdigest()
+                for source in sources}
     name = {'ffcl': 'biot'}.get(model, model)
     if name not in {'biot', 'cbramod', 'labram', 'eegpt', 'reve', 'tfm'}:
         return {}
@@ -167,7 +174,10 @@ def pretrained_payloads(cfg):
     from paclock_bench.paths import vendored
     model = cfg.get('model')
     paths = []
-    if model == 'biot' and cfg.get('checkpoint'):
+    if model in ('cbramod_host', 'labram_host'):
+        from paclock_bench.paths import expand
+        paths = [Path(expand(cfg['pretrained_path']))]
+    elif model == 'biot' and cfg.get('checkpoint'):
         names = {'shhs_prest18': 'EEG-SHHS+PREST-18-channels.ckpt',
                  'prest16': 'EEG-PREST-16-channels.ckpt',
                  'six_datasets18': 'EEG-six-datasets-18-channels.ckpt'}
