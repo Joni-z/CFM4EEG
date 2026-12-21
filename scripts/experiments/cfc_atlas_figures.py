@@ -29,9 +29,14 @@ def share(report, split, value):
     return 100 * np.asarray(value, float) / report["base"]["M"][split]["bits"]
 
 
-def relations(atlas, out, limit=12):
-    data = atlas["cohorts"]
-    fig, axes = plt.subplots(1, 5, figsize=(11, .52 * len(data) + 1.5), sharey=True, sharex=True)
+def measured(atlas):
+    """Cohorts with enough patients for an interval. CHB-MIT holds two in each split."""
+    return {d: r for d, r in atlas["cohorts"].items() if r["relations"]["four"]["M"]["specific"]["val"]["ci"]}
+
+
+def relations(atlas, out, limit=9):
+    data = measured(atlas)
+    fig, axes = plt.subplots(1, 5, figsize=(11, .6 * len(data) + 1.2), sharey=True, sharex=True)
     for ax, t in zip(axes, (*MAIN, "four")):
         ax.axvline(0, color=AXIS, lw=1)
         ax.grid(axis="x", color=GRID, lw=.6)
@@ -40,14 +45,12 @@ def relations(atlas, out, limit=12):
             for split, color, dy in (("val", VAL, -.16), ("test", TEST, .16)):
                 e = r["relations"][t]["M"]["specific"][split]
                 v = share(r, split, e["value"])
-                if e["ci"]:
-                    lo, hi = share(r, split, e["ci"])
-                    ax.plot([max(lo, -limit), min(hi, limit)], [i + dy] * 2, color=color, lw=2, solid_capstyle="butt")
-                    for edge, mark in ((lo, "<"), (hi, ">")):
-                        if abs(edge) > limit:
-                            ax.plot(np.sign(edge) * limit, i + dy, mark, color=color, ms=5, clip_on=False)
-                ax.plot(np.clip(v, -limit, limit), i + dy, "o", ms=7, color=color, mec="white", mew=1.5, zorder=3,
-                        mfc=color if e["ci"] else "white", **({} if e["ci"] else dict(markeredgecolor=color)))
+                lo, hi = share(r, split, e["ci"])
+                ax.plot([max(lo, -limit), min(hi, limit)], [i + dy] * 2, color=color, lw=2, solid_capstyle="butt")
+                for edge, mark in ((lo, "<"), (hi, ">")):
+                    if abs(edge) > limit:
+                        ax.plot(np.sign(edge) * limit, i + dy, mark, color=color, ms=5, clip_on=False)
+                ax.plot(np.clip(v, -limit, limit), i + dy, "o", ms=5.5, color=color, mew=1, mec="white", zorder=3)
         ax.set_title("all four" if t == "four" else t, fontsize=10, loc="left", color=INK)
         ax.set_xlim(-limit * 1.03, limit * 1.03)
         ax.tick_params(length=0)
@@ -62,7 +65,7 @@ def relations(atlas, out, limit=12):
 
 
 def pairs(atlas, out, split="pooled"):
-    data = atlas["cohorts"]
+    data = measured(atlas)
     far = ("delta-alpha", "delta-beta", "delta-gamma", "theta-beta", "theta-gamma", "alpha-gamma")
     glyph = dict(delta="δ", theta="θ", alpha="α", beta="β", gamma="γ")
     fig, axes = plt.subplots(1, 4, figsize=(11, 3), sharey=False)

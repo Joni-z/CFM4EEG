@@ -17,8 +17,9 @@ import numpy as np
 import torch
 
 if __package__:
-    from . import cfc_atlas_probe as probe, cfc_atlas_report as rep, cfc_atlas_transfer as move, v6_atlas_features as vf
+    from . import cfc_atlas_classes as cls, cfc_atlas_probe as probe, cfc_atlas_report as rep, cfc_atlas_transfer as move, v6_atlas_features as vf
 else:
+    import cfc_atlas_classes as cls
     import cfc_atlas_probe as probe
     import cfc_atlas_report as rep
     import cfc_atlas_transfer as move
@@ -42,7 +43,7 @@ def configure(name):
 
 
 def source():
-    return {**probe.source(), **{Path(m.__file__).name: vf.sha(m.__file__) for m in (rep, move)},
+    return {**probe.source(), **{Path(m.__file__).name: vf.sha(m.__file__) for m in (rep, move, cls)},
             Path(__file__).name: vf.sha(__file__)}
 
 
@@ -179,7 +180,8 @@ def score(root, out, name):
         if arm.endswith("|real"):
             base, added, _ = arm.split("|")
             result[f"{base}|{added}"] = dict(total=split.gain(loss[base] - loss[arm]),
-                                             specific=split.gain(loss[f"{base}|{added}|perm"] - loss[arm]))
+                                             specific=split.gain(loss[f"{base}|{added}|perm"] - loss[arm]),
+                                             classes=cls.by_class(split, loss[f"{base}|{added}|perm"] - loss[arm]))
     vf.write_json(out / name / "score.json", dict(
         name=name, patients=split.n, windows=len(split.y), classes=split.point.astype(int).tolist(),
         patients_per_class=(split.count > 0).sum(0).tolist(), metric="auroc" if k == 2 else "cohen_kappa",
