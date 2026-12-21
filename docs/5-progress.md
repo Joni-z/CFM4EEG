@@ -10,9 +10,9 @@
 
 **在做：耦合怎么进方法。** [六种写法](../experiments/audits/coupling-method-20261222/designs.md)已定，部件已写好并通过测试，默认关闭。[决策](4-decisions.md#d095)
 
-1. 两项不训练网络的[筛查](../experiments/audits/coupling-method-20261222/plan.md)在 Torch 上，看旋转和直接加各补上了多少耦合。
+1. 两项不训练网络的[筛查](../experiments/audits/coupling-method-20261222/screens.md)完成。旋转和旧的直接加都没有把耦合送进网络。选定整窗、保留强度、PAC 加 AAC。[L4](3-experiments.md#l4)
 2. HMC、Sleep-EDF、CAP、vEpiSet 已能用现有训练脚本训练，配置在 `configs/model/{hmc,sleepedf,cap,vepiset}-scratch.yaml`，默认不评估测试集。vEpiSet 的验证集只有 6 名患者、74 个放电窗口，选模型时会不稳。同一部件也已接到 CBraMod 与 LaBraM，只多 22,400 个参数，刚接上时与官方分类器输出逐位相同，配置在 `configs/host/`。GPU 冒烟测试在排队，跑完才知道大模型一次训练的用量。
-3. 第一批训练 24 次，70–140 GPU 小时，等用户同意。论文和 PPT 不动。
+3. 第一批训练 20 次，60–120 GPU 小时，配置在 `configs/coupling/`，等用户同意。论文和 PPT 不动。
 
 以下为 12 月 20 日之前的状态。
 

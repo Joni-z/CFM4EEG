@@ -15,7 +15,7 @@ from torch import nn
 from torch.nn import functional as F
 
 from ..paths import expand, vendored
-from .paclock.frontend.relation import KINDS, PARTS, WindowCoupling
+from .paclock.frontend.relation import KINDS, WindowCoupling
 
 WEIGHT_SHA256 = {
     "cbramod": "0792cb808c14e6b7a2bb2ce1dff379bc47bc54c49a779825bdfeb33bf8157178",
@@ -88,9 +88,9 @@ def _labram_positions(folder):
 
 class CouplingResidual(WindowCoupling):
     def __init__(self, hidden_dim, seq_len, kinds=KINDS, scale="strength", surrogate="none",
-                 upper_hz=45.):
+                 direction=True, upper_hz=45.):
         super().__init__(N_BANDS, 0, SAMPLE_RATE, PATCH_LEN,
-                         kinds=kinds, scale=scale, surrogate=surrogate)
+                         kinds=kinds, scale=scale, surrogate=surrogate, direction=direction)
         if not .5 < upper_hz <= 45.:
             raise ValueError("coupling upper_hz must be in (0.5, 45]")
         # FFT bandpass and Hilbert transform, on a half-window odd reflection at each end.
@@ -104,7 +104,7 @@ class CouplingResidual(WindowCoupling):
         self.register_buffer("bands", bands, persistent=False)
         # Replace the per-band map with one learned projection of all slow/fast pairs.
         pairs = N_BANDS * (N_BANDS - 1) // 2
-        self.weight = nn.Parameter(torch.zeros(hidden_dim, pairs * sum(PARTS[k] for k in self.kinds)))
+        self.weight = nn.Parameter(torch.zeros(hidden_dim, pairs * sum(self.parts.values())))
         if surrogate == "perm":
             self._perm_rng = torch.Generator().manual_seed(torch.initial_seed())
 

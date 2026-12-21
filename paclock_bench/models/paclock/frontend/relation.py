@@ -9,7 +9,8 @@ seconds rather than one 0.25 s token:
 Both are correlations, so band power cannot enter, and their size is kept. The
 rotation of the tokenizer divides each row by its sum and so passes on only the
 shares. PAC enters as its modulus and twice its phase, because the polarity of a
-bipolar lead is arbitrary and moves the phase by half a cycle.
+bipolar lead is arbitrary and moves the phase by half a cycle. direction=False keeps
+the modulus alone.
 
 placement "add"   zero-initialized linear map onto the tokens of band j
 placement "rows"  one extra token row per relation, holding all pairs of a lead
@@ -38,7 +39,7 @@ def cuts(rng, m, rate, floor=.4):
 
 class WindowCoupling(nn.Module):
     def __init__(self, n_bands, hidden_dim, sample_rate, patch_len, kinds=KINDS, placement="add", scale="strength",
-                 window=None, leads="own", surrogate="none"):
+                 window=None, leads="own", surrogate="none", direction=True):
         super().__init__()
         kinds = tuple(kinds)
         if not kinds or len(set(kinds)) != len(kinds) or not set(kinds) <= set(KINDS):
@@ -53,7 +54,8 @@ class WindowCoupling(nn.Module):
         self.placement, self.scale, self.window, self.leads, self.surrogate = placement, scale, window, leads, surrogate
         self.trim = sample_rate // 4  # filter and Hilbert edges ring in all bands at once
         self.register_buffer("slower", torch.ones(n_bands, n_bands, dtype=torch.bool).tril(-1), persistent=False)
-        width = {k: PARTS[k] + (leads == "pooled") for k in kinds}
+        self.parts = {k: PARTS[k] if direction else 1 for k in kinds}
+        width = {k: v + (leads == "pooled") for k, v in self.parts.items()}
         self.tables = {}
         if placement == "add":
             self.weight = nn.Parameter(torch.zeros(hidden_dim, n_bands * sum(width.values())))
@@ -112,7 +114,7 @@ class WindowCoupling(nn.Module):
         if kind == "pac":
             size = value.abs()
             axis = value.square() / size.clamp_min(1e-6)
-            parts = [size, axis.real, axis.imag]
+            parts = [size, axis.real, axis.imag][:self.parts[kind]]
         else:
             parts = [value]
         if self.leads == "pooled":

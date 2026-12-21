@@ -70,6 +70,14 @@ def test_ignores_power_and_polarity():
         torch.testing.assert_close(a[k], b[k], atol=1e-5, rtol=0)
 
 
+def test_without_direction_only_the_modulus_is_left():
+    full, modulus = operator(), operator(direction=False)
+    a, b = full.measure(*bands()), modulus.measure(*bands())
+    assert b["pac"].shape[-1] == 1 and torch.equal(b["pac"][..., 0], a["pac"][..., 0])
+    assert torch.equal(b["aac"], a["aac"])
+    assert modulus.weight.shape == (8, 3 * 2)
+
+
 def test_strength_is_kept_and_share_drops_it():
     weak, strong = bands(.15), bands(.9)
     size = [operator().measure(*v)["pac"][0, 0, 0, 2, 0, 0].item() for v in (weak, strong)]
@@ -99,7 +107,8 @@ def test_pooled_leads_leave_out_the_lead_itself():
     torch.testing.assert_close(found[0, 0, 0, 2, 0, 3], want, atol=1e-4, rtol=0)
 
 
-@pytest.mark.parametrize("options", [dict(placement="rows"), dict(leads="pooled"), dict(window=500), dict(surrogate="perm")])
+@pytest.mark.parametrize("options", [dict(placement="rows"), dict(leads="pooled"), dict(window=500), dict(surrogate="perm"),
+                                     dict(direction=False)])
 def test_trains_with_a_flat_lead(options):
     net = model(**options).train()
     x = torch.randn(3, 16, 1000)

@@ -409,7 +409,7 @@
 
 - **用户要求。** “先多设计几种 别全都太天马行空 也要考虑到我们之前做过的那么多那么多的实验和消融 数据集多选几个吧 然后novelty占住 别因为一点点小情况 就拼命收窄novelty 发力”。
 - **主张。** 跨频关系是 EEG 模型缺的一路输入，同一个部件接从头训练的模型和预训练大模型。个别库没有增益写进结果表，不改小主张。
-- **写法。** [六种](../experiments/audits/coupling-method-20261222/designs.md)，以直接加（A）和接大模型（B）为主，其余作对照。这接续 D-012 里没有批的加法扩展。
+- **写法。** [六种](../experiments/audits/coupling-method-20261222/designs.md)，以直接加（A）和接大模型（B）为主，其余作对照。这接续 D-012 里没有批的加法扩展。[筛查](../experiments/audits/coupling-method-20261222/screens.md)后 A 定为整窗、保留强度、PAC 加 AAC。
 - **数据集。** TUEV、IIIC、vEpiSet、TUSZ、CHB-MIT、ISRUC、HMC、Sleep-EDF、CAP、TUAB，Siena 外部测试。取代 [D-094](#d094) 换下 ISRUC 和 CHB-MIT 的建议。
 - **重开条件。** 直接加在两个以上的库不高于不注入或打乱版，则保留旋转，只把部件用在大模型上。
 
