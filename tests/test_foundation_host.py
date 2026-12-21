@@ -186,6 +186,7 @@ def test_config_trios_only_vary_by_coupling(encoder, dataset, upper_hz):
         name = f"{encoder}-{dataset}-{arm}"
         config = yaml.safe_load((root / f"{name}.yaml").read_text())
         assert config.pop("name") == name
+        assert config["evaluate_test"] is False
         conditions.append(config["model_kwargs"].pop("coupling"))
         recipes.append(config)
     assert recipes[0] == recipes[1] == recipes[2]

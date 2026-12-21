@@ -22,6 +22,7 @@ seed: 0
 scheduler_min_lr: 1.0e-06
 run_monitor: true
 save_checkpoint: true
+evaluate_test: false
 lr: 0.0005
 layer_decay: 0.65
 warmup_epochs: 5
