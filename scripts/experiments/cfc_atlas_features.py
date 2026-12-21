@@ -362,7 +362,7 @@ def _shape(x):
     v, vd, vdd = (y.square().mean(-1) for y in (c, d, dd))
     sd = v.sqrt()
     mobility = (vd / v).sqrt()
-    crossings = (c[..., 1:] * c[..., :-1] < 0).to(x.dtype).mean(-1)
+    crossings = torch.where(torch.isfinite(v), (c[..., 1:] * c[..., :-1] < 0).to(x.dtype).mean(-1), torch.nan)
     out = [torch.log(d.abs().mean(-1)), c.pow(4).mean(-1) / v.square(),
            c.pow(3).mean(-1) / (v * sd), mobility, (vdd / vd).sqrt() / mobility,
            c.abs().amax(-1) / sd, d.abs().amax(-1) / sd, crossings]
