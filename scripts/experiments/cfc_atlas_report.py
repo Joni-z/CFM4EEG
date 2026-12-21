@@ -2,8 +2,9 @@
 
     python cfc_atlas_report.py ROOT OUT COHORT
 
-Reads private predictions, writes one aggregate JSON per cohort. Uncertainty is
-a paired bootstrap over patients (368-row blocks for IIIC). Holm correction over
+Reads private predictions, writes one aggregate JSON per cohort. Intervals of gains
+are clustered on patients (368-row blocks for IIIC) with a small-sample correction;
+task metrics use a Bayesian bootstrap over the same units. Holm correction over
 cohorts is applied when the public summary is assembled.
 """
 import json
@@ -15,6 +16,7 @@ from pathlib import Path
 
 import numpy as np
 import torch
+from scipy.stats import t as student
 
 if __package__:
     from . import cfc_atlas_features as af, cfc_atlas_probe as probe, v6_atlas as va
@@ -24,7 +26,7 @@ else:
     import v6_atlas as va
 
 vf = va.vf
-NBOOT, SEED = 10000, 20261221
+NBOOT, SEED = 1000, 20261221
 MAIN = af.MAIN
 
 
@@ -41,9 +43,9 @@ class Split:
         _, g = np.unique(patient[keep], return_inverse=True)
         self.g = g.ravel()
         self.n = int(self.g.max()) + 1
-        self.draws = np.random.default_rng(SEED).multinomial(self.n, np.full(self.n, 1 / self.n), size=NBOOT)
+        # Bayesian bootstrap: random positive weights, so a class held by two patients never drops out.
+        self.draws = np.random.default_rng(SEED).dirichlet(np.ones(self.n), size=NBOOT) * self.n
         self.count = self.table(np.ones(len(self.y)))
-        self.total = self.draws @ self.count
         self.point = self.count.sum(0)
         self.half = self.halves()
 
@@ -58,18 +60,42 @@ class Split:
     def table(self, v):
         return np.bincount(self.g * self.k + self.y, weights=v, minlength=self.n * self.k).reshape(self.n, self.k)
 
+    def small_sample(self):
+        """Per class: Bell-McCaffrey variance factor and degrees of freedom, patients exchangeable."""
+        factor, dof = np.full(self.k, np.inf), np.zeros(self.k)
+        for j in range(self.k):
+            p = self.count[:, j][self.count[:, j] > 0]
+            if len(p) < 2:
+                continue
+            p = p / p.sum()
+            two, three, four, five = (float((p ** e).sum()) for e in (2, 3, 4, 5))
+            # Squared residual shares form x'Ax with A = D - pq' - qp' + two pp', D = diag(p^2), q = p^2.
+            trace = two - 2 * three + two ** 2
+            square = four - 4 * five + 4 * two * four + 2 * three ** 2 - 4 * two ** 2 * three + two ** 4
+            factor[j], dof[j] = two / trace, trace ** 2 / square
+        return factor, dof
+
     def gain(self, delta):
-        """Class-balanced mean of per-row bits with a patient bootstrap."""
+        """Class-balanced mean of per-row bits, with a t interval clustered on patients.
+
+        Each class mean carries its own small-sample correction, so a class seen in
+        two patients widens the interval instead of being treated as well measured.
+        """
         s = self.table(delta)
+        mean = s.sum(0) / self.point
         with np.errstate(divide="ignore", invalid="ignore"):
-            boot = ((self.draws @ s) / self.total).mean(1)
             each = np.nanmean(s / np.where(self.count > 0, self.count, np.nan), 1)
-        ok = boot[np.isfinite(boot)]
-        out = dict(value=float((s.sum(0) / self.point).mean()), ci=None, p=None,
-                   groups=[int((each > 0).sum()), self.n])
-        if self.n > 2 and len(ok) >= .9 * NBOOT:
-            out["ci"] = np.quantile(ok, [.025, .975]).tolist()
-            out["p"] = float(min(1, 2 * (min((ok <= 0).sum(), (ok >= 0).sum()) + 1) / (len(ok) + 1)))
+        out = dict(value=float(mean.mean()), ci=None, p=None, groups=[int((each > 0).sum()), self.n])
+        factor, dof = self.small_sample()
+        if self.n > 2 and np.isfinite(factor).all():
+            e = (s - mean * self.count) / self.point * np.sqrt(factor)
+            total, single = float((e.sum(1) ** 2).sum()), (e ** 2).sum(0)
+            if total > 0:
+                df = float(single.sum() ** 2 / (single ** 2 / dof).sum())
+                se = np.sqrt(total) / self.k
+                half = student.ppf(.975, df) * se
+                out.update(ci=[out["value"] - half, out["value"] + half], df=df,
+                           p=float(2 * student.sf(abs(out["value"]) / se, df)))
         return out
 
 
@@ -163,7 +189,7 @@ class Report:
             for key in (a, b):
                 value, pred[key], name = metric(self.dataset, split.y, self.arm(key)["z"][s])
                 pred[key] = (value, pred[key])
-            boot = va.boot_scores(split.y, {k: v[1] for k, v in pred.items()}, name, split.g, split.draws[:1000])
+            boot = va.boot_scores(split.y, {k: v[1] for k, v in pred.items()}, name, split.g, split.draws)
             out[s] = va.interval(pred[a][0] - pred[b][0], boot[a] - boot[b])
             if split.n <= 2:
                 out[s]["ci"] = None

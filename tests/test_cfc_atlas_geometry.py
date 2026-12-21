@@ -1,7 +1,7 @@
 import numpy as np
 import torch
 
-from scripts.experiments import cfc_atlas_geometry as geo
+from scripts.experiments import cfc_atlas_geometry as geo, cfc_atlas_report as rep
 
 
 def test_shares_separate_class_from_patient():
@@ -39,3 +39,20 @@ def test_residual_neighbors_and_clusters():
     assert (z.argmax(1) == y[2000:].numpy()).mean() > .99
     own = geo.kmeans(x["train"][:, :1], x["val"][:, :1], 0, k=3)
     assert geo.adjusted_mutual_info_score(y[2000:], own) > .5
+
+
+def test_small_sample_interval_matches_the_matrix_form_and_covers():
+    rng = np.random.default_rng(0)
+    count = np.stack([rng.integers(5, 60, 20), np.r_[40, 15, np.zeros(18, int)]], 1)
+    g = np.concatenate([np.full(c, i) for i, row in enumerate(count) for c in row])
+    y = np.concatenate([np.full(c, j) for row in count for j, c in enumerate(row)])
+    split = rep.Split(y, g, "patient")
+    factor, dof = split.small_sample()
+    for j in range(2):
+        p = count[count[:, j] > 0, j] / count[:, j].sum()
+        c = np.eye(len(p)) - np.outer(np.ones(len(p)), p)
+        a = c.T @ np.diag(p ** 2) @ c
+        assert np.allclose([factor[j], dof[j]], [(p ** 2).sum() / np.trace(a), np.trace(a) ** 2 / np.trace(a @ a)])
+    false = [split.gain(rng.normal(size=20)[g] + rng.normal(size=len(y)))["p"] < .05 for _ in range(400)]
+    assert np.mean(false) < .09
+    assert split.gain(1 + rng.normal(size=len(y)) * .1)["p"] < .01
