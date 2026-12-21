@@ -56,7 +56,7 @@ def relations(atlas, out, limit=12):
     axes[2].set_xlabel("coupling-specific gain, % of the uncertainty left by single-band features")
     handles = [plt.Line2D([], [], color=c, marker="o", lw=2, ms=7, mec="white", label=n)
                for c, n in ((VAL, "validation"), (TEST, "test"))]
-    fig.legend(handles=handles, loc="upper right", ncol=2, frameon=False, bbox_to_anchor=(.91, 1.04))
+    fig.legend(handles=handles, loc="lower right", ncol=2, frameon=False, bbox_to_anchor=(.91, .95))
     fig.savefig(out / "relations.png")
     plt.close(fig)
 
@@ -80,7 +80,7 @@ def pairs(atlas, out, split="pooled"):
             for j, d in enumerate(data):
                 q = atlas["fdr"]["pairs"].get(f"{d}|{t}|{k}")
                 star = "*" if q is not None and q < .05 and v[i, j] > 0 else ""
-                ax.text(j, i, f"{v[i, j]:.1f}{star}", ha="center", va="center", fontsize=7.5,
+                ax.text(j, i, f"{round(v[i, j], 1) + 0:.1f}{star}", ha="center", va="center", fontsize=7.5,
                         color="white" if abs(v[i, j]) > .75 * top else INK)
         label = []
         for k in rows:
@@ -94,7 +94,7 @@ def pairs(atlas, out, split="pooled"):
         ax.tick_params(which="both", length=0)
         ax.spines["bottom"].set_visible(False)
         ax.set_title(t, fontsize=10, loc="left")
-    fig.tight_layout()
+    fig.tight_layout(w_pad=2)
     bar = fig.colorbar(im, ax=axes, shrink=.8, pad=.015)
     bar.outline.set_visible(False)
     bar.set_label("specific gain, %", color=SOFT)

@@ -41,6 +41,18 @@ def test_residual_neighbors_and_clusters():
     assert geo.adjusted_mutual_info_score(y[2000:], own) > .5
 
 
+def test_direction_removes_the_hub_at_the_origin():
+    gen = torch.Generator().manual_seed(1)
+    y = torch.arange(4000) % 2
+    x = torch.randn(4000, 144, generator=gen)
+    x[:, 0] += 2 * (2 * y - 1)
+    x[:100] = 1e-3 * torch.ones(144)
+    hub = geo.neighbors(x[:3000], y[:3000], x[3000:], 2)
+    fixed = geo.neighbors(geo.unit(x[:3000]), y[:3000], geo.unit(x[3000:]), 2)
+    truth = y[3000:].numpy()
+    assert (fixed.argmax(1) == truth).mean() > .9 and (hub.argmax(1) == truth).mean() < .6
+
+
 def test_small_sample_interval_matches_the_matrix_form_and_covers():
     rng = np.random.default_rng(0)
     count = np.stack([rng.integers(5, 60, 20), np.r_[40, 15, np.zeros(18, int)]], 1)

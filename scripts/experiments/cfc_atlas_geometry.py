@@ -4,7 +4,7 @@
 
 shares     class and patient shares of each column's rank variance on validation
 halves     agreement of first-half and second-half means within patient and class
-neighbors  class-weighted 50-nearest-neighbor readout across patients
+neighbors  class-weighted 50-nearest-neighbor readout across patients, by cosine
 clusters   k-means fitted on training rows, compared with labels and patients
 
 neighbors and clusters see only what a ridge fit on baseline M cannot explain.
@@ -89,6 +89,12 @@ def residual(base, target):
     return {s: (v / scale).float() for s, v in out.items()}, explained
 
 
+def unit(x):
+    """Rows by direction. Windows with missing leads are imputed to one point near the
+    origin, which would be the nearest neighbor of almost everything by distance."""
+    return x / x.norm(dim=1, keepdim=True).clamp_min(1e-9)
+
+
 def neighbors(train, y, x, k, m=NEIGHBORS):
     """Log class shares among the nearest training rows, each class weighted equally."""
     weight = (1 / torch.bincount(y, minlength=k).float())[y] * len(y) / k
@@ -117,7 +123,7 @@ def main(root, out, dataset, device="cuda"):
     splits = rep.load(root, out, dataset)
     val, k = splits["val"], cohort.k
     result = dict(dataset=dataset, job=os.getenv("SLURM_JOB_ID"),
-                  recipe=dict(neighbors=NEIGHBORS, clusters=CLUSTERS, restarts=RESTARTS, ridge=RIDGE),
+                  recipe=dict(metric="cosine", neighbors=NEIGHBORS, clusters=CLUSTERS, restarts=RESTARTS, ridge=RIDGE),
                   source={**probe.source(), Path(rep.__file__).name: vf.sha(rep.__file__),
                           Path(__file__).name: vf.sha(__file__)})
 
@@ -153,6 +159,7 @@ def main(root, out, dataset, device="cuda"):
         else:
             x, share = residual(base, {s: cohort.matrix(blocks, s) for s in cohort.y})
             explained[name] = float(share.median())
+        x = {s: unit(v) for s, v in x.items()}
         z = {s: neighbors(x["train"], y, x[s][torch.as_tensor(v.keep, device=device)], k).astype(float)
              for s, v in splits.items()}
         losses[name] = rep.calibrated_losses(z, splits)
