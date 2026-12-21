@@ -62,7 +62,7 @@ def main(folder, dest, partial=False):
         p = {f"{d}|{t}|{k}": v["specific"]["val"]["p"] for d in data for t in MAIN
              for k, v in data[d][part][t].items() if v["specific"]["val"]["p"] is not None}
         corrected[part] = fdr(p)
-    extra = {kind: read(folder, kind, data) for kind in ("trees", "geometry", "tokens", "alt", "edge")}
+    extra = {kind: read(folder, kind, data) for kind in ("trees", "geometry", "tokens", "alt", "edge", "transfer")}
     out = dict(cohorts=data, levels=levels, fdr=corrected, **extra)
     dest.write_text(json.dumps(out, indent=1, allow_nan=False) + "\n")
     for k, v in levels.items():
