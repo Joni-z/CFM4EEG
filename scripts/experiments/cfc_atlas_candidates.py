@@ -31,11 +31,14 @@ SEED = 20261221
 # Highest usable frequency found when the releases were checked.
 UPPER = dict(adfd=45, unm_pd=45, ucsd_pd=45, helsinki=45, propofol=40, mumtaz=35, hmc=35, sleepedf=45, repod=40)
 WAVE_ONE = sorted(UPPER)  # fixes their permutation seeds
-UPPER.update(tusz_type=45, tuep=45, vepiset=45, dod=45, cap=35, icare=45, seizeit2=45)
+UPPER.update(tusz_type=45, tuep=45, vepiset=45, dod=35, cap=35, icare=45, seizeit2=45)
 # Mastoids are A1/A2 in the atlas. Sleep-EDF has two midline leads without a common
 # electrode; they are written as one hemisphere so that the pair counts as "ipsi".
 CHANNELS = dict(hmc=("F4-A1", "C4-A1", "O2-A1", "C3-A2"), sleepedf=("F3-C3", "P3-O1"),
-                cap=("F4-C4", "C4-P4", "P4-O2"))
+                cap=("F4-C4", "C4-P4", "P4-O2"),
+                dod=("C3-A2", "F3-F4", "F3-A2", "F4-O2", "F3-O1"),
+                # Behind-the-ear leads, one along the head and one across it, from a common electrode.
+                seizeit2=("T3-T5", "T3-T4"))
 FAMILIES = ("marginal", "shape", "same", "local_real", "local_perm", "orth_real", "orth_perm")
 GRID = (1e-5, 1e-4, 1e-3, 1e-2, 1e-1)
 
