@@ -6,13 +6,12 @@
 
 ## 现状
 
-**[跨频关系图谱](3-experiments.md#l3)主体完成。** 有用的是 PAC 和 AAC，用处最大的是偏侧周期放电，睡眠里 AAC 有约 1% 的增量。CBraMod 与 LaBraM 的冻结表示读不出耦合，补上后在四个库都有增益。TUEV 与 IIIC 之间可以互相带过去。按人诊断没有增量。[报告](../experiments/audits/cfc-atlas-20261221/analysis-report.md) · [决策](4-decisions.md#d094)
+**[跨频关系图谱](3-experiments.md#l3)完成。** 有用的是 PAC 和 AAC，用处最大的是偏侧周期放电，睡眠里 AAC 有约 1% 的增量，五个库里三个成立，Dreem 上为零。CBraMod 与 LaBraM 的冻结表示读不出耦合，补上后在四个库都有增益。TUEV 与 IIIC 之间可以互相带过去。按人诊断没有增量。[报告](../experiments/audits/cfc-atlas-20261221/analysis-report.md) · [决策](4-decisions.md#d094)
 
 **接下来。**
 
 1. 用户定下游数据集，[建议名单](../experiments/audits/cfc-atlas-20261221/analysis-report.md#6-候选数据集)为 IIIC、TUEV、HMC、Sleep-EDF、TUSZ 加 Siena、TUAB。
-2. Dreem 与 SeizeIT2 还在整理，出分后补进排序表。
-3. 名单定下后，再定方法怎么用 PAC 与 AAC。训练新网络要用户同意，Couplet、论文和 PPT 本轮不动。
+2. 名单定下后，再定方法怎么用 PAC 与 AAC。训练新网络要用户同意，Couplet、论文和 PPT 本轮不动。
 
 以下为 12 月 20 日之前的状态。
 

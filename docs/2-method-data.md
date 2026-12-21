@@ -571,7 +571,7 @@ FFCL、SPaRCNet、ContraWR、CNN-Transformer、ST-Transformer 是 BIOT 仓库里
 <a id="cohort-pool"></a>
 ### 扩大后的候选池与打分（2026-12-21）
 
-普查 123 个候选，19 个队列用同一套协议打分，规则先写后跑。[排序表与建议名单](../experiments/audits/cfc-atlas-20261221/analysis-report.md#6-候选数据集) · [规则与事先预测](../experiments/audits/cfc-atlas-20261221/selection.md)。新整理的队列按患者留出 30% 测试（TUSZ 类型与 TUEP 沿用原划分），尚未读过，代码在 `scripts/experiments/cfc_atlas_cohorts*.py`。
+普查 123 个候选，21 个队列用同一套协议打分，规则先写后跑。[排序表与建议名单](../experiments/audits/cfc-atlas-20261221/analysis-report.md#6-候选数据集) · [规则与事先预测](../experiments/audits/cfc-atlas-20261221/selection.md)。新整理的队列按患者留出 30% 测试（TUSZ 类型与 TUEP 沿用原划分），尚未读过，代码在 `scripts/experiments/cfc_atlas_cohorts*.py`。
 
 <a id="cohort-selection"></a>
 ### 选库依据与实测（2026-12-19）
