@@ -104,6 +104,12 @@ class TriAxialPACLock(nn.Module):
             if cfg.get("tokenizer_mode") != "pac_interaction":
                 raise ValueError("relation_injection requires the pac_interaction tokenizer")
             frontend_extra["relation_injection"] = cfg["relation_injection"]
+        if cfg.get("window_coupling") is not None:
+            if cfg.get("tokenizer_mode") != "pac_interaction" or self.freq_mixer != "none":
+                raise ValueError("window_coupling requires pac_interaction tokens and the two-axis encoder")
+            if cfg["window_coupling"].get("placement") == "rows" and cfg.get("band_pe", "hz") != "index":
+                raise ValueError("coupling rows need band_pe=index")
+            frontend_extra["window_coupling"] = dict(cfg["window_coupling"])
         if cfg.get("coupling_measure", "pac") != "pac":
             frontend_extra["coupling_measure"] = cfg["coupling_measure"]
         if cfg.get("pac_scale_init", "default") != "default":

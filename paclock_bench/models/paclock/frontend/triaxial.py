@@ -165,6 +165,7 @@ class TriAxialFrontend(nn.Module):
         pac_window_surrogate: str = "none",
         repetition: str = "none",
         repetition_max_lag: int = 8,
+        window_coupling: dict | None = None,
         **_,
     ):
         super().__init__()
@@ -183,6 +184,13 @@ class TriAxialFrontend(nn.Module):
                 raise ValueError("relation_injection=add requires pac_interaction/rotation/identity")
             # zeros() consumes no RNG, including when the encoder/head are built later.
             self.relation_weight = nn.Parameter(torch.zeros(hidden_dim, 2 * n_bands))
+        # Window coupling (2026-12-22): coupling of seconds, with its strength, beside the tokens.
+        self.window_coupling = None
+        if window_coupling is not None:
+            if tokenizer_mode != "pac_interaction" or relation_injection != "none":
+                raise ValueError("window_coupling requires pac_interaction without relation_injection")
+            from .relation import WindowCoupling
+            self.window_coupling = WindowCoupling(n_bands, hidden_dim, sample_rate, patch_len, **window_coupling)
         if waveform_modulation not in ("none", "quadrature", "carrier", "anchored"):
             raise ValueError("waveform_modulation must be none/quadrature/carrier/anchored")
         if waveform_modulation != "none" and (
@@ -648,7 +656,7 @@ class TriAxialFrontend(nn.Module):
         builder reads it so no config has to know the factor."""
         if self.tokenizer_mode in ("hybrid", "duplex"):
             return 2 * self.n_bands
-        return self.n_bands
+        return self.n_bands + (self.window_coupling.extra_rows if self.window_coupling is not None else 0)
 
     def token_band_hz(self) -> torch.Tensor:
         """band_hz aligned to the token grid rows: duplicated under "hybrid"
@@ -661,6 +669,9 @@ class TriAxialFrontend(nn.Module):
         bh = self.band_hz()
         if self.tokenizer_mode in ("hybrid", "duplex"):
             return torch.cat([bh, bh], dim=0)
+        if self.window_coupling is not None and self.window_coupling.extra_rows:
+            # Coupling rows have no band of their own; index embeddings tell them apart.
+            return torch.cat([bh, bh.new_zeros(self.window_coupling.extra_rows, 2)], dim=0)
         return bh
 
     def band_hz(self) -> torch.Tensor:
@@ -1049,6 +1060,8 @@ class TriAxialFrontend(nn.Module):
                     self.local_projection, filtered.reshape(B * C * self.n_bands, T)
                 ).reshape(B, C, self.n_bands, P, -1)
                 tokens = tokens + local
+            if self.window_coupling is not None:
+                tokens = self.window_coupling(tokens, phase_unit, amplitude)
         elif self.tokenizer_mode == "duplex":
             interaction = self._interaction_tokens(
                 phase_unit, amplitude, pac_vectors
