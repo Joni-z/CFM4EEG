@@ -11,7 +11,7 @@
 **在做：耦合怎么进方法。** [六种写法](../experiments/audits/coupling-method-20261222/designs.md)已定，部件已写好并通过测试，默认关闭。[决策](4-decisions.md#d095)
 
 1. 两项不训练网络的[筛查](../experiments/audits/coupling-method-20261222/plan.md)在 Torch 上，看旋转和直接加各补上了多少耦合。
-2. 四个新库接入训练流程，同一部件接到 CBraMod 与 LaBraM，都只写代码和冒烟测试。
+2. HMC、Sleep-EDF、CAP、vEpiSet 已能用现有训练脚本训练，配置在 `configs/model/{hmc,sleepedf,cap,vepiset}-scratch.yaml`，默认不评估测试集。vEpiSet 的验证集只有 6 名患者、74 个放电窗口，选模型时会不稳。同一部件接到 CBraMod 与 LaBraM 的代码在写。
 3. 第一批训练 24 次，70–140 GPU 小时，等用户同意。论文和 PPT 不动。
 
 以下为 12 月 20 日之前的状态。

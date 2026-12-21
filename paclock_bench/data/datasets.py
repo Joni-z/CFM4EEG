@@ -42,7 +42,9 @@ class WindowDataset(Dataset):
     nor the host was busy; both were waiting on I/O.
 
     So the split is read into RAM when it fits, and mmap remains for the corpora
-    that genuinely do not. Reading is sequential and happens once.
+    that genuinely do not. Reading is sequential and happens once. A split
+    with a rows sidecar indexes a shared signal file: only its own rows are read
+    into RAM, and the size that counts is theirs, not the shared file's.
     """
 
     def __init__(self, root: str, split: str, *, flatten_sequences: bool = False,
@@ -55,18 +57,36 @@ class WindowDataset(Dataset):
                 raise FileNotFoundError(
                     f"{p} not found -- run the preprocessing script for this dataset"
                 )
-        size_gb = os.path.getsize(sig_path) / 1024 ** 3
+        rows_path = os.path.join(root, f"{split}_rows.npy")
+        self.rows = np.load(rows_path) if os.path.isfile(rows_path) else None
+        self.labels = np.load(lab_path)
+        size = os.path.getsize(sig_path)
+        indexed = self.rows is not None
+        if indexed:
+            self.signals = np.load(sig_path, mmap_mode="r")
+            if (self.signals.ndim != 3 or self.labels.ndim != 1
+                    or self.rows.ndim != 1 or self.rows.dtype != np.int64
+                    or not len(self.rows) or self.rows[0] < 0
+                    or self.rows[-1] >= len(self.signals)
+                    or np.any(self.rows[1:] <= self.rows[:-1])):
+                raise ValueError(f"invalid source row index: {rows_path}")
+            verify_arrays(self.signals, self.labels, sig_path, lab_path, rows=self.rows)
+            size = len(self.rows) * self.signals[0].nbytes
+        size_gb = size / 1024 ** 3
         if preload is None:
             preload = size_gb <= PRELOAD_LIMIT_GB
         if preload:
-            self.signals = np.load(sig_path)
+            self.signals = self.signals[self.rows] if indexed else np.load(sig_path)
+            self.rows = None
             print(f"  [{split}] {size_gb:.1f} GB read into RAM", flush=True)
         else:
-            self.signals = np.load(sig_path, mmap_mode="r")
+            if not indexed:
+                self.signals = np.load(sig_path, mmap_mode="r")
             print(f"  [{split}] {size_gb:.1f} GB left on disk (mmap), over the "
                   f"{PRELOAD_LIMIT_GB:.0f} GB preload limit", flush=True)
-        self.labels = np.load(lab_path)
-        verify_arrays(self.signals, self.labels, sig_path, lab_path)
+        self._indexed_signal_path = sig_path if self.rows is not None else None
+        if not indexed:
+            verify_arrays(self.signals, self.labels, sig_path, lab_path)
         self.split = split
         self.normalization_scales = normalization_scales
         self.input_multiplier = input_multiplier
@@ -81,8 +101,21 @@ class WindowDataset(Dataset):
             self.signals = self.signals.reshape(n * s, *self.signals.shape[2:])
             self.labels = self.labels.reshape(-1)
 
-        self.priors = (PriorRows(prior_features, dataset, split, self.signals.shape)
+        split_shape = self.signals.shape if self.rows is None else (len(self.labels), *self.shape)
+        self.priors = (PriorRows(prior_features, dataset, split, split_shape)
                        if prior_features is not None else None)
+
+    def __getstate__(self):
+        state = self.__dict__.copy()
+        if self._indexed_signal_path is not None:
+            # Spawned loader workers reopen the mapping instead of pickling its payload.
+            del state["signals"]
+        return state
+
+    def __setstate__(self, state):
+        self.__dict__.update(state)
+        if self._indexed_signal_path is not None:
+            self.signals = np.load(self._indexed_signal_path, mmap_mode="r")
 
     def __len__(self) -> int:
         return len(self.labels)
@@ -91,7 +124,8 @@ class WindowDataset(Dataset):
         # np.array (a copy) rather than asarray: the mmap is read-only, and
         # torch.from_numpy on a non-writable buffer warns on every call and
         # hands back a tensor that is unsafe to write in place.
-        x = np.array(self.signals[i], dtype=np.float32)
+        row = i if self.rows is None else self.rows[i]
+        x = np.array(self.signals[row], dtype=np.float32)
         if self.normalization_scales is not None:
             x = x * self.normalization_scales[i]
         x = torch.from_numpy((x * self.input_multiplier).astype(np.float32))

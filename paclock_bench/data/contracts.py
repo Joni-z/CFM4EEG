@@ -5,8 +5,8 @@ from pathlib import Path
 import numpy as np
 
 
-def verify_arrays(signals, labels, signal_path, label_path):
-    if len(signals) != len(labels):
+def verify_arrays(signals, labels, signal_path, label_path, *, rows=None):
+    if (len(signals) if rows is None else len(rows)) != len(labels):
         raise ValueError(f'signal/label row mismatch: {signal_path}')
     if signals.ndim not in (3,4) or signals.dtype != np.float32:
         raise ValueError(f'unexpected signal layout: {signal_path}: {signals.shape}, {signals.dtype}')

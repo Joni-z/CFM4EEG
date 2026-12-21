@@ -78,6 +78,9 @@ PRIMARY_METRIC = {
     "tusz_type": "cohen_kappa",   # seizure-morphology task on the TUSZ detection windows (2026-09-05)
     "chbmit": "pr_auc",
     "sleepedf": "cohen_kappa",
+    "hmc": "cohen_kappa",
+    "cap": "cohen_kappa",
+    "vepiset": "auroc",
     "isruc": "cohen_kappa",
     "physionet_mi": "balanced_acc",
     "faced": "balanced_acc",

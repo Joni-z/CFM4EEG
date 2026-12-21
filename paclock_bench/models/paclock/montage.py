@@ -198,6 +198,9 @@ _BY_DATASET = {
     "chbmit": _BIPOLAR_16,
     "tuep": _BIPOLAR_16,
     "sleepedf": _SLEEP_2,
+    "hmc": None,  # F4-M1, C4-M1, O2-M1, C3-M2: use learned lead indices.
+    "cap": _BIPOLAR_16[13:16],  # F4-C4, C4-P4, P4-O2
+    "vepiset": _BIPOLAR_16,
     "sleep": _SLEEP_2,
     "physionet_mi": _PMI_64,
     "bci_iv_2a": _BCI22,
