@@ -2,9 +2,20 @@
 
 > 五个核心文档之一：[1 背景与目标](1-motivation.md) · [2 方法与数据](2-method-data.md) · [3 实验](3-experiments.md) · [4 决策](4-decisions.md) · [5 进度](5-progress.md)
 >
-> 本页只写“现在”：做到哪、在跑什么、卡在哪、下一步。每次有新结果或新决定就更新，旧内容移到 [4 决策](4-decisions.md) 或 [3 实验](3-experiments.md)。最后更新：2026-12-20。
+> 本页只写“现在”：做到哪、在跑什么、卡在哪、下一步。每次有新结果或新决定就更新，旧内容移到 [4 决策](4-decisions.md) 或 [3 实验](3-experiments.md)。最后更新：2026-12-21。
 
 ## 现状
+
+**[跨频关系图谱](3-experiments.md#l3)主体完成。** 有用的是 PAC 和 AAC，用处最大的是偏侧周期放电，睡眠里 AAC 有约 1% 的增量。CBraMod 与 LaBraM 的冻结表示读不出耦合，补上后在四个库都有增益。TUEV 与 IIIC 之间可以互相带过去。按人诊断没有增量。[报告](../experiments/audits/cfc-atlas-20261221/analysis-report.md) · [决策](4-decisions.md#d094)
+
+**接下来。**
+
+1. 用户定下游数据集，[建议名单](../experiments/audits/cfc-atlas-20261221/analysis-report.md#6-候选数据集)为 IIIC、TUEV、HMC、Sleep-EDF、TUSZ 加 Siena、TUAB。
+2. Dreem 与 SeizeIT2 还在整理，出分后补进排序表。
+3. 名单定下后，再定方法怎么用 PAC 与 AAC。训练新网络要用户同意，Couplet、论文和 PPT 本轮不动。
+
+以下为 12 月 20 日之前的状态。
+
 
 **[前三步已完成](3-experiments.md#l2)，第四步尚未启动。** 六库加四项结构量后的验证分数都提高，单带包络对照仍能解释相当一部分收益。优先检验发作检测中的时间间隔。Couplet、论文和 PPT 保持原样。
 

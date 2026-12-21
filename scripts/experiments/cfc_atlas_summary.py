@@ -2,7 +2,9 @@
 
     python cfc_atlas_summary.py COLLECTED_DIR experiments/audits/cfc-atlas-20261221/atlas.json [--partial]
 
-COLLECTED_DIR holds <cohort>-<stage>.json aggregates copied from the private run. Adds multiplicity corrections and evidence levels, nothing else.
+COLLECTED_DIR holds <cohort>-<stage>.json aggregates copied from the private run, and
+the candidate, E12-E13 and E14 aggregates in candidates/, general/ and encoders/. Adds
+multiplicity corrections and evidence levels, nothing else.
 """
 import json
 import sys
@@ -63,6 +65,9 @@ def main(folder, dest, partial=False):
              for k, v in data[d][part][t].items() if v["specific"]["val"]["p"] is not None}
         corrected[part] = fdr(p)
     extra = {kind: read(folder, kind, data) for kind in ("trees", "geometry", "tokens", "alt", "edge", "transfer", "classes")}
+    extra["candidates"] = {p.parent.name: json.loads(p.read_text()) for p in sorted(folder.glob("candidates/*/score.json"))}
+    extra["general"] = {p.stem: json.loads(p.read_text()) for p in sorted(folder.glob("general/*.json"))}
+    extra["encoders"] = {p.stem.split("-", 1)[1]: json.loads(p.read_text()) for p in sorted(folder.glob("encoders/probe-*.json"))}
     out = dict(cohorts=data, levels=levels, fdr=corrected, **extra)
     dest.write_text(json.dumps(out, indent=1, allow_nan=False) + "\n")
     for k, v in levels.items():
