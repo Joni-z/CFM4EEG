@@ -91,7 +91,10 @@ class Split:
             e = (s - mean * self.count) / self.point * np.sqrt(factor)
             total, single = float((e.sum(1) ** 2).sum()), (e ** 2).sum(0)
             if total > 0:
-                df = float(single.sum() ** 2 / (single ** 2 / dof).sum())
+                # Estimated class variances can be small by chance, which inflates the degrees of
+                # freedom. Never use more than equal patient variance in every class would give.
+                size = ((self.count / self.point) ** 2).sum(0)
+                df = min(float(v.sum() ** 2 / (v ** 2 / dof).sum()) for v in (single, size))
                 se = np.sqrt(total) / self.k
                 half = student.ppf(.975, df) * se
                 out.update(ci=[out["value"] - half, out["value"] + half], df=df,
