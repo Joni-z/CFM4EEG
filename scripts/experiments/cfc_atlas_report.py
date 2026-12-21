@@ -145,6 +145,12 @@ def load(root, out, dataset):
     return result
 
 
+def pool(splits):
+    """Validation and test patients together. Supplementary: no gate uses it."""
+    a, b = splits["val"], splits["test"]
+    return Split(np.r_[a.y, b.y], np.r_[a.g, b.g + a.n], a.unit)
+
+
 def metric(dataset, y, z):
     name = va.METRICS.get(dataset, "cohen_kappa")
     pred = z.argmax(1) if name == "cohen_kappa" else z[:, 1] - z[:, 0]
@@ -155,6 +161,7 @@ class Report:
     def __init__(self, root, out, dataset):
         self.folder, self.dataset = out / dataset / "probe", dataset
         self.splits = load(root, out, dataset)
+        self.pooled = pool(self.splits)
         self.cache = {}
 
     def read(self, stem, info):
@@ -175,7 +182,9 @@ class Report:
     def gain(self, a, b):
         """Bits saved by arm a over arm b."""
         x, y = self.arm(a), self.arm(b)
-        return {s: split.gain(y["loss"][s].astype(float) - x["loss"][s]) for s, split in self.splits.items()}
+        delta = {s: y["loss"][s].astype(float) - x["loss"][s] for s in self.splits}
+        return {**{s: split.gain(delta[s]) for s, split in self.splits.items()},
+                "pooled": self.pooled.gain(np.r_[delta["val"], delta["test"]])}
 
     def scores(self, name):
         entry = self.arm(name)

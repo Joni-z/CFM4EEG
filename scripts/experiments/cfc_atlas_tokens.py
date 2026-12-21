@@ -6,8 +6,8 @@ embed  penultimate embedding of the frozen two-axis model with rotation off
 probe  add coupling columns to that embedding, against permuted columns
 
 The network has fitted the training split, so its training embeddings are not
-comparable with held-out ones. Probes are therefore fitted on validation
-patients: five patient folds score the validation split, all of it the test.
+comparable with held-out ones. Probes are therefore fitted and scored on
+validation and test patients together, in ten patient-disjoint folds.
 """
 import argparse
 import json
@@ -32,6 +32,7 @@ MODELS = {
     "tusz": "CFM4EEG-identity-20261203/runs/tusz-twoaxis_identity_torch_20261203/seed0",
 }
 CODE = "CFM4EEG-identity-20261203/source"
+GRID = (1e-6, 1e-5, 1e-4, 1e-3, 1e-2, 1e-1)
 
 
 @torch.no_grad()
@@ -73,7 +74,7 @@ def embed(root, out, dataset):
     vf.write_json(folder / "embed.json", record)
 
 
-def groups(split, count=5):
+def groups(split, count=10):
     """Patient folds in which every training part contains every class."""
     for seed in range(200):
         fold = np.random.default_rng([rep.SEED, seed]).permutation(split.n) % count
@@ -85,13 +86,16 @@ def groups(split, count=5):
 def run(root, out, dataset):
     cohort = probe.Cohort(root, out, dataset)
     splits = rep.load(root, out, dataset)
+    split = rep.pool(splits)
     folder = out / dataset / "tokens"
+    device = cohort.device
+    rows = {s: torch.as_tensor(np.flatnonzero(splits[s].keep), device=device) for s in ("val", "test")}
     base = {}
-    for s in ("val", "test"):
+    for s in rows:
         with np.load(folder / f"{s}.npz") as z:
-            base[s] = torch.as_tensor(z["embedding"], device=cohort.device).double()
-    y = {s: torch.as_tensor(cohort.labels(s), device=cohort.device) for s in base}
-    fold = torch.as_tensor(groups(splits["val"]), device=cohort.device)
+            base[s] = torch.as_tensor(z["embedding"], device=device).double()[rows[s]]
+    base = torch.cat([base["val"], base["test"]])
+    y, fold = torch.as_tensor(split.y, device=device), torch.as_tensor(groups(split), device=device)
     pool = dict(probe.candidates())
     chosen = json.loads((out / dataset / "probe/selection.json").read_text())["chosen"]
     plan = {t: lambda a, t=t: [probe.strength(t, a)] for t in probe.MAIN}
@@ -100,40 +104,30 @@ def run(root, out, dataset):
         plan["selected"] = lambda a: [pool[k](a) for k in chosen]
 
     def score(blocks, c):
-        x = {s: base[s] if not blocks else torch.cat([base[s], cohort.matrix(blocks, s)], 1) for s in base}
-
-        def one(train, labels, other):
+        x = base if not blocks else torch.cat([base, torch.cat([cohort.matrix(blocks, s, rows[s]) for s in rows])], 1)
+        z = torch.empty(len(y), cohort.k, dtype=torch.float64, device=device)
+        for f in fold.unique():
+            train, other = x[fold != f], x[fold == f]
             mean, sd = train.mean(0), train.std(0, unbiased=False)
             sd = torch.where(sd > 1e-9, sd, 1.)
-            theta, _ = probe.fit((train - mean) / sd, labels, cohort.k, c)
-            return probe.logits(theta, (other - mean) / sd)
+            theta, _ = probe.fit((train - mean) / sd, y[fold != f], cohort.k, c)
+            z[fold == f] = probe.logits(theta, (other - mean) / sd)
+        return z.cpu().numpy()
 
-        z = torch.empty(len(y["val"]), cohort.k, dtype=torch.float64, device=cohort.device)
-        for f in range(5):
-            z[fold == f] = one(x["val"][fold != f], y["val"][fold != f], x["val"][fold == f])
-        return dict(val=z.cpu().numpy(), test=one(x["val"], y["val"], x["test"]).cpu().numpy())
-
-    grid = {}
-    for c in (1e-4, 1e-3, 1e-2, 1e-1):
-        z = score([], c)
-        grid[c] = (probe.balanced_loss(torch.as_tensor(z["val"]), y["val"].cpu(), cohort.k), z)
-    c = min(grid, key=lambda k: grid[k][0])
-    arms = {"base": grid[c][1]}
-    for name, make in plan.items():
-        for a in ("real", "perm"):
-            arms[f"{name}|{a}"] = score(make(a), c)
-    loss = {k: {s: rep.softmax_loss(z[s], splits[s].y) for s in z} for k, z in arms.items()}
-
-    def gain(a, b):
-        return {s: splits[s].gain(loss[b][s] - loss[a][s]) for s in ("val", "test")}
-
-    result = dict(dataset=dataset, C=c, chosen=chosen, model=json.loads((folder / "embed.json").read_text()),
-                  source={**probe.source(), Path(__file__).name: vf.sha(__file__)},
-                  scores={k: {s: dict(metric=rep.metric(dataset, splits[s].y, z[s])[0],
-                                      bits=float((splits[s].table(loss[k][s]).sum(0) / splits[s].point).mean()))
-                              for s in z} for k, z in arms.items()},
-                  relations={k: dict(total=gain(f"{k}|real", "base"), specific=gain(f"{k}|real", f"{k}|perm"))
-                             for k in plan})
+    grid = {c: score([], c) for c in GRID}
+    inner = {c: probe.balanced_loss(torch.as_tensor(z), y.cpu(), cohort.k) / np.log(2) for c, z in grid.items()}
+    c = min(inner, key=inner.get)
+    arms = {"base": grid[c], **{f"{k}|{a}": score(make(a), c) for k, make in plan.items() for a in ("real", "perm")}}
+    loss = {k: rep.softmax_loss(z, split.y) for k, z in arms.items()}
+    result = dict(dataset=dataset, C=c, grid={str(k): v for k, v in inner.items()}, chance=float(np.log2(cohort.k)),
+                  chosen=chosen, patients=split.n, model=json.loads((folder / "embed.json").read_text()),
+                  source={**probe.source(), Path(rep.__file__).name: vf.sha(rep.__file__),
+                          Path(__file__).name: vf.sha(__file__)},
+                  scores={k: dict(metric=rep.metric(dataset, split.y, z)[0],
+                                  bits=float((split.table(loss[k]).sum(0) / split.point).mean()))
+                          for k, z in arms.items()},
+                  relations={k: dict(total=split.gain(loss["base"] - loss[f"{k}|real"]),
+                                     specific=split.gain(loss[f"{k}|perm"] - loss[f"{k}|real"])) for k in plan})
     vf.write_json(out / dataset / "tokens.json", result)
     print(json.dumps(result["scores"]), json.dumps(result["relations"]))
 
