@@ -30,6 +30,8 @@ FOLDER = "CFM4EEG-cohorts-20261221"
 SEED = 20261221
 # Highest usable frequency found when the releases were checked.
 UPPER = dict(adfd=45, unm_pd=45, ucsd_pd=45, helsinki=45, propofol=40, mumtaz=35, hmc=35, sleepedf=45, repod=40)
+WAVE_ONE = sorted(UPPER)  # fixes their permutation seeds
+UPPER.update(tusz_type=45, tuep=45, vepiset=45, dod=45, cap=45, icare=45, seizeit2=45)
 # Mastoids are A1/A2 in the atlas. Sleep-EDF has two midline leads without a common
 # electrode; they are written as one hemisphere so that the pair counts as "ipsi".
 CHANNELS = dict(hmc=("F4-A1", "C4-A1", "O2-A1", "C3-A2"), sleepedf=("F3-C3", "P3-O1"))
@@ -66,7 +68,7 @@ def extract(root, out, name):
     device, begin = "cuda" if torch.cuda.is_available() else "cpu", time.time()
     for a in range(0, len(use), 64):
         part = np.asarray(x[use[a:a + 64]]) / 100
-        values = af.extract(part, name, start=a, seed=SEED + 100 + sorted(UPPER).index(name), device=device)
+        values = af.extract(part, name, start=a, seed=SEED + 100 + (WAVE_ONE + [k for k in UPPER if k not in WAVE_ONE]).index(name), device=device)
         for k in FAMILIES:
             arrays[k][a:a + len(part)] = values[k]
         raw = vf.extract(part, alias)[..., :16]
