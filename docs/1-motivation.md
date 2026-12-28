@@ -102,7 +102,7 @@ G_k = E_k[(A − E_W[A]) p] = L_k + B_k     保留片段位置的整窗中心化
 
 **检验结果。** [预先写下的判据](../experiments/audits/cfc-centering-plan-20261216.md)要求先证明这项相位关系能胜过打乱配对和简单振幅对照，再改旋转算子。固定 δ→β 下，真实配对相对打乱提高 IIIC 平均波形 AUROC 0.0098，相对 AAC 只提高 0.0011，后者区间跨零。换成指定的一对冻结滤波器，相对打乱为 −0.0003。[交叉替换](../experiments/audits/cfc-centering/analysis-report.md#which-filter-changes-the-result)将主要差异定位到慢波一侧，中心频率、带宽和滤波响应的影响仍需分开。相位一致性只能描述这对信号，不能由此判断生理机制。
 
-[D-090](4-decisions.md#d090) 保留 [A2](2-method-data.md#a2-couplet-分词器) 的局部矩。对照中的 AAC 引出了另一个问题，快慢包络是否需要在同一时刻、同一导联一起变化？结果和后续取舍见[研究进度](5-progress.md#next-research)。
+[D-090](4-decisions.md#d090) 保留 [A2](2-method-data.md#a2-couplet-分词器) 的局部矩。对照中的 AAC 引出了另一个问题，快慢包络是否需要在同一时刻、同一导联一起变化？结果见 [L1](3-experiments.md#l1) 和 [L3](3-experiments.md#l3)，后续取舍见 [D-094](4-decisions.md#d094)。
 
 ## 3. 每个环节的证据和结论写法
 

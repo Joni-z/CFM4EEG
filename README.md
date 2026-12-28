@@ -4,7 +4,17 @@
 
 **Couplet** rotates tokens using local cross-frequency phase relationships. The model uses a two-axis encoder over time and electrode–band combinations. Code and earlier records call it CfFT. [Matched TUEV comparisons](experiments/audits/v6-bridge.md) show better linear PAC readout from rotated tokens. The relationship between coupling persistence and classification gains remains uncertain. On [IIIC validation](experiments/audits/iiic-shape/analysis-report.md), the rotated tokens improved linear discrimination of periodic discharges from rhythmic delta activity. The final logit margins favored the separately trained identity model. See [how the findings informed the design tests](docs/1-motivation.md#design-evidence).
 
-[研究主线](docs/1-motivation.md#story) · [IIIC 误判分解](docs/3-experiments.md#k1-lateral) · [片段内外的耦合对照](docs/3-experiments.md#l1) · [下一步研究建议](docs/5-progress.md#next-research)
+## Current work
+
+*Updated 2026-12-28.* **Cross-frequency coupling is an input that current EEG models are missing.** We measure it directly and give it to the network as a separate input.
+
+1. **Which relations matter.** The [cross-frequency atlas](experiments/audits/cfc-atlas-20261221/analysis-report.md) compares four relations on 21 cohorts against single-band features and time-permuted couplings. PAC and amplitude–amplitude coupling (AAC) carry task information, most of all for lateralized periodic discharges. A readout trained on TUEV keeps its coupling gain on IIIC.
+2. **Encoders do not expose it.** Adding coupling to frozen CBraMod and LaBraM features improves the readout in all eight tests across four datasets. On IIIC, our own trained models [show the same gap](experiments/audits/coupling-method-20261222/screens.md) with and without the Couplet rotation.
+3. **How to feed it.** We designed [six ways](experiments/audits/coupling-method-20261222/designs.md) to write whole-window PAC and AAC into a network. The two main ones add it to the tokens of a model trained from scratch and to those of a pretrained model. The [module](paclock_bench/models/paclock/frontend/relation.py) is implemented, tested and off by default. Configurations are in [`configs/coupling`](configs/coupling) and [`configs/host`](configs/host).
+
+The training plan covers ten datasets, with Siena as an external test. Training has not started. Couplet remains the model in the paper.
+
+[Progress and next steps](docs/5-progress.md) · [研究主线](docs/1-motivation.md#story) · [图谱](docs/3-experiments.md#l3) · [两项筛查](docs/3-experiments.md#l4) · [决策 D-095](docs/4-decisions.md#d095)
 
 ## Five core documents
 
