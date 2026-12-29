@@ -15,23 +15,25 @@
 | 我们自己的模型有没有学到 | 完成 | 没有。Couplet 的旋转和旧的直接加训完后，补上耦合仍能提高读出 | [L4](3-experiments.md#l4) · [筛查](../experiments/audits/coupling-method-20261222/screens.md) |
 | 耦合怎么写进网络 | 设计完成 | 六种写法，主方案是直接加（A）和接大模型（B）。系数在整窗上算，保留强度，PAC 加 AAC 一起用 | [写法](../experiments/audits/coupling-method-20261222/designs.md) · [D-095](4-decisions.md#d095) |
 | 换位置：补到分类分数 | 检查完成 | 不训练网络，四个旧模型补上真耦合后 κ 都是最高 | [L5](3-experiments.md#l5) |
+| 主干强了还有没有用 | 检查完成 | 13 个模型里 8 个明确有用，含三轴和最强的主干；最强的主干上两种算法不一致 | [L6](3-experiments.md#l6) |
 | 代码与配置 | 完成 | 部件默认关闭，全套测试通过 | `configs/couplet/`，旧写法在 `configs/coupling/`、`configs/host/` |
 | 训练 | 未开始 | | 见下 |
 
 <a id="next-research"></a>
 ## 下一步
 
-**路线已按独立审计重排，等用户同意。** 原来三批 53 次、162–325 GPU 小时，改为约 11 次、40–60 GPU 小时。
+**路线在 12-29 又改了一次，等用户同意。** 原定先跑的四次单次比较作废：同一个 TUEV 模型重训的 κ 相差可到 0.08，单次分不出高低，见 [L6](3-experiments.md#l6)。
 
 | 步骤 | 次数 | 得到什么 |
 |---|---:|---|
-| 1. TUEV、IIIC，真耦合和打乱版 | 4 | 主表最重要的两行，“不加”用旧记录 |
-| 2. CBraMod 在 IIIC 上：不加、真、打乱 | 3 | 证明能接预训练大模型 |
-| 3. ISRUC、TUSZ、CHB-MIT、TUAB，只跑真耦合 | 4 | 补齐论文原有的六个数据集 |
+| 1. 主干用“CBraMod 分词器 + 我们的编码器”，TUEV、IIIC，不加、真耦合、打乱，各重复三次 | 18，约 9 GPU 小时 | 这个主干在 IIIC 上行不行，强主干上耦合有没有用 |
+| 2. ISRUC、TUSZ、CHB-MIT、TUAB 和预训练 CBraMod | 第 1 步赢了再定 | 补齐六个数据集，证明能接大模型 |
 
-写法只有一种：72 列整窗 PAC 和 AAC 经零初始化的线性层加到分类分数，主干不旋转，耦合在增强之前的波形上测，见 [L5](3-experiments.md#l5)。配置在 `configs/couplet/`，都不读测试集。只看验证 κ：两库都没有同时赢过“不加”和“打乱版”，第 3 步就不跑，保留现在的 Couplet。
+耦合的写法不变：72 列整窗 PAC 和 AAC 经零初始化的线性层加到分类分数，在增强之前的波形上测，见 [L5](3-experiments.md#l5)。只看三次平均的验证 κ，真耦合要同时赢过“不加”和“打乱版”。
 
-不再训练的：其他写法的比较、LaBraM、CBraMod 在 TUEV 上，以及 HMC、Sleep-EDF、CAP、vEpiSet。新库的图谱结果照用。
+需要用户定的是主干。换成 CBraMod 的分词器后，现有的分词器退为消融。`configs/couplet/` 里的 11 个配置还是旧主干，定了再改。
+
+不再训练的：其他写法的比较、LaBraM，以及 HMC、Sleep-EDF、CAP、vEpiSet。新库的图谱结果照用。
 
 ## 论文
 
