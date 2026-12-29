@@ -1,7 +1,8 @@
-"""Waveform-patch control using CfFT's existing two-axis encoder.
+"""Waveform-patch model using CfFT's existing two-axis encoder.
 
 One shared linear map embeds each electrode's non-overlapping raw patch.
 No filterbank, spectral features, measured relations or synthetic band copies.
+With `couplet: real | perm`, whole-window PAC and AAC are added to the class scores.
 """
 from __future__ import annotations
 
@@ -35,8 +36,14 @@ class WavePatchTwoAxis(nn.Module):
             space_over_bands=True, block_variant=cfg.get("block_variant", "legacy"),
         )
         self.head = ClassificationHead(width, cfg["num_classes"], mode="mean")
+        self.couplet = None
+        if cfg.get("couplet") is not None:
+            from .couplet import Couplet
+            self.couplet = Couplet(cfg["dataset"], cfg["seq_len"], cfg["num_classes"],
+                                   cfg["couplet"], cfg["sample_rate"])
 
-    def forward(self, x: torch.Tensor) -> torch.Tensor:
+    def forward(self, x: torch.Tensor, *, couplet_index=None) -> torch.Tensor:
+        raw = x
         x = self.augment(x)
         batch, channels, length = x.shape
         if length % self.patch_len:
@@ -46,7 +53,11 @@ class WavePatchTwoAxis(nn.Module):
                                          self.patch_len)).unsqueeze(2)
         tokens = tokens + self.spatial_pe(channels, x.device).view(1, channels, 1, 1, -1)
         encoded = self.encoder(tokens, coupling=None)
-        return self.head(encoded.flatten(1, 3))
+        logits = self.head(encoded.flatten(1, 3))
+        if self.couplet is not None:
+            # Measured before augmentation, as in TriAxialPACLock.
+            return self.couplet(logits, raw, couplet_index)
+        return logits
 
 
 class WavePatchThreeAxis(nn.Module):
@@ -63,6 +74,8 @@ class WavePatchThreeAxis(nn.Module):
             raise ValueError("Three-axis waveform control requires separate row attention")
         if cfg.get("head", "mean") != "mean" or cfg.get("aux_recon_weight", 0):
             raise ValueError("Three-axis waveform control requires mean readout, no auxiliary loss")
+        if cfg.get("couplet") is not None:
+            raise ValueError("Couplet is defined for the two-axis waveform model")
         self.patch_len = int(cfg.get("patch_len", 50))
         self.n_rows = int(cfg.get("n_rows", 16))
         self.width = int(cfg["d_model"])

@@ -118,8 +118,9 @@ def test_flat_training_columns_are_safe():
     assert torch.equal(head(logits, x), logits)
 
 
-@pytest.mark.parametrize("host", [False, True])
-def test_matched_initialization_augmentation_order_and_optimizer(host, monkeypatch):
+@pytest.mark.parametrize("kind", ["paclock", "host", "wave"])
+def test_matched_initialization_augmentation_order_and_optimizer(kind, monkeypatch):
+    host = kind == "host"
     if host:
         cfg = config("cbramod-iiic-off")
         cfg["model_kwargs"]["classifier_hidden_dim"] = 8
@@ -128,6 +129,9 @@ def test_matched_initialization_augmentation_order_and_optimizer(host, monkeypat
         monkeypatch.setattr(foundation_host, "_cbramod_source", lambda _: SimpleNamespace(
             CBraMod=lambda: copy.deepcopy(fake)))
         monkeypatch.setattr(foundation_host, "load_weights", lambda *_: fake.state_dict())
+    elif kind == "wave":
+        cfg = config("wave-tuev-off")
+        cfg["model_kwargs"].update(d_model=8, depth=1, n_heads=2, spatial_pe="index", augmentations=["jitter0.05"])
     else:
         cfg = config("tuev-real")
         cfg["model_kwargs"].update(d_model=8, depth=1, n_bands=3, n_heads=2, kernel_size=11,
@@ -181,16 +185,17 @@ def test_matched_initialization_augmentation_order_and_optimizer(host, monkeypat
         runs.append(outputs)
 
 
-def test_eleven_configs_match_their_recorded_recipes():
+def test_configs_match_their_recorded_recipes():
     refs = {"tuev": "063df42c92e5acc1a444", "iiic": "5c70a5e64af509aed8be",
             "isruc": "8d7ac7a2256b3c484606", "tusz": "fb38f043c08151b8fe79",
             "chbmit": "3bcd7d9ff0df48467fed", "tuab": "940d4d1fd52af260b58b",
-            "cbramod-iiic": "59b6630f733113ac5ed8"}
+            "cbramod-iiic": "59b6630f733113ac5ed8", "wave-tuev": "67a2c1b7f63b6e9fb6d8"}
     csv.field_size_limit(10**8)
     with (ROOT / "experiments/runs.csv").open(encoding="utf-8-sig") as f:
         records = {r["record_id"]: r["config_json"] for r in csv.DictReader(f) if r["record_id"] in refs.values()}
     expected = {name + "-real" for name in refs}
-    expected.update(("cbramod-iiic-off", "cbramod-iiic-perm", "iiic-perm", "tuev-perm"))
+    expected.update(("cbramod-iiic-off", "cbramod-iiic-perm", "iiic-perm", "tuev-perm",
+                     "wave-tuev-off", "wave-tuev-perm"))
     assert {p.stem for p in CONFIGS.glob("*.yaml")} == expected
     for name in expected:
         base, arm = name.rsplit("-", 1)
@@ -203,6 +208,10 @@ def test_eleven_configs_match_their_recorded_recipes():
             ref.update(model="cbramod_host", pretrained_path="$PACLOCK_CBRAMOD_WEIGHTS",
                        pretrained_sha256=foundation_host.WEIGHT_SHA256["cbramod"])
             ref["model_kwargs"].update(source_dir="$PACLOCK_CBRAMOD_SOURCE", classifier_hidden_dim=1000)
+        if base == "wave-tuev":
+            ref["group"] = "couplet_wave_20261229"
+            for key in ("reproduction", "require_rebuild_ready"):  # notes and a retired gate, not the recipe
+                del ref[key]
         if arm != "off":
             ref["model_kwargs"]["couplet"] = arm
         assert config(name) == ref

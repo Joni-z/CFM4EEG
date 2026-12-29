@@ -16,7 +16,7 @@ from paclock_bench.training.train import cpu_state_dict
 from scripts.experiments.pack_cohorts import pack_cohort
 
 
-def fixture(tmp_path, mismatch=False):
+def fixture(tmp_path, mismatch=False, base="iiic-perm"):
     torch.manual_seed(89)
     source, data, run = tmp_path / "hmc", tmp_path / "packed/hmc", tmp_path / "run"
     source.mkdir()
@@ -32,7 +32,7 @@ def fixture(tmp_path, mismatch=False):
     pack_cohort(source, data)
 
     root = Path(__file__).resolve().parents[1]
-    cfg = yaml.safe_load((root / "configs/couplet/iiic-perm.yaml").read_text())
+    cfg = yaml.safe_load((root / f"configs/couplet/{base}.yaml").read_text())
     cfg.update(dataset="hmc", data_root=str(data), device="cpu", batch_size=3, num_classes=3,
                num_workers=0, loader_signal_mode="uv_div100", val_subsample=5)
     cfg["model_kwargs"].update(d_model=8, n_bands=3, depth=1, n_heads=2, kernel_size=11, spatial_pe="index")
@@ -76,8 +76,9 @@ def track_rows(monkeypatch):
     return reads
 
 
-def test_validation_then_only_indexed_test_rows_once(tmp_path, monkeypatch):
-    run, data, val_rows, model, signals, labels = fixture(tmp_path)
+@pytest.mark.parametrize("base", ["iiic-perm", "wave-tuev-perm"])
+def test_validation_then_only_indexed_test_rows_once(base, tmp_path, monkeypatch):
+    run, data, val_rows, model, signals, labels = fixture(tmp_path, base=base)
     test_rows = np.load(data / "test_rows.npy")
     reads = track_rows(monkeypatch)
     result = score_once(run, "cpu")

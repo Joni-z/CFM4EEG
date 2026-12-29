@@ -59,7 +59,7 @@ def score_once(run, device):
     metric = cfg.get("select_metric", key)
     if (cfg != record["config"] or cfg.get("evaluate_test") is not False
             or record["test_evaluated"] is not False or cfg.get("checkpoint_selection") != "validation_best"
-            or cfg["model"] not in ("paclock", "cbramod_host") or cfg.get("loader")
+            or cfg["model"] not in ("paclock", "cbramod_host", "wave_patch_twoaxis") or cfg.get("loader")
             or cfg.get("binary_threshold") or cfg.get("prior_features")
             or saved["tag"] != record["best_val_tag"] or metric != record["selection_metric"]
             or saved["best_val"] != record["best_val"] or saved["best_val"] != record["best_val_metrics"][metric]):
