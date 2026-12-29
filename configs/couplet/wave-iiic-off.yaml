@@ -1,0 +1,37 @@
+# Same recipe as wave-tuev (record 67a2c1b7f63b6e9fb6d8), on IIIC
+amp: false
+batch_size: 32
+checkpoint_selection: validation_best
+data_root: $PACLOCK_PROC/processed/iiic
+dataset: iiic
+device: cuda
+epochs: 20
+eval_every_steps: 0
+evaluate_test: false
+grad_clip: 1.0
+group: couplet_wave_20261229
+label_smoothing: 0.1
+loss: cross_entropy
+lr: 0.0001
+max_hours: 0
+model: wave_patch_twoaxis
+model_kwargs:
+  augmentations: [flip0.5, jitter0.05, mask0.2, channel0.2, frequency0.2]
+  d_model: 128
+  depth: 6
+  dropout: 0.35
+  freq_mixer: none
+  n_heads: 4
+  patch_len: 50
+  spatial_pe: xyz
+name: couplet-wave-iiic-off
+num_classes: 6
+num_workers: 4
+optimizer: adamw
+patience: 20
+run_monitor: true
+sample_rate: 200
+save_checkpoint: true
+scheduler: cosine
+seed: 0
+weight_decay: 0.05

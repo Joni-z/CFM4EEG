@@ -19,6 +19,8 @@
 1. 三次平均，真耦合高于不加，也高于打乱。
 2. 这两组比较里，三个 seed 各有至少两个是真耦合更高。
 
-赢了就在 IIIC 上重复同样的九次。没赢就停下来分析，不补 seed，不换指标。
+赢了就在 IIIC 上重复同样的九次（[配置](../../../configs/couplet/wave-iiic-real.yaml)，配方不变，只换数据，规则相同）。没赢就停下来分析，不补 seed，不换指标。
 
 最后五轮的平均验证 κ 和 balanced accuracy 一并报告，不参与判断。测试集不打开，等方法定了再一次评完。
+
+比较由[脚本](../../../scripts/experiments/couplet_paired_training.py)完成，和 IIIC 的配置一样，在看到 TUEV 分数之前提交。2026-12-29 用户要求 TUEV 一结束就分析并进入下一阶段，不再请示。
