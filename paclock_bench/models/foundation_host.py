@@ -149,12 +149,13 @@ class CouplingResidual(WindowCoupling):
 
 
 class FoundationHost(nn.Module):
-    def __init__(self, model, channels, seq_len, *, classifier=None, positions=None, coupling=None):
+    def __init__(self, model, channels, seq_len, *, classifier=None, positions=None, coupling=None, couplet=None):
         super().__init__()
         self.model = model
         self.classifier = classifier
         self.positions = positions
         self.input_shape = (channels, seq_len)
+        self.couplet = couplet
         self.addon = None
         if coupling is not None:
             if positions is None:
@@ -166,13 +167,16 @@ class FoundationHost(nn.Module):
             self.addon = CouplingResidual(hidden_dim, seq_len, **coupling)
             patch_embed.register_forward_hook(self.addon.add_to_tokens)
 
-    def forward(self, x):
+    def forward(self, x, *, couplet_index=None):
         if x.ndim != 3 or x.shape[1:] != self.input_shape:
             raise ValueError(f"Expected EEG windows [batch, {self.input_shape[0]}, {self.input_shape[1]}]")
         # E14 feeds both encoders the stored µV/100 values directly.
         patches = x.reshape(*x.shape[:2], -1, PATCH_LEN)
         if self.positions is None:
-            return self.classifier(self.model(patches))
+            logits = self.classifier(self.model(patches))
+            if self.couplet is not None:
+                return self.couplet(logits, x, couplet_index)
+            return logits
         return self.model(patches, input_chans=self.positions)
 
     def backbone_parameters(self):
@@ -183,6 +187,8 @@ class FoundationHost(nn.Module):
         yield from self.classifier.parameters()
         if self.addon is not None:
             yield from self.addon.parameters()
+        if self.couplet is not None:
+            yield from self.couplet.parameters()
 
 
 def build_foundation_host(cfg, input_shape):
@@ -195,6 +201,12 @@ def build_foundation_host(cfg, input_shape):
     state = load_weights(encoder, Path(expand(cfg["pretrained_path"])), cfg["pretrained_sha256"])
     classes = cfg["num_classes"]
     coupling = options.get("coupling")
+    couplet = None
+    if options.get("couplet") is not None:
+        from .couplet import Couplet
+        if encoder != "cbramod" or coupling is not None:
+            raise ValueError("Couplet requires a CBraMod host without token injection")
+        couplet = Couplet(cfg["dataset"], seq_len, classes, options["couplet"])
     if encoder == "cbramod":
         model = _cbramod_source(folder).CBraMod()
         model.load_state_dict(state)
@@ -208,7 +220,7 @@ def build_foundation_host(cfg, input_shape):
                                    nn.ELU(), nn.Dropout(dropout), nn.Linear(200, classes))
         if channels * seq_len != classifier[1].in_features:
             classifier[1] = nn.Linear(channels * seq_len, hidden)
-        return FoundationHost(model, channels, seq_len, classifier=classifier, coupling=coupling)
+        return FoundationHost(model, channels, seq_len, classifier=classifier, coupling=coupling, couplet=couplet)
 
     if channels != len(POSITIONS) or seq_len // PATCH_LEN > 16:
         raise ValueError("LaBraM host expects the shared 16-lead montage and at most 16 patches per lead")

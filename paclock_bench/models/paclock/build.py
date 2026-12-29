@@ -238,6 +238,15 @@ class TriAxialPACLock(nn.Module):
                                       n_patches=cfg["seq_len"] // cfg.get("patch_len", 200))
 
         self.prior_injection = cfg.get("prior_injection", "none")
+        self.couplet = None
+        if cfg.get("couplet") is not None:
+            from ..couplet import Couplet
+            if (self.freq_mixer != "none" or cfg.get("pac_token_mode") != "identity"
+                    or cfg.get("tokenizer_mode") != "pac_interaction" or self.learned_montage
+                    or self.prior_injection != "none" or cfg.get("window_coupling") is not None):
+                raise ValueError("Couplet requires the two-axis identity model without other injections")
+            self.couplet = Couplet(cfg["dataset"], cfg["seq_len"], cfg["num_classes"],
+                                   cfg["couplet"], cfg["sample_rate"])
         if self.prior_injection not in ("none", "early", "late"):
             raise ValueError("prior_injection must be none, early or late")
         if self.prior_injection != "none":
@@ -438,7 +447,8 @@ class TriAxialPACLock(nn.Module):
         return F.cross_entropy(logits.reshape(-1, logits.shape[-1]), target.reshape(-1), weight=weight)
 
     def forward(self, x: torch.Tensor, phase_mode: str = "normal", *,
-                prior: torch.Tensor | None = None) -> torch.Tensor:
+                prior: torch.Tensor | None = None, couplet_index=None) -> torch.Tensor:
+        raw = x
         x = self.augment(x)
         if self.learned_montage:
             eye = torch.eye(x.shape[1], device=x.device, dtype=x.dtype)
@@ -480,7 +490,12 @@ class TriAxialPACLock(nn.Module):
         h = h.reshape(B, C * nb * P, D)
         if self.prior_injection == "late":
             return self.head(h, (C, nb, P), pooled_prior=projected.mean(dim=1))
-        return self.head(h, (C, nb, P))
+        logits = self.head(h, (C, nb, P))
+        if self.couplet is not None:
+            # Masking, jitter and random frequency removal erase the coupling (PAC r = .36-.68
+            # with the clean value), so it is measured before augmentation.
+            return self.couplet(logits, raw, couplet_index)
+        return logits
 
 
 def build_model(cfg: dict) -> nn.Module:

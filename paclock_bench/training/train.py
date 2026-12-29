@@ -86,10 +86,13 @@ def amp_context(cfg: dict, device):
     return torch.autocast(device_type=dev, dtype=torch.bfloat16)
 
 
-def batch_to_device(batch, device):
-    """Window loaders may also supply channel-wise priors for the model."""
+def batch_to_device(batch, device, cfg=None):
+    """Prepare identity-based cuts before device transfer and augmentation."""
     x, y, *features = batch
     kwargs = {"prior": features[0].to(device, non_blocking=True)} if features else {}
+    if cfg and cfg.get("model_kwargs", {}).get("couplet") == "perm":
+        from ..models.couplet import permutation_indices
+        kwargs["couplet_index"] = permutation_indices(x).to(device, non_blocking=True)
     return x.to(device, non_blocking=True), y.to(device, non_blocking=True).long(), kwargs
 
 
@@ -100,7 +103,7 @@ def evaluate(model, loader: DataLoader, device, criterion, num_classes: int,
     cfg = cfg or {}
     losses, logits_all, y_all = [], [], []
     for batch in loader:
-        X, y, prior = batch_to_device(batch, device)
+        X, y, prior = batch_to_device(batch, device, cfg)
         with amp_context(cfg, device):
             logits = model(X, **prior)
         logits, y = _flatten_seq(logits, y)
@@ -157,6 +160,10 @@ def build_optimizer(model, cfg):
     else:
         optimizer = opt_cls((p for p in model.parameters() if p.requires_grad),
                             lr=lr, weight_decay=wd, **opt_kwargs)
+    if getattr(model, "couplet", None) is not None:
+        count = sum(p is model.couplet.weight for g in optimizer.param_groups for p in g["params"])
+        if count != 1:
+            raise ValueError(f"Expected one Couplet weight in the optimizer, found {count}")
     return optimizer
 
 
@@ -275,6 +282,9 @@ def main():
     print(f"  primary metric: {key} | loss: {cfg['loss']}", flush=True)
 
     optimizer = build_optimizer(model, cfg)
+    if cfg.get("model_kwargs", {}).get("couplet") is not None:
+        model.couplet.fit(train_loader.dataset, train_loader.batch_size)
+        print(f"  Couplet statistics fixed on {model.couplet.train_windows.item()} training windows", flush=True)
     epochs = cfg.get("epochs", 20)
     scheduler = make_schedule(optimizer, cfg, len(train_loader))
     # Persist the effective parameter grouping, rather than just requested YAML.
@@ -296,7 +306,7 @@ def main():
         for step, batch in enumerate(itertools.islice(train_loader, args.smoke_steps)):
             started = time.monotonic()
             optimizer.zero_grad(set_to_none=True)
-            X, y, prior = batch_to_device(batch, device)
+            X, y, prior = batch_to_device(batch, device, cfg)
             with amp_context(cfg, device):
                 pred = model(X, **prior)
             pred, y = _flatten_seq(pred.float(), y)
@@ -326,7 +336,7 @@ def main():
             smoke["peak_reserved_bytes"] = torch.cuda.max_memory_reserved()
             smoke["gpu"] = torch.cuda.get_device_name()
         model.eval()
-        vx, vy, vprior = batch_to_device(next(iter(val_loader)), device)
+        vx, vy, vprior = batch_to_device(next(iter(val_loader)), device, cfg)
         if str(device).startswith("cuda"):
             torch.cuda.synchronize()
         val_started = time.monotonic()
@@ -484,7 +494,7 @@ def main():
             if prof_n:
                 torch.cuda.synchronize(); prof["wait"] += time.time() - _mark
                 _mark = time.time()
-            X, y, prior = batch_to_device(batch, device)
+            X, y, prior = batch_to_device(batch, device, cfg)
             if prof_n:
                 torch.cuda.synchronize(); prof["h2d"] += time.time() - _mark
                 _mark = time.time()

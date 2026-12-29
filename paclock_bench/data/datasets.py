@@ -71,7 +71,8 @@ class WindowDataset(Dataset):
                     or np.any(self.rows[1:] <= self.rows[:-1])):
                 raise ValueError(f"invalid source row index: {rows_path}")
             verify_arrays(self.signals, self.labels, sig_path, lab_path, rows=self.rows)
-            size = len(self.rows) * self.signals[0].nbytes
+            # Even a sizing probe must not index a row outside this split.
+            size = len(self.rows) * (self.signals.nbytes // len(self.signals))
         size_gb = size / 1024 ** 3
         if preload is None:
             preload = size_gb <= PRELOAD_LIMIT_GB
