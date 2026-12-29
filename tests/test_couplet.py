@@ -218,3 +218,14 @@ def test_configs_match_their_recorded_recipes():
         if arm != "off":
             ref["model_kwargs"]["couplet"] = arm
         assert config(name) == ref
+
+
+def test_recipe_configs_change_only_length_and_selection():
+    paths = sorted((CONFIGS / "recipe").glob("*.yaml"))
+    assert len(paths) == 6
+    for path in paths:
+        dataset, epochs, arm = path.stem.split("-")
+        ref = config(f"wave-{dataset}-{arm}")
+        ref.update(name=f"couplet-recipe-{path.stem}", group="couplet_recipe_20261230",
+                   epochs=int(epochs[1:]), checkpoint_selection="terminal")
+        assert yaml.safe_load(path.read_text()) == ref
