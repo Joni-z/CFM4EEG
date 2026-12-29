@@ -96,6 +96,31 @@ def batch_to_device(batch, device, cfg=None):
     return x.to(device, non_blocking=True), y.to(device, non_blocking=True).long(), kwargs
 
 
+def separate_couplet(model):
+    """The Couplet branch when it is trained apart from its host, else None."""
+    branch = getattr(model, "couplet", None)
+    return branch if branch is not None and branch.separate else None
+
+
+def host_loss(model, criterion, y):
+    """The host's own loss, exactly as if the branch were absent. Zero by default."""
+    branch = separate_couplet(model)
+    if branch is None:
+        return 0.
+    logits, branch.host_logits = branch.host_logits.float(), None
+    return criterion(logits.reshape(-1, logits.shape[-1]), y)
+
+
+def clip_gradients(model, limit):
+    """One global norm by default. A separate branch must not rescale its host's gradient."""
+    branch = separate_couplet(model)
+    if branch is None:
+        torch.nn.utils.clip_grad_norm_(model.parameters(), limit)
+        return
+    torch.nn.utils.clip_grad_norm_([p for p in model.parameters() if p is not branch.weight], limit)
+    torch.nn.utils.clip_grad_norm_([branch.weight], limit)
+
+
 @torch.no_grad()
 def evaluate(model, loader: DataLoader, device, criterion, num_classes: int,
              cfg: dict | None = None, return_raw: bool = False):
@@ -284,6 +309,7 @@ def main():
     optimizer = build_optimizer(model, cfg)
     if cfg.get("model_kwargs", {}).get("couplet") is not None:
         model.couplet.fit(train_loader.dataset, train_loader.batch_size)
+        model.couplet.separate = bool(cfg.get("couplet_separate", False))
         print(f"  Couplet statistics fixed on {model.couplet.train_windows.item()} training windows", flush=True)
     epochs = cfg.get("epochs", 20)
     scheduler = make_schedule(optimizer, cfg, len(train_loader))
@@ -310,7 +336,7 @@ def main():
             with amp_context(cfg, device):
                 pred = model(X, **prior)
             pred, y = _flatten_seq(pred.float(), y)
-            loss = criterion(pred, y)
+            loss = criterion(pred, y) + host_loss(model, criterion, y)
             if cfg.get("source_aux_weight"):
                 loss = loss + cfg["source_aux_weight"] * model.source_aux_loss(y)
             if not torch.isfinite(loss):
@@ -322,7 +348,7 @@ def main():
             if not any(torch.count_nonzero(g).item() for g in grads):
                 raise FloatingPointError("All smoke gradients are zero")
             if cfg.get("grad_clip"):
-                torch.nn.utils.clip_grad_norm_(trainable, cfg["grad_clip"])
+                clip_gradients(model, cfg["grad_clip"])
             optimizer.step()
             if scheduler is not None:
                 scheduler.step()
@@ -503,7 +529,7 @@ def main():
             # loss in fp32: bf16 cross-entropy over many classes loses enough
             # precision in the log-sum-exp to change the gradient direction
             logits, y = _flatten_seq(logits.float(), y)
-            loss = criterion(logits, y)
+            loss = criterion(logits, y) + host_loss(model, criterion, y)
             if cfg.get("source_aux_weight"):
                 # Auxiliary source-group loss of the coupling gate (off by default).
                 loss = loss + cfg["source_aux_weight"] * model.source_aux_loss(y)
@@ -532,8 +558,7 @@ def main():
             if (step + 1) % accum == 0 or step + 1 == train_batch_limit:
                 normalize_gradients(model.parameters(), accumulated_examples)
                 if cfg.get("grad_clip"):
-                    torch.nn.utils.clip_grad_norm_(model.parameters(),
-                                                   cfg["grad_clip"])
+                    clip_gradients(model, cfg["grad_clip"])
                 optimizer.step()
                 if scheduler is not None:
                     scheduler.step()

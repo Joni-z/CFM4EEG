@@ -78,6 +78,9 @@ class Couplet(nn.Module):
             raise ValueError("couplet must be real or perm")
         self.signature = (dataset, seq_len, arm)
         self.permuted = arm == "perm"
+        # Set by training.train from `couplet_separate`: the host keeps its own loss
+        # and gradient, and this branch learns only what the host's scores leave out.
+        self.separate, self.host_logits = False, None
         # The odd extension doubles the length. The inverse FFT at 100 Hz
         # therefore uses seq_len bins, with the same frequency spacing.
         edges = np.array([.5, 4, 8, 13, 30, UPPER[dataset]])
@@ -160,4 +163,6 @@ class Couplet(nn.Module):
         features = self.measure(x, index)
         filled = torch.where(features.isfinite(), features, self.fill)
         columns = ((filled.double() - self.center) / self.scale).float()
+        if self.separate and torch.is_grad_enabled():
+            self.host_logits, logits = logits, logits.detach()
         return logits + F.linear(columns, self.weight).to(logits.dtype)

@@ -1,0 +1,38 @@
+# recipe/iiic-e3-off with the coupling branch trained apart from the trunk (no branch here: identical to the recipe)
+amp: false
+batch_size: 32
+checkpoint_selection: terminal
+data_root: $PACLOCK_PROC/processed/iiic
+couplet_separate: true
+dataset: iiic
+device: cuda
+epochs: 3
+eval_every_steps: 0
+evaluate_test: false
+grad_clip: 1.0
+group: couplet_separate_20261230
+label_smoothing: 0.1
+loss: cross_entropy
+lr: 0.0001
+max_hours: 0
+model: wave_patch_twoaxis
+model_kwargs:
+  augmentations: [flip0.5, jitter0.05, mask0.2, channel0.2, frequency0.2]
+  d_model: 128
+  depth: 6
+  dropout: 0.35
+  freq_mixer: none
+  n_heads: 4
+  patch_len: 50
+  spatial_pe: xyz
+name: couplet-separate-iiic-off
+num_classes: 6
+num_workers: 4
+optimizer: adamw
+patience: 20
+run_monitor: true
+sample_rate: 200
+save_checkpoint: true
+scheduler: cosine
+seed: 0
+weight_decay: 0.05

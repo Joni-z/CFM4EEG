@@ -16,7 +16,7 @@ from torch.utils.data import DataLoader, TensorDataset
 from paclock_bench.models import foundation_host
 from paclock_bench.models.build import build_model
 from paclock_bench.models.couplet import Couplet, _cut, permutation_indices
-from paclock_bench.training.train import batch_to_device, build_optimizer
+from paclock_bench.training.train import batch_to_device, build_optimizer, clip_gradients, host_loss
 from scripts.experiments import cfc_atlas_features as atlas
 from scripts.experiments import cfc_atlas_probe as probe
 
@@ -185,6 +185,39 @@ def test_matched_initialization_augmentation_order_and_optimizer(kind, monkeypat
         runs.append(outputs)
 
 
+@pytest.mark.parametrize("arm", ["real", "perm"])
+def test_separate_branch_leaves_the_trunk_exactly_as_without_it(arm):
+    x, y = torch.randn(12, 4, 1000), torch.arange(12) % 6
+    criterion = nn.CrossEntropyLoss(label_smoothing=.1)
+
+    def train(branch_arm, separate):
+        cfg = config("wave-tuev-off")
+        cfg["model_kwargs"].update(d_model=8, depth=1, n_heads=2, spatial_pe="index", augmentations=["jitter0.05"])
+        if branch_arm:
+            cfg["model_kwargs"]["couplet"] = branch_arm
+        random.seed(5)
+        torch.manual_seed(5)
+        model = build_model(cfg, x.shape[1:])
+        optimizer = build_optimizer(model, cfg)
+        if branch_arm:
+            model.couplet.fit(windows(x), 4)
+            model.couplet.separate = separate
+        for _ in range(4):
+            optimizer.zero_grad()
+            raw, _, kwargs = batch_to_device((x, y), "cpu", cfg)
+            (criterion(model(raw, **kwargs), y) + host_loss(model, criterion, y)).backward()
+            clip_gradients(model, .01)  # always active, so a shared norm would show
+            optimizer.step()
+        return model
+
+    plain = train(None, False).state_dict()
+    same = lambda model: all(torch.equal(v, model.state_dict()[k]) for k, v in plain.items())
+    separate = train(arm, True)
+    assert same(separate) and separate.couplet.weight.count_nonzero()
+    assert separate.couplet.host_logits is None
+    assert not same(train(arm, False))
+
+
 def test_configs_match_their_recorded_recipes():
     refs = {"tuev": "063df42c92e5acc1a444", "iiic": "5c70a5e64af509aed8be",
             "isruc": "8d7ac7a2256b3c484606", "tusz": "fb38f043c08151b8fe79",
@@ -228,4 +261,14 @@ def test_recipe_configs_change_only_length_and_selection():
         ref = config(f"wave-{dataset}-{arm}")
         ref.update(name=f"couplet-recipe-{path.stem}", group="couplet_recipe_20261230",
                    epochs=int(epochs[1:]), checkpoint_selection="terminal")
+        assert yaml.safe_load(path.read_text()) == ref
+
+
+def test_separate_configs_change_only_how_the_branch_is_trained():
+    paths = sorted((CONFIGS / "separate").glob("*.yaml"))
+    assert len(paths) == 6
+    for path in paths:
+        dataset, arm = path.stem.split("-")
+        ref = yaml.safe_load((CONFIGS / f"recipe/{dataset}-e3-{arm}.yaml").read_text())
+        ref.update(name=f"couplet-separate-{path.stem}", group="couplet_separate_20261230", couplet_separate=True)
         assert yaml.safe_load(path.read_text()) == ref
