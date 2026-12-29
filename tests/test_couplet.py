@@ -222,7 +222,7 @@ def test_configs_match_their_recorded_recipes():
 
 def test_recipe_configs_change_only_length_and_selection():
     paths = sorted((CONFIGS / "recipe").glob("*.yaml"))
-    assert len(paths) == 6
+    assert len(paths) == 10
     for path in paths:
         dataset, epochs, arm = path.stem.split("-")
         ref = config(f"wave-{dataset}-{arm}")
