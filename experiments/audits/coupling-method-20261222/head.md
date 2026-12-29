@@ -51,3 +51,9 @@
 ## 代码
 
 [couplet.py](../../../paclock_bench/models/couplet.py)，默认关闭。72 列与图谱代码逐列比对，最大差 3e-7。打乱版的切法只由波形内容决定，与批次位置无关，也不动全局随机数。配置在 `configs/couplet/`，测试集由 [score_couplet.py](../../../paclock_bench/training/score_couplet.py) 单独打一次分。
+
+## 旧的“不加”能不能直接当对照
+
+能。用提交 `db3e689` 的代码在 L40S 上回放两个旧模型的验证集，κ 与当时存下的值逐位相同：TUEV 0.60094（`063df42c92e5acc1a444`），IIIC 0.56291（`5c70a5e64af509aed8be`）。装上真耦合或打乱版之后，初始分数也与旧模型相同。
+
+每批训练耗时没有增加，TUEV 约 0.27 秒、IIIC 约 0.55 秒，按 20 轮算单次约 3.4 和 7.5 小时。显存 10.7 和 21.3 GB。TUEV 要用重建版数据（清单 `5fd1f6a4…`），Torch 上另有一份清单不同的旧数据。Torch 作业 28476782。
