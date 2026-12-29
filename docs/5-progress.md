@@ -2,7 +2,7 @@
 
 > 五个核心文档之一：[1 背景与目标](1-motivation.md) · [2 方法与数据](2-method-data.md) · [3 实验](3-experiments.md) · [4 决策](4-decisions.md) · [5 进度](5-progress.md)
 >
-> 本页只写“现在”：做到哪、在跑什么、卡在哪、下一步。每次有新结果或新决定就更新，旧内容移到 [4 决策](4-decisions.md) 或 [3 实验](3-experiments.md)。最后更新：2026-12-28。
+> 本页只写“现在”：做到哪、在跑什么、卡在哪、下一步。每次有新结果或新决定就更新，旧内容移到 [4 决策](4-decisions.md) 或 [3 实验](3-experiments.md)。最后更新：2026-12-29。
 
 ## 现状
 
@@ -14,34 +14,24 @@
 | 预训练模型有没有学到 | 完成 | 没有。冻结的 CBraMod 与 LaBraM 补上耦合后，四个库、八项比较都有增益 | [L3](3-experiments.md#l3) |
 | 我们自己的模型有没有学到 | 完成 | 没有。Couplet 的旋转和旧的直接加训完后，补上耦合仍能提高读出 | [L4](3-experiments.md#l4) · [筛查](../experiments/audits/coupling-method-20261222/screens.md) |
 | 耦合怎么写进网络 | 设计完成 | 六种写法，主方案是直接加（A）和接大模型（B）。系数在整窗上算，保留强度，PAC 加 AAC 一起用 | [写法](../experiments/audits/coupling-method-20261222/designs.md) · [D-095](4-decisions.md#d095) |
-| 代码与配置 | 完成 | 部件默认关闭，测试通过。HMC、Sleep-EDF、CAP、vEpiSet 已能训练。接大模型的 GPU 冒烟测试通过，显存约 1.4 GB | `configs/coupling/` · `configs/host/` · `configs/model/` |
+| 换位置：补到分类分数 | 检查完成 | 不训练网络，四个旧模型补上真耦合后 κ 都是最高 | [L5](3-experiments.md#l5) |
+| 代码与配置 | 完成 | 部件默认关闭，全套测试通过 | `configs/couplet/`，旧写法在 `configs/coupling/`、`configs/host/` |
 | 训练 | 未开始 | | 见下 |
 
 <a id="next-research"></a>
 ## 下一步
 
-**先定两件事**
+**路线已按独立审计重排，等用户同意。** 原来三批 53 次、162–325 GPU 小时，改为约 11 次、40–60 GPU 小时。
 
-1. 新输入是替换 Couplet 的旋转，还是作为它的扩展。这会影响 ICML 稿的主模型。
-2. 是否开始第一批训练。
+| 步骤 | 次数 | 得到什么 |
+|---|---:|---|
+| 1. TUEV、IIIC，真耦合和打乱版 | 4 | 主表最重要的两行，“不加”用旧记录 |
+| 2. CBraMod 在 IIIC 上：不加、真、打乱 | 3 | 证明能接预训练大模型 |
+| 3. ISRUC、TUSZ、CHB-MIT、TUAB，只跑真耦合 | 4 | 补齐论文原有的六个数据集 |
 
-**训练分三批**
+写法只有一种：72 列整窗 PAC 和 AAC 经零初始化的线性层加到分类分数，主干不旋转，耦合在增强之前的波形上测，见 [L5](3-experiments.md#l5)。配置在 `configs/couplet/`，都不读测试集。只看验证 κ：两库都没有同时赢过“不加”和“打乱版”，第 3 步就不跑，保留现在的 Couplet。
 
-| 批次 | 内容 | 目的 | 估计 |
-|---|---|---|---:|
-| 一 | TUEV、IIIC、HMC 上比较各种写法 | 选定写法 | 20 次，60–120 GPU 小时 |
-| 二 | 选定的写法、不注入、打乱版跑完其余七库 | 主表 | 21 次，90–180 GPU 小时 |
-| 三 | 同一部件接 CBraMod、LaBraM | 证明能接大模型 | 12 次，12–25 GPU 小时 |
-
-第三批的设置已由筛查定下，可以和第一批同时跑。选写法只看验证集，所有新配置都是 `evaluate_test: false`。直接加要在至少两个库上同时高于不注入和打乱版，才换掉旋转。
-
-**数据集。** 放电 TUEV、IIIC、vEpiSet，发作 TUSZ、CHB-MIT（Siena 外部测试），睡眠 ISRUC、HMC、Sleep-EDF、CAP，异常筛查 TUAB。
-
-**训练前的收尾**
-
-- vEpiSet 重新划分验证集，现在只有 6 名患者、74 个放电窗口。
-- HMC、Sleep-EDF 的主表改用已发表的划分。
-- 补一个脚本，从存好的 checkpoint 给测试集打一次分。
+不再训练的：其他写法的比较、LaBraM、CBraMod 在 TUEV 上，以及 HMC、Sleep-EDF、CAP、vEpiSet。新库的图谱结果照用。
 
 ## 论文
 

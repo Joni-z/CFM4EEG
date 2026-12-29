@@ -1,0 +1,458 @@
+{
+ "tuev|none": {
+  "val": {
+   "windows": 15487,
+   "patients": 58,
+   "columns": 72,
+   "natural|base|loss": 0.3129368498799427,
+   "natural|real|loss": 0.302315210364003,
+   "natural|real|lam": 0.1,
+   "natural|perm|loss": 0.31299247434375377,
+   "natural|perm|lam": 0.1,
+   "balanced|base|loss": 1.715307649031406,
+   "balanced|real|loss": 2.1274013148464954,
+   "balanced|real|lam": 0.1,
+   "balanced|perm|loss": 1.8496811947228469,
+   "balanced|perm|lam": 0.1,
+   "kappa": {
+    "native": 0.6009442773966786,
+    "natural|base": 0.4943576916982894,
+    "natural|real": 0.516367413501996,
+    "natural|perm": 0.4788302753224534,
+    "balanced|base": 0.5062442164711617,
+    "balanced|real": 0.5179861843173316,
+    "balanced|perm": 0.5163840696547153
+   },
+   "difference": {
+    "natural|real - native": [
+     -0.08457686389468255,
+     -0.24276136455027994,
+     0.059012300119583624
+    ],
+    "natural|real - natural|base": [
+     0.022009721803706583,
+     -0.062253208001164025,
+     0.12945500881721306
+    ],
+    "natural|real - natural|perm": [
+     0.03753713817954257,
+     -0.03206594703051979,
+     0.1332890700477251
+    ],
+    "balanced|real - native": [
+     -0.08295809307934698,
+     -0.23284353852499592,
+     0.036481136267488674
+    ],
+    "balanced|real - balanced|base": [
+     0.011741967846169876,
+     -0.018486608567224967,
+     0.048864224721965305
+    ],
+    "balanced|real - balanced|perm": [
+     0.001602114662616283,
+     -0.020570652505930945,
+     0.020473854494651
+    ]
+   }
+  },
+  "val+test": {
+   "windows": 44908,
+   "patients": 138,
+   "columns": 72,
+   "natural|base|loss": 0.4582690731082588,
+   "natural|real|loss": 0.34621649867042587,
+   "natural|real|lam": 0.01,
+   "natural|perm|loss": 0.4175820993918387,
+   "natural|perm|lam": 0.01,
+   "balanced|base|loss": 1.0901093166420415,
+   "balanced|real|loss": 0.7901375040606873,
+   "balanced|real|lam": 0.1,
+   "balanced|perm|loss": 1.024799817956584,
+   "balanced|perm|lam": 0.1,
+   "kappa": {
+    "native": 0.6602908937244888,
+    "natural|base": 0.6453744508073626,
+    "natural|real": 0.7103058171160073,
+    "natural|perm": 0.6760798783003178,
+    "balanced|base": 0.561427498500238,
+    "balanced|real": 0.6499935494901576,
+    "balanced|perm": 0.5843635417626732
+   },
+   "difference": {
+    "natural|real - native": [
+     0.05001492339151847,
+     -0.008927068344964678,
+     0.10405396236787867
+    ],
+    "natural|real - natural|base": [
+     0.06493136630864471,
+     -0.01883841205580539,
+     0.14974089255632658
+    ],
+    "natural|real - natural|perm": [
+     0.03422593881568947,
+     -0.004557785141101589,
+     0.07457418369486517
+    ],
+    "balanced|real - native": [
+     -0.010297344234331152,
+     -0.0759031725044576,
+     0.05099486148470491
+    ],
+    "balanced|real - balanced|base": [
+     0.08856605098991965,
+     0.007393569152194019,
+     0.1792402636432105
+    ],
+    "balanced|real - balanced|perm": [
+     0.0656300077274844,
+     -0.00022868026368835225,
+     0.1561085452319876
+    ]
+   }
+  }
+ },
+ "tuev|rotate": {
+  "val": {
+   "windows": 15487,
+   "patients": 58,
+   "columns": 72,
+   "natural|base|loss": 0.3316696485304913,
+   "natural|real|loss": 0.31348730754419785,
+   "natural|real|lam": 0.1,
+   "natural|perm|loss": 0.3302623676649651,
+   "natural|perm|lam": 0.1,
+   "balanced|base|loss": 1.679306627260521,
+   "balanced|real|loss": 2.0741384183930234,
+   "balanced|real|lam": 0.1,
+   "balanced|perm|loss": 1.7841468986011355,
+   "balanced|perm|lam": 0.1,
+   "kappa": {
+    "native": 0.6087543429235599,
+    "natural|base": 0.5068741190806004,
+    "natural|real": 0.5571738564931937,
+    "natural|perm": 0.5047041632533313,
+    "balanced|base": 0.5205779898134765,
+    "balanced|real": 0.46627021538349206,
+    "balanced|perm": 0.4929449928987107
+   },
+   "difference": {
+    "natural|real - native": [
+     -0.05158048643036617,
+     -0.1841504405043383,
+     0.08373430301776745
+    ],
+    "natural|real - natural|base": [
+     0.050299737412593304,
+     0.005543076966559738,
+     0.09514699887041513
+    ],
+    "natural|real - natural|perm": [
+     0.05246969323986239,
+     0.004602838677948465,
+     0.0934978100042581
+    ],
+    "balanced|real - native": [
+     -0.14248412754006784,
+     -0.2700033301046574,
+     -0.03131347724971005
+    ],
+    "balanced|real - balanced|base": [
+     -0.05430777442998441,
+     -0.14934622588966767,
+     0.010096361076809135
+    ],
+    "balanced|real - balanced|perm": [
+     -0.02667477751521863,
+     -0.09765175453026259,
+     0.021339815505737214
+    ]
+   }
+  },
+  "val+test": {
+   "windows": 44908,
+   "patients": 138,
+   "columns": 72,
+   "natural|base|loss": 0.4418767140302026,
+   "natural|real|loss": 0.3547383509841249,
+   "natural|real|lam": 0.1,
+   "natural|perm|loss": 0.412467742766062,
+   "natural|perm|lam": 0.01,
+   "balanced|base|loss": 0.9191090409248168,
+   "balanced|real|loss": 0.7553369685380509,
+   "balanced|real|lam": 0.1,
+   "balanced|perm|loss": 0.8868860727086864,
+   "balanced|perm|lam": 0.1,
+   "kappa": {
+    "native": 0.6720864665901073,
+    "natural|base": 0.675265532540609,
+    "natural|real": 0.7018845798659328,
+    "natural|perm": 0.6809015631838771,
+    "balanced|base": 0.5935714873388079,
+    "balanced|real": 0.638025541083316,
+    "balanced|perm": 0.6079870246425525
+   },
+   "difference": {
+    "natural|real - native": [
+     0.02979811327582549,
+     -0.012428213022490156,
+     0.06519015821893348
+    ],
+    "natural|real - natural|base": [
+     0.02661904732532383,
+     -0.009949587238344177,
+     0.06369491675961876
+    ],
+    "natural|real - natural|perm": [
+     0.02098301668205571,
+     0.0015097457852462086,
+     0.04018477693895635
+    ],
+    "balanced|real - native": [
+     -0.034060925506791295,
+     -0.07002145000659665,
+     9.341125126735497e-06
+    ],
+    "balanced|real - balanced|base": [
+     0.04445405374450806,
+     0.015611368485624628,
+     0.07292713532964173
+    ],
+    "balanced|real - balanced|perm": [
+     0.030038516440763496,
+     0.011448321964648329,
+     0.05244476008388611
+    ]
+   }
+  }
+ },
+ "iiic|none": {
+  "val": {
+   "windows": 15778,
+   "patients": 43,
+   "columns": 72,
+   "natural|base|loss": 1.0281329836014843,
+   "natural|real|loss": 0.9719142916343346,
+   "natural|real|lam": 0.01,
+   "natural|perm|loss": 1.0219645457411273,
+   "natural|perm|lam": 0.1,
+   "balanced|base|loss": 1.0118277981573929,
+   "balanced|real|loss": 0.954500669293359,
+   "balanced|real|lam": 0.01,
+   "balanced|perm|loss": 1.0049022317388225,
+   "balanced|perm|lam": 0.1,
+   "kappa": {
+    "native": 0.5629051374990395,
+    "natural|base": 0.5583653795923725,
+    "natural|real": 0.5691304043149763,
+    "natural|perm": 0.5566396179371284,
+    "balanced|base": 0.5552238747449835,
+    "balanced|real": 0.566846743728995,
+    "balanced|perm": 0.5533076690891019
+   },
+   "difference": {
+    "natural|real - native": [
+     0.006225266815936825,
+     -0.011740869590927766,
+     0.02493570391084179
+    ],
+    "natural|real - natural|base": [
+     0.010765024722603767,
+     -0.0029321747796933026,
+     0.027179405144083905
+    ],
+    "natural|real - natural|perm": [
+     0.012490786377847951,
+     -0.0012133002167207612,
+     0.028029130190897717
+    ],
+    "balanced|real - native": [
+     0.003941606229955541,
+     -0.017086580511835543,
+     0.02629015421347341
+    ],
+    "balanced|real - balanced|base": [
+     0.011622868984011547,
+     -0.004552371730326154,
+     0.03242068418244677
+    ],
+    "balanced|real - balanced|perm": [
+     0.013539074639893123,
+     -0.0026371648373316433,
+     0.033160697002971994
+    ]
+   }
+  },
+  "val+test": {
+   "windows": 31558,
+   "patients": 86,
+   "columns": 72,
+   "natural|base|loss": 1.063715248297357,
+   "natural|real|loss": 1.015785391845042,
+   "natural|real|lam": 0.01,
+   "natural|perm|loss": 1.0573935516669617,
+   "natural|perm|lam": 0.1,
+   "balanced|base|loss": 1.0518533121708886,
+   "balanced|real|loss": 1.003217199040104,
+   "balanced|real|lam": 0.01,
+   "balanced|perm|loss": 1.0450680563063746,
+   "balanced|perm|lam": 0.1,
+   "kappa": {
+    "native": 0.5280465215827418,
+    "natural|base": 0.5332393337049929,
+    "natural|real": 0.5414003179884922,
+    "natural|perm": 0.533028494341572,
+    "balanced|base": 0.5320514643489306,
+    "balanced|real": 0.5435096941404477,
+    "balanced|perm": 0.5322238123392337
+   },
+   "difference": {
+    "natural|real - native": [
+     0.013353796405750407,
+     0.0024125884298864643,
+     0.024325922994569062
+    ],
+    "natural|real - natural|base": [
+     0.008160984283499317,
+     0.0009726471758227967,
+     0.01516502833855174
+    ],
+    "natural|real - natural|perm": [
+     0.00837182364692024,
+     0.0015050413259838358,
+     0.014924070579491992
+    ],
+    "balanced|real - native": [
+     0.015463172557705906,
+     0.00251263626325898,
+     0.028021176197976113
+    ],
+    "balanced|real - balanced|base": [
+     0.011458229791517116,
+     0.003338839115421577,
+     0.0200477579444999
+    ],
+    "balanced|real - balanced|perm": [
+     0.011285881801214037,
+     0.003205567746488197,
+     0.019561158024159496
+    ]
+   }
+  }
+ },
+ "iiic|rotate": {
+  "val": {
+   "windows": 15778,
+   "patients": 43,
+   "columns": 72,
+   "natural|base|loss": 1.0692422728523832,
+   "natural|real|loss": 0.9999322066296068,
+   "natural|real|lam": 0.01,
+   "natural|perm|loss": 1.0599730227335498,
+   "natural|perm|lam": 0.1,
+   "balanced|base|loss": 1.0576799478873975,
+   "balanced|real|loss": 0.9854974311077359,
+   "balanced|real|lam": 0.01,
+   "balanced|perm|loss": 1.0472949951548935,
+   "balanced|perm|lam": 0.1,
+   "kappa": {
+    "native": 0.5387612547710378,
+    "natural|base": 0.5403173375460402,
+    "natural|real": 0.5586141588694686,
+    "natural|perm": 0.5420147744791405,
+    "balanced|base": 0.5391285889811348,
+    "balanced|real": 0.5595872575331563,
+    "balanced|perm": 0.5411486901786596
+   },
+   "difference": {
+    "natural|real - native": [
+     0.01985290409843088,
+     0.0018310569341345479,
+     0.04054948780514801
+    ],
+    "natural|real - natural|base": [
+     0.01829682132342847,
+     0.0037810907715228937,
+     0.03680940789372577
+    ],
+    "natural|real - natural|perm": [
+     0.016599384390328153,
+     0.0011899040959921809,
+     0.03547327165986006
+    ],
+    "balanced|real - native": [
+     0.020826002762118545,
+     0.0003603939272679964,
+     0.044723498039363756
+    ],
+    "balanced|real - balanced|base": [
+     0.020458668552021497,
+     0.0032974249322797883,
+     0.04268496422990399
+    ],
+    "balanced|real - balanced|perm": [
+     0.01843856735449667,
+     0.002288463117402104,
+     0.03939286794358158
+    ]
+   }
+  },
+  "val+test": {
+   "windows": 31558,
+   "patients": 86,
+   "columns": 72,
+   "natural|base|loss": 1.1154183232492507,
+   "natural|real|loss": 1.0485262777430646,
+   "natural|real|lam": 0.01,
+   "natural|perm|loss": 1.1060235077865233,
+   "natural|perm|lam": 0.1,
+   "balanced|base|loss": 1.1076572758503942,
+   "balanced|real|loss": 1.0387787879583268,
+   "balanced|real|lam": 0.01,
+   "balanced|perm|loss": 1.097530497900445,
+   "balanced|perm|lam": 0.1,
+   "kappa": {
+    "native": 0.5026819638067335,
+    "natural|base": 0.5093140865642781,
+    "natural|real": 0.5315840644337514,
+    "natural|perm": 0.5118830475635181,
+    "balanced|base": 0.5094891035894942,
+    "balanced|real": 0.5331894057733261,
+    "balanced|perm": 0.5135191735680377
+   },
+   "difference": {
+    "natural|real - native": [
+     0.028902100627017924,
+     0.013966418972680427,
+     0.04438415914336913
+    ],
+    "natural|real - natural|base": [
+     0.022269977869473268,
+     0.010828185758942769,
+     0.03489220794077647
+    ],
+    "natural|real - natural|perm": [
+     0.01970101687023329,
+     0.009058260385891808,
+     0.0318720546406176
+    ],
+    "balanced|real - native": [
+     0.030507441966592608,
+     0.013045680233678946,
+     0.04858210947071595
+    ],
+    "balanced|real - balanced|base": [
+     0.0237003021838319,
+     0.011649620218031878,
+     0.037068921444755674
+    ],
+    "balanced|real - balanced|perm": [
+     0.019670232205288407,
+     0.008486855719303799,
+     0.0324787427007326
+    ]
+   }
+  }
+ }
+}
