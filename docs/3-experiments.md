@@ -56,7 +56,7 @@
 
 ### 1.1 台账字段
 
-所有训练和评估记录在 [`experiments/runs.csv`](../experiments/runs.csv)（2026-12-15 时 1,788 条；说明见 [experiments/README.md](../experiments/README.md)）。分数据集的可读页面在 `experiments/datasets/`，本线记录的生成索引是 [two-axis.md](../experiments/two-axis.md)。
+所有训练和评估记录在 [`experiments/runs.csv`](../experiments/runs.csv)（2026-12-29 时 1,798 条，其中 10 条是从 AMD 补录的中断训练，只有验证曲线，见[对账](../experiments/audits/amd-recovery-20261229.md)；说明见 [experiments/README.md](../experiments/README.md)）。分数据集的可读页面在 `experiments/datasets/`，本线记录的生成索引是 [two-axis.md](../experiments/two-axis.md)。
 
 | 字段 | 含义 | 读数字前要看什么 |
 |---|---|---|

@@ -2,11 +2,11 @@
 
 [返回总入口](../README.md)
 
-共 100 条记录。[完整精度及来源 CSV](tuab.csv)。
+共 101 条记录。[完整精度及来源 CSV](tuab.csv)。
 同一表中的数据协议、模型版本和训练配置可能不同，请先核对协议；本页不选择最佳 seed、不合并跨协议成绩。
 空白表示原记录缺失；没有测试结果的训练记录保留空白。显示六位小数，CSV 保留原始精度。
 
-## protocol_not_bound（100 条）
+## protocol_not_bound（101 条）
 
 | 记录 ID | 模型 / run | 初始化 | seed | 状态 / 类型 | κ | PR-AUC | AP | AUROC | Bal. acc. | wF1 |
 |---|---|---|---|---|---:|---:|---:|---:|---:|---:|
@@ -21,6 +21,7 @@
 | `223dc226386e19c939e7` | Duplex-F192<br>tuab-cf2_v1d192 | not_explicitly_recorded | 2 | budget_truncated<br>clinical_run |  | 0.904729 |  | 0.898680 | 0.829329 |  |
 | `fc6e7470eabf9c8ecb62` | Duplex-F192<br>tuab-cf2_v3 | not_explicitly_recorded | 0 | budget_truncated<br>clinical_run |  | 0.889619 |  | 0.878811 | 0.807475 |  |
 | `940d4d1fd52af260b58b` | Quad-Range<br>tuab-range_twoaxis_measured_20260917 | not_explicitly_recorded | 2 | completed_record<br>clinical_run |  | 0.891103 |  | 0.884346 | 0.803912 |  |
+| `f98d1d44db54e039828b` | Quad-Range<br>tuab-range_twoaxis_measured_m200_20260917 | not_explicitly_recorded | 2 | operator_stopped<br>training_progress |  |  |  |  |  |  |
 | `8ed6b5949bb08a43dfcb` | biot<br>tuab-biot_prest16 | checkpoint_loaded | 0 | completed_record<br>clinical_run |  | 0.865603 |  | 0.874961 | 0.797088 |  |
 | `5c145c81f7ba93c89426` | biot<br>tuab-biot_prest16 | checkpoint_loaded | 1 | completed_record<br>clinical_run |  | 0.869304 |  | 0.869235 | 0.796647 |  |
 | `464153fce83a448e070a` | biot<br>tuab-biot_prest16 | checkpoint_loaded | 2 | completed_record<br>clinical_run |  | 0.876155 |  | 0.874719 | 0.791334 |  |

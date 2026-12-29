@@ -2,11 +2,11 @@
 
 [返回总入口](../README.md)
 
-共 189 条记录。[完整精度及来源 CSV](iiic.csv)。
+共 192 条记录。[完整精度及来源 CSV](iiic.csv)。
 同一表中的数据协议、模型版本和训练配置可能不同，请先核对协议；本页不选择最佳 seed、不合并跨协议成绩。
 空白表示原记录缺失；没有测试结果的训练记录保留空白。显示六位小数，CSV 保留原始精度。
 
-## protocol_not_bound（189 条）
+## protocol_not_bound（192 条）
 
 | 记录 ID | 模型 / run | 初始化 | seed | 状态 / 类型 | κ | PR-AUC | AP | AUROC | Bal. acc. | wF1 |
 |---|---|---|---|---|---:|---:|---:|---:|---:|---:|
@@ -33,6 +33,7 @@
 | `7a3679805dea32eebb8a` | Quad-Range<br>iiic-morph_rep_lr1e-3_torch_20261215 | not_explicitly_recorded | 0 | incomplete_status_unknown<br>training_progress |  |  |  |  |  |  |
 | `a94ad1420b898c58572d` | Quad-Range<br>iiic-morph_rep_lr1e-4_torch_20261215 | not_explicitly_recorded | 0 | incomplete_status_unknown<br>training_progress |  |  |  |  |  |  |
 | `5debb59344678e8d4308` | Quad-Range<br>iiic-range_twoaxis_measured_20260917 | not_explicitly_recorded | 0 | completed_record<br>clinical_run | 0.466509 |  |  |  | 0.552207 | 0.556319 |
+| `ce787cda39f710fb0d2f` | Quad-Range<br>iiic-range_twoaxis_measured_m200_20260917 | not_explicitly_recorded | 0 | operator_stopped<br>training_progress |  |  |  |  |  |  |
 | `0b4ba305960abca745ae` | Quad-Range<br>iiic-twoaxis_aac_torch_20261124 | not_explicitly_recorded | 0 | completed_record<br>clinical_run | 0.485223 |  |  |  | 0.570640 | 0.571133 |
 | `5c70a5e64af509aed8be` | Quad-Range / identity<br>iiic-twoaxis_identity_torch_20261203 | not_explicitly_recorded | 0 | completed_record<br>clinical_run | 0.493132 |  |  |  | 0.579653 | 0.580175 |
 | `289e8b3c9c96784bc893` | biot<br>iiic-biot_prest16 | checkpoint_loaded | 0 | completed_record<br>clinical_run | 0.146688 |  |  |  | 0.328403 | 0.199220 |
@@ -51,6 +52,8 @@
 | `f08ea30488810307feff` | biot<br>iiic-biot_scratch_native20261025 | scratch | 0 | completed_record<br>clinical_run |  |  |  |  |  |  |
 | `acd40469d0207721b6a7` | biot_tfm_host宿主转接<br>iiic-biot_tfm_host_20260918 | not_explicitly_recorded | 0 | completed_record<br>clinical_run | 0.345636 |  |  |  | 0.453929 | 0.449783 |
 | `4e417d669ba42cd3c269` | biot_tfm_host宿主转接<br>iiic-biot_tfm_host_20260918 | not_explicitly_recorded | 1 | completed_record<br>clinical_run | 0.361974 |  |  |  | 0.466124 | 0.461497 |
+| `1660d59d6c8ef4cad5e8` | biot_tfm_host宿主转接<br>iiic-biot_tfm_host_20260918_s1 | not_explicitly_recorded | 1 | incomplete_status_unknown<br>training_progress |  |  |  |  |  |  |
+| `4a9465a2ac90ad8f82b1` | biot_tfm_host宿主转接<br>iiic-biot_tfm_host_20260918_s2 | not_explicitly_recorded | 2 | incomplete_status_unknown<br>training_progress |  |  |  |  |  |  |
 | `2ef81e7df86e8d7540b3` | cbramod<br>iiic-cbramod_pretrained | pretrained | 0 | completed_record<br>clinical_run | 0.178747 |  |  |  | 0.364259 | 0.208649 |
 | `59b6630f733113ac5ed8` | cbramod<br>iiic-cbramod_pretrained | pretrained | 0 | completed_record<br>clinical_run | 0.319561 |  |  |  | 0.420963 | 0.423425 |
 | `a06f223b4d8fc6fd05fe` | cbramod<br>iiic-cbramod_pretrained | pretrained | 1 | completed_record<br>clinical_run | 0.165119 |  |  |  | 0.352883 | 0.191846 |

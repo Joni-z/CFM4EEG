@@ -2,11 +2,11 @@
 
 [返回总入口](../README.md)
 
-共 156 条记录。[完整精度及来源 CSV](chbmit.csv)。
+共 158 条记录。[完整精度及来源 CSV](chbmit.csv)。
 同一表中的数据协议、模型版本和训练配置可能不同，请先核对协议；本页不选择最佳 seed、不合并跨协议成绩。
 空白表示原记录缺失；没有测试结果的训练记录保留空白。显示六位小数，CSV 保留原始精度。
 
-## legacy_enriched_17386（135 条）
+## legacy_enriched_17386（137 条）
 
 | 记录 ID | 模型 / run | 初始化 | seed | 状态 / 类型 | κ | PR-AUC | AP | AUROC | Bal. acc. | wF1 |
 |---|---|---|---|---|---:|---:|---:|---:|---:|---:|
@@ -29,11 +29,13 @@
 | `be29fbaac096105d8a99` | Quad-Range<br>chbmit-cfft_twoaxis_pac5s_20261203 | not_explicitly_recorded | 0 | completed_record<br>clinical_run |  | 0.582941 | 0.584040 | 0.883396 | 0.577811 |  |
 | `48fea7d9a2325051cf61` | Quad-Range<br>chbmit-range_twoaxis_measured_20260917 | not_explicitly_recorded | 0 | completed_record<br>clinical_run |  | 0.604655 |  | 0.912784 | 0.552449 |  |
 | `b9cffac1c80c09aa3090` | Quad-Range<br>chbmit-range_twoaxis_measured_20260917 | not_explicitly_recorded | 2 | completed_record<br>clinical_run |  | 0.623756 |  | 0.896857 | 0.630230 |  |
+| `9ee6c23ea05cb1c38174` | Quad-Range<br>chbmit-range_twoaxis_measured_poolangle_20260917 | not_explicitly_recorded | 2 | operator_stopped<br>training_progress |  |  |  |  |  |  |
 | `33d4496eb15ae337a2e4` | Quad-Range<br>chbmit-twoaxis_aac_torch_20261124 | not_explicitly_recorded | 0 | completed_record<br>clinical_run |  | 0.576769 | 0.577748 | 0.891255 | 0.528927 |  |
 | `4b11e341c0f71ff8bc71` | Quad-Range / envelope-only<br>chbmit-range_twoaxis_envelope_20260917 | not_explicitly_recorded | 2 | completed_record<br>clinical_run |  | 0.561782 |  | 0.906614 | 0.590492 |  |
 | `3bcd7d9ff0df48467fed` | Quad-Range / identity<br>chbmit-range_twoaxis_identity_20260917 | not_explicitly_recorded | 0 | completed_record<br>clinical_run |  | 0.664544 |  | 0.907189 | 0.588651 |  |
 | `ac965137018aef2d5c33` | Quad-Range / identity<br>chbmit-range_twoaxis_identity_20260917 | not_explicitly_recorded | 2 | budget_truncated<br>clinical_run |  | 0.650387 |  | 0.929242 | 0.597738 |  |
 | `5c06d8b88be1bbc52455` | Quad-Range / own<br>chbmit-range_twoaxis_own_20260917 | not_explicitly_recorded | 2 | budget_truncated<br>clinical_run |  | 0.507140 |  | 0.882413 | 0.644781 |  |
+| `b83661a5a08e0a3b1464` | a128前端 → biot<br>chbmit-biot_a128_20260916 | not_explicitly_recorded | 0 | operator_stopped<br>training_progress |  |  |  |  |  |  |
 | `c2db3edf9d90a15322ba` | biot<br>chbmit-biot_prest16 | checkpoint_loaded | 0 | completed_record<br>clinical_run |  | 0.471274 |  | 0.871741 | 0.668975 |  |
 | `9be06ecbbd41bbc9549d` | biot<br>chbmit-biot_prest16 | checkpoint_loaded | 1 | completed_record<br>clinical_run |  | 0.599036 |  | 0.878047 | 0.583100 |  |
 | `76b5d8d0930526d86cf7` | biot<br>chbmit-biot_prest16 | checkpoint_loaded | 2 | completed_record<br>clinical_run |  | 0.609992 |  | 0.871751 | 0.604780 |  |

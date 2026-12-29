@@ -2,15 +2,15 @@
 
 这条线的模型都接双轴编码器（时间 / 电极×频带）。三轴编码器的实验在 demodulation 仓库。本页由 `scripts/experiments/two_axis_index.py` 从 [runs.csv](runs.csv) 生成，分数照抄台账，没有重算。
 
-共 **404** 条本仓库专属记录，其中双轴 **237** 条。基线在各[数据集页面](README.md)。
+共 **414** 条本仓库专属记录，其中双轴 **241** 条。基线在各[数据集页面](README.md)。
 
 | 类别 | 记录数 | 数据集 |
 |---|---:|---|
 | [主模型：双轴 CfFT（measured 旋转）](#main) | 20 | adfd, caueeg, chbmit, iiic, isruc, sleepedf, tuab, tuar, tuep, tuev, tusz |
-| [消融与对照（双轴）](#ablation) | 49 | adfd, caueeg, chbmit, iiic, isruc, sleepedf, tuar, tuep, tuev, tusz |
+| [消融与对照（双轴）](#ablation) | 53 | adfd, caueeg, chbmit, iiic, isruc, sleepedf, tuab, tuar, tuep, tuev, tusz |
 | [PAC 测量方式的变体（双轴）](#operator) | 17 | chbmit, tuev |
 | [早期双轴变体（8 频带 Duplex / 原始频带波形，不是现在的 CfFT）](#history) | 153 | adfd, caueeg, chbmit, iiic, isruc, siena, sleepedf, tuab, tuar, tuep, tuev, tusz |
-| [前端迁移：接 BIOT、CBraMod、LaBraM、REVE 自己的编码器（不是双轴编码器）](#host) | 137 | adfd, bci_iv_2a, caueeg, chbmit, iiic, isruc, siena, sleepedf, tuab, tuar, tuep, tuev, tusz |
+| [前端迁移：接 BIOT、CBraMod、LaBraM、REVE 自己的编码器（不是双轴编码器）](#host) | 143 | adfd, bci_iv_2a, caueeg, chbmit, iiic, isruc, siena, sleepedf, tuab, tuar, tuep, tuev, tusz |
 | [早期网格编码器（时间 / 逐带电极，没有跨带混合，不是双轴）](#grid) | 28 | adfd, caueeg, chbmit, iiic, isruc, siena, sleepedf, tuab, tuar, tuep, tuev, tusz |
 
 ## 旋转与不旋转
@@ -66,15 +66,19 @@
 | chbmit | range_twoaxis_envelope_20260917 | 只保留包络内容 | legacy_enriched_17386 | 2 | pr_auc | 0.5618 | 0.5905 | completed_record | `4b11e341c0f71ff8bc71` |
 | chbmit | range_twoaxis_identity_20260917 | 不旋转 | legacy_enriched_17386 | 0 | pr_auc | 0.6645 | 0.5887 | completed_record | `3bcd7d9ff0df48467fed` |
 | chbmit | range_twoaxis_identity_20260917 | 不旋转 | legacy_enriched_17386 | 2 | pr_auc | 0.6504 | 0.5977 | budget_truncated | `ac965137018aef2d5c33` |
+| chbmit | range_twoaxis_measured_poolangle_20260917 | 耦合角度按电极池化 | legacy_enriched_17386 | 2 | pr_auc | — | — | operator_stopped | `9ee6c23ea05cb1c38174` |
 | chbmit | range_twoaxis_own_20260917 | 用目标频带自己的相位旋转 | legacy_enriched_17386 | 2 | pr_auc | 0.5071 | 0.6448 | budget_truncated | `5c06d8b88be1bbc52455` |
 | chbmit | twoaxis_aac_torch_20261124 | PAC 换成 AAC | legacy_enriched_17386 | 0 | pr_auc | 0.5768 | 0.5289 | completed_record | `33d4496eb15ae337a2e4` |
 | iiic | morph_rep_lr1e-3_torch_20261215 | 冻结参照上只训练重复算子的写入（A9.2），只用验证集，没有测试分数 | protocol_not_bound | 0 | cohen_kappa | — | — | incomplete_status_unknown | `7a3679805dea32eebb8a` |
 | iiic | morph_rep_lr1e-4_torch_20261215 | 冻结参照上只训练重复算子的写入（A9.2），只用验证集，没有测试分数 | protocol_not_bound | 0 | cohen_kappa | — | — | incomplete_status_unknown | `a94ad1420b898c58572d` |
+| iiic | range_twoaxis_measured_m200_20260917 | PAC 窗口 200 点（主模型 50 点） | protocol_not_bound | 0 | cohen_kappa | — | — | operator_stopped | `ce787cda39f710fb0d2f` |
 | iiic | twoaxis_aac_torch_20261124 | PAC 换成 AAC | protocol_not_bound | 0 | cohen_kappa | 0.4852 | 0.5706 | completed_record | `0b4ba305960abca745ae` |
 | iiic | twoaxis_identity_torch_20261203 | 不旋转（Torch H100） | protocol_not_bound | 0 | cohen_kappa | 0.4931 | 0.5797 | completed_record | `5c70a5e64af509aed8be` |
+| isruc | range_twoaxis_measured_m200_20260917 | PAC 窗口 200 点（主模型 50 点） | protocol_not_bound | 0 | cohen_kappa | — | — | operator_stopped | `656adfd07aed74d9d624` |
 | isruc | twoaxis_aac_torch_20261124 | PAC 换成 AAC | protocol_not_bound | 0 | cohen_kappa | 0.7446 | 0.7774 | completed_record | `a6deedcf034e1f887cfa` |
 | isruc | twoaxis_identity_torch_20261203 | 不旋转（Torch H100） | protocol_not_bound | 0 | cohen_kappa | 0.7580 | 0.7861 | completed_record | `8d7ac7a2256b3c484606` |
 | sleepedf | range_twoaxis_measured_m200_20260917 | PAC 窗口 200 点（主模型 50 点） | protocol_not_bound | 0 | cohen_kappa | 0.6885 | 0.6841 | completed_record | `d6742693db67911f2f9e` |
+| tuab | range_twoaxis_measured_m200_20260917 | PAC 窗口 200 点（主模型 50 点） | protocol_not_bound | 2 | balanced_acc | — | — | operator_stopped | `f98d1d44db54e039828b` |
 | tuar | range_twoaxis_measured_m200_20260917 | PAC 窗口 200 点（主模型 50 点） | protocol_not_bound | 0 | cohen_kappa | 0.6882 | 0.8002 | completed_record | `2f6953dd9f6b138c70da` |
 | tuep | range_twoaxis_measured_m200_20260917 | PAC 窗口 200 点（主模型 50 点） | protocol_not_bound | 1 | auroc | 0.8148 | 0.5000 | completed_record | `002f7317267215953542` |
 | tuev | addon-pilot_align_lr1e-3_torch_20261215 | 冻结附加试验的预跑，只用验证集，没有测试分数 | protocol_not_bound | 2 | cohen_kappa | — | — | incomplete_status_unknown | `97145b1a92679468c4e3` |
@@ -308,6 +312,7 @@
 | caueeg | cbramod_crofremo | 前端迁移 | protocol_not_bound | 0 | balanced_acc | 0.4552 | 0.4552 | completed_record | `1e1d2789f927d185cfe2` |
 | caueeg | cbramod_crofremo | 前端迁移 | protocol_not_bound | 1 | balanced_acc | 0.3333 | 0.3333 | completed_record | `5ed5a6626575402056a4` |
 | caueeg | cbramod_crofremo | 前端迁移 | protocol_not_bound | 2 | balanced_acc | 0.4923 | 0.4923 | completed_record | `911cdca98071b327fa1f` |
+| chbmit | biot_a128_20260916 | 前端迁移 | legacy_enriched_17386 | 0 | pr_auc | — | — | operator_stopped | `b83661a5a08e0a3b1464` |
 | chbmit | biot_quad16_20260915 | 前端迁移 | legacy_enriched_17386 | 0 | pr_auc | 0.5455 | 0.5415 | completed_record | `55aae66f3b964f004f05` |
 | chbmit | biot_quad_range_20260916 | 前端迁移 | legacy_enriched_17386 | 0 | pr_auc | 0.4738 | 0.6610 | completed_record | `2f016fd4f2e244e750b1` |
 | chbmit | biot_range_identity_sean | 前端迁移 | legacy_enriched_17386 | 0 | pr_auc | 0.6852 | 0.5705 | completed_record | `66c32a65ddca3048f00e` |
@@ -337,6 +342,8 @@
 | iiic | biot_range_measured_sean | 前端迁移 | protocol_not_bound | 2 | cohen_kappa | 0.3900 | 0.4945 | completed_record | `68d8758b68e5a7e0d0fd` |
 | iiic | biot_tfm_host_20260918 | 前端迁移 | protocol_not_bound | 0 | cohen_kappa | 0.3456 | 0.4539 | completed_record | `acd40469d0207721b6a7` |
 | iiic | biot_tfm_host_20260918 | 前端迁移 | protocol_not_bound | 1 | cohen_kappa | 0.3620 | 0.4661 | completed_record | `4e417d669ba42cd3c269` |
+| iiic | biot_tfm_host_20260918_s1 | 前端迁移 | protocol_not_bound | 1 | cohen_kappa | — | — | incomplete_status_unknown | `1660d59d6c8ef4cad5e8` |
+| iiic | biot_tfm_host_20260918_s2 | 前端迁移 | protocol_not_bound | 2 | cohen_kappa | — | — | incomplete_status_unknown | `4a9465a2ac90ad8f82b1` |
 | iiic | cbramod_add_cpl | 前端迁移 | protocol_not_bound | 0 | cohen_kappa | 0.3962 | 0.4919 | completed_record | `faa4236887d6eed4995a` |
 | iiic | cbramod_add_cpl | 前端迁移 | protocol_not_bound | 1 | cohen_kappa | 0.3884 | 0.4847 | completed_record | `99331fbd749f31c57738` |
 | iiic | cbramod_add_cpl | 前端迁移 | protocol_not_bound | 2 | cohen_kappa | 0.4074 | 0.5020 | completed_record | `68c0873474d6830eb736` |
@@ -415,6 +422,7 @@
 | tuev | cbramod_ptc_tuegc_140k_gate | 前端迁移 | shared16_29421 | 0 | cohen_kappa | 0.5855 | 0.5656 | completed_record | `37bcb4ed12970e6349e7` |
 | tuev | cbramod_quad16_20260915 | 前端迁移 | shared16_29421 | 0 | cohen_kappa | 0.6533 | 0.6264 | completed_record | `55fbfa88edd2064daa2a` |
 | tuev | cbramod_quad_range_20260916 | 前端迁移 | shared16_29421 | 0 | cohen_kappa | 0.6133 | 0.5210 | completed_record | `ffabf1d980267c7e1ecd` |
+| tuev | cbramod_range_identity_sean | 前端迁移 | shared16_29421 | 2 | cohen_kappa | — | — | incomplete_status_unknown | `b5e6e96deadd7fa166c3` |
 | tuev | cbramod_range_measured_sean | 前端迁移 | shared16_29421 | 1 | cohen_kappa | 0.5372 | 0.5412 | completed_record | `e8622ac70ec988a0ab71` |
 | tuev | cbramod_range_measured_sean | 前端迁移 | shared16_29421 | 2 | cohen_kappa | 0.6108 | 0.5559 | completed_record | `5941e653b0a08f5cb1c9` |
 | tuev | cbramod_rawfe_bands | 前端迁移 | shared16_29421 | 0 | cohen_kappa | 0.5953 | 0.5725 | completed_record | `0d0348bae0a2e97c2f17` |
@@ -426,6 +434,7 @@
 | tuev | reve_crofremo | 前端迁移 | shared16_29421 | 2 | cohen_kappa | 0.5282 | 0.5153 | completed_record | `114eead9f94dcce7ae06` |
 | tusz | biot_range_identity_sean | 前端迁移 | protocol_not_bound | 0 | pr_auc | 0.3914 | 0.5503 | completed_record | `4aa12c685b849f03a399` |
 | tusz | biot_range_measured_sean | 前端迁移 | protocol_not_bound | 0 | pr_auc | 0.3958 | 0.5165 | completed_record | `42cee98bb3a2f133ab23` |
+| tusz | biot_tfm_host_20260918 | 前端迁移 | protocol_not_bound | 0 | pr_auc | — | — | incomplete_status_unknown | `afd2c2a57738600ff051` |
 | tusz | cbramod_add_cpl | 前端迁移 | protocol_not_bound | 0 | pr_auc | 0.3839 | 0.5335 | completed_record | `c66909241a891980d3fe` |
 | tusz | cbramod_add_cpl | 前端迁移 | protocol_not_bound | 1 | pr_auc | 0.4106 | 0.5439 | completed_record | `b337da24bfd3b77d68de` |
 | tusz | cbramod_add_cpl | 前端迁移 | protocol_not_bound | 2 | pr_auc | 0.4423 | 0.5617 | completed_record | `dcc1cd7956f2044afcec` |
@@ -436,6 +445,7 @@
 | tusz | cbramod_crofremo_bands | 前端迁移 | protocol_not_bound | 0 | pr_auc | 0.4747 | 0.6564 | completed_record | `bc5f4bde5caf5fe20a4d` |
 | tusz | cbramod_crofremo_bands | 前端迁移 | protocol_not_bound | 1 | pr_auc | 0.3950 | 0.5676 | budget_truncated | `a105973e0f5fb9aaa099` |
 | tusz | cbramod_crofremo_bands | 前端迁移 | protocol_not_bound | 2 | pr_auc | 0.3931 | 0.5793 | budget_truncated | `21c309262cc2d7ce42f6` |
+| tusz | cbramod_range_measured_sean | 前端迁移 | protocol_not_bound | 0 | pr_auc | — | — | incomplete_status_unknown | `1a41fa1a998a0dedff35` |
 | tusz | cbramod_rawfe_bands | 前端迁移 | protocol_not_bound | 0 | pr_auc | 0.4223 | 0.5290 | completed_record | `bbc54fae575b8aa250c4` |
 
 <a id="grid"></a>

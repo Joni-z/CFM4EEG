@@ -2,11 +2,11 @@
 
 [返回总入口](../README.md)
 
-共 126 条记录。[完整精度及来源 CSV](tusz.csv)。
+共 128 条记录。[完整精度及来源 CSV](tusz.csv)。
 同一表中的数据协议、模型版本和训练配置可能不同，请先核对协议；本页不选择最佳 seed、不合并跨协议成绩。
 空白表示原记录缺失；没有测试结果的训练记录保留空白。显示六位小数，CSV 保留原始精度。
 
-## protocol_not_bound（126 条）
+## protocol_not_bound（128 条）
 
 | 记录 ID | 模型 / run | 初始化 | seed | 状态 / 类型 | κ | PR-AUC | AP | AUROC | Bal. acc. | wF1 |
 |---|---|---|---|---|---:|---:|---:|---:|---:|---:|
@@ -39,6 +39,7 @@
 | `d4a7655d9022056572da` | biot<br>tusz-biot_scratch | not_explicitly_recorded | 0 | completed_record<br>clinical_run |  | 0.318617 |  | 0.822373 | 0.689111 |  |
 | `4b9f237e0a9605dda43f` | biot<br>tusz-biot_scratch | not_explicitly_recorded | 1 | completed_record<br>clinical_run |  | 0.368232 |  | 0.843648 | 0.589462 |  |
 | `87bbe46db0238701a101` | biot<br>tusz-biot_scratch | not_explicitly_recorded | 2 | completed_record<br>clinical_run |  | 0.355556 |  | 0.810832 | 0.568310 |  |
+| `afd2c2a57738600ff051` | biot_tfm_host宿主转接<br>tusz-biot_tfm_host_20260918 | not_explicitly_recorded | 0 | incomplete_status_unknown<br>training_progress |  |  |  |  |  |  |
 | `5e8e3c3280714a9f5d11` | cbramod<br>tusz-cbramod_pac | pretrained | 0 | completed_record<br>clinical_run |  | 0.468680 |  | 0.853471 | 0.565439 |  |
 | `365f473ce7fdb59c75e4` | cbramod<br>tusz-cbramod_pac | pretrained | 1 | completed_record<br>clinical_run |  | 0.395539 |  | 0.850739 | 0.592523 |  |
 | `f8973308d7f340fc5f41` | cbramod<br>tusz-cbramod_pac | pretrained | 2 | completed_record<br>clinical_run |  | 0.529362 |  | 0.894789 | 0.514107 |  |
@@ -116,6 +117,7 @@
 | `80c0731f3e69966ed81d` | labram<br>tusz-labram_scratch | scratch | 2 | completed_record<br>clinical_run |  | 0.501964 |  | 0.848863 | 0.621485 |  |
 | `4aa12c685b849f03a399` | quad_range前端 → biot<br>tusz-biot_range_identity_sean | not_explicitly_recorded | 0 | completed_record<br>clinical_run |  | 0.391380 |  | 0.828635 | 0.550302 |  |
 | `42cee98bb3a2f133ab23` | quad_range前端 → biot<br>tusz-biot_range_measured_sean | not_explicitly_recorded | 0 | completed_record<br>clinical_run |  | 0.395825 |  | 0.845083 | 0.516547 |  |
+| `1a41fa1a998a0dedff35` | quad_range前端 → cbramod<br>tusz-cbramod_range_measured_sean | scratch | 0 | incomplete_status_unknown<br>training_progress |  |  |  |  |  |  |
 | `cb66e133c663728dcf11` | reve<br>tusz-reve_pretrained | pretrained | 0 | completed_record<br>clinical_run |  | 0.436975 |  | 0.878240 | 0.534980 |  |
 | `0962c89be21b22271c84` | reve<br>tusz-reve_pretrained | pretrained | 1 | completed_record<br>clinical_run |  | 0.583780 |  | 0.906785 | 0.526895 |  |
 | `762f64455aea1a4b49ac` | reve<br>tusz-reve_pretrained | pretrained | 2 | completed_record<br>clinical_run |  | 0.486937 |  | 0.880579 | 0.595029 |  |

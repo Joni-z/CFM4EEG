@@ -13,4 +13,5 @@ On 2026-12-02 Joni-z/CFM4EEG (`1f1cc1d`) was divided into `cfm-operator` (two-ax
 - 920 runs record `freq_mixer: attention` without `space_over_bands`. They count as three-axis because the code default is `False`; this is inferred, and `encoder_axes` in `runs.csv` is unchanged.
 - The 28 grid-encoder runs (`cf2_v0*`) are neither two-axis nor three-axis. They are listed separately.
 - 742 checkpoint locations match no run and stay in both repositories.
+- On 2026-12-29 ten interrupted AMD runs (four two-axis, six host-encoder) were added to `ownership-runs.csv` as operator, by the same rules; see `../audits/amd-recovery-20261229.md`. The counts above are those of the split.
 - `build_ledger.py` stops on runs and studies that have no owner. Put new results under `.local/workspace/maintenance/op-*` (here) or `dm-*` (demodulation), or add a line to the lists.

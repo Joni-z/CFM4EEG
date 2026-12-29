@@ -223,7 +223,7 @@ def main():
     table_sources = []
     for directory, dirs, names in os.walk(MAINT):
         # pytest temporary directories hold synthetic fixtures, never results.
-        dirs[:] = [d for d in dirs if d not in PRUNE and not d.startswith(('source-', 'release-', 'runtime-', 'pytest-'))
+        dirs[:] = [d for d in dirs if d not in PRUNE and not d.startswith(('source-', 'release-', 'runtime-', 'pytest-', 'tmp-'))
                    and not (Path(directory) == MAINT and d == TASK.name)]
         for name in names:
             if name not in INTEREST:
@@ -240,7 +240,9 @@ def main():
                 add_source('local', str(p), json.loads(raw), input_hashes[str(p)], p.stat().st_mtime)
             except (ValueError, UnicodeError) as error:
                 errors.append({'path': str(p), 'error': str(error)})
-    collections = [TASK/'collected/145-records.jsonl', *sorted((TASK/'collected').glob('145-records-*.jsonl'))]
+    # amd-records-*: files recovered from AMD after its project directory was deleted (audits/amd-recovery-20261229.md).
+    collections = [TASK/'collected/145-records.jsonl', *sorted((TASK/'collected').glob('145-records-*.jsonl')),
+                   *sorted((TASK/'collected').glob('amd-records-*.jsonl'))]
     for collected in collections:
         input_hashes[str(collected)] = hashlib.sha256(collected.read_bytes()).hexdigest()
         for line in collected.read_text().splitlines():
@@ -358,7 +360,9 @@ def main():
             state = 'operator_stopped'
         if progress_only:
             related_stop = sidecars.get((s['host'],str(Path(path).parent),'stopped.json'))
-            if related_stop:
+            # The two-axis launcher kept its state beside the run, under results/ instead of runs/.
+            launcher = sidecars.get((s['host'],str(Path(path).parent).replace('/runs/','/results/',1),'pipeline.json'))
+            if related_stop or (launcher and launcher['document'].get('phase')=='operator_stopped'):
                 state,stopped = 'operator_stopped','operator_stop'
             if str(d.get('pid')) in forced_stops:
                 state,stopped = 'operator_stopped','operator_forced_stop'

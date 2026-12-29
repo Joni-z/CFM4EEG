@@ -54,7 +54,7 @@
 
 - Torch 沿用 Slurm 调度，按需申请。原始数组和逐窗输出留在非公开目录。
 - 145 只用空闲的 GPU 4–7，不终止任何任务，数据总量不超过 200 GB（[D-080](4-decisions.md)）。
-- [台账](../experiments/README.md)为 1,788 条。12 月 15 日以后没有正式训练，探针和筛查结果单列在 [experiments/audits](../experiments/audits/README.md)。
+- [台账](../experiments/README.md)为 1,798 条。12 月 29 日与 AMD 上的原始文件[对账](../experiments/audits/amd-recovery-20261229.md)：完成的结果没有遗漏，补录了 10 个中断训练（只有验证曲线）。12 月 15 日以后没有正式训练，探针和筛查结果单列在 [experiments/audits](../experiments/audits/README.md)。
 
 ## 更早的结果在哪
 

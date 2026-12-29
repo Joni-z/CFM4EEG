@@ -2,7 +2,7 @@
 
 [返回总入口](../README.md)
 
-共 278 条记录。[完整精度及来源 CSV](tuev.csv)。
+共 279 条记录。[完整精度及来源 CSV](tuev.csv)。
 同一表中的数据协议、模型版本和训练配置可能不同，请先核对协议；本页不选择最佳 seed、不合并跨协议成绩。
 空白表示原记录缺失；没有测试结果的训练记录保留空白。显示六位小数，CSV 保留原始精度。
 
@@ -78,7 +78,7 @@
 | `b100705fff8141f10372` | st_transformer<br>tuev-st_transformer | not_explicitly_recorded | 2 | completed_record<br>clinical_run | 0.479248 |  |  |  | 0.457732 | 0.731769 |
 | `7122d48bd073c920f2b5` | tfm<br>tuev-tfm_single_rebuild20261021 | pretrained | 0 | completed_record<br>clinical_run | 0.599408 |  |  |  | 0.567544 | 0.790529 |
 
-## shared16_29421（209 条）
+## shared16_29421（210 条）
 
 | 记录 ID | 模型 / run | 初始化 | seed | 状态 / 类型 | κ | PR-AUC | AP | AUROC | Bal. acc. | wF1 |
 |---|---|---|---|---|---:|---:|---:|---:|---:|---:|
@@ -251,6 +251,7 @@
 | `e9622af3887a49819b8b` | quad_range前端 → biot<br>tuev-biot_range_measured_sean | not_explicitly_recorded | 1 | completed_record<br>clinical_run | 0.582874 |  |  |  | 0.520182 | 0.782344 |
 | `57b506accee5e966099b` | quad_range前端 → biot<br>tuev-biot_range_measured_sean | not_explicitly_recorded | 2 | completed_record<br>clinical_run | 0.652658 |  |  |  | 0.552080 | 0.821159 |
 | `ffabf1d980267c7e1ecd` | quad_range前端 → cbramod<br>tuev-cbramod_quad_range_20260916 | scratch | 0 | completed_record<br>clinical_run | 0.613269 |  |  |  | 0.520963 | 0.795867 |
+| `b5e6e96deadd7fa166c3` | quad_range前端 → cbramod<br>tuev-cbramod_range_identity_sean | scratch | 2 | incomplete_status_unknown<br>training_progress |  |  |  |  |  |  |
 | `e8622ac70ec988a0ab71` | quad_range前端 → cbramod<br>tuev-cbramod_range_measured_sean | scratch | 1 | completed_record<br>clinical_run | 0.537164 |  |  |  | 0.541155 | 0.760190 |
 | `5941e653b0a08f5cb1c9` | quad_range前端 → cbramod<br>tuev-cbramod_range_measured_sean | scratch | 2 | completed_record<br>clinical_run | 0.610752 |  |  |  | 0.555865 | 0.794975 |
 | `ac9c34c3b0ab585a0e34` | reve<br>tuev-reve_pretrained | pretrained | 0 | completed_record<br>clinical_run | 0.718846 |  |  |  | 0.650589 | 0.853642 |
