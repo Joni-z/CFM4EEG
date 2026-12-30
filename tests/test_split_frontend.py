@@ -126,3 +126,22 @@ def test_grid_and_guards():
             build_model(c, (16, 1000))
     with pytest.raises(ValueError):
         SplitFrontend(8, 200, 1000, arm="other")
+
+
+def test_window_coupling_on_the_plain_base():
+    x = windows()
+    base, real, perm = make("unsplit"), make("unsplit", couplet="real"), make("unsplit", couplet="perm")
+    trunk = {k: v for k, v in real.state_dict().items() if not k.startswith("couplet.")}
+    assert trunk.keys() == base.state_dict().keys()
+    assert all(torch.equal(v, base.state_dict()[k]) for k, v in trunk.items())   # same start for every arm
+    for m in (base, real, perm):
+        m.eval()
+    with torch.no_grad():
+        torch.testing.assert_close(real(x), base(x))          # zero-initialised map
+        real.couplet.weight.normal_()
+        perm.couplet.weight.copy_(real.couplet.weight)
+        assert (real(x) - base(x)).abs().max() > 1e-3
+        assert (real(x) - perm(x)).abs().max() > 1e-3
+    for arm in ("real", "wrong"):
+        with pytest.raises(ValueError):
+            make(arm, couplet="real")                         # coupling enters in one place only

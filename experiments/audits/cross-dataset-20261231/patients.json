@@ -1,0 +1,159 @@
+{
+ "iiic->tuev": {
+  "all": {
+   "off": 0.1625,
+   "perm": 0.1746
+  },
+  "each cluster equal within class": {
+   "off": 0.0891,
+   "perm": 0.1068
+  },
+  "leave one cluster out, off": [
+   0.0619,
+   0.1789
+  ],
+  "drop the five most helpful clusters, off": 0.0328,
+  "leave one cluster out, perm": [
+   0.0588,
+   0.1905
+  ],
+  "drop the five most helpful clusters, perm": 0.0242,
+  "other: clusters better/worse than off, perm; mean recall": [
+   201,
+   [
+    49,
+    26
+   ],
+   [
+    37,
+    48
+   ],
+   {
+    "off": 0.91,
+    "real": 0.914,
+    "perm": 0.93
+   }
+  ],
+  "other: share of windows in the three largest clusters": 0.049,
+  "lateralized: clusters better/worse than off, perm; mean recall": [
+   29,
+   [
+    20,
+    20
+   ],
+   [
+    2,
+    2
+   ],
+   {
+    "off": 0.561,
+    "real": 0.643,
+    "perm": 0.57
+   }
+  ],
+  "lateralized: share of windows in the three largest clusters": 0.383,
+  "generalized: clusters better/worse than off, perm; mean recall": [
+   31,
+   [
+    15,
+    25
+   ],
+   [
+    11,
+    2
+   ],
+   {
+    "off": 0.516,
+    "real": 0.616,
+    "perm": 0.421
+   }
+  ],
+  "generalized: share of windows in the three largest clusters": 0.601,
+  "kappa with the best class offsets": {
+   "off": 0.5916,
+   "real": 0.7663,
+   "perm": 0.6041
+  },
+  "each distinct waveform once": {
+   "distinct": 7683,
+   "off": 0.1622,
+   "perm": 0.1975
+  }
+ },
+ "tuev->iiic": {
+  "all": {
+   "off": 0.0522,
+   "perm": 0.0798
+  },
+  "each cluster equal within class": {
+   "off": 0.04,
+   "perm": 0.0539
+  },
+  "leave one cluster out, off": [
+   0.0441,
+   0.0546
+  ],
+  "drop the five most helpful clusters, off": 0.037,
+  "leave one cluster out, perm": [
+   0.0726,
+   0.0818
+  ],
+  "drop the five most helpful clusters, perm": 0.0642,
+  "other: clusters better/worse than off, perm; mean recall": [
+   224,
+   [
+    184,
+    164
+   ],
+   [
+    15,
+    20
+   ],
+   {
+    "off": 0.657,
+    "real": 0.758,
+    "perm": 0.682
+   }
+  ],
+  "other: share of windows in the three largest clusters": 0.056,
+  "lateralized: clusters better/worse than off, perm; mean recall": [
+   167,
+   [
+    65,
+    89
+   ],
+   [
+    58,
+    43
+   ],
+   {
+    "off": 0.384,
+    "real": 0.397,
+    "perm": 0.352
+   }
+  ],
+  "lateralized: share of windows in the three largest clusters": 0.076,
+  "generalized: clusters better/worse than off, perm; mean recall": [
+   149,
+   [
+    28,
+    42
+   ],
+   [
+    83,
+    68
+   ],
+   {
+    "off": 0.613,
+    "real": 0.571,
+    "perm": 0.59
+   }
+  ],
+  "generalized: share of windows in the three largest clusters": 0.081,
+  "kappa with the best class offsets": {
+   "off": 0.4253,
+   "real": 0.4727,
+   "perm": 0.4217
+  }
+ }
+}

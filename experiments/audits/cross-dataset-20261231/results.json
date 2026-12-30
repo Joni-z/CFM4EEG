@@ -1,0 +1,295 @@
+{
+ "tuev->iiic": {
+  "windows": 42751,
+  "clusters": 235,
+  "unit": "368-row block",
+  "per_class": [
+   16437,
+   12700,
+   13614
+  ],
+  "runs": {
+   "off3": {
+    "kappa": 0.4097,
+    "balanced_acc": 0.6047,
+    "auroc": 0.7678,
+    "recall": [
+     0.663,
+     0.483,
+     0.669
+    ]
+   },
+   "off4": {
+    "kappa": 0.4206,
+    "balanced_acc": 0.6136,
+    "auroc": 0.7752,
+    "recall": [
+     0.609,
+     0.492,
+     0.74
+    ]
+   },
+   "off5": {
+    "kappa": 0.3966,
+    "balanced_acc": 0.5904,
+    "auroc": 0.7834,
+    "recall": [
+     0.717,
+     0.286,
+     0.769
+    ]
+   },
+   "real3": {
+    "kappa": 0.4354,
+    "balanced_acc": 0.6153,
+    "auroc": 0.8071,
+    "recall": [
+     0.813,
+     0.398,
+     0.634
+    ]
+   },
+   "real4": {
+    "kappa": 0.442,
+    "balanced_acc": 0.6251,
+    "auroc": 0.8116,
+    "recall": [
+     0.696,
+     0.5,
+     0.679
+    ]
+   },
+   "real5": {
+    "kappa": 0.5063,
+    "balanced_acc": 0.6628,
+    "auroc": 0.8448,
+    "recall": [
+     0.786,
+     0.391,
+     0.811
+    ]
+   },
+   "perm3": {
+    "kappa": 0.4112,
+    "balanced_acc": 0.6068,
+    "auroc": 0.7761,
+    "recall": [
+     0.638,
+     0.492,
+     0.69
+    ]
+   },
+   "perm4": {
+    "kappa": 0.3483,
+    "balanced_acc": 0.5587,
+    "auroc": 0.7794,
+    "recall": [
+     0.781,
+     0.307,
+     0.588
+    ]
+   },
+   "perm5": {
+    "kappa": 0.3846,
+    "balanced_acc": 0.5843,
+    "auroc": 0.7929,
+    "recall": [
+     0.645,
+     0.279,
+     0.829
+    ]
+   }
+  },
+  "mean": {
+   "off": {
+    "kappa": 0.409,
+    "balanced_acc": 0.6029,
+    "auroc": 0.7755
+   },
+   "real": {
+    "kappa": 0.4612,
+    "balanced_acc": 0.6344,
+    "auroc": 0.8212
+   },
+   "perm": {
+    "kappa": 0.3814,
+    "balanced_acc": 0.5833,
+    "auroc": 0.7828
+   }
+  },
+  "pairs": {
+   "real-off": {
+    "mean": 0.0522,
+    "by_seed": [
+     0.0256,
+     0.0214,
+     0.1097
+    ],
+    "ci": [
+     0.0327,
+     0.0768
+    ]
+   },
+   "real-perm": {
+    "mean": 0.0798,
+    "by_seed": [
+     0.0242,
+     0.0937,
+     0.1216
+    ],
+    "ci": [
+     0.0609,
+     0.1029
+    ]
+   }
+  },
+  "passed": true
+ },
+ "iiic->tuev": {
+  "windows": 71164,
+  "clusters": 254,
+  "unit": "patient",
+  "per_class": [
+   53726,
+   6184,
+   11254
+  ],
+  "runs": {
+   "off3": {
+    "kappa": 0.5485,
+    "balanced_acc": 0.6715,
+    "auroc": 0.8885,
+    "recall": [
+     0.947,
+     0.636,
+     0.432
+    ]
+   },
+   "off4": {
+    "kappa": 0.5322,
+    "balanced_acc": 0.6601,
+    "auroc": 0.873,
+    "recall": [
+     0.933,
+     0.616,
+     0.431
+    ]
+   },
+   "off5": {
+    "kappa": 0.5858,
+    "balanced_acc": 0.695,
+    "auroc": 0.8997,
+    "recall": [
+     0.936,
+     0.617,
+     0.532
+    ]
+   },
+   "real3": {
+    "kappa": 0.7298,
+    "balanced_acc": 0.7976,
+    "auroc": 0.9355,
+    "recall": [
+     0.94,
+     0.698,
+     0.755
+    ]
+   },
+   "real4": {
+    "kappa": 0.6931,
+    "balanced_acc": 0.7862,
+    "auroc": 0.9279,
+    "recall": [
+     0.917,
+     0.704,
+     0.737
+    ]
+   },
+   "real5": {
+    "kappa": 0.731,
+    "balanced_acc": 0.7897,
+    "auroc": 0.9351,
+    "recall": [
+     0.948,
+     0.679,
+     0.742
+    ]
+   },
+   "perm3": {
+    "kappa": 0.5317,
+    "balanced_acc": 0.6557,
+    "auroc": 0.8862,
+    "recall": [
+     0.953,
+     0.645,
+     0.369
+    ]
+   },
+   "perm4": {
+    "kappa": 0.5386,
+    "balanced_acc": 0.6519,
+    "auroc": 0.8761,
+    "recall": [
+     0.953,
+     0.617,
+     0.386
+    ]
+   },
+   "perm5": {
+    "kappa": 0.5599,
+    "balanced_acc": 0.6648,
+    "auroc": 0.8946,
+    "recall": [
+     0.96,
+     0.612,
+     0.422
+    ]
+   }
+  },
+  "mean": {
+   "off": {
+    "kappa": 0.5555,
+    "balanced_acc": 0.6755,
+    "auroc": 0.8871
+   },
+   "real": {
+    "kappa": 0.718,
+    "balanced_acc": 0.7912,
+    "auroc": 0.9328
+   },
+   "perm": {
+    "kappa": 0.5434,
+    "balanced_acc": 0.6575,
+    "auroc": 0.8856
+   }
+  },
+  "pairs": {
+   "real-off": {
+    "mean": 0.1625,
+    "by_seed": [
+     0.1813,
+     0.161,
+     0.1452
+    ],
+    "ci": [
+     0.0284,
+     0.3306
+    ]
+   },
+   "real-perm": {
+    "mean": 0.1746,
+    "by_seed": [
+     0.1981,
+     0.1545,
+     0.1711
+    ],
+    "ci": [
+     0.0208,
+     0.3648
+    ]
+   }
+  },
+  "passed": true
+ },
+ "passed": true
+}

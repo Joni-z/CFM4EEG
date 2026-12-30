@@ -250,10 +250,11 @@ class TriAxialPACLock(nn.Module):
         self.couplet = None
         if cfg.get("couplet") is not None:
             from ..couplet import Couplet
-            if (self.freq_mixer not in ("none", "attention") or cfg.get("pac_token_mode") != "identity"
-                    or cfg.get("tokenizer_mode") != "pac_interaction" or self.learned_montage
+            plain = (cfg.get("tokenizer_mode") == "pac_interaction" and cfg.get("pac_token_mode") == "identity"
+                     or cfg.get("tokenizer_mode") == "split" and (cfg.get("split") or {}).get("arm") == "unsplit")
+            if (self.freq_mixer not in ("none", "attention") or not plain or self.learned_montage
                     or self.prior_injection != "none" or cfg.get("window_coupling") is not None):
-                raise ValueError("Couplet requires the identity model without other injections")
+                raise ValueError("Couplet requires a model without other coupling or injections")
             self.couplet = Couplet(cfg["dataset"], cfg["seq_len"], cfg["num_classes"],
                                    cfg["couplet"], cfg["sample_rate"])
         if self.prior_injection not in ("none", "early", "late"):

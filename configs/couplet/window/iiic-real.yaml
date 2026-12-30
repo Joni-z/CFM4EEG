@@ -1,0 +1,50 @@
+# The base plus whole-window PAC and AAC on the class scores (measured). Everything else equals the base run.
+batch_size: 32
+data_root: $PACLOCK_PROC/processed/iiic
+dataset: iiic
+device: cuda
+epochs: 20
+eval_every_steps: 0
+grad_clip: 1.0
+group: couplet_window_20261231
+label_smoothing: 0.1
+loss: cross_entropy
+lr: 0.0001
+max_hours: 0
+model: paclock
+model_kwargs:
+  arch: triaxial
+  augmentations:
+  - flip0.5
+  - jitter0.05
+  - mask0.2
+  - channel0.2
+  - frequency0.2
+  band_pe: index
+  d_model: 128
+  depth: 6
+  dropout: 0.35
+  freq_mixer: none
+  n_bands: 5
+  n_heads: 4
+  patch_len: 50
+  space_over_bands: true
+  spatial_pe: xyz
+  split: {arm: unsplit, ridge: 3.0, upper: 40.0}
+  tokenizer_mode: split
+  couplet: real
+name: couplet-window-iiic-real
+num_classes: 6
+num_workers: 4
+optimizer: adamw
+patience: 20
+sample_rate: 200
+scheduler: cosine
+seed: 0
+weight_decay: 0.05
+save_checkpoint: true
+evaluate_test: false
+checkpoint_selection: validation_best
+run_monitor: true
+amp: false
+require_rebuild_ready: false

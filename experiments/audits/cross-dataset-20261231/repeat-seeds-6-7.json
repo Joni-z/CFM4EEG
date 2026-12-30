@@ -1,0 +1,231 @@
+{
+ "tuev->iiic": {
+  "windows": 42751,
+  "clusters": 235,
+  "unit": "368-row block",
+  "per_class": [
+   16437,
+   12700,
+   13614
+  ],
+  "runs": {
+   "off6": {
+    "kappa": 0.3645,
+    "balanced_acc": 0.5712,
+    "auroc": 0.7628,
+    "recall": [
+     0.717,
+     0.351,
+     0.646
+    ]
+   },
+   "off7": {
+    "kappa": 0.3443,
+    "balanced_acc": 0.5564,
+    "auroc": 0.7456,
+    "recall": [
+     0.721,
+     0.325,
+     0.624
+    ]
+   },
+   "real6": {
+    "kappa": 0.3693,
+    "balanced_acc": 0.5669,
+    "auroc": 0.7948,
+    "recall": [
+     0.887,
+     0.16,
+     0.654
+    ]
+   },
+   "real7": {
+    "kappa": 0.397,
+    "balanced_acc": 0.5868,
+    "auroc": 0.7961,
+    "recall": [
+     0.854,
+     0.243,
+     0.664
+    ]
+   },
+   "perm6": {
+    "kappa": 0.348,
+    "balanced_acc": 0.5558,
+    "auroc": 0.7692,
+    "recall": [
+     0.802,
+     0.201,
+     0.665
+    ]
+   },
+   "perm7": {
+    "kappa": 0.3592,
+    "balanced_acc": 0.5638,
+    "auroc": 0.7677,
+    "recall": [
+     0.778,
+     0.244,
+     0.669
+    ]
+   }
+  },
+  "mean": {
+   "off": {
+    "kappa": 0.3544,
+    "balanced_acc": 0.5638,
+    "auroc": 0.7542
+   },
+   "real": {
+    "kappa": 0.3831,
+    "balanced_acc": 0.5768,
+    "auroc": 0.7954
+   },
+   "perm": {
+    "kappa": 0.3536,
+    "balanced_acc": 0.5598,
+    "auroc": 0.7685
+   }
+  },
+  "pairs": {
+   "real-off": {
+    "mean": 0.0288,
+    "by_seed": [
+     0.0048,
+     0.0527
+    ],
+    "ci": [
+     -0.0012,
+     0.0614
+    ]
+   },
+   "real-perm": {
+    "mean": 0.0296,
+    "by_seed": [
+     0.0213,
+     0.0378
+    ],
+    "ci": [
+     0.0066,
+     0.0572
+    ]
+   }
+  },
+  "passed": false
+ },
+ "iiic->tuev": {
+  "windows": 71164,
+  "clusters": 254,
+  "unit": "patient",
+  "per_class": [
+   53726,
+   6184,
+   11254
+  ],
+  "runs": {
+   "off6": {
+    "kappa": 0.6221,
+    "balanced_acc": 0.7349,
+    "auroc": 0.903,
+    "recall": [
+     0.913,
+     0.663,
+     0.629
+    ]
+   },
+   "off7": {
+    "kappa": 0.6245,
+    "balanced_acc": 0.7266,
+    "auroc": 0.8911,
+    "recall": [
+     0.932,
+     0.663,
+     0.585
+    ]
+   },
+   "real6": {
+    "kappa": 0.7034,
+    "balanced_acc": 0.7783,
+    "auroc": 0.9279,
+    "recall": [
+     0.938,
+     0.725,
+     0.672
+    ]
+   },
+   "real7": {
+    "kappa": 0.674,
+    "balanced_acc": 0.7441,
+    "auroc": 0.9131,
+    "recall": [
+     0.947,
+     0.702,
+     0.583
+    ]
+   },
+   "perm6": {
+    "kappa": 0.5981,
+    "balanced_acc": 0.7077,
+    "auroc": 0.8999,
+    "recall": [
+     0.928,
+     0.676,
+     0.519
+    ]
+   },
+   "perm7": {
+    "kappa": 0.6117,
+    "balanced_acc": 0.7073,
+    "auroc": 0.8962,
+    "recall": [
+     0.95,
+     0.68,
+     0.492
+    ]
+   }
+  },
+  "mean": {
+   "off": {
+    "kappa": 0.6233,
+    "balanced_acc": 0.7308,
+    "auroc": 0.8971
+   },
+   "real": {
+    "kappa": 0.6887,
+    "balanced_acc": 0.7612,
+    "auroc": 0.9205
+   },
+   "perm": {
+    "kappa": 0.6049,
+    "balanced_acc": 0.7075,
+    "auroc": 0.8981
+   }
+  },
+  "pairs": {
+   "real-off": {
+    "mean": 0.0654,
+    "by_seed": [
+     0.0813,
+     0.0495
+    ],
+    "ci": [
+     -0.0059,
+     0.1321
+    ]
+   },
+   "real-perm": {
+    "mean": 0.0838,
+    "by_seed": [
+     0.1053,
+     0.0624
+    ],
+    "ci": [
+     -0.0008,
+     0.1743
+    ]
+   }
+  },
+  "passed": false
+ },
+ "passed": false
+}
