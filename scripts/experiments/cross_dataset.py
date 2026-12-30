@@ -124,6 +124,8 @@ def direction(folders, out, source, target, seeds):
     held = np.stack([v.reshape(n, 3, 3).sum(2) for v in c.values()])[0]
     total, share = held.sum(0), (held > 0).sum(0)
     level = {k: kappa(((v.reshape(n, 3, 3) / np.maximum(held, 1)[:, :, None]).sum(0) * (total / share)[:, None]).reshape(9)) for k, v in c.items()}
+    # Sensitivity only: every patient (or block) weighs the same over all of its windows.
+    even = {k: kappa((v / v.sum(1, keepdims=True)).sum(0)) for k, v in c.items()}
 
     def auroc(v):
         p = np.exp(v - v.max(1, keepdims=True))
@@ -133,20 +135,45 @@ def direction(folders, out, source, target, seeds):
                     auroc=round(float(auroc(z[k])), 4), recall=[round(float((p[y == i] == i).mean()), 3) for i in range(3)])
             for k, p in pred.items()}
     mean = {a: {m: round(float(np.mean([runs[f"{a}{s}"][m] for s in seeds])), 4) for m in ("kappa", "balanced_acc", "auroc")} for a in ARMS}
-    pairs = {}
+    pairs, exact = {}, {}
     for b in ("off", "perm"):
         d = [float(kappa(c[f"real{s}"].sum(0)) - kappa(c[f"{b}{s}"].sum(0))) for s in seeds]
         ci = np.quantile(np.mean([boot[f"real{s}"] - boot[f"{b}{s}"] for s in seeds], 0), [.025, .975])
+        exact[b] = dict(mean=float(np.mean(d)), least=min(d), low=float(ci[0]),
+                        equal=float(np.mean([level[f"real{s}"] - level[f"{b}{s}"] for s in seeds])))
         pairs[f"real-{b}"] = dict(mean=round(float(np.mean(d)), 4), by_seed=[round(v, 4) for v in d], ci=[round(float(v), 4) for v in ci],
-                                 equal_clusters=round(float(np.mean([level[f"real{s}"] - level[f"{b}{s}"] for s in seeds])), 4))
-    ok = all(p["mean"] >= LEAST and min(p["by_seed"]) > 0 for p in pairs.values()) and pairs["real-perm"]["ci"][0] > 0
+                                 equal_clusters=round(exact[b]["equal"], 4),
+                                 equal_patients_overall=round(float(np.mean([even[f"real{s}"] - even[f"{b}{s}"] for s in seeds])), 4))
+    # Decided on unrounded values.
+    ok = all(e["mean"] >= LEAST and e["least"] > 0 for e in exact.values()) and exact["perm"]["low"] > 0
+    equal_ok = all(e["equal"] >= LEAST for e in exact.values())
     return dict(windows=len(y), clusters=int(n), unit="patient" if target == "tuev" else "368-row block",
-                per_class=np.bincount(y).tolist(), runs=runs, mean=mean, pairs=pairs, passed=bool(ok))
+                per_class=np.bincount(y).tolist(), runs=runs, mean=mean, pairs=pairs, passed=bool(ok), equal_clusters_passed=bool(equal_ok))
+
+
+def own_cohort(out, family):
+    """Mean best validation kappa of the training cohort's own task, all classes, per arm."""
+    runs = FAMILY[family]
+    best = {(d, a): [json.loads((out / "models" / runs["name"](d, a) / f"seed{s}" / "validation_result.json").read_text())["best_val"]
+                     for s in runs["seeds"]] for d in SHARED for a in ARMS}
+    return {d: {a: float(np.mean(best[d, a])) for a in ARMS} for d in SHARED}
+
+
+def judge_window(main, own):
+    """couplet-window-20261231/plan.md: all three conditions, IIIC -> TUEV only for the first two."""
+    checks = dict(gain=main["passed"], equal_clusters=main["equal_clusters_passed"],
+                  own_cohort=all(k["real"] - k["off"] >= -.01 for k in own.values()))
+    return dict(checks=checks, passed=all(checks.values()))
 
 
 def report(folders, out, family="recipe"):
     result = {f"{a}->{b}": direction(folders, out, a, b, FAMILY[family]["seeds"]) for a, b in (("tuev", "iiic"), ("iiic", "tuev"))}
-    result["passed"] = all(r["passed"] for r in result.values())
+    if family == "window":
+        own = own_cohort(out, family)
+        result["own_validation"] = {d: {a: round(v, 4) for a, v in k.items()} for d, k in own.items()}
+        result.update(judge_window(result["iiic->tuev"], own))
+    else:
+        result["passed"] = all(r["passed"] for r in result.values())
     (out / "cross-dataset.json").write_text(json.dumps(result, indent=1) + "\n")
     print(json.dumps(result, indent=1))
 
