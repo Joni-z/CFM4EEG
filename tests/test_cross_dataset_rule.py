@@ -52,6 +52,7 @@ def test_direction_passes_on_a_clear_gain(tmp_path, monkeypatch):
     pair = got["pairs"]["real-perm"]
     assert pair["mean"] == pytest.approx(.3) and pair["equal_clusters"] == pytest.approx(.3)
     assert pair["equal_patients_overall"] == pytest.approx(.3)
+    assert pair["equal_clusters_without_best"] == pytest.approx([.3] * 5)  # every patient gains the same
 
 
 def test_direction_fails_without_a_gain_over_the_control(tmp_path, monkeypatch):

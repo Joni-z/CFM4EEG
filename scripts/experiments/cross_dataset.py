@@ -124,6 +124,21 @@ def direction(folders, out, source, target, seeds):
     held = np.stack([v.reshape(n, 3, 3).sum(2) for v in c.values()])[0]
     total, share = held.sum(0), (held > 0).sum(0)
     level = {k: kappa(((v.reshape(n, 3, 3) / np.maximum(held, 1)[:, :, None]).sum(0) * (total / share)[:, None]).reshape(9)) for k, v in c.items()}
+    each = {k: v.reshape(n, 3, 3) / np.maximum(held, 1)[:, :, None] for k, v in c.items()}
+
+    def without(b, count):
+        """Equal-cluster gain after removing, one at a time, the clusters that help real most. Sensitivity only."""
+        keep, gains = np.ones(n, bool), []
+
+        def gain(m):
+            present = np.maximum((held[m] > 0).sum(0), 1)
+            k = {a: [kappa((each[f"{a}{s}"][m].sum(0) * (total / present)[:, None]).reshape(9)) for s in seeds] for a in ("real", b)}
+            return float(np.mean(np.subtract(k["real"], k[b])))
+        for _ in range(min(count, n - 1)):
+            i = min(np.flatnonzero(keep), key=lambda j: gain(np.where(np.arange(n) == j, False, keep)))
+            keep[i] = False
+            gains.append(round(gain(keep), 4))
+        return gains
     # Sensitivity only: every patient (or block) weighs the same over all of its windows.
     even = {k: kappa((v / v.sum(1, keepdims=True)).sum(0)) for k, v in c.items()}
 
@@ -143,6 +158,7 @@ def direction(folders, out, source, target, seeds):
                         equal=float(np.mean([level[f"real{s}"] - level[f"{b}{s}"] for s in seeds])))
         pairs[f"real-{b}"] = dict(mean=round(float(np.mean(d)), 4), by_seed=[round(v, 4) for v in d], ci=[round(float(v), 4) for v in ci],
                                  equal_clusters=round(exact[b]["equal"], 4),
+                                 equal_clusters_without_best=without(b, 5),
                                  equal_patients_overall=round(float(np.mean([even[f"real{s}"] - even[f"{b}{s}"] for s in seeds])), 4))
     # Decided on unrounded values.
     ok = all(e["mean"] >= LEAST and e["least"] > 0 for e in exact.values()) and exact["perm"]["low"] > 0
