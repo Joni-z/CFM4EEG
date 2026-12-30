@@ -178,6 +178,15 @@ class TriAxialPACLock(nn.Module):
                 fusion_heads=cfg.get("fusion_heads", 4),
                 copula_shrinkage=cfg.get("copula_shrinkage", 0.05),
             )
+        elif cfg.get("tokenizer_mode") == "split":
+            from .frontend.split import SplitFrontend
+            if self.freq_mixer != "none" or cfg.get("aux_recon_weight", 0) or self.learned_montage:
+                raise ValueError("split tokens require the two-axis encoder without auxiliary loss or montage")
+            if cfg["n_bands"] != SplitFrontend.n_bands or cfg.get("band_pe", "hz") != "index":
+                raise ValueError("split tokens have five bands and need band_pe=index")
+            options = dict(cfg.get("split") or {})
+            frontend_cls = lambda **_: SplitFrontend(
+                d, cfg["sample_rate"], cfg["seq_len"], cfg.get("patch_len", 200), **options)
         self.frontend = frontend_cls(
             **frontend_extra,
             n_bands=cfg["n_bands"], hidden_dim=d, sample_rate=cfg["sample_rate"],
@@ -453,7 +462,10 @@ class TriAxialPACLock(nn.Module):
         if self.learned_montage:
             eye = torch.eye(x.shape[1], device=x.device, dtype=x.dtype)
             x = torch.einsum("vc,bct->bvt", eye + self.montage_delta, x)
-        frontend_out = self.frontend(x)
+        if getattr(self.frontend, "needs_clean", False):
+            frontend_out = self.frontend(x, x if self.augment.kept_coupling else raw, raw)
+        else:
+            frontend_out = self.frontend(x)
         if self.freq_mixer == "phase":
             tokens, coupling, band_hz, pac_vector = frontend_out
             if phase_mode == "magnitude":

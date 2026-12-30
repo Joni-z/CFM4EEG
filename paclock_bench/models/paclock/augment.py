@@ -102,8 +102,13 @@ class RandomAugment(nn.Module):
     def __init__(self, specs):
         super().__init__()
         self.augs = nn.ModuleList([_make(s) for s in specs])
+        self.kept_coupling = True
 
     def forward(self, x):
+        self.kept_coupling = True
         if not self.training or len(self.augs) == 0:
             return x
-        return self.augs[random.randint(0, len(self.augs) - 1)](x)
+        chosen = self.augs[random.randint(0, len(self.augs) - 1)]
+        # The others add samples or frequencies that break the envelopes.
+        self.kept_coupling = isinstance(chosen, (Flip, ChannelMask, nn.Identity))
+        return chosen(x)
