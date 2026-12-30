@@ -1,0 +1,498 @@
+{
+ "posthoc": true,
+ "n_draws": 10000,
+ "cohorts": {
+  "tuev": {
+   "n": 9,
+   "units": 58,
+   "components": 56,
+   "rows": 15487,
+   "largest_component": 968,
+   "groups_per_class": [
+    7,
+    2,
+    3,
+    5,
+    11,
+    43
+   ],
+   "rows_by_fold": [
+    3669,
+    4215,
+    3489,
+    4114
+   ],
+   "missing": {},
+   "job": "28663998",
+   "mean_mbit": -341.11775,
+   "mean_gain": [
+    0.01643,
+    0.02417
+   ]
+  },
+  "iiic": {
+   "n": 2,
+   "units": 545,
+   "components": 488,
+   "rows": 15778,
+   "largest_component": 2814,
+   "groups_per_class": [
+    270,
+    210,
+    38,
+    43,
+    66,
+    170
+   ],
+   "rows_by_fold": [
+    3156,
+    6329,
+    3244,
+    3049
+   ],
+   "missing": {},
+   "job": "28664659",
+   "mean_mbit": 50.39006,
+   "mean_gain": [
+    0.02565,
+    0.0277
+   ]
+  }
+ },
+ "models": {
+  "tuev/cbramod-ft": {
+   "mbit": -135.30621,
+   "ci": [
+    -350.80648,
+    490.78584
+   ],
+   "perm": 0.0262,
+   "off": 0.035,
+   "native": 0.6769
+  },
+  "tuev/labram-ft": {
+   "mbit": -564.99784,
+   "ci": [
+    -826.73489,
+    164.94335
+   ],
+   "perm": 0.004,
+   "off": 0.0086,
+   "native": 0.6013
+  },
+  "tuev/ffcl": {
+   "mbit": -400.04651,
+   "ci": [
+    -836.69274,
+    691.46093
+   ],
+   "perm": 0.0014,
+   "off": 0.0043,
+   "native": 0.4586
+  },
+  "tuev/tfm-ft": {
+   "mbit": -316.1035,
+   "ci": [
+    -515.32477,
+    78.88631
+   ],
+   "perm": 0.0279,
+   "off": 0.0414,
+   "native": 0.5216
+  },
+  "tuev/cbramodstem-2ax": {
+   "mbit": 22.75949,
+   "ci": [
+    -299.54416,
+    674.71573
+   ],
+   "perm": 0.0214,
+   "off": 0.0255,
+   "native": 0.7381
+  },
+  "tuev/couplet-rot-s0": {
+   "mbit": -418.95841,
+   "ci": [
+    -678.84367,
+    479.7396
+   ],
+   "perm": 0.0017,
+   "off": -0.001,
+   "native": 0.6932
+  },
+  "tuev/we-2ax-none": {
+   "mbit": -405.83026,
+   "ci": [
+    -681.15021,
+    456.24154
+   ],
+   "perm": 0.007,
+   "off": 0.0359,
+   "native": 0.6608
+  },
+  "tuev/we-2ax": {
+   "mbit": -585.7208,
+   "ci": [
+    -778.14018,
+    86.0897
+   ],
+   "perm": 0.0101,
+   "off": 0.0102,
+   "native": 0.6651
+  },
+  "tuev/raw-2ax": {
+   "mbit": -265.85575,
+   "ci": [
+    -510.86172,
+    782.85461
+   ],
+   "perm": 0.0482,
+   "off": 0.0576,
+   "native": 0.621
+  },
+  "iiic/biot": {
+   "mbit": 72.72402,
+   "ci": [
+    -5.98598,
+    135.56018
+   ],
+   "perm": 0.0308,
+   "off": 0.0335,
+   "native": 0.3878
+  },
+  "iiic/we-2ax-none": {
+   "mbit": 28.05611,
+   "ci": [
+    -0.83839,
+    52.51452
+   ],
+   "perm": 0.0205,
+   "off": 0.0219,
+   "native": 0.4931
+  }
+ },
+ "direction": {
+  "perm": true,
+  "off": true
+ },
+ "tuev": {
+  "perm": {
+   "rho": 0.56667,
+   "ci": [
+    -0.15,
+    0.78333
+   ],
+   "valid": 8357,
+   "leave_one_range": [
+    0.5,
+    0.61905
+   ]
+  },
+  "off": {
+   "rho": 0.5,
+   "ci": [
+    -0.15,
+    0.63333
+   ],
+   "valid": 8357,
+   "leave_one_range": [
+    0.40476,
+    0.57143
+   ]
+  }
+ },
+ "iiic": {
+  "perm": {
+   "rho": 1.0,
+   "ci": [
+    -1.0,
+    1.0
+   ],
+   "valid": 10000,
+   "leave_one_range": null
+  },
+  "off": {
+   "rho": 1.0,
+   "ci": [
+    -1.0,
+    1.0
+   ],
+   "valid": 10000,
+   "leave_one_range": null
+  }
+ },
+ "all": {
+  "perm": {
+   "rho": 0.63636,
+   "ci": [
+    -0.1,
+    0.74545
+   ],
+   "valid": 8357,
+   "leave_one_range": [
+    0.56364,
+    0.67273
+   ]
+  },
+  "off": {
+   "rho": 0.40909,
+   "ci": [
+    -0.1,
+    0.51818
+   ],
+   "valid": 8357,
+   "leave_one_range": [
+    0.27273,
+    0.51515
+   ]
+  }
+ },
+ "consistent": false,
+ "method": {
+  "seed": 20261231,
+  "folds": 4,
+  "lambda_squared_frobenius": 0.001,
+  "calibration": "fixed logits plus linear correction, no bias",
+  "gain_order": [
+   "real-minus-perm",
+   "real-minus-native"
+  ],
+  "interval": "paired group bootstrap, fixed fits",
+  "source": "L6 validation_to_test published fixed head aggregate",
+  "jobs": [
+   "28663998",
+   "28664659"
+  ]
+ },
+ "sensitivity": {
+  "posthoc": true,
+  "zero_rows": 219,
+  "order": [
+   "biot",
+   "we-2ax-none"
+  ],
+  "jobs": [
+   "28665209",
+   "28665340"
+  ],
+  "original_block_estimates_obsolete": true,
+  "old_pooled_rho": 0.61818,
+  "models_mbit": {
+   "original_block": [
+    -64.97178,
+    -99.96403
+   ],
+   "original_patient": [
+    72.72404,
+    28.05618
+   ],
+   "block_nonzero_scoring": [
+    -69.12712,
+    -103.1817
+   ],
+   "block_nonzero_fit_and_scoring": [
+    -68.71677,
+    -102.80786
+   ],
+   "block_ignore_zero_links": [
+    169.17379,
+    83.87794
+   ],
+   "block_ignore_zero_links_nonzero_fit_and_scoring": [
+    167.62336,
+    82.81812
+   ],
+   "patient_nonzero_scoring": [
+    69.74148,
+    26.14277
+   ],
+   "patient_nonzero_fit_and_scoring": [
+    70.40574,
+    26.34577
+   ],
+   "patient_ignore_zero_links": [
+    110.0245,
+    38.62059
+   ],
+   "patient_ignore_zero_links_nonzero_fit_and_scoring": [
+    108.59665,
+    37.48218
+   ]
+  },
+  "folds": {
+   "block": {
+    "groups": 15,
+    "largest": 10626,
+    "n_by_fold": [
+     1472,
+     1472,
+     11730,
+     1104
+    ],
+    "fit": [
+     14306,
+     14306,
+     4048,
+     14674
+    ],
+    "overlap": [
+     56,
+     107,
+     193,
+     33
+    ]
+   },
+   "block_no_link": {
+    "groups": 43,
+    "largest": 368,
+    "n_by_fold": [
+     4002,
+     4048,
+     4048,
+     3680
+    ],
+    "fit": [
+     11776,
+     11730,
+     11730,
+     12098
+    ],
+    "overlap": [
+     274,
+     230,
+     225,
+     199
+    ]
+   },
+   "patient": {
+    "groups": 488,
+    "largest": 2814,
+    "n_by_fold": [
+     3156,
+     6329,
+     3244,
+     3049
+    ],
+    "fit": [
+     12622,
+     9449,
+     12534,
+     12729
+    ],
+    "overlap": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "patient_no_link": {
+    "groups": 545,
+    "largest": 418,
+    "n_by_fold": [
+     3725,
+     4310,
+     3431,
+     4312
+    ],
+    "fit": [
+     12053,
+     11468,
+     12347,
+     11466
+    ],
+    "overlap": [
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  "block_after_patient_purge": {
+   "fit": [
+    13809,
+    13475,
+    0,
+    14032
+   ],
+   "size_matched": [
+    13809,
+    13475,
+    0,
+    14032
+   ],
+   "estimable": false
+  },
+  "shuffle_seeds": [
+   20261231,
+   20261240
+  ],
+  "shuffles": {
+   "block": {
+    "biot": {
+     "range": [
+      -84.53564,
+      -27.47143
+     ],
+     "positive": 0
+    },
+    "we-2ax-none": {
+     "range": [
+      -142.16368,
+      -60.95984
+     ],
+     "positive": 0
+    }
+   },
+   "block_no_link": {
+    "biot": {
+     "range": [
+      144.56157,
+      169.17379
+     ],
+     "positive": 10
+    },
+    "we-2ax-none": {
+     "range": [
+      71.93969,
+      83.87794
+     ],
+     "positive": 10
+    }
+   },
+   "patient": {
+    "biot": {
+     "range": [
+      12.15571,
+      127.4242
+     ],
+     "positive": 10
+    },
+    "we-2ax-none": {
+     "range": [
+      9.2857,
+      51.23923
+     ],
+     "positive": 10
+    }
+   },
+   "patient_no_link": {
+    "biot": {
+     "range": [
+      62.65173,
+      119.44254
+     ],
+     "positive": 10
+    },
+    "we-2ax-none": {
+     "range": [
+      20.4283,
+      42.63769
+     ],
+     "positive": 10
+    }
+   }
+  }
+ }
+}
