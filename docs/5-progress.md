@@ -40,6 +40,7 @@
 | REVE 进同一个换数据集场景，TUEV、IIIC | 6，Torch，低优先级 | [方案](../experiments/audits/cross-baselines-20261231/plan.md) |
 | 换库的涨幅是不是耦合带来的：和同样大小的单频带特征比 | 不训练主干 | [方案](../experiments/audits/couplet-singleband-20261231/plan.md) |
 | 评测分在 232 位训练患者上能否预测纠错 | 不训练 | [方案](../experiments/audits/coupling-evaluation-20261231/plan-2.md) |
+| 冻结的 CBraMod、LaBraM 加耦合：放电两库预言涨，睡眠两库预言不到 0.05 | 不训练 | [方案](../experiments/audits/couplet-frozen-20261231/plan.md) |
 | 四个库的评测分能否排对下游增益 | 不训练主干 | [方案](../experiments/audits/coupling-evaluation-20261231/plan-3.md) |
 
 整段耦合过了之后，CBraMod 的 12 次也进同一个场景。
