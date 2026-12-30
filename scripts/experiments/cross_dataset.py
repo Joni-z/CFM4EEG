@@ -1,0 +1,142 @@
+"""Models trained on TUEV or IIIC, scored on the other cohort without its labels or any tuning.
+
+    python cross_dataset.py score TUEV OUT tuev|iiic    logits of the nine models trained on that cohort
+    python cross_dataset.py report TUEV OUT             the rule in cross-dataset-20261231/plan.md
+
+TUEV is the processed folder. OUT/iiic holds the half-precision IIIC windows (validation in full,
+training for the shared classes), OUT/tuev the window-to-patient tables, OUT/models the checkpoints.
+Training and validation windows only.
+"""
+import functools
+import json
+import sys
+from pathlib import Path
+
+import numpy as np
+from sklearn.metrics import balanced_accuracy_score, cohen_kappa_score, roc_auc_score
+
+ARMS, SEEDS, DRAWS, LEAST = ("off", "real", "perm"), (3, 4, 5), 4000, .05
+# other, lateralized and generalized periodic discharges, in each cohort's own codes
+SHARED = dict(tuev=(5, 2, 1), iiic=(0, 2, 3))
+LENGTH, WINDOWS = dict(tuev=1000, iiic=2000), dict(tuev=71164, iiic=42751)
+
+
+def labels(folder, s):
+    return np.load(folder / f"{s}_labels.npy").reshape(-1).astype(int)
+
+
+def shared(folder, name):
+    """Rows of the shared classes in training then validation, with their three-class labels."""
+    rows, y = {}, []
+    for s in ("train", "val"):
+        code = {c: i for i, c in enumerate(SHARED[name])}
+        z = np.array([code.get(v, -1) for v in labels(folder, s)])
+        rows[s] = np.flatnonzero(z >= 0)
+        y.append(z[rows[s]])
+    y = np.concatenate(y)
+    assert len(y) == WINDOWS[name], len(y)
+    return rows, y
+
+
+def score(folders, out, source):
+    import torch
+    from paclock_bench.models import couplet
+    from paclock_bench.models.build import build_model
+
+    couplet._cut = functools.lru_cache(maxsize=None)(couplet._cut)
+    target = "iiic" if source == "tuev" else "tuev"
+
+    def load(name, s):
+        return np.load(folders[name] / f"{s}_signals.npy", mmap_mode="r").reshape(-1, 16, LENGTH[name])
+
+    def run(net, x, rows):
+        out = []
+        with torch.no_grad():
+            for i in range(0, len(rows), 256):
+                b = torch.from_numpy(np.asarray(x[rows[i:i + 256]], dtype="f4"))
+                out.append(net(b.cuda()).float().cpu())
+        return torch.cat(out).numpy()
+
+    def build(state, length):
+        net, weights = build_model(state["config"], (16, length)), dict(state["model"])
+        if net.couplet is not None:
+            weights["couplet._extra_state"] = net.couplet.signature
+        net.load_state_dict(weights)
+        return net.cuda().eval()
+
+    y_val, val = labels(folders[source], "val"), load(source, "val")
+    rows, _ = shared(folders[target], target)
+    x = {s: load(target, s) for s in rows}
+    logits = {}
+    for arm in ARMS:
+        for seed in SEEDS:
+            f = out / "models" / f"couplet-recipe-{source}-e3-{arm}" / f"seed{seed}"
+            state = torch.load(f / "best.pt", map_location="cpu", weights_only=False)
+            want = json.loads((f / "validation_result.json").read_text())["best_val"]
+            k = cohen_kappa_score(y_val, run(build(state, LENGTH[source]), val, np.arange(len(y_val))).argmax(1))
+            assert abs(k - want) < 3e-3, (f, k, want)
+            net = build(state, LENGTH[target])
+            if target == "iiic":
+                for s in rows:
+                    exact = np.load(folders[target] / f"{s}_probe32.npy")
+                    gap = np.abs(run(net, exact, np.arange(len(exact))) - run(net, x[s], np.arange(len(exact)))).max()
+                    assert gap < .02, (f, s, gap)
+            z = np.concatenate([run(net, x[s], rows[s]) for s in rows])
+            logits[f"{arm}{seed}"] = z[:, list(SHARED[source])].astype("f4")
+            print(source, "->", target, arm, seed, "own validation kappa reproduced", round(k, 4), flush=True)
+    np.savez(out / f"logits-{source}-{target}.npz", **logits)
+
+
+def kappa(c):
+    c = c.reshape(*c.shape[:-1], 3, 3).astype(float)
+    t = c.sum((-1, -2))
+    po, pe = np.trace(c, axis1=-2, axis2=-1) / t, (c.sum(-1) * c.sum(-2)).sum(-1) / t ** 2
+    return (po - pe) / (1 - pe)
+
+
+def direction(folders, out, source, target):
+    rows, y = shared(folders[target], target)
+    if target == "tuev":
+        g = np.concatenate([np.load(out / "tuev" / f"{s}_patient.npy")[rows[s]] for s in rows])
+    else:
+        where = {s: np.load(folders[target] / f"{s}_rows.npy")[rows[s]] for s in rows}
+        g = np.concatenate([where["train"] // 368, 10000 + where["val"] // 368])
+    g = np.unique(g, return_inverse=True)[1]
+    n = g.max() + 1
+    z = dict(np.load(out / f"logits-{source}-{target}.npz"))
+    assert set(z) == {f"{a}{s}" for a in ARMS for s in SEEDS}
+    assert all(v.shape == (len(y), 3) and np.isfinite(v).all() for v in z.values())
+    pred = {k: v.argmax(1) for k, v in z.items()}
+    c = {k: np.stack([np.bincount((y * 3 + p)[g == i], minlength=9) for i in range(n)]) for k, p in pred.items()}
+    w = np.random.default_rng(0).multinomial(n, np.ones(n) / n, size=DRAWS)
+    boot = {k: kappa(w @ v) for k, v in c.items()}
+
+    def auroc(v):
+        p = np.exp(v - v.max(1, keepdims=True))
+        return roc_auc_score(y, p / p.sum(1, keepdims=True), multi_class="ovo", average="macro")
+
+    runs = {k: dict(kappa=round(float(cohen_kappa_score(y, p)), 4), balanced_acc=round(float(balanced_accuracy_score(y, p)), 4),
+                    auroc=round(float(auroc(z[k])), 4), recall=[round(float((p[y == i] == i).mean()), 3) for i in range(3)])
+            for k, p in pred.items()}
+    mean = {a: {m: round(float(np.mean([runs[f"{a}{s}"][m] for s in SEEDS])), 4) for m in ("kappa", "balanced_acc", "auroc")} for a in ARMS}
+    pairs = {}
+    for b in ("off", "perm"):
+        d = [float(kappa(c[f"real{s}"].sum(0)) - kappa(c[f"{b}{s}"].sum(0))) for s in SEEDS]
+        ci = np.quantile(np.mean([boot[f"real{s}"] - boot[f"{b}{s}"] for s in SEEDS], 0), [.025, .975])
+        pairs[f"real-{b}"] = dict(mean=round(float(np.mean(d)), 4), by_seed=[round(v, 4) for v in d], ci=[round(float(v), 4) for v in ci])
+    ok = all(p["mean"] >= LEAST and min(p["by_seed"]) > 0 for p in pairs.values()) and pairs["real-perm"]["ci"][0] > 0
+    return dict(windows=len(y), clusters=int(n), unit="patient" if target == "tuev" else "368-row block",
+                per_class=np.bincount(y).tolist(), runs=runs, mean=mean, pairs=pairs, passed=bool(ok))
+
+
+def report(folders, out):
+    result = {f"{a}->{b}": direction(folders, out, a, b) for a, b in (("tuev", "iiic"), ("iiic", "tuev"))}
+    result["passed"] = all(r["passed"] for r in result.values())
+    (out / "cross-dataset.json").write_text(json.dumps(result, indent=1) + "\n")
+    print(json.dumps(result, indent=1))
+
+
+if __name__ == "__main__":
+    stage, tuev, out, *rest = sys.argv[1:]
+    out = Path(out)
+    dict(score=score, report=report)[stage](dict(tuev=Path(tuev), iiic=out / "iiic"), out, *rest)
