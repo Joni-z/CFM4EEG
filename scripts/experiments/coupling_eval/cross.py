@@ -17,11 +17,15 @@ def full(c):
                        delta_r=mean(R,'real')-mean(R,a)) for a in ARMS}
     return {b:batch(ss) for b,ss in BATCH.items()}
 
-def compare(d,mode):
+def compare(d,mode,*,interval_groups=None):
     data=dict(np.load(HERE/f'{d}-atlas.npz'))
     y,g=data['y'],data['g']
-    U=Cluster(y,g,20261231+MAIN.index(d))
+    # Keep the original calibration when changing only the resampling unit.
     side=rep.Split(y,g,'block' if d=='iiic' else 'patient').half
+    if interval_groups is not None:
+        assert d=='iiic' and interval_groups.shape==g.shape
+        g=interval_groups
+    U=Cluster(y,g,20261231+MAIN.index(d))
     z=[calibrate(data[a],y,side) for a in ['perm','real']]
     keep=MAP[d]
     code=np.full(6,-1)
@@ -39,7 +43,7 @@ def compare(d,mode):
     assert np.allclose(A[0],U.simple(loss(z[0],y)-loss(z[1],y))[keep])
     local=dict(np.load(HERE/f'{d}-best.npz' if mode=='best' else B/'branch-check-l9'/f'{d}.npz'))
     if mode=='terminal':
-        assert np.array_equal(local['y'],y) and np.array_equal(local['g'],g)
+        assert np.array_equal(local['y'],y) and np.array_equal(local['g'],data['g'])
     out=dict(labels=[NAMES[d][j] for j in keep],val_n=len(Y),counts=np.bincount(Y),
              groups=[int(len(np.unique(G[Y==j]))) for j in range(3)],atlas=summary(A),conditional=summary(A3),
              transfer=meta,all_target=full(meta['matrix']),batches={},validation_matrices={})

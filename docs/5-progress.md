@@ -20,7 +20,7 @@
 | 新分词器：TUEV 训练 | 完成 | 拆对比拆错高 0.044，五个 seed 里四个更高；和不拆分不开。验证集 | [L12](3-experiments.md#l12) |
 | 新分词器：TUEV 测试 | 完成 | 高于 REVE；拆对、拆错、不拆三者分不开 | [L13](3-experiments.md#l13) |
 | 换数据集认放电 | 完成 | 真耦合在两个方向、五个 seed 上全部更高；IIIC → TUEV 涨得多，TUEV → IIIC 涨得少 | [L14](3-experiments.md#l14) |
-| 评测分能不能预测下游涨幅 | 第一部分完成 | 还不能普遍预测。IIIC 大体对得上，偏侧周期放电评测最高、召回涨得最多；TUEV 验证集关键类只有 2 到 4 位患者，分不清。第二部分换到 232 位训练患者上测 | [L15](3-experiments.md#l15) |
+| 评测分能不能预测下游涨幅 | 第一部分完成 | 还不能普遍预测。IIIC 大体对得上，偏侧周期放电评测最高、召回涨得最多，但按 545 位患者算，六类排序的区间跨零，两两类别比较仍为正；TUEV 验证集关键类只有 2 到 4 位患者，分不清。第二部分换到 232 位训练患者上测 | [L15](3-experiments.md#l15) |
 | 代码与配置 | 完成 | 部件默认关闭，全套测试通过 | `configs/couplet/`，旧写法在 `configs/coupling/`、`configs/host/` |
 | 训练 | 第一阶段完成 | 真耦合减不加：IIIC +0.017，五个 seed 全部更高；TUEV −0.001。验证 κ，测试集未开 | [L7](3-experiments.md#l7) · [L8](3-experiments.md#l8) · [L9](3-experiments.md#l9) · [L10](3-experiments.md#l10) |
 
