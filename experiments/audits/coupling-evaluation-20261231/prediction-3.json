@@ -1,0 +1,188 @@
+{
+  "plan_sha256": "04f32eec73d0096255d8790ba5a158a7189e5f9e385af0baf53797a9510e0a5d",
+  "order": [
+    "tuev",
+    "iiic",
+    "isruc",
+    "tusz"
+  ],
+  "provisional": [
+    "tuev",
+    "iiic",
+    "tusz",
+    "isruc"
+  ],
+  "data": {
+    "tuev": {
+      "rows": 68445,
+      "patients": 232,
+      "components": 226,
+      "x_mbit": {
+        "value": 52.853833141131396,
+        "valid": 10000,
+        "ci": [
+          -37.833949637209436,
+          126.95525182192347
+        ]
+      },
+      "by_class_mbit": [
+        -1.953854933529617,
+        135.15627257750336,
+        -13.28782325470589,
+        73.68808518521077,
+        46.31068350288403,
+        77.20963576942572
+      ],
+      "jobs": [
+        "28663947"
+      ],
+      "hashes": {
+        "manifest": "5fd1f6a4162aecc165a53a9de38832f5e9c81e02c2e201704ee41032c184f661",
+        "labels": "bf739cc5b6871625fc476abb57cdfb4520336fea941df54c9e6c7fbc95fd14b6",
+        "spectrum": "2b6c1bd2ab926f0b36f58e705a8b825477f3264013b01d38f28ac93c78296910",
+        "marginal": "2ae1654d57fcdabce0e669077085bdb1eefdd0d4888f9c94284db3430df29a79",
+        "local_real": "49f334a87b92a725d1574fb4548d924f31a72cc64448206f76ddd7925bbcade8",
+        "local_perm": "7c641b32e2ed951eec319913526611d55588bdbaa94ce9deceb6600cb1c2c18d",
+        "folds": "e8e08f7ab19dab4ddc268684cfdbdd50df6f58e66f92cb64ebfc8200e6460f31",
+        "exclusions": "7820c56346cdc449b4d951db1a5ff793c5615ac8505690b0e2a36412eb2f2700",
+        "scores": "a36c6e875add755ae1648ca2c7c39a44e9797393b482c8a96ea1ad590b45ae80",
+        "code": "f082d3a8ac785f42ae6b464815c3c4e30906b38b32ac1006e3b8a9270f12bb9c",
+        "common": "e44be51b727d11b5fa814d6f4e3988522e1224fec80d79e64c62671d15bab73f"
+      },
+      "bundle_sha256": "b584800382f791573f67fa4afb23ce2ce5a0a208b170002c3815cce30d7efe20",
+      "source_summary_sha256": "d0029dfde767789da016cebdad7643537d1a957ff6596aa31e1c4d0decfcdcd9"
+    },
+    "iiic": {
+      "rows": 73637,
+      "patients": 862,
+      "components": 862,
+      "x_mbit": {
+        "value": 23.15738469651907,
+        "valid": 10000,
+        "ci": [
+          -10.403084647169559,
+          50.425801103952175
+        ]
+      },
+      "by_class_mbit": [
+        46.6841324735855,
+        61.24364579917243,
+        56.42707191907313,
+        28.226961243563913,
+        -44.26363507998887,
+        -9.37386817629171
+      ],
+      "jobs": [
+        "28664727"
+      ],
+      "hashes": {
+        "manifest": "3c9d3e148c6cb3f07d4e7861d321bf5a47bbba9327897850b265b6f2d71ab715",
+        "labels": "f4f8015283d08161eeb68768945a921053e7e5afa18a6bc17e2af77d3665cac8",
+        "spectrum": "ae5a743ab07a067fbbd7e39321ca8969fcda227a66e4e76d82485f775ec62819",
+        "marginal": "dca596b0afade5f7a80c3b03c4587ab5b99a2253ca731d99a2dbdc4dab6657bf",
+        "local_real": "805fca5a0e3c3bdfb6f7071caddfdfb90756b71736cc47e6812d437cbdf3ff36",
+        "local_perm": "75ade1033525448cf7ec138a00204d56cf94f1ff38a93da06b0bdb965093a8e4",
+        "folds": "940d121415842436bfb67a1a5cd169c0f1316ab6e9926aa4ed67bc18ff3b9a36",
+        "exclusions": "df39830a99fe815892219c211c017103afdde05b7ae7d28521b84d3f0a948f7b",
+        "scores": "07b04265dd1e37f09cfe9e4d1f4bfc790c50d3a4310615f90b7db4169e73aed2",
+        "code": "35002dcfc497800bae802f37dd9575aa23271d5e3f7060dc73c5ddb0a1879538",
+        "common": "6e0109ecdbf2c4fa9233dc6096e4f2105d24b8e32ab62c7dae7e0a0c56491209"
+      },
+      "bundle_sha256": "37331faef8fe4ec9345c9fa87b473bde072c0b17c7ec65567785c3d2264252e2",
+      "source_summary_sha256": "6b2787f5225484f21291ae226394652dfaa4713c17ac41b8891db2403fdc66cc"
+    },
+    "tusz": {
+      "rows": 326668,
+      "patients": 579,
+      "components": 579,
+      "x_mbit": {
+        "value": 1.0545441701134455,
+        "valid": 10000,
+        "ci": [
+          -5.466982934895546,
+          7.815385300741375
+        ]
+      },
+      "by_class_mbit": [
+        6.127166715527704,
+        -4.018078375300813
+      ],
+      "jobs": [
+        "28666568",
+        "28666766",
+        "28666767",
+        "28666768",
+        "28666762"
+      ],
+      "hashes": {
+        "manifest": "e751cc2012f4a47aa55ea77e24cab32e8d09c32e8609dcd817556338330947bf",
+        "labels": "6a20aa9b11f7517b16085abb96cc8ba33210c3bc7c792754b64276ca5d2a2e8a",
+        "spectrum": "f7c0f5ede256f21fac467b5a51468c3f875ff848463d15e7cc260684aa812466",
+        "marginal": "9d7898f6082e578053756464b8da1ad579cafbb1b7ad4ec3c253b2bf1dad8420",
+        "local_real": "a7a2293949b04ff576524be37a09931f2d3f13769cec3be9e16b26d133c40d05",
+        "local_perm": "f2d4bb9a01c99f47f5f981237188fa68804a0633c106a213bb90b7f11d28f150",
+        "folds": "c0528ed6da964cbe54e4f4083d13315dab7ce5c25187651efc7a658e1c63b0bd",
+        "code": "b10f7357e3507872fe221e442d8cd0fb22f2787dfda633c8f7f59bfc6fd96746",
+        "scores": [
+          "71ecbab86534d8d9042a390db59538f8f8ad3a27547efd20839e9be1e5e49c66",
+          "32448c85cb640d4829e22b1430b6022e99cbde524643d1553baecaa8c082b9fb",
+          "6c99023cdec090459d46f1b2a1d9608ea99f9efeb4eddf0b9484d65eca9caf9b",
+          "aec5872bb4b103ffb672da29b7ba9056c37b96319f40d0519c3257313de15ca7"
+        ],
+        "patient_code": "295be9d5cf94995a581ab2c1979d95debd00bdb76ebb6289f01ff01cee67b4ca",
+        "waves": "12024e58e3eb175b424f572e82a9a2f881eb27ae1b3bf6ca5779782fdfa2644c",
+        "source": "016295ff5c289df15a33c24aa5ad8df31c8d27916b5ddc3f740fe4fb31ae3cfe"
+      },
+      "bundle_sha256": "61e4e13752976f277890c39232244b1a4e72d11ed29d80338a4850b89e4a5d42",
+      "source_summary_sha256": "02cbf9634110b52d706f519c5e99acf43660618c90f5272da40a74ef7ecec352"
+    },
+    "isruc": {
+      "rows": 69420,
+      "patients": 78,
+      "components": 78,
+      "x_mbit": {
+        "value": 7.9932818966301316,
+        "valid": 10000,
+        "ci": [
+          -0.12442463872442522,
+          14.851963684439356
+        ]
+      },
+      "by_class_mbit": [
+        14.989872614089915,
+        7.391281782578202,
+        4.797287282147809,
+        3.9229889320889413,
+        8.864978872245791
+      ],
+      "jobs": [
+        "28666565",
+        "28666647",
+        "28666648",
+        "28666649",
+        "28666645"
+      ],
+      "hashes": {
+        "manifest": "bb08a6596a766d4ced275edeb9a6ce362703092198f2ad1967ee1ea2f53063d8",
+        "labels": "498684cbda0f19303b08b7ef6ffd4d61bd3ee5c7fbae966e064108e25caee9ac",
+        "spectrum": "10724b3714a16df2000072848900175bca2cd6bf73dbd54c17e8300889f8c102",
+        "marginal": "2cd21ff41db08b30d876fd9fe1e24cb3bb38a39dceb8c73e37b33420340f5daf",
+        "local_real": "432e52bac2b444613508a9ffcf8fdcc667573285a71de450b16a6e7d90adbc0e",
+        "local_perm": "172abc1128e098f67feae0b9fa7bc227673ed74459354757e9b88572df6fe3cb",
+        "folds": "64862633d2f62a8760928c12a1e86d1daba843862deeb06a3ec0de4286ade891",
+        "code": "b10f7357e3507872fe221e442d8cd0fb22f2787dfda633c8f7f59bfc6fd96746",
+        "scores": [
+          "4889db4729868cc6ad5676ed3eb44d8ed8533d59f79e90301d453c09586a672a",
+          "3c0790f685b97741997d4b1c9099a2aabcded78e3de048dbd92d0106c9a46115",
+          "004ca6cd5c7964c6aedda99ba6cda3a139283cdd13e6042cb1ba33d2540173fb",
+          "e9a3758f2758889c14637ca061f8a6dcf9dc8010083d32b51b6f3209c8b43ba8"
+        ],
+        "patient_code": "295be9d5cf94995a581ab2c1979d95debd00bdb76ebb6289f01ff01cee67b4ca",
+        "waves": "bbda1a19edecfc8d71d881c56f5dc1ecd9e16e232e6d93e9b7cf9ca7320f8948",
+        "source": "1a123c6c431b536b5ae753432f9343cd184c6940bee7dfaf7d321871d97e3d3e"
+      },
+      "bundle_sha256": "6f18b79faf8db5c0e3461015e37b61f2a2ef7fc1f90890d12c7e42be9b61954d",
+      "source_summary_sha256": "f0b9ac4aebd465ffa49f45d8b0dc9708ce90a6b2ac3c9fba9abf85eda60537e6"
+    }
+  }
+}
