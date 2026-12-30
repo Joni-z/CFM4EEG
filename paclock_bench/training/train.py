@@ -409,6 +409,14 @@ def main():
     best_val_metrics, best_val_tag, best_val_index = None, None, None
     best_threshold = .5
     last_threshold, last_val_metrics, last_val_tag = .5, None, None
+    last_val_logits = None
+    # Opt-in: keep every training-step score, so that a branch trained apart from this
+    # host (couplet_separate) can be fitted afterwards exactly as if trained alongside.
+    log_scores = bool(cfg.get("log_host_scores", False))
+    if log_scores and (cfg.get("model_kwargs", {}).get("couplet") or int(cfg.get("accum_steps", 1)) != 1):
+        raise ValueError("Host scores are logged for a coupling-free model with one step per batch")
+    if log_scores:
+        from ..models.couplet import window_keys
     checkpoint_selection = cfg.get("checkpoint_selection", "validation_best")
     if checkpoint_selection not in ("validation_best", "terminal"):
         raise ValueError(f"Unknown checkpoint selection: {checkpoint_selection}")
@@ -426,9 +434,10 @@ def main():
     def validate(tag: str):
         nonlocal best, best_state, since_best
         nonlocal best_val_metrics, best_val_tag, best_val_index
-        nonlocal best_threshold, last_threshold, last_val_metrics, last_val_tag
+        nonlocal best_threshold, last_threshold, last_val_metrics, last_val_tag, last_val_logits
         val_loss, m, val_logits, val_y = evaluate(
             model, val_loader, device, criterion, cfg["num_classes"], cfg, return_raw=True)
+        last_val_logits = val_logits
         threshold = .5
         if cfg.get("binary_threshold") == "validation_prevalence":
             if cfg["num_classes"] != 2:
@@ -497,7 +506,7 @@ def main():
                     prm.requires_grad_(True)
             since_best = 0          # stage-1 plateaus must not count toward patience
             print(f"  stage 2: all tensors trainable from epoch {epoch}", flush=True)
-        running = []
+        running, step_scores = [], []
         # Opt-in step breakdown. Three rounds of inferring the bottleneck from
         # aggregate throughput were wrong (kernel launches, then Lustre reads,
         # then process packing), while an isolated profile of the same model and
@@ -530,6 +539,8 @@ def main():
             # precision in the log-sum-exp to change the gradient direction
             logits, y = _flatten_seq(logits.float(), y)
             loss = criterion(logits, y) + host_loss(model, criterion, y)
+            if log_scores:
+                step_scores.append((window_keys(batch[0]), y.cpu().numpy(), logits.detach().cpu().numpy()))
             if cfg.get("source_aux_weight"):
                 # Auxiliary source-group loss of the coupling gate (off by default).
                 loss = loss + cfg["source_aux_weight"] * model.source_aux_loss(y)
@@ -594,6 +605,12 @@ def main():
         current_train_loss = float(np.mean(running))
         print(f"epoch {epoch:3d} | train_loss {current_train_loss:.4f}", flush=True)
         validate(f"epoch {epoch:3d} |")
+        if log_scores:
+            keys, labels, scores = (np.concatenate(v) for v in zip(*step_scores))
+            np.savez(os.path.join(out_dir, f"host_scores_{epoch:02d}.npz"), keys=keys, y=labels, logits=scores,
+                     val_logits=last_val_logits, steps=len(step_scores))
+            torch.save({"model": cpu_state_dict(model), "config": cfg, "epoch": epoch},
+                       os.path.join(out_dir, f"epoch_{epoch:02d}.pt"))
         if control is not None and control.requested():
             stopped_by = "operator_stop"
             break

@@ -39,12 +39,17 @@ def _cut(key, m):
     return np.arange(m) + np.repeat(move, counts)
 
 
+def window_keys(raw):
+    """Identity of each unaugmented waveform. Duplicate windows share a key."""
+    windows = raw.detach().float().cpu().contiguous().numpy()
+    return np.array([int.from_bytes(hashlib.blake2b(x, digest_size=8).digest(), "little") for x in windows],
+                    dtype=np.uint64)
+
+
 def permutation_indices(raw):
     """One private, label-free cut per original waveform, including duplicates."""
-    windows = raw.detach().float().cpu().contiguous().numpy()
-    m = windows.shape[-1] // 2 - 50
-    keys = (int.from_bytes(hashlib.blake2b(x, digest_size=8).digest(), "little") for x in windows)
-    return torch.from_numpy(np.stack([_cut(key, m) for key in keys]))
+    m = raw.shape[-1] // 2 - 50
+    return torch.from_numpy(np.stack([_cut(int(key), m) for key in window_keys(raw)]))
 
 
 def _summarize(x):
@@ -147,7 +152,11 @@ class Couplet(nn.Module):
         for raw, _ in loader:
             index = permutation_indices(raw).to(device) if self.permuted else None
             parts.append(self.measure(raw.to(device), index).cpu())
-        x = torch.cat(parts)
+        self.set_statistics(torch.cat(parts))
+
+    @torch.no_grad()
+    def set_statistics(self, x):
+        """Fix the column statistics from unstandardized training columns."""
         fill = torch.nanmedian(x, dim=0).values.nan_to_num()
         values = torch.where(x.isfinite(), x, fill).double()
         center, scale = values.mean(0), values.std(0, unbiased=False)
@@ -156,13 +165,15 @@ class Couplet(nn.Module):
         self.scale.copy_(torch.where(scale > 1e-9 * (1 + center.abs()), scale, 1.))
         self.train_windows.fill_(len(x))
 
+    def standardize(self, features):
+        filled = torch.where(features.isfinite(), features, self.fill)
+        return ((filled.double() - self.center) / self.scale).float()
+
     def forward(self, logits, x, index=None):
         if self.permuted and index is None:
             # Direct callers may not have prepared the cut on CPU before H2D.
             index = permutation_indices(x).to(x.device)
-        features = self.measure(x, index)
-        filled = torch.where(features.isfinite(), features, self.fill)
-        columns = ((filled.double() - self.center) / self.scale).float()
+        columns = self.standardize(self.measure(x, index))
         if self.separate and torch.is_grad_enabled():
             self.host_logits, logits = logits, logits.detach()
         return logits + F.linear(columns, self.weight).to(logits.dtype)
