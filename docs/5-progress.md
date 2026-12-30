@@ -37,7 +37,7 @@
 | 新底子补 IIIC、ISRUC、TUSZ | 9，Torch | [方案](../experiments/audits/couplet-base-20261231/plan.md) |
 | 新底子加整段耦合，TUEV、IIIC | 12，145 和 Torch | [方案](../experiments/audits/couplet-window-20261231/plan.md) |
 | 耦合在编码器没见过的训练患者上学，TUEV、IIIC | 24 | [方案](../experiments/audits/couplet-heldout-20261231/plan.md) |
-| 底子不靠验证集挑轮次，平均权重，TUEV、IIIC | 30 以内，Torch | [方案](../experiments/audits/couplet-trunk-20261231/plan.md) |
+| 底子不靠验证集挑轮次，平均权重；TUEV 完成，没到 0.05（[L17](3-experiments.md#l17)），IIIC 在跑 | 30 以内，Torch | [方案](../experiments/audits/couplet-trunk-20261231/plan.md) |
 | 底子先学预测末秒脑电再分类，TUEV、ISRUC | 6，Torch，排在平均权重之后 | [方案](../experiments/audits/couplet-forecast-20261231/plan.md) |
 | 左右对应的耦合特征换库是否更好，第二次检验 | 不训练主干 | [方案](../experiments/audits/coupling-leftright-20261231/plan.md) |
 | REVE 进同一个换数据集场景，TUEV、IIIC | 6，Torch，低优先级 | [方案](../experiments/audits/cross-baselines-20261231/plan.md) |
