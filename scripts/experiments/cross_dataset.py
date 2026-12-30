@@ -78,8 +78,12 @@ def score(folders, out, source):
             net = build(state, LENGTH[target])
             if target == "iiic":
                 for s in rows:
-                    exact = np.load(folders[target] / f"{s}_probe32.npy")
-                    gap = np.abs(run(net, exact, np.arange(len(exact))) - run(net, x[s], np.arange(len(exact)))).max()
+                    exact = torch.from_numpy(np.load(folders[target] / f"{s}_probe32.npy"))
+                    half = torch.from_numpy(np.asarray(x[s][:len(exact)], dtype="f4"))
+                    # The control's reordering is keyed by the stored bytes, so both precisions share one here.
+                    cut = {"couplet_index": couplet.permutation_indices(half).cuda()} if arm == "perm" else {}
+                    with torch.no_grad():
+                        gap = float((net(exact.cuda(), **cut) - net(half.cuda(), **cut)).abs().max())
                     assert gap < .02, (f, s, gap)
             z = np.concatenate([run(net, x[s], rows[s]) for s in rows])
             logits[f"{arm}{seed}"] = z[:, list(SHARED[source])].astype("f4")
