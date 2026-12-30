@@ -58,3 +58,14 @@ def test_direction_passes_on_a_clear_gain(tmp_path, monkeypatch):
 def test_direction_fails_without_a_gain_over_the_control(tmp_path, monkeypatch):
     got = cohort(tmp_path, monkeypatch, dict(off=6, perm=8, real=8))
     assert not got["passed"] and not got["equal_clusters_passed"]
+
+
+def test_checkpoint_origin():
+    def state(dataset, signature):
+        return dict(config=dict(dataset=dataset), model={} if signature is None else {"couplet._extra_state": signature})
+    cross.check_origin(state("iiic", ("iiic", 2000, "real")), "iiic", "real")
+    cross.check_origin(state("tuev", None), "tuev", "off")
+    for bad, arm in ((state("iiic", ("iiic", 2000, "perm")), "real"), (state("iiic", ("tuev", 1000, "real")), "real"),
+                     (state("tuev", None), "off"), (state("iiic", None), "real"), (state("iiic", ("iiic", 2000, "real")), "off")):
+        with pytest.raises(ValueError):
+            cross.check_origin(bad, "iiic", arm)

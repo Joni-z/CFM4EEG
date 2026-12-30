@@ -1,0 +1,34 @@
+# Historical shared-cohort recipe. Use only scripts.experiments.cross_baselines.
+arm: cb_pre
+batch_size: 64
+dataset: iiic
+epochs: 50
+eval_every_steps: 0
+evaluate_test: false
+grad_clip: 1.0
+label_smoothing: 0.1
+loader_signal_mode: stored
+loss: cross_entropy
+lr: 0.0001
+manifest_sha256: 3c9d3e148c6cb3f07d4e7861d321bf5a47bbba9327897850b265b6f2d71ab715
+model: cbramod
+model_kwargs:
+  classifier_hidden_dim: 800
+  dropout: 0.1
+multi_lr: true
+num_classes: 6
+num_workers: 4
+optimizer: adamw
+parameters: 30646006
+patience: 0
+pretrained: true
+recipe_id: 6a43dacf7d6d7446
+sample_rate: 200
+scheduler: cosine
+select_metric: cohen_kappa
+source_records:
+- 59b6630f733113ac5ed8
+- b9dbc1497e5b9d370dab
+- bc1714ddf5deb41c844a
+train_drop_last: false
+weight_decay: 0.05

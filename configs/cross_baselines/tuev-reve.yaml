@@ -1,0 +1,32 @@
+# Historical shared-cohort recipe. Use only scripts.experiments.cross_baselines.
+arm: reve
+batch_size: 128
+dataset: tuev
+epochs: 30
+eval_every_steps: 0
+evaluate_test: false
+grad_clip: 1.0
+label_smoothing: 0.0
+loader_signal_mode: stored
+loss: cross_entropy
+lr: 0.0001
+manifest_sha256: 5fd1f6a4162aecc165a53a9de38832f5e9c81e02c2e201704ee41032c184f661
+model: reve
+model_kwargs:
+  dropout: 0.15
+num_classes: 6
+num_workers: 4
+optimizer: adamw
+parameters: 69476358
+patience: 10
+pretrained: true
+recipe_id: 5670ae281ee50233
+sample_rate: 200
+scheduler: cosine
+select_metric: cohen_kappa
+source_records:
+- ac9c34c3b0ab585a0e34
+- 6f62b5521e1795c3c9e1
+- 2a7d891ead3271f07f22
+train_drop_last: false
+weight_decay: 0.01

@@ -45,6 +45,14 @@ def shared(folder, name):
     return rows, y
 
 
+def check_origin(state, source, arm):
+    """The checkpoint and its coupling statistics must come from this cohort, window length and arm."""
+    found = state["model"].get("couplet._extra_state")
+    want = None if arm == "off" else (source, LENGTH[source], arm)
+    if state["config"]["dataset"] != source or (found if found is None else tuple(found)) != want:
+        raise ValueError(f"expected {source} {want}, checkpoint is {state['config']['dataset']} {found}")
+
+
 def score(folders, out, source, family="recipe"):
     import torch
     from paclock_bench.models import couplet
@@ -67,7 +75,7 @@ def score(folders, out, source, family="recipe"):
     def build(state, length):
         net, weights = build_model(state["config"], (16, length)), dict(state["model"])
         if net.couplet is not None:
-            weights["couplet._extra_state"] = net.couplet.signature
+            weights["couplet._extra_state"] = net.couplet.signature   # only the length differs, see check_origin
         net.load_state_dict(weights)
         return net.cuda().eval()
 
@@ -79,7 +87,10 @@ def score(folders, out, source, family="recipe"):
         for seed in runs["seeds"]:
             f = out / "models" / runs["name"](source, arm) / f"seed{seed}"
             state = torch.load(f / "best.pt", map_location="cpu", weights_only=False)
-            want = json.loads((f / "validation_result.json").read_text())["best_val"]
+            check_origin(state, source, arm)
+            result = json.loads((f / "validation_result.json").read_text())
+            want = result["best_val"]
+            assert result["seed"] == seed, f
             k = cohen_kappa_score(y_val, run(build(state, LENGTH[source]), val, np.arange(len(y_val))).argmax(1))
             assert abs(k - want) < 3e-3, (f, k, want)
             net = build(state, LENGTH[target])
@@ -105,7 +116,8 @@ def kappa(c):
     return (po - pe) / (1 - pe)
 
 
-def direction(folders, out, source, target, seeds):
+def direction(folders, out, source, target, seeds, *, logits=None, comparators=("off", "perm")):
+    """Use the same class mapping, clusters and paired draws for comparisons to real."""
     rows, y = shared(folders[target], target)
     if target == "tuev":
         g = np.concatenate([np.load(out / "tuev" / f"{s}_patient.npy")[rows[s]] for s in rows])
@@ -116,8 +128,9 @@ def direction(folders, out, source, target, seeds):
                            [where["train"] // 368, 10000 + where["val"] // 368])
     g = np.unique(g, return_inverse=True)[1]
     n = g.max() + 1
-    z = dict(np.load(out / f"logits-{source}-{target}.npz"))
-    assert set(z) == {f"{a}{s}" for a in ARMS for s in seeds}
+    z = dict(np.load(out / f"logits-{source}-{target}.npz")) if logits is None else logits
+    arms = ARMS if comparators == ("off", "perm") else ("real", *comparators)
+    assert set(z) == {f"{a}{s}" for a in arms for s in seeds}
     assert all(v.shape == (len(y), 3) and np.isfinite(v).all() for v in z.values())
     pred = {k: v.argmax(1) for k, v in z.items()}
     c = {k: np.stack([np.bincount((y * 3 + p)[g == i], minlength=9) for i in range(n)]) for k, p in pred.items()}
@@ -152,9 +165,9 @@ def direction(folders, out, source, target, seeds):
     runs = {k: dict(kappa=round(float(cohen_kappa_score(y, p)), 4), balanced_acc=round(float(balanced_accuracy_score(y, p)), 4),
                     auroc=round(float(auroc(z[k])), 4), recall=[round(float((p[y == i] == i).mean()), 3) for i in range(3)])
             for k, p in pred.items()}
-    mean = {a: {m: round(float(np.mean([runs[f"{a}{s}"][m] for s in seeds])), 4) for m in ("kappa", "balanced_acc", "auroc")} for a in ARMS}
+    mean = {a: {m: round(float(np.mean([runs[f"{a}{s}"][m] for s in seeds])), 4) for m in ("kappa", "balanced_acc", "auroc")} for a in arms}
     pairs, exact = {}, {}
-    for b in ("off", "perm"):
+    for b in comparators:
         d = [float(kappa(c[f"real{s}"].sum(0)) - kappa(c[f"{b}{s}"].sum(0))) for s in seeds]
         ci = np.quantile(np.mean([boot[f"real{s}"] - boot[f"{b}{s}"] for s in seeds], 0), [.025, .975])
         exact[b] = dict(mean=float(np.mean(d)), least=min(d), low=float(ci[0]),
@@ -163,6 +176,12 @@ def direction(folders, out, source, target, seeds):
                                  equal_clusters=round(exact[b]["equal"], 4),
                                  equal_clusters_without_best=without(b, 5),
                                  equal_patients_overall=round(float(np.mean([even[f"real{s}"] - even[f"{b}{s}"] for s in seeds])), 4))
+    if arms != ARMS:
+        # A cross-model comparison has no real-vs-permutation coupling gate.
+        return dict(windows=len(y), clusters=int(n), unit="patient" if target == "tuev" or known else "368-row block",
+                    per_class=np.bincount(y).tolist(), runs=runs, mean=mean, pairs=pairs,
+                    kappa_mean={a: float(np.mean([kappa(c[f"{a}{s}"].sum(0)) for s in seeds])) for a in arms},
+                    delta={b: e["mean"] for b, e in exact.items()})
     # Decided on unrounded values.
     ok = all(e["mean"] >= LEAST and e["least"] > 0 for e in exact.values()) and exact["perm"]["low"] > 0
     equal_ok = all(e["equal"] >= LEAST for e in exact.values())
@@ -188,6 +207,8 @@ def judge_window(main, own):
 def report(folders, out, family="recipe"):
     result = {f"{a}->{b}": direction(folders, out, a, b, FAMILY[family]["seeds"]) for a, b in (("tuev", "iiic"), ("iiic", "tuev"))}
     if family == "window":
+        # Never fall back to the 368-row blocks: they split patients.
+        assert (result["tuev->iiic"]["unit"], result["tuev->iiic"]["clusters"]) == ("patient", 859), "IIIC patient table missing"
         own = own_cohort(out, family)
         result["own_validation"] = {d: {a: round(v, 4) for a, v in k.items()} for d, k in own.items()}
         result.update(judge_window(result["iiic->tuev"], own))
