@@ -8,7 +8,7 @@
 
 **两条线同时在推（12-31 用户定，[D-097](4-decisions.md#d097)）。** 评测线：查评测分能不能预测下游的涨幅。下游线：新底子在 TUEV 测试集上已高于最强基线（平均 0.715 对 0.685），但同库里耦合没有贡献。换数据集时耦合第一次带来大涨幅：IIIC → TUEV 三类 κ 按窗口约 +0.13，类内患者同权后约 +0.05（比打乱高约 0.08）；TUEV → IIIC 只有 +0.03 到 +0.04（[L14](3-experiments.md#l14)）。
 
-**单频带对照要先过（12-31）。** 在冻结的 CBraMod、LaBraM 上，不含跨频关系的单频带统计量涨得和耦合一样多，耦合在其上再多 0.02 到 0.04（[L16](3-experiments.md#l16)）。换库的涨幅里耦合占多少，等同一对照在我们自己的主干上跑完再写。
+**12-31 早上的结论。** TUEV 库内加耦合没有增益，直接训练和在留出患者上学都是（[L18](3-experiments.md#l18)）。从 TUEV 换到 IIIC 稳定地涨 0.03 到 0.05，没到门槛。单频带对照：在冻结的 CBraMod、LaBraM 上，单频带涨得和耦合一样多，耦合在其上再多 0.02 到 0.04（[L16](3-experiments.md#l16)）；在我们自己的底子上换库，不受幅度影响的单频带不涨，带幅度的涨得和耦合一样多，两样叠起来最高。主判定（IIIC → TUEV）等 IIIC 训练。
 
 | 步骤 | 状态 | 结论 | 出处 |
 |---|---|---|---|
@@ -35,14 +35,14 @@
 | 内容 | 次数 | 规则 |
 |---|---:|---|
 | 新底子补 IIIC、ISRUC、TUSZ | 9，Torch | [方案](../experiments/audits/couplet-base-20261231/plan.md) |
-| 新底子加整段耦合，TUEV、IIIC | 12，145 和 Torch | [方案](../experiments/audits/couplet-window-20261231/plan.md) |
-| 耦合在编码器没见过的训练患者上学，TUEV、IIIC | 24 | [方案](../experiments/audits/couplet-heldout-20261231/plan.md) |
+| 新底子加整段耦合；TUEV 完成，库内 0.621 对不加 0.626，IIIC 在跑 | 12，145 和 Torch | [方案](../experiments/audits/couplet-window-20261231/plan.md) |
+| 耦合在编码器没见过的训练患者上学；TUEV 完成（[L18](3-experiments.md#l18)），IIIC 在跑 | 24 | [方案](../experiments/audits/couplet-heldout-20261231/plan.md) |
 | 底子不靠验证集挑轮次，平均权重；TUEV 完成，没到 0.05（[L17](3-experiments.md#l17)），IIIC 在跑 | 30 以内，Torch | [方案](../experiments/audits/couplet-trunk-20261231/plan.md) |
 | 底子先学预测末秒脑电再分类，TUEV、ISRUC | 6，Torch，排在平均权重之后 | [方案](../experiments/audits/couplet-forecast-20261231/plan.md) |
-| 左右对应的耦合特征换库是否更好，第二次检验 | 不训练主干 | [方案](../experiments/audits/coupling-leftright-20261231/plan.md) |
+| 左右对应的耦合特征换库是否更好；TUEV 完成，比现版好，没到门槛，IIIC 等分数 | 不训练主干 | [方案](../experiments/audits/coupling-leftright-20261231/plan.md) |
 | REVE 进同一个换数据集场景，TUEV、IIIC | 6，Torch，低优先级 | [方案](../experiments/audits/cross-baselines-20261231/plan.md) |
-| 换库的涨幅是不是耦合带来的：和同样大小的单频带特征比 | 不训练主干 | [方案](../experiments/audits/couplet-singleband-20261231/plan.md) |
-| 评测分在 232 位训练患者上能否预测纠错 | 不训练 | [方案](../experiments/audits/coupling-evaluation-20261231/plan-2.md) |
+| 换库的涨幅是不是耦合带来的：和单频带特征比；TUEV 完成，IIIC 等分数 | 不训练主干 | [方案](../experiments/audits/couplet-singleband-20261231/plan.md) |
+| 评测分在训练患者上能否预测纠错；TUEV 完成，证据不足，IIIC 等分数 | 不训练 | [方案](../experiments/audits/coupling-evaluation-20261231/plan-2.md) |
 | 四个库的评测分能否排对下游增益 | 不训练主干 | [方案](../experiments/audits/coupling-evaluation-20261231/plan-3.md) |
 
 整段耦合过了之后，CBraMod 的 12 次也进同一个场景。
