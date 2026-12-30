@@ -6,7 +6,8 @@
 FAMILY is recipe (cross-dataset-20261231, the default) or window (couplet-window-20261231).
 
 TUEV is the processed folder. OUT/iiic holds the half-precision IIIC windows (validation in full,
-training for the shared classes), OUT/tuev the window-to-patient tables, OUT/models the checkpoints.
+training for the shared classes), OUT/tuev and OUT/iiic_patient the window-to-patient tables, OUT/models the
+checkpoints.
 Training and validation windows only.
 """
 import functools
@@ -110,7 +111,9 @@ def direction(folders, out, source, target, seeds):
         g = np.concatenate([np.load(out / "tuev" / f"{s}_patient.npy")[rows[s]] for s in rows])
     else:
         where = {s: np.load(folders[target] / f"{s}_rows.npy")[rows[s]] for s in rows}
-        g = np.concatenate([where["train"] // 368, 10000 + where["val"] // 368])
+        known = (out / "iiic_patient").is_dir()  # rebuilt 2026-12-31; blocks of 368 rows before that
+        g = np.concatenate([np.load(out / "iiic_patient" / f"{s}_patient.npy")[where[s]] for s in rows] if known else
+                           [where["train"] // 368, 10000 + where["val"] // 368])
     g = np.unique(g, return_inverse=True)[1]
     n = g.max() + 1
     z = dict(np.load(out / f"logits-{source}-{target}.npz"))
@@ -163,7 +166,7 @@ def direction(folders, out, source, target, seeds):
     # Decided on unrounded values.
     ok = all(e["mean"] >= LEAST and e["least"] > 0 for e in exact.values()) and exact["perm"]["low"] > 0
     equal_ok = all(e["equal"] >= LEAST for e in exact.values())
-    return dict(windows=len(y), clusters=int(n), unit="patient" if target == "tuev" else "368-row block",
+    return dict(windows=len(y), clusters=int(n), unit="patient" if target == "tuev" or known else "368-row block",
                 per_class=np.bincount(y).tolist(), runs=runs, mean=mean, pairs=pairs, passed=bool(ok), equal_clusters_passed=bool(equal_ok))
 
 
