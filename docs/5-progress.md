@@ -23,7 +23,7 @@
 | 新分词器：TUEV 测试 | 完成 | 高于 REVE；拆对、拆错、不拆三者分不开 | [L13](3-experiments.md#l13) |
 | 换数据集认放电 | 完成 | 真耦合在两个方向、五个 seed 上全部更高；IIIC → TUEV 涨得多，TUEV → IIIC 涨得少 | [L14](3-experiments.md#l14) |
 | 评测分能不能预测下游涨幅 | 第一部分完成 | 还不能普遍预测。IIIC 大体对得上，偏侧周期放电评测最高、召回涨得最多，但按 545 位患者算，六类排序的区间跨零，两两类别比较仍为正；TUEV 验证集关键类只有 2 到 4 位患者，分不清。第二部分换到 232 位训练患者上测 | [L15](3-experiments.md#l15) |
-| 冻结的预训练编码器加耦合 | 完成 | 按规则没过，八格对七格；单频带统计量涨得一样多，耦合在其上再多 0.02 到 0.04 | [L16](3-experiments.md#l16) |
+| 冻结的预训练编码器加耦合 | 完成 | 按规则没过，八格对七格；单频带统计量涨得一样多；整套单频带之上，耦合在放电两库再多 0.02 到 0.04，在 IIIC 落在偏侧周期放电上 | [L16](3-experiments.md#l16) |
 | 代码与配置 | 完成 | 部件默认关闭，全套测试通过 | `configs/couplet/`，旧写法在 `configs/coupling/`、`configs/host/` |
 | 训练 | 第一阶段完成 | 真耦合减不加：IIIC +0.017，五个 seed 全部更高；TUEV −0.001。验证 κ，测试集未开 | [L7](3-experiments.md#l7) · [L8](3-experiments.md#l8) · [L9](3-experiments.md#l9) · [L10](3-experiments.md#l10) |
 
@@ -43,7 +43,6 @@
 | REVE 进同一个换数据集场景，TUEV、IIIC | 6，Torch，低优先级 | [方案](../experiments/audits/cross-baselines-20261231/plan.md) |
 | 换库的涨幅是不是耦合带来的：和同样大小的单频带特征比 | 不训练主干 | [方案](../experiments/audits/couplet-singleband-20261231/plan.md) |
 | 评测分在 232 位训练患者上能否预测纠错 | 不训练 | [方案](../experiments/audits/coupling-evaluation-20261231/plan-2.md) |
-| 冻结的 CBraMod、LaBraM：整套单频带统计量之上，耦合还多给多少 | 不训练 | [方案](../experiments/audits/couplet-frozen-20261231/plan-2.md) |
 | 四个库的评测分能否排对下游增益 | 不训练主干 | [方案](../experiments/audits/coupling-evaluation-20261231/plan-3.md) |
 
 整段耦合过了之后，CBraMod 的 12 次也进同一个场景。

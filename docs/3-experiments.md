@@ -1697,7 +1697,7 @@ Torch CPU。ISRUC 训练集 69,420 个 epoch 确定 MI 门限。测试集 10 人
 <a id="l16"></a>
 #### L16. 冻结的预训练编码器加耦合，四个库，2026-12-31
 
-[方案](../experiments/audits/couplet-frozen-20261231/plan.md) · [报告](../experiments/audits/couplet-frozen-20261231/report.md) · [汇总](../experiments/audits/couplet-frozen-20261231/results.json) · [第二轮规则](../experiments/audits/couplet-frozen-20261231/plan-2.md) · Torch CPU，28668015
+[方案](../experiments/audits/couplet-frozen-20261231/plan.md) · [报告](../experiments/audits/couplet-frozen-20261231/report.md) · [汇总](../experiments/audits/couplet-frozen-20261231/results.json) · 第二轮[规则](../experiments/audits/couplet-frozen-20261231/plan-2.md)、[报告](../experiments/audits/couplet-frozen-20261231/report-2.md)、[汇总](../experiments/audits/couplet-frozen-20261231/results-2.json) · Torch CPU，28668015、28672001
 
 **按规则没过，而且单频带统计量涨得和耦合一样多。** CBraMod、LaBraM 冻结，按患者五折折外打分，三个种子，不读测试集。八格对了七格，必须对的 IIIC · LaBraM 没到 0.05。
 
@@ -1717,6 +1717,8 @@ Torch CPU。ISRUC 训练集 69,420 个 epoch 确定 MI 门限。测试集 10 人
 - Minv 之上，耦合再多 0.02 到 0.04（放电两库），八格里七格的真减打乱区间大于零，没有一格到 0.05。编码器缺的包含跨频关系，但占小部分。
 - TUEV 涨在全面放电（召回 0.45–0.51 到 0.82–0.83），加 Minv 也同样。IIIC 上耦合比单频带多出来的在偏侧周期放电：Minv 0.43–0.45，Minv 加打乱 0.45–0.47，Minv 加真 0.50–0.53。
 - 类内患者同权后，真减不加和真减打乱都过 0.05 的只有 TUEV · LaBraM。
+- **[第二轮](../experiments/audits/couplet-frozen-20261231/report-2.md)，整套 M 之上再加耦合**（看过第一轮后加，规则先提交）。八格里七格仍有增量，HMC · CBraMod 没有证据，没有一格到 0.05。M 加真减 M 加打乱：TUEV +0.026 [0.005, 0.048]、+0.037 [0.016, 0.058]，IIIC +0.024 [0.014, 0.035]、+0.025 [0.018, 0.033]，睡眠四格不到 0.01。患者同权后 TUEV · CBraMod 只剩 +0.004。
+- **增量落在哪一类：** IIIC 的偏侧周期放电召回，真比打乱高 0.06 到 0.07，两个编码器、Minv 和 M 之上，区间都大于零。TUEV 的两种周期放电区间都含零，患者只有 29 和 31 人。
 - **对 [L14](#l14) 的影响：** 换库的涨幅还没有和单频带比过，在[单频带对照](../experiments/audits/couplet-singleband-20261231/plan.md)出来之前，不写成跨频关系的贡献。
 
 ## 3. 一个数字出现在多处时用哪个
