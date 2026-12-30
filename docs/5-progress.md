@@ -2,11 +2,11 @@
 
 > 五个核心文档之一：[1 背景与目标](1-motivation.md) · [2 方法与数据](2-method-data.md) · [3 实验](3-experiments.md) · [4 决策](4-decisions.md) · [5 进度](5-progress.md)
 >
-> 本页只写“现在”：做到哪、在跑什么、卡在哪、下一步。每次有新结果或新决定就更新，旧内容移到 [4 决策](4-decisions.md) 或 [3 实验](3-experiments.md)。最后更新：2026-12-30。
+> 本页只写“现在”：做到哪、在跑什么、卡在哪、下一步。每次有新结果或新决定就更新，旧内容移到 [4 决策](4-decisions.md) 或 [3 实验](3-experiments.md)。最后更新：2026-12-31。
 
 ## 现状
 
-**新分词器在 TUEV 测试集上高于最强基线，但耦合没有贡献。** 测试 κ 五次平均 0.715，验证集选出的单次 0.732；REVE 为 0.685 和 0.719，旋转模型平均 0.693。拆错 0.712、不拆 0.713，和拆对分不开。没有训练在跑。目标是完整模型超过所有基线，并且能说明耦合有用。
+**两条线同时在推（12-31 用户定，[D-097](4-decisions.md#d097)）。** 评测线：查评测分能不能预测下游的涨幅。下游线：新底子在 TUEV 测试集上已高于最强基线（平均 0.715 对 0.685），但同库里耦合没有贡献。换数据集时耦合第一次带来大涨幅：IIIC → TUEV 三类 κ 约 +0.13，TUEV → IIIC 只有 +0.03 到 +0.04，前者集中在少数病人（[L14](3-experiments.md#l14)）。
 
 | 步骤 | 状态 | 结论 | 出处 |
 |---|---|---|---|
@@ -19,13 +19,22 @@
 | 新分词器：训练前的检查 | 完成 | TUEV 290 位患者，拆对比拆错 +46，在整窗耦合之上仍有 +21 毫比特，区间都大于零 | [L11](3-experiments.md#l11) · [D-096](4-decisions.md#d096) |
 | 新分词器：TUEV 训练 | 完成 | 拆对比拆错高 0.044，五个 seed 里四个更高；和不拆分不开。验证集 | [L12](3-experiments.md#l12) |
 | 新分词器：TUEV 测试 | 完成 | 高于 REVE；拆对、拆错、不拆三者分不开 | [L13](3-experiments.md#l13) |
+| 换数据集认放电 | 完成 | 真耦合在两个方向、五个 seed 上全部更高；IIIC → TUEV 涨得多，TUEV → IIIC 涨得少 | [L14](3-experiments.md#l14) |
 | 代码与配置 | 完成 | 部件默认关闭，全套测试通过 | `configs/couplet/`，旧写法在 `configs/coupling/`、`configs/host/` |
 | 训练 | 第一阶段完成 | 真耦合减不加：IIIC +0.017，五个 seed 全部更高；TUEV −0.001。验证 κ，测试集未开 | [L7](3-experiments.md#l7) · [L8](3-experiments.md#l8) · [L9](3-experiments.md#l9) · [L10](3-experiments.md#l10) |
 
 <a id="next-research"></a>
 ## 下一步
 
-**新分词器（12-30 用户定）。** TUEV 测试完成，见 [L13](3-experiments.md#l13)。分数够了，耦合没过对照。先改耦合的用法，等用户定方案；IIIC 先不训练。
+**正在跑（12-31）。**
+
+| 内容 | 次数 | 规则 |
+|---|---:|---|
+| 新底子补 IIIC、ISRUC、TUSZ | 9，Torch | [方案](../experiments/audits/couplet-base-20261231/plan.md) |
+| 新底子加整段耦合，TUEV、IIIC | 12，145 和 Torch | [方案](../experiments/audits/couplet-window-20261231/plan.md) |
+| 评测分和下游涨幅对不对得上 | 不训练 | 完成后写入 |
+
+过了之后，REVE 和 CBraMod 进同一个换数据集的场景比。
 
 下面是上一轮的安排，已停。
 
