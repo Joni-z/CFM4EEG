@@ -1,24 +1,25 @@
 {
- "note": "Exploratory. Three-class kappa of the 13 split-tokenizer models of card L12, seeds in order, on IIIC training+validation windows.",
- "kappa": {
-  "real": [
-   0.4713,
-   0.3294,
-   0.4078,
-   0.4271,
-   0.4693
-  ],
-  "wrong": [
-   0.4395,
-   0.3361,
-   0.3427,
-   0.4378,
-   0.418
-  ],
-  "unsplit": [
-   0.5035,
-   0.3862,
-   0.3213
-  ]
- }
+    "note": "Exploratory. Three-class kappa of the 13 split-tokenizer models of card L12, seeds in order, on IIIC training+validation windows.",
+    "caveat_wrong_arm": "Scored from half-precision IIIC windows, where the reordering key is always 0. All 42,751 windows used one reordering, so this arm is not a per-window shuffle control. Real and unsplit are unaffected.",
+    "kappa": {
+        "real": [
+            0.4713,
+            0.3294,
+            0.4078,
+            0.4271,
+            0.4693
+        ],
+        "wrong": [
+            0.4395,
+            0.3361,
+            0.3427,
+            0.4378,
+            0.418
+        ],
+        "unsplit": [
+            0.5035,
+            0.3862,
+            0.3213
+        ]
+    }
 }

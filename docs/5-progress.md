@@ -35,6 +35,8 @@
 | 新底子加整段耦合，TUEV、IIIC | 12，145 和 Torch | [方案](../experiments/audits/couplet-window-20261231/plan.md) |
 | 耦合在编码器没见过的训练患者上学，TUEV、IIIC | 24 | [方案](../experiments/audits/couplet-heldout-20261231/plan.md) |
 | 底子不靠验证集挑轮次，平均权重，TUEV、IIIC | 30 以内，Torch | [方案](../experiments/audits/couplet-trunk-20261231/plan.md) |
+| 底子先学预测末秒脑电再分类，TUEV、ISRUC | 6，Torch，排在平均权重之后 | [方案](../experiments/audits/couplet-forecast-20261231/plan.md) |
+| 左右对应的耦合特征换库是否更好，第二次检验 | 不训练主干 | [方案](../experiments/audits/coupling-leftright-20261231/plan.md) |
 | 评测分在 232 位训练患者上能否预测纠错 | 不训练 | [方案](../experiments/audits/coupling-evaluation-20261231/plan-2.md) |
 
 过了之后，REVE 和 CBraMod 进同一个换数据集的场景比。
