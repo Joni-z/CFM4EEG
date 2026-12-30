@@ -1,0 +1,102 @@
+{
+ "best": {
+  "seeds 3,4,5": {
+   "real-off": {
+    "pooled": 0.1625,
+    "class_equal": 0.0891,
+    "patient_equal": 0.0899,
+    "drop_1": 0.0797,
+    "drop_5": 0.0491
+   },
+   "real-perm": {
+    "pooled": 0.1746,
+    "class_equal": 0.1068,
+    "patient_equal": 0.094,
+    "drop_1": 0.0968,
+    "drop_5": 0.0665
+   }
+  },
+  "seeds 6,7": {
+   "real-off": {
+    "pooled": 0.0654,
+    "class_equal": 0.0019,
+    "patient_equal": 0.0186,
+    "drop_1": -0.0052,
+    "drop_5": -0.0309
+   },
+   "real-perm": {
+    "pooled": 0.0838,
+    "class_equal": 0.0413,
+    "patient_equal": 0.0451,
+    "drop_1": 0.0341,
+    "drop_5": 0.0062
+   }
+  },
+  "seeds 3,4,5,6,7": {
+   "real-off": {
+    "pooled": 0.1236,
+    "class_equal": 0.0542,
+    "patient_equal": 0.0614,
+    "drop_1": 0.0467,
+    "drop_5": 0.019
+   },
+   "real-perm": {
+    "pooled": 0.1383,
+    "class_equal": 0.0806,
+    "patient_equal": 0.0744,
+    "drop_1": 0.0721,
+    "drop_5": 0.044
+   }
+  }
+ },
+ "last": {
+  "seeds 3,4,5": {
+   "real-off": {
+    "pooled": 0.1663,
+    "class_equal": 0.0846,
+    "patient_equal": 0.0853,
+    "drop_1": 0.0757,
+    "drop_5": 0.0448
+   },
+   "real-perm": {
+    "pooled": 0.1784,
+    "class_equal": 0.1023,
+    "patient_equal": 0.0894,
+    "drop_1": 0.0927,
+    "drop_5": 0.0622
+   }
+  },
+  "seeds 6,7": {
+   "real-off": {
+    "pooled": 0.087,
+    "class_equal": -0.008,
+    "patient_equal": 0.0028,
+    "drop_1": -0.0173,
+    "drop_5": -0.0493
+   },
+   "real-perm": {
+    "pooled": 0.1004,
+    "class_equal": 0.046,
+    "patient_equal": 0.0377,
+    "drop_1": 0.0377,
+    "drop_5": 0.0047
+   }
+  },
+  "seeds 3,4,5,6,7": {
+   "real-off": {
+    "pooled": 0.1346,
+    "class_equal": 0.0475,
+    "patient_equal": 0.0523,
+    "drop_1": 0.0388,
+    "drop_5": 0.009
+   },
+   "real-perm": {
+    "pooled": 0.1472,
+    "class_equal": 0.0798,
+    "patient_equal": 0.0687,
+    "drop_1": 0.0714,
+    "drop_5": 0.0406
+   }
+  }
+ }
+}
