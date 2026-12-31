@@ -15,3 +15,5 @@ On 2026-12-02 Joni-z/CFM4EEG (`1f1cc1d`) was divided into `cfm-operator` (two-ax
 - 742 checkpoint locations match no run and stay in both repositories.
 - On 2026-12-29 ten interrupted AMD runs (four two-axis, six host-encoder) were added to `ownership-runs.csv` as operator, by the same rules; see `../audits/amd-recovery-20261229.md`. The counts above are those of the split.
 - `build_ledger.py` stops on runs and studies that have no owner. Put new results under `.local/workspace/maintenance/op-*` (here) or `dm-*` (demodulation), or add a line to the lists.
+
+The 184 Couplet training receipts from 2026-12-29 through 2026-12-31 are recorded in `ownership-runs.csv` as operator. Their two-axis settings and evaluation scope are described in the [receipt notes](../receipts/README.md).

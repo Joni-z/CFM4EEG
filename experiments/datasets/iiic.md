@@ -2,9 +2,41 @@
 
 [返回总入口](../README.md)
 
-共 192 条记录。[完整精度及来源 CSV](iiic.csv)。
+共 276 条记录。[完整精度及来源 CSV](iiic.csv)。
 同一表中的数据协议、模型版本和训练配置可能不同，请先核对协议；本页不选择最佳 seed、不合并跨协议成绩。
 空白表示原记录缺失；没有测试结果的训练记录保留空白。显示六位小数，CSV 保留原始精度。
+
+## exclude_train_fold0_215p_18396w__select_validation_545p_15778w（3 条）
+
+| 记录 ID | 模型 / run | 初始化 | seed | 状态 / 类型 | κ | PR-AUC | AP | AUROC | Bal. acc. | wF1 |
+|---|---|---|---|---|---:|---:|---:|---:|---:|---:|
+| `4d03e64549c9c3570a11` | Couplet 五频带 / unsplit<br>heldout-iiic-fold0 | scratch | 0 | completed_validation_only<br>validation_receipt<br>L18 验证 cohen_kappa (validation_best) 0.535703<br>训练患者留出折 κ 0.494519 |  |  |  |  |  |  |
+| `787cf843e7c94354c1c4` | Couplet 五频带 / unsplit<br>heldout-iiic-fold0 | scratch | 1 | completed_validation_only<br>validation_receipt<br>L18 验证 cohen_kappa (validation_best) 0.549543<br>训练患者留出折 κ 0.518627 |  |  |  |  |  |  |
+| `a0fbc0acd703815083ef` | Couplet 五频带 / unsplit<br>heldout-iiic-fold0 | scratch | 2 | completed_validation_only<br>validation_receipt<br>L18 验证 cohen_kappa (validation_best) 0.538996<br>训练患者留出折 κ 0.544436 |  |  |  |  |  |  |
+
+## exclude_train_fold1_216p_18354w__select_validation_545p_15778w（3 条）
+
+| 记录 ID | 模型 / run | 初始化 | seed | 状态 / 类型 | κ | PR-AUC | AP | AUROC | Bal. acc. | wF1 |
+|---|---|---|---|---|---:|---:|---:|---:|---:|---:|
+| `9bd7b4ae91ded152e03b` | Couplet 五频带 / unsplit<br>heldout-iiic-fold1 | scratch | 0 | completed_validation_only<br>validation_receipt<br>L18 验证 cohen_kappa (validation_best) 0.543379<br>训练患者留出折 κ 0.533809 |  |  |  |  |  |  |
+| `b8e37f5b8b9602a3aef3` | Couplet 五频带 / unsplit<br>heldout-iiic-fold1 | scratch | 1 | completed_validation_only<br>validation_receipt<br>L18 验证 cohen_kappa (validation_best) 0.539528<br>训练患者留出折 κ 0.528791 |  |  |  |  |  |  |
+| `1ef094071c87cd2d8c0c` | Couplet 五频带 / unsplit<br>heldout-iiic-fold1 | scratch | 2 | completed_validation_only<br>validation_receipt<br>L18 验证 cohen_kappa (validation_best) 0.544693<br>训练患者留出折 κ 0.525986 |  |  |  |  |  |  |
+
+## exclude_train_fold2_215p_18475w__select_validation_545p_15778w（3 条）
+
+| 记录 ID | 模型 / run | 初始化 | seed | 状态 / 类型 | κ | PR-AUC | AP | AUROC | Bal. acc. | wF1 |
+|---|---|---|---|---|---:|---:|---:|---:|---:|---:|
+| `b6de6035b96980c9fa7f` | Couplet 五频带 / unsplit<br>heldout-iiic-fold2 | scratch | 0 | completed_validation_only<br>validation_receipt<br>L18 验证 cohen_kappa (validation_best) 0.535822<br>训练患者留出折 κ 0.492534 |  |  |  |  |  |  |
+| `d242a3e9937800f6bc72` | Couplet 五频带 / unsplit<br>heldout-iiic-fold2 | scratch | 1 | completed_validation_only<br>validation_receipt<br>L18 验证 cohen_kappa (validation_best) 0.549374<br>训练患者留出折 κ 0.481422 |  |  |  |  |  |  |
+| `77edf9484f450a2ed0ce` | Couplet 五频带 / unsplit<br>heldout-iiic-fold2 | scratch | 2 | completed_validation_only<br>validation_receipt<br>L18 验证 cohen_kappa (validation_best) 0.536398<br>训练患者留出折 κ 0.474203 |  |  |  |  |  |  |
+
+## exclude_train_fold3_216p_18412w__select_validation_545p_15778w（3 条）
+
+| 记录 ID | 模型 / run | 初始化 | seed | 状态 / 类型 | κ | PR-AUC | AP | AUROC | Bal. acc. | wF1 |
+|---|---|---|---|---|---:|---:|---:|---:|---:|---:|
+| `9d72f3f631dee3ad757d` | Couplet 五频带 / unsplit<br>heldout-iiic-fold3 | scratch | 0 | completed_validation_only<br>validation_receipt<br>L18 验证 cohen_kappa (validation_best) 0.550152<br>训练患者留出折 κ 0.483225 |  |  |  |  |  |  |
+| `68add3f2a84dca840eb3` | Couplet 五频带 / unsplit<br>heldout-iiic-fold3 | scratch | 1 | completed_validation_only<br>validation_receipt<br>L18 验证 cohen_kappa (validation_best) 0.538715<br>训练患者留出折 κ 0.517198 |  |  |  |  |  |  |
+| `e3c1b7e9d292fb696782` | Couplet 五频带 / unsplit<br>heldout-iiic-fold3 | scratch | 2 | completed_validation_only<br>validation_receipt<br>L18 验证 cohen_kappa (validation_best) 0.526903<br>训练患者留出折 κ 0.471860 |  |  |  |  |  |  |
 
 ## protocol_not_bound（192 条）
 
@@ -202,3 +234,110 @@
 | `f2aa48c85095398c8b69` | 频带波形原始版<br>iiic-cf2_v1d256raw | not_explicitly_recorded | 1 | completed_record<br>clinical_run | 0.431349 |  |  |  | 0.523050 | 0.528521 |
 | `3a04a7cb32c3d3ea3c47` | 频带波形原始版<br>iiic-cf2_v1d256raw | not_explicitly_recorded | 2 | completed_record<br>clinical_run | 0.426619 |  |  |  | 0.522303 | 0.520116 |
 | `ba80f0d5f3daa95ae4eb` | 频带波形原始版<br>iiic-cf2_v1raw | not_explicitly_recorded | 0 | completed_record<br>clinical_run | 0.453386 |  |  |  | 0.544582 | 0.544472 |
+
+## train_fold0_215p_18396w_fixed_epoch_3_ema（3 条）
+
+| 记录 ID | 模型 / run | 初始化 | seed | 状态 / 类型 | κ | PR-AUC | AP | AUROC | Bal. acc. | wF1 |
+|---|---|---|---|---|---:|---:|---:|---:|---:|---:|
+| `91daaefad7d258cf9d35` | Couplet 五频带 / unsplit<br>couplet-ema-iiic-fold0 | scratch | 0 | completed_validation_only<br>validation_receipt<br>L17 验证 cohen_kappa (fixed_epoch_3_ema) 0.477891<br>同轮原权重 κ 0.466455 |  |  |  |  |  |  |
+| `72dbb24af5af242c55de` | Couplet 五频带 / unsplit<br>couplet-ema-iiic-fold0 | scratch | 1 | completed_validation_only<br>validation_receipt<br>L17 验证 cohen_kappa (fixed_epoch_3_ema) 0.478547<br>同轮原权重 κ 0.490356 |  |  |  |  |  |  |
+| `f59b023fbb742be47366` | Couplet 五频带 / unsplit<br>couplet-ema-iiic-fold0 | scratch | 2 | completed_validation_only<br>validation_receipt<br>L17 验证 cohen_kappa (fixed_epoch_3_ema) 0.464217<br>同轮原权重 κ 0.450185 |  |  |  |  |  |  |
+
+## train_fold1_216p_18354w_fixed_epoch_3_ema（3 条）
+
+| 记录 ID | 模型 / run | 初始化 | seed | 状态 / 类型 | κ | PR-AUC | AP | AUROC | Bal. acc. | wF1 |
+|---|---|---|---|---|---:|---:|---:|---:|---:|---:|
+| `56f4ea339c9c68970cf1` | Couplet 五频带 / unsplit<br>couplet-ema-iiic-fold1 | scratch | 0 | completed_validation_only<br>validation_receipt<br>L17 验证 cohen_kappa (fixed_epoch_3_ema) 0.494299<br>同轮原权重 κ 0.514280 |  |  |  |  |  |  |
+| `582a6ce399d1c409fb08` | Couplet 五频带 / unsplit<br>couplet-ema-iiic-fold1 | scratch | 1 | completed_validation_only<br>validation_receipt<br>L17 验证 cohen_kappa (fixed_epoch_3_ema) 0.518636<br>同轮原权重 κ 0.489132 |  |  |  |  |  |  |
+| `db51c5b7f263d7c4cf4f` | Couplet 五频带 / unsplit<br>couplet-ema-iiic-fold1 | scratch | 2 | completed_validation_only<br>validation_receipt<br>L17 验证 cohen_kappa (fixed_epoch_3_ema) 0.498630<br>同轮原权重 κ 0.494852 |  |  |  |  |  |  |
+
+## train_fold2_215p_18475w_fixed_epoch_3_ema（3 条）
+
+| 记录 ID | 模型 / run | 初始化 | seed | 状态 / 类型 | κ | PR-AUC | AP | AUROC | Bal. acc. | wF1 |
+|---|---|---|---|---|---:|---:|---:|---:|---:|---:|
+| `b0be932a15da9a1777e7` | Couplet 五频带 / unsplit<br>couplet-ema-iiic-fold2 | scratch | 0 | completed_validation_only<br>validation_receipt<br>L17 验证 cohen_kappa (fixed_epoch_3_ema) 0.457133<br>同轮原权重 κ 0.449156 |  |  |  |  |  |  |
+| `7506055e8bfad897c787` | Couplet 五频带 / unsplit<br>couplet-ema-iiic-fold2 | scratch | 1 | completed_validation_only<br>validation_receipt<br>L17 验证 cohen_kappa (fixed_epoch_3_ema) 0.463248<br>同轮原权重 κ 0.433207 |  |  |  |  |  |  |
+| `5da1114d356ef87f765f` | Couplet 五频带 / unsplit<br>couplet-ema-iiic-fold2 | scratch | 2 | completed_validation_only<br>validation_receipt<br>L17 验证 cohen_kappa (fixed_epoch_3_ema) 0.444681<br>同轮原权重 κ 0.466188 |  |  |  |  |  |  |
+
+## train_fold3_216p_18412w_fixed_epoch_3_ema（3 条）
+
+| 记录 ID | 模型 / run | 初始化 | seed | 状态 / 类型 | κ | PR-AUC | AP | AUROC | Bal. acc. | wF1 |
+|---|---|---|---|---|---:|---:|---:|---:|---:|---:|
+| `5460b868fcfc4951a90a` | Couplet 五频带 / unsplit<br>couplet-ema-iiic-fold3 | scratch | 0 | completed_validation_only<br>validation_receipt<br>L17 验证 cohen_kappa (fixed_epoch_3_ema) 0.470023<br>同轮原权重 κ 0.445635 |  |  |  |  |  |  |
+| `f79064d301ec8d0888fb` | Couplet 五频带 / unsplit<br>couplet-ema-iiic-fold3 | scratch | 1 | completed_validation_only<br>validation_receipt<br>L17 验证 cohen_kappa (fixed_epoch_3_ema) 0.465227<br>同轮原权重 κ 0.462552 |  |  |  |  |  |  |
+| `653edc2516ba3f9ef454` | Couplet 五频带 / unsplit<br>couplet-ema-iiic-fold3 | scratch | 2 | completed_validation_only<br>validation_receipt<br>L17 验证 cohen_kappa (fixed_epoch_3_ema) 0.460702<br>同轮原权重 κ 0.447382 |  |  |  |  |  |  |
+
+## validation_545p_15778w_fixed_epoch_3_ema（3 条）
+
+| 记录 ID | 模型 / run | 初始化 | seed | 状态 / 类型 | κ | PR-AUC | AP | AUROC | Bal. acc. | wF1 |
+|---|---|---|---|---|---:|---:|---:|---:|---:|---:|
+| `b7a1789dabd226bd0ed8` | Couplet 五频带 / unsplit<br>couplet-ema-iiic-full | scratch | 0 | completed_validation_only<br>validation_receipt<br>L17 验证 cohen_kappa (fixed_epoch_3_ema) 0.512804<br>同轮原权重 κ 0.516197 |  |  |  |  |  |  |
+| `1879e66daa4ea364db9e` | Couplet 五频带 / unsplit<br>couplet-ema-iiic-full | scratch | 1 | completed_validation_only<br>validation_receipt<br>L17 验证 cohen_kappa (fixed_epoch_3_ema) 0.526162<br>同轮原权重 κ 0.513041 |  |  |  |  |  |  |
+| `d5016e2aa086b8eec56b` | Couplet 五频带 / unsplit<br>couplet-ema-iiic-full | scratch | 2 | completed_validation_only<br>validation_receipt<br>L17 验证 cohen_kappa (fixed_epoch_3_ema) 0.521359<br>同轮原权重 κ 0.524438 |  |  |  |  |  |  |
+
+## validation_545p_15778w_terminal（39 条）
+
+| 记录 ID | 模型 / run | 初始化 | seed | 状态 / 类型 | κ | PR-AUC | AP | AUROC | Bal. acc. | wF1 |
+|---|---|---|---|---|---:|---:|---:|---:|---:|---:|
+| `81e8e199da8d836877fd` | WavePatch 原波形双轴<br>couplet-recipe-iiic-e10-off | scratch | 0 | completed_validation_only<br>validation_receipt<br>L9-screen 验证 cohen_kappa (terminal) 0.496448 |  |  |  |  |  |  |
+| `4759e499daf788e96fa9` | WavePatch 原波形双轴<br>couplet-recipe-iiic-e10-off | scratch | 1 | completed_validation_only<br>validation_receipt<br>L9-screen 验证 cohen_kappa (terminal) 0.491002 |  |  |  |  |  |  |
+| `a8158afb108f428402ec` | WavePatch 原波形双轴<br>couplet-recipe-iiic-e10-off | scratch | 2 | completed_validation_only<br>validation_receipt<br>L9-screen 验证 cohen_kappa (terminal) 0.500419 |  |  |  |  |  |  |
+| `eee3917ce636fb6b01b8` | WavePatch 原波形双轴<br>couplet-recipe-iiic-e3-off | scratch | 0 | completed_validation_only<br>validation_receipt<br>L9-screen 验证 cohen_kappa (terminal) 0.503538 |  |  |  |  |  |  |
+| `73c5aef14878ad29041b` | WavePatch 原波形双轴<br>couplet-recipe-iiic-e3-off | scratch | 1 | completed_validation_only<br>validation_receipt<br>L9-screen 验证 cohen_kappa (terminal) 0.485195 |  |  |  |  |  |  |
+| `dfce5a7ca84b55b9fd47` | WavePatch 原波形双轴<br>couplet-recipe-iiic-e3-off | scratch | 2 | completed_validation_only<br>validation_receipt<br>L9-screen 验证 cohen_kappa (terminal) 0.493376 |  |  |  |  |  |  |
+| `37633336d6096474581f` | WavePatch 原波形双轴<br>couplet-recipe-iiic-e3-off | scratch | 3 | completed_validation_only<br>validation_receipt<br>L9 验证 cohen_kappa (terminal) 0.497292 |  |  |  |  |  |  |
+| `1ffdfd2045cf35eb5c33` | WavePatch 原波形双轴<br>couplet-recipe-iiic-e3-off | scratch | 4 | completed_validation_only<br>validation_receipt<br>L9 验证 cohen_kappa (terminal) 0.483329 |  |  |  |  |  |  |
+| `4277f204497e299e5bde` | WavePatch 原波形双轴<br>couplet-recipe-iiic-e3-off | scratch | 5 | completed_validation_only<br>validation_receipt<br>L9 验证 cohen_kappa (terminal) 0.493345 |  |  |  |  |  |  |
+| `9b103bfa02227ee457f6` | WavePatch 原波形双轴<br>couplet-recipe-iiic-e3-off | scratch | 6 | completed_validation_only<br>validation_receipt<br>L9 验证 cohen_kappa (terminal) 0.495700 |  |  |  |  |  |  |
+| `dff3211b3840f68a1669` | WavePatch 原波形双轴<br>couplet-recipe-iiic-e3-off | scratch | 7 | completed_validation_only<br>validation_receipt<br>L9 验证 cohen_kappa (terminal) 0.500841 |  |  |  |  |  |  |
+| `11d56f2e247a542d50c2` | WavePatch 原波形双轴<br>couplet-recipe-iiic-e5-off | scratch | 0 | completed_validation_only<br>validation_receipt<br>L9-screen 验证 cohen_kappa (terminal) 0.505244 |  |  |  |  |  |  |
+| `e300569054f23f966041` | WavePatch 原波形双轴<br>couplet-recipe-iiic-e5-off | scratch | 1 | completed_validation_only<br>validation_receipt<br>L9-screen 验证 cohen_kappa (terminal) 0.500746 |  |  |  |  |  |  |
+| `1ce350b14a9dd51fcedf` | WavePatch 原波形双轴<br>couplet-recipe-iiic-e5-off | scratch | 2 | completed_validation_only<br>validation_receipt<br>L9-screen 验证 cohen_kappa (terminal) 0.510978 |  |  |  |  |  |  |
+| `f9cc53d50072fd0c983b` | WavePatch 原波形双轴<br>couplet-separate-iiic-off | scratch | 10 | completed_validation_only<br>validation_receipt<br>L10 验证 cohen_kappa (terminal) 0.487961 |  |  |  |  |  |  |
+| `786343e33493b3dfc094` | WavePatch 原波形双轴<br>couplet-separate-iiic-off | scratch | 11 | completed_validation_only<br>validation_receipt<br>L10 验证 cohen_kappa (terminal) 0.495687 |  |  |  |  |  |  |
+| `b68ca3df5a4f7350c649` | WavePatch 原波形双轴<br>couplet-separate-iiic-off | scratch | 12 | completed_validation_only<br>validation_receipt<br>L10 验证 cohen_kappa (terminal) 0.499096 |  |  |  |  |  |  |
+| `c62bff032023ebcd7ee6` | WavePatch 原波形双轴<br>couplet-separate-iiic-off | scratch | 8 | completed_validation_only<br>validation_receipt<br>L10 验证 cohen_kappa (terminal) 0.487541 |  |  |  |  |  |  |
+| `a1d63fea563ff393f29a` | WavePatch 原波形双轴<br>couplet-separate-iiic-off | scratch | 9 | completed_validation_only<br>validation_receipt<br>L10 验证 cohen_kappa (terminal) 0.502187 |  |  |  |  |  |  |
+| `2838da6aa4edf32c72b1` | WavePatch 原波形双轴 / 整窗 perm<br>couplet-recipe-iiic-e3-perm | scratch | 3 | completed_validation_only<br>validation_receipt<br>L9 验证 cohen_kappa (terminal) 0.497605 |  |  |  |  |  |  |
+| `2b5b70dded9de62a6a51` | WavePatch 原波形双轴 / 整窗 perm<br>couplet-recipe-iiic-e3-perm | scratch | 4 | completed_validation_only<br>validation_receipt<br>L9 验证 cohen_kappa (terminal) 0.486004 |  |  |  |  |  |  |
+| `5e26942dfceee72a9016` | WavePatch 原波形双轴 / 整窗 perm<br>couplet-recipe-iiic-e3-perm | scratch | 5 | completed_validation_only<br>validation_receipt<br>L9 验证 cohen_kappa (terminal) 0.485006 |  |  |  |  |  |  |
+| `f1a9f82415638d23b679` | WavePatch 原波形双轴 / 整窗 perm<br>couplet-recipe-iiic-e3-perm | scratch | 6 | completed_validation_only<br>validation_receipt<br>L9 验证 cohen_kappa (terminal) 0.501844 |  |  |  |  |  |  |
+| `0a5578513f95da3b59d9` | WavePatch 原波形双轴 / 整窗 perm<br>couplet-recipe-iiic-e3-perm | scratch | 7 | completed_validation_only<br>validation_receipt<br>L9 验证 cohen_kappa (terminal) 0.502211 |  |  |  |  |  |  |
+| `1b72f5784382f2a248da` | WavePatch 原波形双轴 / 整窗 perm<br>couplet-separate-iiic-perm | scratch | 10 | completed_validation_only<br>validation_receipt<br>L10 验证 cohen_kappa (terminal) 0.492068 |  |  |  |  |  |  |
+| `d7b7cb3fe68c1df4405e` | WavePatch 原波形双轴 / 整窗 perm<br>couplet-separate-iiic-perm | scratch | 11 | completed_validation_only<br>validation_receipt<br>L10 验证 cohen_kappa (terminal) 0.498329 |  |  |  |  |  |  |
+| `a8e9a7018bf5abca4799` | WavePatch 原波形双轴 / 整窗 perm<br>couplet-separate-iiic-perm | scratch | 12 | completed_validation_only<br>validation_receipt<br>L10 验证 cohen_kappa (terminal) 0.502031 |  |  |  |  |  |  |
+| `3bd2dff9a37e1ff68fbb` | WavePatch 原波形双轴 / 整窗 perm<br>couplet-separate-iiic-perm | scratch | 8 | completed_validation_only<br>validation_receipt<br>L10 验证 cohen_kappa (terminal) 0.489302 |  |  |  |  |  |  |
+| `9ea7466c5d8b82b98fad` | WavePatch 原波形双轴 / 整窗 perm<br>couplet-separate-iiic-perm | scratch | 9 | completed_validation_only<br>validation_receipt<br>L10 验证 cohen_kappa (terminal) 0.506432 |  |  |  |  |  |  |
+| `9f9bf14800c6e8b714c0` | WavePatch 原波形双轴 / 整窗 real<br>couplet-recipe-iiic-e3-real | scratch | 3 | completed_validation_only<br>validation_receipt<br>L9 验证 cohen_kappa (terminal) 0.503044 |  |  |  |  |  |  |
+| `2f38a288a6cc013b8197` | WavePatch 原波形双轴 / 整窗 real<br>couplet-recipe-iiic-e3-real | scratch | 4 | completed_validation_only<br>validation_receipt<br>L9 验证 cohen_kappa (terminal) 0.503358 |  |  |  |  |  |  |
+| `d7b4a8d53768477c7c61` | WavePatch 原波形双轴 / 整窗 real<br>couplet-recipe-iiic-e3-real | scratch | 5 | completed_validation_only<br>validation_receipt<br>L9 验证 cohen_kappa (terminal) 0.491139 |  |  |  |  |  |  |
+| `0d94f59d6f3ac86897b8` | WavePatch 原波形双轴 / 整窗 real<br>couplet-recipe-iiic-e3-real | scratch | 6 | completed_validation_only<br>validation_receipt<br>L9 验证 cohen_kappa (terminal) 0.502585 |  |  |  |  |  |  |
+| `b49fd1eb7e77037f453c` | WavePatch 原波形双轴 / 整窗 real<br>couplet-recipe-iiic-e3-real | scratch | 7 | completed_validation_only<br>validation_receipt<br>L9 验证 cohen_kappa (terminal) 0.505644 |  |  |  |  |  |  |
+| `66efcad4ca69aa9f9d7d` | WavePatch 原波形双轴 / 整窗 real<br>couplet-separate-iiic-real | scratch | 10 | completed_validation_only<br>validation_receipt<br>L10 验证 cohen_kappa (terminal) 0.504368 |  |  |  |  |  |  |
+| `3e33b7529ec4df05e6f1` | WavePatch 原波形双轴 / 整窗 real<br>couplet-separate-iiic-real | scratch | 11 | completed_validation_only<br>validation_receipt<br>L10 验证 cohen_kappa (terminal) 0.515495 |  |  |  |  |  |  |
+| `c6eb5e83c97d8c751b97` | WavePatch 原波形双轴 / 整窗 real<br>couplet-separate-iiic-real | scratch | 12 | completed_validation_only<br>validation_receipt<br>L10 验证 cohen_kappa (terminal) 0.517319 |  |  |  |  |  |  |
+| `f42b00d9f5b5a82f089a` | WavePatch 原波形双轴 / 整窗 real<br>couplet-separate-iiic-real | scratch | 8 | completed_validation_only<br>validation_receipt<br>L10 验证 cohen_kappa (terminal) 0.504079 |  |  |  |  |  |  |
+| `6cb58bdf68cae4efc697` | WavePatch 原波形双轴 / 整窗 real<br>couplet-separate-iiic-real | scratch | 9 | completed_validation_only<br>validation_receipt<br>L10 验证 cohen_kappa (terminal) 0.516769 |  |  |  |  |  |  |
+
+## validation_545p_15778w_validation_best（18 条）
+
+| 记录 ID | 模型 / run | 初始化 | seed | 状态 / 类型 | κ | PR-AUC | AP | AUROC | Bal. acc. | wF1 |
+|---|---|---|---|---|---:|---:|---:|---:|---:|---:|
+| `73ad54955249f1db9a82` | Couplet 五频带 / unsplit<br>couplet-base-iiic | scratch | 0 | completed_validation_only<br>validation_receipt<br>L19 验证 cohen_kappa (validation_best) 0.570395 |  |  |  |  |  |  |
+| `252dcf4a5b145f2335ad` | Couplet 五频带 / unsplit<br>couplet-base-iiic | scratch | 1 | completed_validation_only<br>validation_receipt<br>L19 验证 cohen_kappa (validation_best) 0.568722 |  |  |  |  |  |  |
+| `dbc23ff30a3800c4b0b9` | Couplet 五频带 / unsplit<br>couplet-base-iiic | scratch | 2 | completed_validation_only<br>validation_receipt<br>L19 验证 cohen_kappa (validation_best) 0.557636 |  |  |  |  |  |  |
+| `2f6103499bd38ea8e71d` | Couplet 五频带 / unsplit / 整窗 perm<br>couplet-window-iiic-perm | scratch | 0 | completed_validation_only<br>validation_receipt<br>L20 验证 cohen_kappa (validation_best) 0.561080 |  |  |  |  |  |  |
+| `2e6104d585fffdc1cd27` | Couplet 五频带 / unsplit / 整窗 perm<br>couplet-window-iiic-perm | scratch | 1 | completed_validation_only<br>validation_receipt<br>L20 验证 cohen_kappa (validation_best) 0.555903 |  |  |  |  |  |  |
+| `726ae3b51e52c4c43aec` | Couplet 五频带 / unsplit / 整窗 perm<br>couplet-window-iiic-perm | scratch | 2 | completed_validation_only<br>validation_receipt<br>L20 验证 cohen_kappa (validation_best) 0.554038 |  |  |  |  |  |  |
+| `166b6bdf6e2854d5cdb5` | Couplet 五频带 / unsplit / 整窗 real<br>couplet-window-iiic-real | scratch | 0 | completed_validation_only<br>validation_receipt<br>L20 验证 cohen_kappa (validation_best) 0.543209 |  |  |  |  |  |  |
+| `93c11b413f8ef05f8dc9` | Couplet 五频带 / unsplit / 整窗 real<br>couplet-window-iiic-real | scratch | 1 | completed_validation_only<br>validation_receipt<br>L20 验证 cohen_kappa (validation_best) 0.568066 |  |  |  |  |  |  |
+| `4f930dd2defd40547a77` | Couplet 五频带 / unsplit / 整窗 real<br>couplet-window-iiic-real | scratch | 2 | completed_validation_only<br>validation_receipt<br>L20 验证 cohen_kappa (validation_best) 0.562493 |  |  |  |  |  |  |
+| `3ee5dc154f8f13488aa5` | WavePatch 原波形双轴<br>couplet-wave-iiic-off | scratch | 0 | completed_validation_only<br>validation_receipt<br>L8 验证 cohen_kappa (validation_best) 0.502529 |  |  |  |  |  |  |
+| `8822e6175600fb523faa` | WavePatch 原波形双轴<br>couplet-wave-iiic-off | scratch | 1 | completed_validation_only<br>validation_receipt<br>L8 验证 cohen_kappa (validation_best) 0.488900 |  |  |  |  |  |  |
+| `45c22f00a02ff45231b6` | WavePatch 原波形双轴<br>couplet-wave-iiic-off | scratch | 2 | completed_validation_only<br>validation_receipt<br>L8 验证 cohen_kappa (validation_best) 0.514181 |  |  |  |  |  |  |
+| `14bf7f47e1c1e3cf0d40` | WavePatch 原波形双轴 / 整窗 perm<br>couplet-wave-iiic-perm | scratch | 0 | completed_validation_only<br>validation_receipt<br>L8 验证 cohen_kappa (validation_best) 0.508877 |  |  |  |  |  |  |
+| `8b2eb6f4c6b70e40e0c7` | WavePatch 原波形双轴 / 整窗 perm<br>couplet-wave-iiic-perm | scratch | 1 | completed_validation_only<br>validation_receipt<br>L8 验证 cohen_kappa (validation_best) 0.490801 |  |  |  |  |  |  |
+| `937984a1e1db7f5f3843` | WavePatch 原波形双轴 / 整窗 perm<br>couplet-wave-iiic-perm | scratch | 2 | completed_validation_only<br>validation_receipt<br>L8 验证 cohen_kappa (validation_best) 0.510304 |  |  |  |  |  |  |
+| `b17763373508d4fad588` | WavePatch 原波形双轴 / 整窗 real<br>couplet-wave-iiic-real | scratch | 0 | completed_validation_only<br>validation_receipt<br>L8 验证 cohen_kappa (validation_best) 0.523754 |  |  |  |  |  |  |
+| `e154a4b9bfaba5bbcf42` | WavePatch 原波形双轴 / 整窗 real<br>couplet-wave-iiic-real | scratch | 1 | completed_validation_only<br>validation_receipt<br>L8 验证 cohen_kappa (validation_best) 0.485916 |  |  |  |  |  |  |
+| `074a221e5b54eb502c53` | WavePatch 原波形双轴 / 整窗 real<br>couplet-wave-iiic-real | scratch | 2 | completed_validation_only<br>validation_receipt<br>L8 验证 cohen_kappa (validation_best) 0.531890 |  |  |  |  |  |  |

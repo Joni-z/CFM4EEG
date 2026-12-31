@@ -2,7 +2,7 @@
 
 [返回总入口](../README.md)
 
-共 87 条记录。[完整精度及来源 CSV](isruc.csv)。
+共 90 条记录。[完整精度及来源 CSV](isruc.csv)。
 同一表中的数据协议、模型版本和训练配置可能不同，请先核对协议；本页不选择最佳 seed、不合并跨协议成绩。
 空白表示原记录缺失；没有测试结果的训练记录保留空白。显示六位小数，CSV 保留原始精度。
 
@@ -97,3 +97,11 @@
 | `25a9f6a8a60e7a586b15` | tfm<br>isruc-tfm_pretrained | pretrained | 0 | completed_record<br>clinical_run | 0.714368 |  |  |  | 0.747510 | 0.779427 |
 | `915e12ec0bf5d637020c` | tfm<br>isruc-tfm_pretrained | pretrained | 1 | completed_record<br>clinical_run | 0.708439 |  |  |  | 0.731172 | 0.769254 |
 | `8a9a1099ff991ae24a9f` | tfm<br>isruc-tfm_pretrained | pretrained | 2 | completed_record<br>clinical_run | 0.707658 |  |  |  | 0.741185 | 0.772188 |
+
+## validation_10p_9360w_validation_best（3 条）
+
+| 记录 ID | 模型 / run | 初始化 | seed | 状态 / 类型 | κ | PR-AUC | AP | AUROC | Bal. acc. | wF1 |
+|---|---|---|---|---|---:|---:|---:|---:|---:|---:|
+| `5f717436298d08f9a9d6` | Couplet 五频带 / unsplit<br>couplet-base-isruc | scratch | 0 | completed_validation_only<br>validation_receipt<br>L19 验证 cohen_kappa (validation_best) 0.758705 |  |  |  |  |  |  |
+| `986642d3312a730aeed0` | Couplet 五频带 / unsplit<br>couplet-base-isruc | scratch | 1 | completed_validation_only<br>validation_receipt<br>L19 验证 cohen_kappa (validation_best) 0.769239 |  |  |  |  |  |  |
+| `a8f6ea5002fbc7c96f23` | Couplet 五频带 / unsplit<br>couplet-base-isruc | scratch | 2 | completed_validation_only<br>validation_receipt<br>L19 验证 cohen_kappa (validation_best) 0.765137 |  |  |  |  |  |  |

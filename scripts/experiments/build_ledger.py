@@ -12,10 +12,12 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 PROJECT = Path(__file__).resolve().parents[2]
-BASE = PROJECT / '.local/workspace'
+# Preserve historical references when building in an isolated archive.
+INPUT_PROJECT = Path(os.environ.get('CFM_LEDGER_INPUT_ROOT', PROJECT))
+BASE = INPUT_PROJECT / '.local/workspace'
 MAINT = BASE / 'maintenance'
 TASK = MAINT / 'experiment-ledger-20261105'
-OLD = PROJECT / '.local/legacy/experiments'
+OLD = INPUT_PROJECT / '.local/legacy/experiments'
 OUT = PROJECT / 'experiments'
 # Two repositories share .local; experiments/ownership/ says which records this one publishes.
 OWNERSHIP = OUT / 'ownership'
@@ -142,6 +144,12 @@ def architecture(cfg, model, ref):
     # Reverse CBraMod transplantation had inactive inherited PAC config fields.
     if 'cbramod-tokenizer' in ref.lower() or 'cbramod_tokenizer' in ref.lower():
         label, token, axes, bands, rows = 'CBraMod前端 → CfFT双轴', 'CBraMod原生tokenizer＋适配', '双轴：时间 / 电极', 0, 1
+    if mode == 'split':
+        arm = mk['split']['arm']
+        token = '五频带波形与包络 / ' + arm
+        label = 'Couplet 五频带 / ' + arm
+    if mk.get('couplet'):
+        label += ' / 整窗 ' + str(mk['couplet'])
     structural = {'model': model, 'kwargs': {k: v for k, v in mk.items() if k not in ('augmentations', 'dropout')},
                   'host_fields': {k: v for k, v in cfg.items() if k.startswith(('range_', 'adapter', 'band_mode', 'readout'))},
                   'effective_tokenizer': token}
@@ -222,6 +230,12 @@ def main():
         add_source('archive', str(oldfile) + '#' + wrapped['result_id'], wrapped['result'])
     table_sources = []
     for directory, dirs, names in os.walk(MAINT):
+        # This staging area contains multiple complete repository snapshots,
+        # unapproved experiments and copies of historical receipts. Its finished
+        # runs enter only through the curated bundle below.
+        if Path(directory) == MAINT / 'op-goal-20261231':
+            dirs.clear()
+            continue
         # pytest temporary directories hold synthetic fixtures, never results.
         dirs[:] = [d for d in dirs if d not in PRUNE and not d.startswith(('source-', 'release-', 'runtime-', 'pytest-', 'tmp-'))
                    and not (Path(directory) == MAINT and d == TASK.name)]
@@ -252,13 +266,41 @@ def main():
                 add_source(item['host'], item['path'], json.loads(item['document']), item['sha256'], item['mtime'])
     for receipt in sorted((OUT / 'receipts').glob('**/result.json')):
         raw = receipt.read_bytes()
-        input_hashes[str(receipt)] = hashlib.sha256(raw).hexdigest()
-        add_source('verified_receipt', str(receipt), json.loads(raw), input_hashes[str(receipt)])
+        ref = str(INPUT_PROJECT / receipt.relative_to(PROJECT))
+        input_hashes[ref] = hashlib.sha256(raw).hexdigest()
+        add_source('verified_receipt', ref, json.loads(raw), input_hashes[ref])
     for result in sorted((OUT / 'originals').rglob('result.json')):
         raw = result.read_bytes()
         path = result.relative_to(PROJECT).as_posix()
         input_hashes[path] = hashlib.sha256(raw).hexdigest()
         add_source('repository', path, json.loads(raw), input_hashes[path])
+    # One record per completed training, including its already published test
+    # summary where applicable. The validation documents never enter test columns.
+    bundle = OUT / 'receipts/couplet-20261231.jsonl'
+    tests = OUT / 'audits/tokenizer-split-20261230/test-tuev.json'
+    for item in (bundle, tests):
+        input_hashes[item.relative_to(PROJECT).as_posix()] = hashlib.sha256(item.read_bytes()).hexdigest()
+    scoring = json.loads(tests.read_text())
+    assert scoring['dataset'] == 'tuev' and scoring['split'] == 'test'
+    completed, scored, receipt_hashes = set(), set(), set()
+    for line in bundle.read_text().splitlines():
+        d = json.loads(line)
+        cfg = d['config']
+        assert not d['test_evaluated'] and not cfg['evaluate_test']
+        token = digest([cfg, d['seed']])
+        assert token not in completed
+        completed.add(token)
+        if d['validation']['card'] == 'L12':
+            key = cfg['model_kwargs']['split']['arm'] + str(d['seed'])
+            assert cfg['dataset'] == 'tuev' and key not in scored
+            scored.add(key)
+            d.update(training_test_evaluated=False, test_evaluated=True,
+                     test=scoring['runs'][key], test_rows=scoring['windows'],
+                     test_source=tests.relative_to(PROJECT).as_posix() + '#runs/' + key)
+        add_source(d['source_run']['host'], d['source_path'], d, d['validation']['receipt_sha256'])
+        sources[-1]['couplet_receipt'] = True
+        receipt_hashes.add(digest(d))
+    assert scored == set(scoring['runs']) and len(completed) == 184
     sidecars = {(s['host'], str(Path(s['path']).parent), Path(s['path']).name): s for s in sources}
     gpu_text = (TASK / 'collected/145-gpu-status.txt').read_text()
     live_pids = set(re.findall(r'^GPU-[^,]+,\s*(\d+),', gpu_text, flags=re.M))
@@ -277,17 +319,21 @@ def main():
             artifact_sources[h].append({k: s.get(k) for k in ('host', 'path', 'sha256', 'mtime')})
     for s in sources:
         d = s['document']
-        if Path(s['path']).name != 'result.json' and s['host'] != 'archive':
+        validation = s.get('couplet_receipt', False)
+        if not validation and Path(s['path']).name != 'result.json' and s['host'] != 'archive':
             continue
         if not isinstance(d, dict):
             continue
         metrics = d.get('test') or d.get('test_metrics') or d.get('native_metrics') or d.get('metrics')
-        if not isinstance(metrics, dict) or not metrics:
+        if not validation and (not isinstance(metrics, dict) or not metrics):
             continue
         h = result_key(d)
         artifacts[h] = s
         original_documents[digest(d)] = d
         artifact_sources[h].append({k: s.get(k) for k in ('host', 'path', 'sha256', 'mtime')})
+        if validation and d.get('test_source'):
+            artifact_sources[h].append(dict(host='repository', path=d['test_source'],
+                                            sha256=input_hashes[d['test_source'].split('#')[0]], mtime=None))
     # Ignore duplicate progress documents once the exact same source directory has a result.
     finished_dirs = {(s['host'], str(Path(s['path']).parent)) for s in sources
                      if Path(s['path']).name == 'result.json' and result_key(s['document']) in artifacts}
@@ -306,6 +352,8 @@ def main():
         if not isinstance(d.get('config'), dict) or not d.get('config', {}).get('dataset'):
             continue
         key = digest([d['config'],d.get('seed',d['config'].get('seed'))])
+        if key in completed:  # Exact configuration and seed already have a validation receipt.
+            continue
         if key in finished_configs and any(x in s['path'] for x in ('/checkpoint-archive/','/evaluations/','/stopped-for-identity/')):
             continue
         previous = progress_candidates.get(key)
@@ -452,6 +500,20 @@ def main():
                    source_count=len(source_refs), original_result_ids=old_ids[h], metrics_json=metrics,
                    config_json=cfg, source_release=selection.get('source') or d.get('source_run') or '',
                    numeric_verification='inventory_only; see linked audit records')
+        if s.get('couplet_receipt'):
+            v = d['validation']
+            tested = bool(d.get('test_source'))
+            metric = 'project_trapezoid_PR' if dataset == 'tusz' else 'unweighted_Cohen_kappa'
+            row.update(evidence_type='training_with_test_summary' if tested else 'validation_receipt',
+                       status='completed_with_test_summary' if tested else 'completed_validation_only',
+                       diagnostic=v, peak_index=d.get('best_val_index'),
+                       latest_tag=('epoch 3 EMA' if v['card'] == 'L17' else
+                                   'epoch ' + str(d['epochs_run']) + ' terminal' if v['rule'] == 'terminal'
+                                   else d['best_val_tag'].strip(' |')),
+                       n_evals=1 if v['card'] == 'L17' else len(d['val_curve']),
+                       metric_convention=metric, metrics_json=metrics if tested else '',
+                       source_ref=s['host'] + ':' + path,
+                       numeric_verification='completion receipt and archived summary; no rescoring')
         rows.append(row)
         version.setdefault('run_count', 0)
         if vid not in versions:
@@ -476,7 +538,7 @@ def main():
             for index, d in enumerate(csv.DictReader(f, delimiter='\t'), 2):
                 if not d:
                     continue
-                trials.append(dict(record_id=digest([path.relative_to(PROJECT).as_posix(),index,d])[:20], evidence_type='synthetic_or_readout_trial',
+                trials.append(dict(record_id=digest([path.relative_to(INPUT_PROJECT).as_posix(),index,d])[:20], evidence_type='synthetic_or_readout_trial',
                                    study=path.relative_to(MAINT).parts[0],
                                    experiment=d.get('experiment') or d.get('variant') or d.get('run') or '',
                                    reported_status=d.get('status') or d.get('decision') or '',
@@ -534,6 +596,12 @@ def main():
                                       current_existence='not_rechecked')
     for s in sources:
         d=s['document']
+        if s.get('couplet_receipt') and d.get('checkpoint'):
+            key = (s['host'], d['checkpoint'])
+            assert key not in checkpoints
+            checkpoints[key] = dict(host=key[0], checkpoint_ref=key[1], bytes=d['checkpoint_bytes'],
+                                    sha256=d['checkpoint_sha256'], storage='training_host',
+                                    source_ref=key[0] + ':' + s['path'], current_existence='sha256_checked_20261231')
         if s['host']=='local' and d.get('selected_checkpoint_sha256'):
             local_checkpoint=Path(s['path']).parent/'best.pt'
             if local_checkpoint.exists():
@@ -577,7 +645,8 @@ def main():
     rows,versions,studies,checkpoints,conflicts,original_documents,ownership_note=apply_ownership(
         rows,versions,studies,checkpoints,conflicts,original_documents)
     trials=[s for s in studies if s.get('evidence_type')=='synthetic_or_readout_trial']
-    rows.sort(key=lambda r:(r['dataset'],r['model_display'],str(r['seed']),r['run_name'],r['record_id']))
+    # Append this receipt batch after the original sorted inventory.
+    rows.sort(key=lambda r:(r['evidence_type'] in ('validation_receipt', 'training_with_test_summary'), r['dataset'],r['model_display'],str(r['seed']),r['run_name'],r['record_id']))
     for value in versions.values():value['run_names']=sorted(value['run_names'])
     write_csv('runs.csv',rows)
     write_csv('models.csv',sorted(versions.values(),key=lambda d:(d['model_display'],d['model_version'])))
@@ -585,7 +654,9 @@ def main():
     write_csv('checkpoints.csv',list(checkpoints.values()))
     write_csv('conflicts.csv',conflicts,('conflict_id','dataset','model_display','seed','status'))
     with (OUT/'source-records.jsonl').open('w') as f:
-        for original_hash,document in sorted(original_documents.items()):
+        # Keep historical documents in their original order before this batch.
+        for original_hash in sorted(original_documents, key=lambda h: (h in receipt_hashes, h)):
+            document = original_documents[original_hash]
             h=result_key(document)
             f.write(json.dumps(dict(artifact_sha256=original_hash,training_record_key=h,
                                    document=document,sources=artifact_sources[h]),ensure_ascii=False)+'\n')
@@ -599,6 +670,8 @@ def main():
                  remote_collection=(json.loads((TASK/'collected/latest-collection.json').read_text())
                                     if (TASK/'collected/latest-collection.json').exists()
                                     else '145 2026-11-05 16:09 Shanghai; Torch authentication unavailable'),
+                 validation_import=dict(bundle=bundle.relative_to(PROJECT).as_posix(),
+                                        completed=len(completed), archived_test_summaries=len(scored)),
                  limits=['Historical and later metadata snapshots combined; not a new metric recomputation.',
                          'Historical checkpoint paths are recorded locations, not current availability claims.',
                          'Different protocols, native metric definitions and interim evaluations stay separate.',

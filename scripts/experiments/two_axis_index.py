@@ -16,7 +16,9 @@ RECORDS = ROOT / 'experiments'
 csv.field_size_limit(10**9)
 
 MAIN, ABLATION, OPERATOR, HISTORY, HOST, GRID = 'main', 'ablation', 'operator', 'history', 'host', 'grid'
+COUPLET = 'couplet'
 GROUPS = [
+    (COUPLET, 'Couplet 训练与验证（L7–L10、L12–L13、L17–L20）'),
     (MAIN, '主模型：双轴 CfFT（measured 旋转）'),
     (ABLATION, '消融与对照（双轴）'),
     (OPERATOR, 'PAC 测量方式的变体（双轴）'),
@@ -26,6 +28,14 @@ GROUPS = [
 ]
 # family (run name without the dataset prefix) -> group, what differs from the main model
 FAMILIES = [
+    (r'couplet-wave-(tuev|iiic)-(off|real|perm)', COUPLET, '线性切块'),
+    (r'couplet-recipe-(tuev|iiic)-e(3|5|10)-(off|real|perm)', COUPLET, '按末轮计分'),
+    (r'couplet-separate-(tuev|iiic)-(off|real|perm)', COUPLET, '主干与耦合分开更新'),
+    (r'couplet-split-tuev-(real|wrong|unsplit)', COUPLET, '分词器'),
+    (r'couplet-ema-(tuev|iiic)-(full|fold[0-3])', COUPLET, '第 3 轮平均权重'),
+    (r'heldout-(tuev|iiic)-fold[0-3]', COUPLET, '留一折训练患者'),
+    (r'couplet-base-(iiic|tusz|isruc)', COUPLET, '五频带'),
+    (r'couplet-window-(tuev|iiic)-(real|perm)', COUPLET, '整窗耦合'),
     (r'range_twoaxis_measured_20260917', MAIN, '2026-09 主实验'),
     (r'cfft_twoaxis_rebuild20261022', MAIN, '2026-10 重建，论文摘要的 TUEV 0.693'),
     (r'cfft_original_control_20261104', MAIN, 'CHB-MIT 原版对照'),
@@ -84,7 +94,7 @@ def main():
         if len(hits) != 1:
             raise SystemExit(f'{r["record_id"]} {r["run_name"]}: {len(hits)} matching families; edit FAMILIES')
         two_axis = r['encoder_axes'].startswith('双轴')
-        if (hits[0][0] in (MAIN, ABLATION, HISTORY)) != two_axis and hits[0][0] != OPERATOR:
+        if (hits[0][0] in (MAIN, ABLATION, HISTORY, COUPLET)) != two_axis and hits[0][0] != OPERATOR:
             raise SystemExit(f'{r["record_id"]} {r["run_name"]}: group and encoder_axes disagree')
         r['family'], notes[r['record_id']] = family, hits[0][1]
         groups[hits[0][0]].append(r)
@@ -130,8 +140,25 @@ def main():
         other = sorted(k for k in set(ca) | set(cb) if ca.get(k) != cb.get(k) and k not in ('name', 'model_kwargs.pac_token_mode'))
         text.append(f"| {d} | {a['protocol']} | {s} | {a['primary_metric']} | {num(a['primary_value'])} | {num(b['primary_value'])} | "
                     f"{float(a['primary_value']) - float(b['primary_value']):+.4f} | {measured_host} / {identity_host} | {', '.join(other) or '无'} |")
+    def validation_lines(selected):
+        out = ['验证分按每组原规则列出。L9、L10 取末轮。L17 取第 3 轮平均权重，括号中为同一步原权重，折模型在训练患者留出折计分。'
+               'L18 先在原验证集选轮，再单列相应训练患者留出折的 κ。折号从 0 开始。只有 L12 的 13 行有已公布的 L13 测试结果。'
+               'TUSZ 为固定验证子集的梯形 PR-AUC，其余为 κ。', '',
+               '| 卡片 | 库 | 运行 | seed | 计分范围 | 验证分 | L18 留出折 κ | 测试 κ | 状态 | record_id |',
+               '|---|---|---|---:|---|---:|---:|---:|---|---|']
+        for r in sorted(selected, key=lambda r: (r['dataset'], r['run_name'], int(r['seed']))):
+            v = json.loads(r['diagnostic'])
+            value = num(v['value'])
+            if 'raw_epoch3' in v:
+                value += ' (' + num(v['raw_epoch3']) + ')'
+            scope = r['protocol'] if v['card'] != 'L12' else v['scope']
+            out.append(f"| {v['card']} | {r['dataset']} | {r['run_name']} | {r['seed']} | {scope} | {value} | "
+                       f"{num(v.get('outer_holdout_kappa'))} | {num(r['primary_value'])} | {r['status']} | `{r['record_id']}` |")
+        return out
+
     for g, title in GROUPS:
-        text += ['', f'<a id="{g}"></a>', '', f'## {title}', '', *lines(groups[g])]
+        render = validation_lines if g == COUPLET else lines
+        text += ['', f'<a id="{g}"></a>', '', f'## {title}', '', *render(groups[g])]
     (RECORDS / 'two-axis.md').write_text('\n'.join(text) + '\n')
     print(json.dumps({'own_records': len(rows), **Counter({g: len(v) for g, v in groups.items()})}))
 

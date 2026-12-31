@@ -2,10 +2,11 @@
 
 这条线的模型都接双轴编码器（时间 / 电极×频带）。三轴编码器的实验在 demodulation 仓库。本页由 `scripts/experiments/two_axis_index.py` 从 [runs.csv](runs.csv) 生成，分数照抄台账，没有重算。
 
-共 **414** 条本仓库专属记录，其中双轴 **241** 条。基线在各[数据集页面](README.md)。
+共 **598** 条本仓库专属记录，其中双轴 **425** 条。基线在各[数据集页面](README.md)。
 
 | 类别 | 记录数 | 数据集 |
 |---|---:|---|
+| [Couplet 训练与验证（L7–L10、L12–L13、L17–L20）](#couplet) | 184 | iiic, isruc, tuev, tusz |
 | [主模型：双轴 CfFT（measured 旋转）](#main) | 20 | adfd, caueeg, chbmit, iiic, isruc, sleepedf, tuab, tuar, tuep, tuev, tusz |
 | [消融与对照（双轴）](#ablation) | 53 | adfd, caueeg, chbmit, iiic, isruc, sleepedf, tuab, tuar, tuep, tuev, tusz |
 | [PAC 测量方式的变体（双轴）](#operator) | 17 | chbmit, tuev |
@@ -26,6 +27,199 @@
 | tuev | shared16_29421 | 0 | cohen_kappa | 0.6846 | 0.6164 | +0.0682 | AMD MI210 / AMD MI210 | 无 |
 | tuev | shared16_29421 | 2 | cohen_kappa | 0.7134 | 0.6991 | +0.0143 | AMD MI210 / AMD MI210 | 无 |
 | tusz | protocol_not_bound | 0 | pr_auc | 0.6581 | 0.6526 | +0.0054 | AMD MI210 / Torch H100 | group, save_checkpoint |
+
+<a id="couplet"></a>
+
+## Couplet 训练与验证（L7–L10、L12–L13、L17–L20）
+
+验证分按每组原规则列出。L9、L10 取末轮。L17 取第 3 轮平均权重，括号中为同一步原权重，折模型在训练患者留出折计分。L18 先在原验证集选轮，再单列相应训练患者留出折的 κ。折号从 0 开始。只有 L12 的 13 行有已公布的 L13 测试结果。TUSZ 为固定验证子集的梯形 PR-AUC，其余为 κ。
+
+| 卡片 | 库 | 运行 | seed | 计分范围 | 验证分 | L18 留出折 κ | 测试 κ | 状态 | record_id |
+|---|---|---|---:|---|---:|---:|---:|---|---|
+| L19 | iiic | couplet-base-iiic | 0 | validation_545p_15778w_validation_best | 0.5704 | — | — | completed_validation_only | `73ad54955249f1db9a82` |
+| L19 | iiic | couplet-base-iiic | 1 | validation_545p_15778w_validation_best | 0.5687 | — | — | completed_validation_only | `252dcf4a5b145f2335ad` |
+| L19 | iiic | couplet-base-iiic | 2 | validation_545p_15778w_validation_best | 0.5576 | — | — | completed_validation_only | `dbc23ff30a3800c4b0b9` |
+| L17 | iiic | couplet-ema-iiic-fold0 | 0 | train_fold0_215p_18396w_fixed_epoch_3_ema | 0.4779 (0.4665) | — | — | completed_validation_only | `91daaefad7d258cf9d35` |
+| L17 | iiic | couplet-ema-iiic-fold0 | 1 | train_fold0_215p_18396w_fixed_epoch_3_ema | 0.4785 (0.4904) | — | — | completed_validation_only | `72dbb24af5af242c55de` |
+| L17 | iiic | couplet-ema-iiic-fold0 | 2 | train_fold0_215p_18396w_fixed_epoch_3_ema | 0.4642 (0.4502) | — | — | completed_validation_only | `f59b023fbb742be47366` |
+| L17 | iiic | couplet-ema-iiic-fold1 | 0 | train_fold1_216p_18354w_fixed_epoch_3_ema | 0.4943 (0.5143) | — | — | completed_validation_only | `56f4ea339c9c68970cf1` |
+| L17 | iiic | couplet-ema-iiic-fold1 | 1 | train_fold1_216p_18354w_fixed_epoch_3_ema | 0.5186 (0.4891) | — | — | completed_validation_only | `582a6ce399d1c409fb08` |
+| L17 | iiic | couplet-ema-iiic-fold1 | 2 | train_fold1_216p_18354w_fixed_epoch_3_ema | 0.4986 (0.4949) | — | — | completed_validation_only | `db51c5b7f263d7c4cf4f` |
+| L17 | iiic | couplet-ema-iiic-fold2 | 0 | train_fold2_215p_18475w_fixed_epoch_3_ema | 0.4571 (0.4492) | — | — | completed_validation_only | `b0be932a15da9a1777e7` |
+| L17 | iiic | couplet-ema-iiic-fold2 | 1 | train_fold2_215p_18475w_fixed_epoch_3_ema | 0.4632 (0.4332) | — | — | completed_validation_only | `7506055e8bfad897c787` |
+| L17 | iiic | couplet-ema-iiic-fold2 | 2 | train_fold2_215p_18475w_fixed_epoch_3_ema | 0.4447 (0.4662) | — | — | completed_validation_only | `5da1114d356ef87f765f` |
+| L17 | iiic | couplet-ema-iiic-fold3 | 0 | train_fold3_216p_18412w_fixed_epoch_3_ema | 0.4700 (0.4456) | — | — | completed_validation_only | `5460b868fcfc4951a90a` |
+| L17 | iiic | couplet-ema-iiic-fold3 | 1 | train_fold3_216p_18412w_fixed_epoch_3_ema | 0.4652 (0.4626) | — | — | completed_validation_only | `f79064d301ec8d0888fb` |
+| L17 | iiic | couplet-ema-iiic-fold3 | 2 | train_fold3_216p_18412w_fixed_epoch_3_ema | 0.4607 (0.4474) | — | — | completed_validation_only | `653edc2516ba3f9ef454` |
+| L17 | iiic | couplet-ema-iiic-full | 0 | validation_545p_15778w_fixed_epoch_3_ema | 0.5128 (0.5162) | — | — | completed_validation_only | `b7a1789dabd226bd0ed8` |
+| L17 | iiic | couplet-ema-iiic-full | 1 | validation_545p_15778w_fixed_epoch_3_ema | 0.5262 (0.5130) | — | — | completed_validation_only | `1879e66daa4ea364db9e` |
+| L17 | iiic | couplet-ema-iiic-full | 2 | validation_545p_15778w_fixed_epoch_3_ema | 0.5214 (0.5244) | — | — | completed_validation_only | `d5016e2aa086b8eec56b` |
+| L9-screen | iiic | couplet-recipe-iiic-e10-off | 0 | validation_545p_15778w_terminal | 0.4964 | — | — | completed_validation_only | `81e8e199da8d836877fd` |
+| L9-screen | iiic | couplet-recipe-iiic-e10-off | 1 | validation_545p_15778w_terminal | 0.4910 | — | — | completed_validation_only | `4759e499daf788e96fa9` |
+| L9-screen | iiic | couplet-recipe-iiic-e10-off | 2 | validation_545p_15778w_terminal | 0.5004 | — | — | completed_validation_only | `a8158afb108f428402ec` |
+| L9-screen | iiic | couplet-recipe-iiic-e3-off | 0 | validation_545p_15778w_terminal | 0.5035 | — | — | completed_validation_only | `eee3917ce636fb6b01b8` |
+| L9-screen | iiic | couplet-recipe-iiic-e3-off | 1 | validation_545p_15778w_terminal | 0.4852 | — | — | completed_validation_only | `73c5aef14878ad29041b` |
+| L9-screen | iiic | couplet-recipe-iiic-e3-off | 2 | validation_545p_15778w_terminal | 0.4934 | — | — | completed_validation_only | `dfce5a7ca84b55b9fd47` |
+| L9 | iiic | couplet-recipe-iiic-e3-off | 3 | validation_545p_15778w_terminal | 0.4973 | — | — | completed_validation_only | `37633336d6096474581f` |
+| L9 | iiic | couplet-recipe-iiic-e3-off | 4 | validation_545p_15778w_terminal | 0.4833 | — | — | completed_validation_only | `1ffdfd2045cf35eb5c33` |
+| L9 | iiic | couplet-recipe-iiic-e3-off | 5 | validation_545p_15778w_terminal | 0.4933 | — | — | completed_validation_only | `4277f204497e299e5bde` |
+| L9 | iiic | couplet-recipe-iiic-e3-off | 6 | validation_545p_15778w_terminal | 0.4957 | — | — | completed_validation_only | `9b103bfa02227ee457f6` |
+| L9 | iiic | couplet-recipe-iiic-e3-off | 7 | validation_545p_15778w_terminal | 0.5008 | — | — | completed_validation_only | `dff3211b3840f68a1669` |
+| L9 | iiic | couplet-recipe-iiic-e3-perm | 3 | validation_545p_15778w_terminal | 0.4976 | — | — | completed_validation_only | `2838da6aa4edf32c72b1` |
+| L9 | iiic | couplet-recipe-iiic-e3-perm | 4 | validation_545p_15778w_terminal | 0.4860 | — | — | completed_validation_only | `2b5b70dded9de62a6a51` |
+| L9 | iiic | couplet-recipe-iiic-e3-perm | 5 | validation_545p_15778w_terminal | 0.4850 | — | — | completed_validation_only | `5e26942dfceee72a9016` |
+| L9 | iiic | couplet-recipe-iiic-e3-perm | 6 | validation_545p_15778w_terminal | 0.5018 | — | — | completed_validation_only | `f1a9f82415638d23b679` |
+| L9 | iiic | couplet-recipe-iiic-e3-perm | 7 | validation_545p_15778w_terminal | 0.5022 | — | — | completed_validation_only | `0a5578513f95da3b59d9` |
+| L9 | iiic | couplet-recipe-iiic-e3-real | 3 | validation_545p_15778w_terminal | 0.5030 | — | — | completed_validation_only | `9f9bf14800c6e8b714c0` |
+| L9 | iiic | couplet-recipe-iiic-e3-real | 4 | validation_545p_15778w_terminal | 0.5034 | — | — | completed_validation_only | `2f38a288a6cc013b8197` |
+| L9 | iiic | couplet-recipe-iiic-e3-real | 5 | validation_545p_15778w_terminal | 0.4911 | — | — | completed_validation_only | `d7b4a8d53768477c7c61` |
+| L9 | iiic | couplet-recipe-iiic-e3-real | 6 | validation_545p_15778w_terminal | 0.5026 | — | — | completed_validation_only | `0d94f59d6f3ac86897b8` |
+| L9 | iiic | couplet-recipe-iiic-e3-real | 7 | validation_545p_15778w_terminal | 0.5056 | — | — | completed_validation_only | `b49fd1eb7e77037f453c` |
+| L9-screen | iiic | couplet-recipe-iiic-e5-off | 0 | validation_545p_15778w_terminal | 0.5052 | — | — | completed_validation_only | `11d56f2e247a542d50c2` |
+| L9-screen | iiic | couplet-recipe-iiic-e5-off | 1 | validation_545p_15778w_terminal | 0.5007 | — | — | completed_validation_only | `e300569054f23f966041` |
+| L9-screen | iiic | couplet-recipe-iiic-e5-off | 2 | validation_545p_15778w_terminal | 0.5110 | — | — | completed_validation_only | `1ce350b14a9dd51fcedf` |
+| L10 | iiic | couplet-separate-iiic-off | 8 | validation_545p_15778w_terminal | 0.4875 | — | — | completed_validation_only | `c62bff032023ebcd7ee6` |
+| L10 | iiic | couplet-separate-iiic-off | 9 | validation_545p_15778w_terminal | 0.5022 | — | — | completed_validation_only | `a1d63fea563ff393f29a` |
+| L10 | iiic | couplet-separate-iiic-off | 10 | validation_545p_15778w_terminal | 0.4880 | — | — | completed_validation_only | `f9cc53d50072fd0c983b` |
+| L10 | iiic | couplet-separate-iiic-off | 11 | validation_545p_15778w_terminal | 0.4957 | — | — | completed_validation_only | `786343e33493b3dfc094` |
+| L10 | iiic | couplet-separate-iiic-off | 12 | validation_545p_15778w_terminal | 0.4991 | — | — | completed_validation_only | `b68ca3df5a4f7350c649` |
+| L10 | iiic | couplet-separate-iiic-perm | 8 | validation_545p_15778w_terminal | 0.4893 | — | — | completed_validation_only | `3bd2dff9a37e1ff68fbb` |
+| L10 | iiic | couplet-separate-iiic-perm | 9 | validation_545p_15778w_terminal | 0.5064 | — | — | completed_validation_only | `9ea7466c5d8b82b98fad` |
+| L10 | iiic | couplet-separate-iiic-perm | 10 | validation_545p_15778w_terminal | 0.4921 | — | — | completed_validation_only | `1b72f5784382f2a248da` |
+| L10 | iiic | couplet-separate-iiic-perm | 11 | validation_545p_15778w_terminal | 0.4983 | — | — | completed_validation_only | `d7b7cb3fe68c1df4405e` |
+| L10 | iiic | couplet-separate-iiic-perm | 12 | validation_545p_15778w_terminal | 0.5020 | — | — | completed_validation_only | `a8e9a7018bf5abca4799` |
+| L10 | iiic | couplet-separate-iiic-real | 8 | validation_545p_15778w_terminal | 0.5041 | — | — | completed_validation_only | `f42b00d9f5b5a82f089a` |
+| L10 | iiic | couplet-separate-iiic-real | 9 | validation_545p_15778w_terminal | 0.5168 | — | — | completed_validation_only | `6cb58bdf68cae4efc697` |
+| L10 | iiic | couplet-separate-iiic-real | 10 | validation_545p_15778w_terminal | 0.5044 | — | — | completed_validation_only | `66efcad4ca69aa9f9d7d` |
+| L10 | iiic | couplet-separate-iiic-real | 11 | validation_545p_15778w_terminal | 0.5155 | — | — | completed_validation_only | `3e33b7529ec4df05e6f1` |
+| L10 | iiic | couplet-separate-iiic-real | 12 | validation_545p_15778w_terminal | 0.5173 | — | — | completed_validation_only | `c6eb5e83c97d8c751b97` |
+| L8 | iiic | couplet-wave-iiic-off | 0 | validation_545p_15778w_validation_best | 0.5025 | — | — | completed_validation_only | `3ee5dc154f8f13488aa5` |
+| L8 | iiic | couplet-wave-iiic-off | 1 | validation_545p_15778w_validation_best | 0.4889 | — | — | completed_validation_only | `8822e6175600fb523faa` |
+| L8 | iiic | couplet-wave-iiic-off | 2 | validation_545p_15778w_validation_best | 0.5142 | — | — | completed_validation_only | `45c22f00a02ff45231b6` |
+| L8 | iiic | couplet-wave-iiic-perm | 0 | validation_545p_15778w_validation_best | 0.5089 | — | — | completed_validation_only | `14bf7f47e1c1e3cf0d40` |
+| L8 | iiic | couplet-wave-iiic-perm | 1 | validation_545p_15778w_validation_best | 0.4908 | — | — | completed_validation_only | `8b2eb6f4c6b70e40e0c7` |
+| L8 | iiic | couplet-wave-iiic-perm | 2 | validation_545p_15778w_validation_best | 0.5103 | — | — | completed_validation_only | `937984a1e1db7f5f3843` |
+| L8 | iiic | couplet-wave-iiic-real | 0 | validation_545p_15778w_validation_best | 0.5238 | — | — | completed_validation_only | `b17763373508d4fad588` |
+| L8 | iiic | couplet-wave-iiic-real | 1 | validation_545p_15778w_validation_best | 0.4859 | — | — | completed_validation_only | `e154a4b9bfaba5bbcf42` |
+| L8 | iiic | couplet-wave-iiic-real | 2 | validation_545p_15778w_validation_best | 0.5319 | — | — | completed_validation_only | `074a221e5b54eb502c53` |
+| L20 | iiic | couplet-window-iiic-perm | 0 | validation_545p_15778w_validation_best | 0.5611 | — | — | completed_validation_only | `2f6103499bd38ea8e71d` |
+| L20 | iiic | couplet-window-iiic-perm | 1 | validation_545p_15778w_validation_best | 0.5559 | — | — | completed_validation_only | `2e6104d585fffdc1cd27` |
+| L20 | iiic | couplet-window-iiic-perm | 2 | validation_545p_15778w_validation_best | 0.5540 | — | — | completed_validation_only | `726ae3b51e52c4c43aec` |
+| L20 | iiic | couplet-window-iiic-real | 0 | validation_545p_15778w_validation_best | 0.5432 | — | — | completed_validation_only | `166b6bdf6e2854d5cdb5` |
+| L20 | iiic | couplet-window-iiic-real | 1 | validation_545p_15778w_validation_best | 0.5681 | — | — | completed_validation_only | `93c11b413f8ef05f8dc9` |
+| L20 | iiic | couplet-window-iiic-real | 2 | validation_545p_15778w_validation_best | 0.5625 | — | — | completed_validation_only | `4f930dd2defd40547a77` |
+| L18 | iiic | heldout-iiic-fold0 | 0 | exclude_train_fold0_215p_18396w__select_validation_545p_15778w | 0.5357 | 0.4945 | — | completed_validation_only | `4d03e64549c9c3570a11` |
+| L18 | iiic | heldout-iiic-fold0 | 1 | exclude_train_fold0_215p_18396w__select_validation_545p_15778w | 0.5495 | 0.5186 | — | completed_validation_only | `787cf843e7c94354c1c4` |
+| L18 | iiic | heldout-iiic-fold0 | 2 | exclude_train_fold0_215p_18396w__select_validation_545p_15778w | 0.5390 | 0.5444 | — | completed_validation_only | `a0fbc0acd703815083ef` |
+| L18 | iiic | heldout-iiic-fold1 | 0 | exclude_train_fold1_216p_18354w__select_validation_545p_15778w | 0.5434 | 0.5338 | — | completed_validation_only | `9bd7b4ae91ded152e03b` |
+| L18 | iiic | heldout-iiic-fold1 | 1 | exclude_train_fold1_216p_18354w__select_validation_545p_15778w | 0.5395 | 0.5288 | — | completed_validation_only | `b8e37f5b8b9602a3aef3` |
+| L18 | iiic | heldout-iiic-fold1 | 2 | exclude_train_fold1_216p_18354w__select_validation_545p_15778w | 0.5447 | 0.5260 | — | completed_validation_only | `1ef094071c87cd2d8c0c` |
+| L18 | iiic | heldout-iiic-fold2 | 0 | exclude_train_fold2_215p_18475w__select_validation_545p_15778w | 0.5358 | 0.4925 | — | completed_validation_only | `b6de6035b96980c9fa7f` |
+| L18 | iiic | heldout-iiic-fold2 | 1 | exclude_train_fold2_215p_18475w__select_validation_545p_15778w | 0.5494 | 0.4814 | — | completed_validation_only | `d242a3e9937800f6bc72` |
+| L18 | iiic | heldout-iiic-fold2 | 2 | exclude_train_fold2_215p_18475w__select_validation_545p_15778w | 0.5364 | 0.4742 | — | completed_validation_only | `77edf9484f450a2ed0ce` |
+| L18 | iiic | heldout-iiic-fold3 | 0 | exclude_train_fold3_216p_18412w__select_validation_545p_15778w | 0.5502 | 0.4832 | — | completed_validation_only | `9d72f3f631dee3ad757d` |
+| L18 | iiic | heldout-iiic-fold3 | 1 | exclude_train_fold3_216p_18412w__select_validation_545p_15778w | 0.5387 | 0.5172 | — | completed_validation_only | `68add3f2a84dca840eb3` |
+| L18 | iiic | heldout-iiic-fold3 | 2 | exclude_train_fold3_216p_18412w__select_validation_545p_15778w | 0.5269 | 0.4719 | — | completed_validation_only | `e3c1b7e9d292fb696782` |
+| L19 | isruc | couplet-base-isruc | 0 | validation_10p_9360w_validation_best | 0.7587 | — | — | completed_validation_only | `5f717436298d08f9a9d6` |
+| L19 | isruc | couplet-base-isruc | 1 | validation_10p_9360w_validation_best | 0.7692 | — | — | completed_validation_only | `986642d3312a730aeed0` |
+| L19 | isruc | couplet-base-isruc | 2 | validation_10p_9360w_validation_best | 0.7651 | — | — | completed_validation_only | `a8f6ea5002fbc7c96f23` |
+| L17 | tuev | couplet-ema-tuev-fold0 | 0 | train_fold0_55p_18370w_fixed_epoch_3_ema | 0.8618 (0.8493) | — | — | completed_validation_only | `b1075a69b04e29778c34` |
+| L17 | tuev | couplet-ema-tuev-fold0 | 1 | train_fold0_55p_18370w_fixed_epoch_3_ema | 0.8456 (0.8239) | — | — | completed_validation_only | `9f476f136b6eba667ca8` |
+| L17 | tuev | couplet-ema-tuev-fold0 | 2 | train_fold0_55p_18370w_fixed_epoch_3_ema | 0.8449 (0.8589) | — | — | completed_validation_only | `e2be63c4af1cfaa2ad3e` |
+| L17 | tuev | couplet-ema-tuev-fold1 | 0 | train_fold1_58p_16759w_fixed_epoch_3_ema | 0.8047 (0.7379) | — | — | completed_validation_only | `64866e3ddc39615a1b72` |
+| L17 | tuev | couplet-ema-tuev-fold1 | 1 | train_fold1_58p_16759w_fixed_epoch_3_ema | 0.7815 (0.7852) | — | — | completed_validation_only | `cb4fe6f6b58677f40acf` |
+| L17 | tuev | couplet-ema-tuev-fold1 | 2 | train_fold1_58p_16759w_fixed_epoch_3_ema | 0.7721 (0.7760) | — | — | completed_validation_only | `b4346116acfe256f851f` |
+| L17 | tuev | couplet-ema-tuev-fold2 | 0 | train_fold2_59p_16578w_fixed_epoch_3_ema | 0.7729 (0.7794) | — | — | completed_validation_only | `e0e3a57b1acd292cc303` |
+| L17 | tuev | couplet-ema-tuev-fold2 | 1 | train_fold2_59p_16578w_fixed_epoch_3_ema | 0.7983 (0.7550) | — | — | completed_validation_only | `1835fb1621bd7ae0a920` |
+| L17 | tuev | couplet-ema-tuev-fold2 | 2 | train_fold2_59p_16578w_fixed_epoch_3_ema | 0.7879 (0.7598) | — | — | completed_validation_only | `03fbcbaef8173e8219b6` |
+| L17 | tuev | couplet-ema-tuev-fold3 | 0 | train_fold3_60p_16738w_fixed_epoch_3_ema | 0.6887 (0.7047) | — | — | completed_validation_only | `25662a0a1c5122104cb9` |
+| L17 | tuev | couplet-ema-tuev-fold3 | 1 | train_fold3_60p_16738w_fixed_epoch_3_ema | 0.6629 (0.6428) | — | — | completed_validation_only | `9eab279b85cfe802a66e` |
+| L17 | tuev | couplet-ema-tuev-fold3 | 2 | train_fold3_60p_16738w_fixed_epoch_3_ema | 0.6766 (0.5984) | — | — | completed_validation_only | `823263b44f2f936e7bae` |
+| L17 | tuev | couplet-ema-tuev-full | 0 | validation_58p_15487w_fixed_epoch_3_ema | 0.5866 (0.5379) | — | — | completed_validation_only | `3112932978566335a518` |
+| L17 | tuev | couplet-ema-tuev-full | 1 | validation_58p_15487w_fixed_epoch_3_ema | 0.6186 (0.6178) | — | — | completed_validation_only | `6148744f7428ca353da0` |
+| L17 | tuev | couplet-ema-tuev-full | 2 | validation_58p_15487w_fixed_epoch_3_ema | 0.6031 (0.5762) | — | — | completed_validation_only | `70cfaff2462e3f852f84` |
+| L9-screen | tuev | couplet-recipe-tuev-e10-off | 0 | validation_58p_15487w_terminal | 0.3945 | — | — | completed_validation_only | `eaafd23bad2b0b578b76` |
+| L9-screen | tuev | couplet-recipe-tuev-e10-off | 1 | validation_58p_15487w_terminal | 0.3974 | — | — | completed_validation_only | `8fb490af3862c09d0319` |
+| L9-screen | tuev | couplet-recipe-tuev-e10-off | 2 | validation_58p_15487w_terminal | 0.4089 | — | — | completed_validation_only | `5ca85708b5cf44a5dd16` |
+| L9-screen | tuev | couplet-recipe-tuev-e3-off | 0 | validation_58p_15487w_terminal | 0.4377 | — | — | completed_validation_only | `a769bc3bd375789085f2` |
+| L9-screen | tuev | couplet-recipe-tuev-e3-off | 1 | validation_58p_15487w_terminal | 0.3808 | — | — | completed_validation_only | `f31beb2720bd4c000258` |
+| L9-screen | tuev | couplet-recipe-tuev-e3-off | 2 | validation_58p_15487w_terminal | 0.4375 | — | — | completed_validation_only | `e762f0473fb38cc0091f` |
+| L9 | tuev | couplet-recipe-tuev-e3-off | 3 | validation_58p_15487w_terminal | 0.5312 | — | — | completed_validation_only | `b3d109e0777a1b4e59af` |
+| L9 | tuev | couplet-recipe-tuev-e3-off | 4 | validation_58p_15487w_terminal | 0.4963 | — | — | completed_validation_only | `728659d6182df19511e0` |
+| L9 | tuev | couplet-recipe-tuev-e3-off | 5 | validation_58p_15487w_terminal | 0.4751 | — | — | completed_validation_only | `e00a448e02cfe5904bdb` |
+| L9 | tuev | couplet-recipe-tuev-e3-off | 6 | validation_58p_15487w_terminal | 0.5215 | — | — | completed_validation_only | `f81c1b76e38cfea9265f` |
+| L9 | tuev | couplet-recipe-tuev-e3-off | 7 | validation_58p_15487w_terminal | 0.4704 | — | — | completed_validation_only | `81379e8db86bf5ef48a8` |
+| L9 | tuev | couplet-recipe-tuev-e3-perm | 3 | validation_58p_15487w_terminal | 0.5329 | — | — | completed_validation_only | `1326f7401aabfd979f1d` |
+| L9 | tuev | couplet-recipe-tuev-e3-perm | 4 | validation_58p_15487w_terminal | 0.4785 | — | — | completed_validation_only | `265347d613feca338346` |
+| L9 | tuev | couplet-recipe-tuev-e3-perm | 5 | validation_58p_15487w_terminal | 0.4523 | — | — | completed_validation_only | `13916d3762d4b68d370a` |
+| L9 | tuev | couplet-recipe-tuev-e3-perm | 6 | validation_58p_15487w_terminal | 0.4969 | — | — | completed_validation_only | `8d93f6cdf16264ac7220` |
+| L9 | tuev | couplet-recipe-tuev-e3-perm | 7 | validation_58p_15487w_terminal | 0.4703 | — | — | completed_validation_only | `6ca51bf7840536b1f16d` |
+| L9 | tuev | couplet-recipe-tuev-e3-real | 3 | validation_58p_15487w_terminal | 0.5307 | — | — | completed_validation_only | `b16ba620e8e7ab7fd339` |
+| L9 | tuev | couplet-recipe-tuev-e3-real | 4 | validation_58p_15487w_terminal | 0.4683 | — | — | completed_validation_only | `19ffe51485148eee30b4` |
+| L9 | tuev | couplet-recipe-tuev-e3-real | 5 | validation_58p_15487w_terminal | 0.4837 | — | — | completed_validation_only | `e5debf5bc6270559a586` |
+| L9 | tuev | couplet-recipe-tuev-e3-real | 6 | validation_58p_15487w_terminal | 0.4931 | — | — | completed_validation_only | `75fdf1ab2e419a1203de` |
+| L9 | tuev | couplet-recipe-tuev-e3-real | 7 | validation_58p_15487w_terminal | 0.4698 | — | — | completed_validation_only | `1bd1dadafc90798fd3cf` |
+| L9-screen | tuev | couplet-recipe-tuev-e5-off | 0 | validation_58p_15487w_terminal | 0.4034 | — | — | completed_validation_only | `b8662647d925cf30c771` |
+| L9-screen | tuev | couplet-recipe-tuev-e5-off | 1 | validation_58p_15487w_terminal | 0.3733 | — | — | completed_validation_only | `876df3c290e324707392` |
+| L9-screen | tuev | couplet-recipe-tuev-e5-off | 2 | validation_58p_15487w_terminal | 0.3802 | — | — | completed_validation_only | `b15fb2132ffb160493e0` |
+| L10 | tuev | couplet-separate-tuev-off | 8 | validation_58p_15487w_terminal | 0.4809 | — | — | completed_validation_only | `809bcda0ede4f8acdf1d` |
+| L10 | tuev | couplet-separate-tuev-off | 9 | validation_58p_15487w_terminal | 0.4648 | — | — | completed_validation_only | `351f6547c72480917ca6` |
+| L10 | tuev | couplet-separate-tuev-off | 10 | validation_58p_15487w_terminal | 0.4417 | — | — | completed_validation_only | `d9adf626a50f3f22e4f0` |
+| L10 | tuev | couplet-separate-tuev-off | 11 | validation_58p_15487w_terminal | 0.4759 | — | — | completed_validation_only | `050e4d45ce5d8d5a6768` |
+| L10 | tuev | couplet-separate-tuev-off | 12 | validation_58p_15487w_terminal | 0.5039 | — | — | completed_validation_only | `1877d2038e5366d505f3` |
+| L10 | tuev | couplet-separate-tuev-perm | 8 | validation_58p_15487w_terminal | 0.4899 | — | — | completed_validation_only | `29ce585bc107b74ce358` |
+| L10 | tuev | couplet-separate-tuev-perm | 9 | validation_58p_15487w_terminal | 0.4774 | — | — | completed_validation_only | `803f30cd2c69a6bf163e` |
+| L10 | tuev | couplet-separate-tuev-perm | 10 | validation_58p_15487w_terminal | 0.4427 | — | — | completed_validation_only | `2f47d499b19277b64fba` |
+| L10 | tuev | couplet-separate-tuev-perm | 11 | validation_58p_15487w_terminal | 0.4757 | — | — | completed_validation_only | `d7e0094f7e16f678f493` |
+| L10 | tuev | couplet-separate-tuev-perm | 12 | validation_58p_15487w_terminal | 0.5035 | — | — | completed_validation_only | `46cd64e4065f2cf7d3a1` |
+| L10 | tuev | couplet-separate-tuev-real | 8 | validation_58p_15487w_terminal | 0.4736 | — | — | completed_validation_only | `48880b1e99e9f38f27f4` |
+| L10 | tuev | couplet-separate-tuev-real | 9 | validation_58p_15487w_terminal | 0.4796 | — | — | completed_validation_only | `0549947be84fa1de4149` |
+| L10 | tuev | couplet-separate-tuev-real | 10 | validation_58p_15487w_terminal | 0.4436 | — | — | completed_validation_only | `d0dfd33cef5d927882d6` |
+| L10 | tuev | couplet-separate-tuev-real | 11 | validation_58p_15487w_terminal | 0.4685 | — | — | completed_validation_only | `65aa31239dd3c6d6bdce` |
+| L10 | tuev | couplet-separate-tuev-real | 12 | validation_58p_15487w_terminal | 0.4982 | — | — | completed_validation_only | `722545575a38a303e815` |
+| L12 | tuev | couplet-split-tuev-real | 0 | validation_58p_15487w | 0.6257 | — | 0.7400 | completed_with_test_summary | `efdc2429c07abedfb693` |
+| L12 | tuev | couplet-split-tuev-real | 1 | validation_58p_15487w | 0.6081 | — | 0.7126 | completed_with_test_summary | `f3c59807b37bfe072ff7` |
+| L12 | tuev | couplet-split-tuev-real | 2 | validation_58p_15487w | 0.6546 | — | 0.7318 | completed_with_test_summary | `8ba036d5a18c6c5f65d3` |
+| L12 | tuev | couplet-split-tuev-real | 3 | validation_58p_15487w | 0.6189 | — | 0.6793 | completed_with_test_summary | `8954853448f977be800b` |
+| L12 | tuev | couplet-split-tuev-real | 4 | validation_58p_15487w | 0.6389 | — | 0.7108 | completed_with_test_summary | `455cb610a382bf620c35` |
+| L12 | tuev | couplet-split-tuev-unsplit | 0 | validation_58p_15487w | 0.6062 | — | 0.7011 | completed_with_test_summary | `6134f8496b601f360a2e` |
+| L12 | tuev | couplet-split-tuev-unsplit | 1 | validation_58p_15487w | 0.6367 | — | 0.7070 | completed_with_test_summary | `66f5b0414efef89c11c1` |
+| L12 | tuev | couplet-split-tuev-unsplit | 2 | validation_58p_15487w | 0.6334 | — | 0.7321 | completed_with_test_summary | `57480c6609a21f3c92eb` |
+| L12 | tuev | couplet-split-tuev-wrong | 0 | validation_58p_15487w | 0.5980 | — | 0.7378 | completed_with_test_summary | `261a6c657db0138e1139` |
+| L12 | tuev | couplet-split-tuev-wrong | 1 | validation_58p_15487w | 0.6106 | — | 0.6698 | completed_with_test_summary | `46409999c68ac7940dfc` |
+| L12 | tuev | couplet-split-tuev-wrong | 2 | validation_58p_15487w | 0.5943 | — | 0.7406 | completed_with_test_summary | `0517ea5533b3eb83da93` |
+| L12 | tuev | couplet-split-tuev-wrong | 3 | validation_58p_15487w | 0.5911 | — | 0.7104 | completed_with_test_summary | `ac590685a276aedfe4ac` |
+| L12 | tuev | couplet-split-tuev-wrong | 4 | validation_58p_15487w | 0.5334 | — | 0.7022 | completed_with_test_summary | `ee986f4a24b3beea7573` |
+| L7 | tuev | couplet-wave-tuev-off | 0 | validation_58p_15487w_validation_best | 0.5124 | — | — | completed_validation_only | `8e3b8de858589cb72fce` |
+| L7 | tuev | couplet-wave-tuev-off | 1 | validation_58p_15487w_validation_best | 0.4742 | — | — | completed_validation_only | `d54d0b4cd731fa756924` |
+| L7 | tuev | couplet-wave-tuev-off | 2 | validation_58p_15487w_validation_best | 0.4785 | — | — | completed_validation_only | `941b0f810c5eb97e26b6` |
+| L7 | tuev | couplet-wave-tuev-perm | 0 | validation_58p_15487w_validation_best | 0.5073 | — | — | completed_validation_only | `2d1dca0bbc73b9d9b811` |
+| L7 | tuev | couplet-wave-tuev-perm | 1 | validation_58p_15487w_validation_best | 0.4811 | — | — | completed_validation_only | `6e543ec1b513af4bd721` |
+| L7 | tuev | couplet-wave-tuev-perm | 2 | validation_58p_15487w_validation_best | 0.5144 | — | — | completed_validation_only | `87b09accb1ba94e9d238` |
+| L7 | tuev | couplet-wave-tuev-real | 0 | validation_58p_15487w_validation_best | 0.5496 | — | — | completed_validation_only | `6e31d3fdc21b66209251` |
+| L7 | tuev | couplet-wave-tuev-real | 1 | validation_58p_15487w_validation_best | 0.4862 | — | — | completed_validation_only | `4ac01ddd8705621369cb` |
+| L7 | tuev | couplet-wave-tuev-real | 2 | validation_58p_15487w_validation_best | 0.5648 | — | — | completed_validation_only | `9ceadacd4a7f2e40d89d` |
+| L20 | tuev | couplet-window-tuev-perm | 0 | validation_58p_15487w_validation_best | 0.5832 | — | — | completed_validation_only | `095a7c7e5e45bcc0687b` |
+| L20 | tuev | couplet-window-tuev-perm | 1 | validation_58p_15487w_validation_best | 0.6021 | — | — | completed_validation_only | `3bb7daca1fa8f6f91fa9` |
+| L20 | tuev | couplet-window-tuev-perm | 2 | validation_58p_15487w_validation_best | 0.6266 | — | — | completed_validation_only | `759f25b875845bef4a6d` |
+| L20 | tuev | couplet-window-tuev-real | 0 | validation_58p_15487w_validation_best | 0.6191 | — | — | completed_validation_only | `f1376ecda2a6122821d6` |
+| L20 | tuev | couplet-window-tuev-real | 1 | validation_58p_15487w_validation_best | 0.5923 | — | — | completed_validation_only | `e8c7b9cd4c61af80cd8f` |
+| L20 | tuev | couplet-window-tuev-real | 2 | validation_58p_15487w_validation_best | 0.6508 | — | — | completed_validation_only | `aab8700d765684b57708` |
+| L18 | tuev | heldout-tuev-fold0 | 0 | exclude_train_fold0_55p_18370w__select_validation_58p_15487w | 0.5853 | 0.7950 | — | completed_validation_only | `63b407da0a399ade5e53` |
+| L18 | tuev | heldout-tuev-fold0 | 1 | exclude_train_fold0_55p_18370w__select_validation_58p_15487w | 0.6341 | 0.7809 | — | completed_validation_only | `c29bc88dca4bff45fc1c` |
+| L18 | tuev | heldout-tuev-fold0 | 2 | exclude_train_fold0_55p_18370w__select_validation_58p_15487w | 0.6133 | 0.8457 | — | completed_validation_only | `78720fa658f9877495fc` |
+| L18 | tuev | heldout-tuev-fold1 | 0 | exclude_train_fold1_58p_16759w__select_validation_58p_15487w | 0.6252 | 0.7920 | — | completed_validation_only | `330b34300191b58f63f4` |
+| L18 | tuev | heldout-tuev-fold1 | 1 | exclude_train_fold1_58p_16759w__select_validation_58p_15487w | 0.6764 | 0.7691 | — | completed_validation_only | `3aa9c8d83ca1635cb37c` |
+| L18 | tuev | heldout-tuev-fold1 | 2 | exclude_train_fold1_58p_16759w__select_validation_58p_15487w | 0.6185 | 0.7900 | — | completed_validation_only | `5bd84911eb98bc4d8e2e` |
+| L18 | tuev | heldout-tuev-fold2 | 0 | exclude_train_fold2_59p_16578w__select_validation_58p_15487w | 0.6049 | 0.7621 | — | completed_validation_only | `5709005df8e40eeffb20` |
+| L18 | tuev | heldout-tuev-fold2 | 1 | exclude_train_fold2_59p_16578w__select_validation_58p_15487w | 0.6075 | 0.7970 | — | completed_validation_only | `0c85e8e0c47914f1873b` |
+| L18 | tuev | heldout-tuev-fold2 | 2 | exclude_train_fold2_59p_16578w__select_validation_58p_15487w | 0.6336 | 0.7744 | — | completed_validation_only | `0232368925845c794beb` |
+| L18 | tuev | heldout-tuev-fold3 | 0 | exclude_train_fold3_60p_16738w__select_validation_58p_15487w | 0.5579 | 0.6644 | — | completed_validation_only | `5ff10cfe34120dcaba22` |
+| L18 | tuev | heldout-tuev-fold3 | 1 | exclude_train_fold3_60p_16738w__select_validation_58p_15487w | 0.6061 | 0.6510 | — | completed_validation_only | `967a88776e1d0f8e682d` |
+| L18 | tuev | heldout-tuev-fold3 | 2 | exclude_train_fold3_60p_16738w__select_validation_58p_15487w | 0.6250 | 0.6306 | — | completed_validation_only | `8ca6b7881477a30d75fd` |
+| L19 | tusz | couplet-base-tusz | 0 | validation_subsample_20000of156395w_validation_best | 0.3750 | — | — | completed_validation_only | `28da0787fee0e79b8ba1` |
+| L19 | tusz | couplet-base-tusz | 1 | validation_subsample_20000of156395w_validation_best | 0.2951 | — | — | completed_validation_only | `466846f6372ab62e9f44` |
+| L19 | tusz | couplet-base-tusz | 2 | validation_subsample_20000of156395w_validation_best | 0.3563 | — | — | completed_validation_only | `d5f51a2e4ef18bc0a130` |
 
 <a id="main"></a>
 

@@ -4,16 +4,16 @@
 
 **[下载完整实验工作簿](Experiment-Records.xlsx)** · [模型版本](models.csv) · [算子与表征实验](studies.csv) · [checkpoint 索引](checkpoints.csv) · [待核对记录](conflicts.csv)
 
-本次索引生成时间：`2026-12-29T21:41:55.103775+08:00`。共 **1798** 条运行/评估记录、**120** 个模型版本。生成索引不代表重新查询了集群任务，采集范围见 [summary.json](summary.json)。
+本次索引生成时间：`2026-12-31T10:44:23.604887+08:00`。共 **1982** 条运行/评估记录、**132** 个模型版本。生成索引不代表重新查询了集群任务，采集范围见 [summary.json](summary.json)。
 
 | 数据集 | 记录数 | 下载 |
 |---|---:|---|
-| [TUEV](datasets/tuev.md) | 279 | [CSV](datasets/tuev.csv) |
+| [TUEV](datasets/tuev.md) | 373 | [CSV](datasets/tuev.csv) |
 | [CHB-MIT](datasets/chbmit.md) | 158 | [CSV](datasets/chbmit.csv) |
-| [IIIC](datasets/iiic.md) | 192 | [CSV](datasets/iiic.csv) |
-| [TUSZ](datasets/tusz.md) | 128 | [CSV](datasets/tusz.csv) |
+| [IIIC](datasets/iiic.md) | 276 | [CSV](datasets/iiic.csv) |
+| [TUSZ](datasets/tusz.md) | 131 | [CSV](datasets/tusz.csv) |
 | [TUAB](datasets/tuab.md) | 101 | [CSV](datasets/tuab.csv) |
-| [ISRUC](datasets/isruc.md) | 87 | [CSV](datasets/isruc.csv) |
+| [ISRUC](datasets/isruc.md) | 90 | [CSV](datasets/isruc.csv) |
 | [Sleep-EDF](datasets/sleepedf.md) | 78 | [CSV](datasets/sleepedf.csv) |
 | [ADFD](datasets/adfd.md) | 92 | [CSV](datasets/adfd.csv) |
 | [TUAR](datasets/tuar.md) | 59 | [CSV](datasets/tuar.csv) |
@@ -37,6 +37,7 @@
 3. `completed_record` 只说明存在完成记录；历史结果不因收入本表就自动通过新的数值审计。
 4. `verified_completion_receipt` 是已保存的审核凭据补录，见 [receipts](receipts/README.md)，不是新训练。
 5. CHB-MIT 的 `legacy_enriched_17386` 与 `natural_grid_17224` 分开；AP 与梯形 PR-AUC 分列。
+6. [Couplet 训练](two-axis.md#couplet)按每次训练一行。验证结果见状态栏和 `runs.csv` 的 `diagnostic`。仅验证的行不填测试分。L12 的 13 次训练另附已公布的 L13 测试汇总。[列说明](receipts/README.md)
 
 ## 完整文件
 

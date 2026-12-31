@@ -87,6 +87,13 @@ def main():
                          f'{escape(r["status"])}<br>{escape(r["evidence_type"])}',
                          *[score(r[key]) for key in ["cohen_kappa", "pr_auc", "average_precision",
                                                     "auroc", "balanced_acc", "weighted_f1"]]]
+                if r["evidence_type"] in ("validation_receipt", "training_with_test_summary"):
+                    v = json.loads(r["diagnostic"])
+                    cells[4] += f"<br>{v['card']} 验证 {v['metric']} ({v['rule']}) {score(v['value'])}"
+                    if "outer_holdout_kappa" in v:
+                        cells[4] += "<br>训练患者留出折 κ " + score(v["outer_holdout_kappa"])
+                    if "raw_epoch3" in v:
+                        cells[4] += "<br>同轮原权重 κ " + score(v["raw_epoch3"])
                 text.append("| " + " | ".join(cells) + " |")
             text.append("")
         (folder / f"{dataset}.md").write_text("\n".join(text))
@@ -107,7 +114,9 @@ def main():
               "2. 用 `record_id` 在完整工作簿或 [runs.csv](runs.csv) 中查询；`source_ref` 指向原始记录，`checkpoint_ref` 指向权重记录。",
               "3. `completed_record` 只说明存在完成记录；历史结果不因收入本表就自动通过新的数值审计。",
               "4. `verified_completion_receipt` 是已保存的审核凭据补录，见 [receipts](receipts/README.md)，不是新训练。",
-              "5. CHB-MIT 的 `legacy_enriched_17386` 与 `natural_grid_17224` 分开；AP 与梯形 PR-AUC 分列。", "",
+              "5. CHB-MIT 的 `legacy_enriched_17386` 与 `natural_grid_17224` 分开；AP 与梯形 PR-AUC 分列。",
+              "6. [Couplet 训练](two-axis.md#couplet)按每次训练一行。验证结果见状态栏和 `runs.csv` 的 `diagnostic`。"
+              "仅验证的行不填测试分。L12 的 13 次训练另附已公布的 L13 测试汇总。[列说明](receipts/README.md)", "",
               "## 完整文件", "",
               "| 文件 | 内容 |", "|---|---|",
               "| [runs.csv](runs.csv) | 全部字段和原始精度；文件较大，网页阅读请用上面的分数据集页面 |",

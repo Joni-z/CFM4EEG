@@ -2,7 +2,7 @@
 
 [返回总入口](../README.md)
 
-共 128 条记录。[完整精度及来源 CSV](tusz.csv)。
+共 131 条记录。[完整精度及来源 CSV](tusz.csv)。
 同一表中的数据协议、模型版本和训练配置可能不同，请先核对协议；本页不选择最佳 seed、不合并跨协议成绩。
 空白表示原记录缺失；没有测试结果的训练记录保留空白。显示六位小数，CSV 保留原始精度。
 
@@ -138,3 +138,11 @@
 | `ecb2943cc54790944f08` | 频带波形原始版<br>tusz-cf2_v1d256raw | not_explicitly_recorded | 1 | completed_record<br>clinical_run |  | 0.678060 |  | 0.924821 | 0.560872 |  |
 | `1710f0b829666ae607bd` | 频带波形原始版<br>tusz-cf2_v1d256raw | not_explicitly_recorded | 2 | completed_record<br>clinical_run |  | 0.643031 |  | 0.919285 | 0.581247 |  |
 | `17db88fd8d6967e194e8` | 频带波形原始版<br>tusz-cf2_v1raw | not_explicitly_recorded | 0 | completed_record<br>clinical_run |  | 0.533991 |  | 0.919079 | 0.633269 |  |
+
+## validation_subsample_20000of156395w_validation_best（3 条）
+
+| 记录 ID | 模型 / run | 初始化 | seed | 状态 / 类型 | κ | PR-AUC | AP | AUROC | Bal. acc. | wF1 |
+|---|---|---|---|---|---:|---:|---:|---:|---:|---:|
+| `28da0787fee0e79b8ba1` | Couplet 五频带 / unsplit<br>couplet-base-tusz | scratch | 0 | completed_validation_only<br>validation_receipt<br>L19 验证 pr_auc (validation_best) 0.374965 |  |  |  |  |  |  |
+| `466846f6372ab62e9f44` | Couplet 五频带 / unsplit<br>couplet-base-tusz | scratch | 1 | completed_validation_only<br>validation_receipt<br>L19 验证 pr_auc (validation_best) 0.295144 |  |  |  |  |  |  |
+| `d5f51a2e4ef18bc0a130` | Couplet 五频带 / unsplit<br>couplet-base-tusz | scratch | 2 | completed_validation_only<br>validation_receipt<br>L19 验证 pr_auc (validation_best) 0.356282 |  |  |  |  |  |  |
