@@ -1724,9 +1724,9 @@ Torch CPU。ISRUC 训练集 69,420 个 epoch 确定 MI 门限。测试集 10 人
 <a id="l17"></a>
 #### L17. 底子固定第 3 轮并平均权重，2026-12-31
 
-[方案](../experiments/audits/couplet-trunk-20261231/plan.md) · TUEV [报告](../experiments/audits/couplet-trunk-20261231/report-tuev.md)、[汇总](../experiments/audits/couplet-trunk-20261231/results-tuev.json) · IIIC [报告](../experiments/audits/couplet-trunk-20261231/report-iiic.md)、[汇总](../experiments/audits/couplet-trunk-20261231/results-iiic.json) · Torch，28663774、28663776、28664741
+[方案](../experiments/audits/couplet-trunk-20261231/plan.md) · [总报告](../experiments/audits/couplet-trunk-20261231/report.md) · TUEV [报告](../experiments/audits/couplet-trunk-20261231/report-tuev.md)、[汇总](../experiments/audits/couplet-trunk-20261231/results-tuev.json) · IIIC [报告](../experiments/audits/couplet-trunk-20261231/report-iiic.md)、[汇总](../experiments/audits/couplet-trunk-20261231/results-iiic.json) · Torch，28663774、28663776、28664741
 
-**两个库都没过。** 不加耦合，三个种子。第 3 轮的平均权重和同一次训练第 3 轮的原权重比，不靠验证集挑轮次。
+**两个库都没过，继续按验证集挑轮次。** 不加耦合，三个种子。第 3 轮的平均权重和同一次训练第 3 轮的原权重比，不靠验证集挑轮次。
 
 | 患者 | 原权重 κ | 平均权重 κ | 差 | 95% 区间 |
 |---|---:|---:|---:|---|
@@ -1738,7 +1738,8 @@ Torch CPU。ISRUC 训练集 69,420 个 epoch 确定 MI 门限。测试集 10 人
 - TUEV 折外三个种子都涨、区间大于零，没到 0.05。折外平衡准确率不变，涨在背景，眼动、偏侧放电和伪迹的召回略降。
 - IIIC 折外三个种子也都涨，但区间跨零。LRDA 召回升 13.5 个百分点，GRDA 降 8.8，两类此消彼长。
 - TUEV 底子越训越差：验证 κ 从前 3 轮的 0.600 降到最后 5 轮的 0.466，[−0.233, −0.049]。掉分集中在背景被错分成伪迹，以及偏侧放电的召回（70% 到 46%，只有 4 人）。
-- **和“按验证集挑最好一轮”比，平均权重更高。** 同样的四折、同样的种子（[heldout](../experiments/audits/couplet-heldout-20261231/plan.md)），折外 κ 0.779 对 0.757，差 +0.022 [+0.005, +0.040]，三个种子都正。不平均、只固定第 3 轮则持平（+0.003）。规则要求两库折外都不低 0.01 以上才换做法，IIIC 按验证集挑轮次的四折还在跑。IIIC 验证集上，平均权重 0.520，挑最好一轮 0.566；后者选轮和计分用同一批患者，只作参考。
+- **和“按验证集挑最好一轮”比，平均权重更高。** 同样的四折、同样的种子（[heldout](../experiments/audits/couplet-heldout-20261231/plan.md)），折外 κ 0.779 对 0.757，差 +0.022 [+0.005, +0.040]，三个种子都正。不平均、只固定第 3 轮则持平（+0.003）。
+- **IIIC 反过来，平均权重更低。** 折外 0.474 对 0.506，差 −0.031 [−0.052, −0.013]，三个种子都负。IIIC 挑中的轮次在第 5–17 轮，第 3 轮还没训够。规则要求两库都不低 0.01 以上才换做法，所以不换。
 
 <a id="l18"></a>
 #### L18. 耦合在底子没见过的患者上学，TUEV 部分，2026-12-31

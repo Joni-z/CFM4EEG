@@ -26,6 +26,7 @@
 | 冻结的预训练编码器加耦合 | 完成 | 按规则没过，八格对七格；单频带统计量涨得一样多；整套单频带之上，耦合在放电两库再多 0.02 到 0.04，在 IIIC 落在偏侧周期放电上 | [L16](3-experiments.md#l16) |
 | 新底子在 IIIC、ISRUC、TUSZ 上 | 完成，验证 | IIIC 0.566、ISRUC 0.764，都高于旋转；TUSZ 0.342，和旋转 0.344 分不开 | [L19](3-experiments.md#l19) |
 | 整段耦合接到新底子上 | 完成 | 未达预设标准。IIIC → TUEV 不加 0.794、加耦合 0.775；同库也不涨 | [L20](3-experiments.md#l20) |
+| 底子能不能不靠验证集挑轮次 | 完成 | 不换。固定第 3 轮的平均权重，折外 TUEV 高 0.022，IIIC 低 0.031 | [L17](3-experiments.md#l17) |
 | 新底子换库为什么强 | 完成 | IIIC → TUEV 来自按频带切的分词器，比线性切块高 0.155；旧的多频带模型也强。反方向不成立 | [L21](3-experiments.md#l21) |
 | 代码与配置 | 完成 | 部件默认关闭，全套测试通过 | `configs/couplet/`，旧写法在 `configs/coupling/`、`configs/host/` |
 | 训练 | 第一阶段完成 | 真耦合减不加：IIIC +0.017，五个 seed 全部更高；TUEV −0.001。验证 κ，测试集未开 | [L7](3-experiments.md#l7) · [L8](3-experiments.md#l8) · [L9](3-experiments.md#l9) · [L10](3-experiments.md#l10) |
@@ -38,7 +39,6 @@
 | 内容 | 次数 | 规则 |
 |---|---:|---|
 | 耦合在编码器没见过的训练患者上学；TUEV 完成（[L18](3-experiments.md#l18)），IIIC 在跑 | 24 | [方案](../experiments/audits/couplet-heldout-20261231/plan.md) |
-| 底子能不能不靠验证集挑轮次；平均权重两库都没到 0.05（[L17](3-experiments.md#l17)），换不换做法等 IIIC 四折 | 只剩汇总，Torch | [方案](../experiments/audits/couplet-trunk-20261231/plan.md) |
 | 底子先学预测末秒脑电再分类，TUEV、ISRUC | 6，Torch，排在平均权重之后 | [方案](../experiments/audits/couplet-forecast-20261231/plan.md) |
 | 左右对应的耦合特征换库是否更好；TUEV 完成，比现版好，没到门槛，IIIC 等分数 | 不训练主干 | [方案](../experiments/audits/coupling-leftright-20261231/plan.md) |
 | REVE 进同一个换数据集场景，TUEV、IIIC | 6，Torch，低优先级 | [方案](../experiments/audits/cross-baselines-20261231/plan.md) |
