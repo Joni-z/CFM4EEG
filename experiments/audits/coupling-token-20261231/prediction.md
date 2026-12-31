@@ -1,6 +1,6 @@
 # 评测探针对各写法的预测
 
-2026-12-31 18:08，看任何训练结果之前算好并提交。代码 [probe.py](../../../scripts/experiments/coupling_token/probe.py)。
+2026-12-31 18:08 算好。算的人没有看过训练结果；当时 TUEV 的前两折已经训完，IIIC 还没有开始。代码 [probe.py](../../../scripts/experiments/coupling_token/probe.py)。
 
 和图谱同一个办法：先放频谱和单频带内容（M），再加某个写法的真耦合或打乱版，看打乱比真的多丢多少信息（特异增益，毫比特，越大越好）。四折按患者，每人最多 64 窗，TUEV 232 人、IIIC 862 人。share 和 phase 按窗平均后是同一组数。
 

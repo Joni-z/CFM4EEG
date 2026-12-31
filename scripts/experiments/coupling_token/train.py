@@ -26,7 +26,7 @@ FOLDER = dict(tuev="data/processed/tuev", iiic="alignment-20261231/data/processe
 TABLE = dict(tuev="heldout-20261231/tuev", iiic="heldout-20261231/iiic-patient")
 SHARED = dict(tuev=(5, 2, 1), iiic=(0, 2, 3))                           # other, lateralized, generalized
 KEY = dict(tuev=1, iiic=2)
-EPOCHS, LOOKS = dict(tuev=4, iiic=10), dict(tuev=2, iiic=1)             # TUEV repeats each waveform about 8 times per pass
+EPOCHS, LOOKS = dict(tuev=4, iiic=6), dict(tuev=2, iiic=1)             # TUEV repeats each waveform about 8 times per pass
 REVERSED = ("ppcpfc", "local1", "local025", "ratio", "adjacent", "leadmean")
 EXTRA = ("support", "partial", "burst")                                # extra.py
 BOTH = ("real", "perm")
@@ -35,6 +35,8 @@ GROUPS = dict(                                                          # where 
     against=("token", [("none", ""), ("phase", "real"), ("phase", "perm")] + [(v, "real") for v in REVERSED]
              + [(v, "perm") for v in REVERSED]),
     extra=("token", [("none", "")] + [(v, a) for v in EXTRA for a in BOTH]),
+    against2=("token", [("none", ""), ("share", "real"), ("share", "perm")] + [("s_" + v, a) for a in BOTH for v in REVERSED]),
+    lean=("token", [("none", "")] + [(v, a) for v in ("lean", "size") for a in BOTH]),
     lead=("lead", [("none", ""), ("window", "real"), ("window", "perm")]),
     pair=("pair", [("none", ""), ("window", "real"), ("window", "perm")]))
 WINDOW = 36                                                             # |Z| 6, Re 6, Im 6, AAC 6, excess 12
@@ -85,7 +87,7 @@ class Cohort:
                         got = ft.coupling(z, p, [n for n in keep if n not in EXTRA], zf)
                         got.update({n: getattr(ex, n)(z, p) for n in keep if n in EXTRA})
                         for n, c in got.items():
-                            self.put(f"{n}:{arm}", i, c[:, :, :1] if n in ("window", "excess") else c)
+                            self.put(f"{n}:{arm}", i, c[:, :, :1] if n in ("window", "excess", "size") else c)
         self.mask = mask.cuda()
 
     def fit(self, rows):
@@ -227,7 +229,7 @@ def numbers(data, arms, extra, at, dc, swap=False):
 
 
 @torch.no_grad()
-def predict(model, data, arms, dc, rows, swap=False, size=512):
+def predict(model, data, arms, dc, rows, swap=False, size=256):
     model.eval()
     out = []
     for r in rows.split(size):

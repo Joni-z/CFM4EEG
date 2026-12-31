@@ -186,8 +186,9 @@ def report(root, out):
         for name, r in sorted(groups.items()):
             for v in sorted({a.split(":")[0] for a in r["arms"] if a.endswith(":real")}):
                 rows[f"{name}/{v}"] = version(r, v)
-            if name.split("-")[0] == "against":   # phase and the reversed versions come from this one file
-                result["guide"][f"{base} {cell} {name}"] = {v: pair(pick(r, "phase:real"), pick(r, f"{v}:real")) for v in REVERSED}
+            kind = dict(against=("phase", ""), against2=("share", "s_")).get(name.split("-")[0])
+            if kind:                              # the version written as concluded and its reversed ones come from this one file
+                result["guide"][f"{base} {cell} {name}"] = {v: pair(pick(r, f"{kind[0]}:real"), pick(r, f"{kind[1]}{v}:real")) for v in REVERSED}
         result["missing"] += [f"{base} {cell} {k}" for k, v in rows.items() if v is None]
         rows = {k: v for k, v in rows.items() if v is not None}
         # ranked among the untagged sets only

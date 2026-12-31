@@ -77,6 +77,12 @@ def flat(*parts):
     return torch.cat([q for p in parts for q in ((p.real, p.imag) if p.is_complex() else (p,))], 2).transpose(-1, -2)
 
 
+def turned(c):
+    """Real part of a complex product after turning it to its mean direction over the window."""
+    mean = c.mean(-1, keepdim=True)
+    return (c * polar(mean).conj()).real
+
+
 def coupling(z, pick=None, names=("share", "phase", "excess", "both"), zf=None):
     """Dictionary of [N, lead, second, D]. pick moves the fast side in time; zf = bands(x, True)[1] for ppcpfc."""
     move = (lambda v: v) if pick is None else (lambda v: v.gather(-1, pick[:, None, None].expand(v.shape)))
@@ -86,12 +92,17 @@ def coupling(z, pick=None, names=("share", "phase", "excess", "both"), zf=None):
     P, out = z.shape[-1] // FS, {}
     pac, aac = product(a, u, fast, PAIRS)
     Z, R = pac.mean(-1, keepdim=True), aac.mean(-1, keepdim=True)
+    if "s_leadmean" in names:
+        out["s_leadmean"] = flat(seconds(turned(pac)), seconds(aac)).mean(1, keepdim=True).expand(-1, z.shape[1], -1, -1)
+    if "s_adjacent" in names:
+        p, r = product(a, u, fast, TOUCHING)
+        out["s_adjacent"] = flat(seconds(turned(p)), seconds(r))
     pac, aac = seconds(pac), seconds(aac)
     if "share" in names:
         out["share"] = flat((pac * polar(Z).conj()).real, aac)
     phase = flat(pac, aac)
     out["phase"] = phase
-    if {"excess", "both", "window"} & set(names):
+    if {"excess", "both", "window", "lean", "size"} & set(names):
         i, j = [p[0] for p in PAIRS], [p[1] for p in PAIRS]
         F = torch.fft.fft(fast)[:, :, j]
         lag = slice(FS, z.shape[-1] - FS + 1)
@@ -105,25 +116,35 @@ def coupling(z, pick=None, names=("share", "phase", "excess", "both"), zf=None):
         window = torch.cat([flat(Z.abs(), Z, R).expand(-1, -1, P, -1), excess], -1)
         out["excess"], out["window"] = excess, window
         out["both"] = torch.cat([phase, window[..., :6], window[..., 18:]], -1)
+        out["lean"] = torch.cat([flat((pac * polar(Z).conj()).real, aac), excess], -1)       # share and excess
+        out["size"] = torch.cat([window[..., :6], window[..., 18:24]], -1)                   # |Z| and AAC of the window
     if "ratio" in names:
         parts = []
         for v in (pac, aac):
             total = torch.stack([sum(v[:, :, q].abs() for q, p in enumerate(PAIRS) if p[0] == s) for s, _ in PAIRS], 2)
             parts.append(v / total.clamp_min(1e-3))
         out["ratio"] = flat(*parts)
+    if "s_ratio" in names:
+        parts = []
+        for v in ((pac * polar(Z).conj()).real, aac):
+            total = torch.stack([sum(v[:, :, q].abs() for q, p in enumerate(PAIRS) if p[0] == s) for s, _ in PAIRS], 2)
+            parts.append(v / total.clamp_min(1e-3))
+        out["s_ratio"] = flat(*parts)
     if "adjacent" in names:
         out["adjacent"] = flat(*map(seconds, product(a, u, fast, TOUCHING)))
     if "leadmean" in names:
         out["leadmean"] = phase.mean(1, keepdim=True).expand_as(phase)
     for name, size in (("local1", FS), ("local025", FS // 4)):
-        if name in names:
+        if {name, "s_" + name} & set(names):
             # The control moves the strength first; both sides are then standardized inside each piece.
             la, lu = standard(amp.unfold(-1, size, size), u0.unfold(-1, size, size))
             lf, _ = standard(move(amp).unfold(-1, size, size), lu)
             i, j = [p[0] for p in PAIRS], [p[1] for p in PAIRS]
-            v = flat((lu[:, :, i] * lf[:, :, j]).mean(-1), (la[:, :, i] * lf[:, :, j]).mean(-1))
-            out[name] = v.unflatten(2, (P, FS // size)).flatten(-2)
-    if "ppcpfc" in names:
+            p, r = (lu[:, :, i] * lf[:, :, j]).mean(-1), (la[:, :, i] * lf[:, :, j]).mean(-1)
+            for key, v in ((name, flat(p, r)), ("s_" + name, flat(p.abs(), r))):      # a piece turned to its own direction is its size
+                if key in names:
+                    out[key] = v.unflatten(2, (P, FS // size)).flatten(-2)
+    if {"ppcpfc", "s_ppcpfc"} & set(names):
         w = amp.square()
         w = w / w.mean(-1, keepdim=True).clamp_min(1e-20)
         f = (z.conj() * zf).real / amp.square().clamp_min(1e-20)
@@ -141,7 +162,10 @@ def coupling(z, pick=None, names=("share", "phase", "excess", "both"), zf=None):
         i, j = [p[0] for p in PAIRS], [p[1] for p in PAIRS]
         center = (u0[:, :, i] * mw[:, :, j]).mean(-1, keepdim=True)
         pfc = u0[:, :, i] * mf[:, :, j] / ((1 - center.abs().square()) * spread[:, :, j]).clamp_min(1e-20).sqrt()
-        out["ppcpfc"] = flat(seconds(ppc), seconds(pfc))
+        if "ppcpfc" in names:
+            out["ppcpfc"] = flat(seconds(ppc), seconds(pfc))
+        if "s_ppcpfc" in names:
+            out["s_ppcpfc"] = flat(seconds(turned(ppc)), seconds(turned(pfc)))
     return {k: out[k] for k in names}
 
 
