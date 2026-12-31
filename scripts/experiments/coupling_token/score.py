@@ -242,14 +242,15 @@ def show(result):
     for cell, v in result["verdict"].items():
         word = {True: "成", False: "不成", None: "未完成"}[v["passed"]]
         print(f"{cell:11s} {word}\n    真−不加 {d(v.get('real-none'), gone=True)}\n    真−打乱 {d(v.get('real-perm'), gone=True)}")
-    print("\n== 照着写 vs 反着写（同一文件里 phase 真 减 反着写的真，大于零记一致；后面是反着写的真−打乱）")
+    print("\n== 照着写 vs 反着写（同一文件里 phase 真，against2 为 share 真，减 反着写的真，大于零记一致；后面是反着写的真−打乱）")
     for key, rows in result["guide"].items():
         base, cell, name = key.split()
         done = [p for p in rows.values() if p]
+        pre = "s_" * name.startswith("against2")
         print(f"{key}: 一致 {sum(p['mean'] > 0 for p in done)}/{len(done)}，缺 {' '.join(v for v, p in rows.items() if not p) or '无'}")
         for v, p in rows.items():
             if p:
-                print(f"  {v:9s} {d(p)}  {'一致' if p['mean'] > 0 else '不一致'}   真−打乱 {d(V[f'{base} {cell}'][f'{name}/{v}']['real-perm'], seeds=False)}")
+                print(f"  {v:9s} {d(p)}  {'一致' if p['mean'] > 0 else '不一致'}   真−打乱 {d(V[f'{base} {cell}'][f'{name}/{pre}{v}']['real-perm'], seeds=False)}")
     print("\n== 底子先加单频带起伏统计（single），再加耦合：减 single")
     for key, rows in result["beyond"].items():
         print(key)
@@ -295,7 +296,8 @@ def selftest():
     # bands: real and ratio carry a planted gain, largest in the lateralized class; raw: no arm differs; spectrum: three folds
     # add-s345 has no gain: it must not leak into add
     gain, flat = {"phase:real": 1.5, "phase:perm": 1.2, "none": 1.2}, {"phase:real": 1.2, "phase:perm": 1.2, "none": 1.2}
-    plan = dict(bands={"add": gain, "add-s345": flat, "against": dict(gain, **{"ratio:real": 1.5, "ratio:perm": 1.2, "adjacent:real": 1.2, "adjacent:perm": 1.2})},
+    plan = dict(bands={"add": gain, "add-s345": flat, "against": dict(gain, **{"ratio:real": 1.5, "ratio:perm": 1.2, "adjacent:real": 1.2, "adjacent:perm": 1.2}),
+                           "against2": {"share:real": 1.5, "share:perm": 1.2, "none": 1.2, "s_ratio:real": 1.5, "s_ratio:perm": 1.2}},
                 raw=dict(add=flat), spectrum=dict(add=gain))
     truth = {}
     for base, groups in plan.items():

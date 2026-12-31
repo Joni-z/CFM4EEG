@@ -53,7 +53,7 @@
 
 | 内容 | 状态 | 为什么留着 |
 |---|---|---|
-| 耦合 token：spectrum 底子的 IIIC、raw 底子、第二套反着写、新种子 | 在跑，145 和 Torch | 给出 spectrum 底子的 IIIC → TUEV 和 raw 底子的结果。[规则](../experiments/audits/coupling-token-20261231/plan.md) |
+| 耦合 token：spectrum、raw 底子在 IIIC 上不放单频带起伏的一组 | 在跑，Torch；145 的部分已完成 | 补全 L23 的表。[规则](../experiments/audits/coupling-token-20261231/plan.md) |
 | 从头训练时就把频带错开，TUEV 四折（145）、IIIC（Torch） | TUEV 因 7 号卡故障停下，缺第 1 折的错开版和第 3 折；IIIC 在跑 | 回答任务需不需要频带之间的时间对应。训练时错开也不掉分，CFC 就很难涨分。[规则](../experiments/audits/couplet-alignment-20261231/plan.md) |
 | 别的模型错开频带会不会也掉 | 在跑，145 | 决定 [L22](3-experiments.md#l22) 是我们底子的特点，还是任务本身的性质。[规则](../experiments/audits/couplet-alignment-20261231/plan-control.md) |
 | REVE 换数据集，TUEV、IIIC | 没有跑，已撤下 | 用户 12-31 定：不做 REVE 对比。[规则](../experiments/audits/cross-baselines-20261231/plan.md) |
