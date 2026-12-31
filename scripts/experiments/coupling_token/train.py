@@ -346,7 +346,13 @@ def main():
         net = Stack(arms, args.seeds, data.store["base"].shape[-1], dc, extra, args.width, dropout).cuda()
         net.seeds = args.seeds
         return net
+    tag = "" if args.fraction == 1 else f"-p{round(100 * args.fraction)}"
+    tag += "" if args.width == 64 else f"-w{args.width}"
+    tag += "" if args.seeds == [0, 1, 2] else "-s" + "".join(map(str, args.seeds))
     for fold in args.folds:
+        path = out / f"{args.base}-{args.group}{tag}-{name}-f{fold}.npz"
+        if path.exists() and not args.tune:                            # another lane got here first
+            continue
         keep = folds["outer"] != fold
         keep[gone[f"fold{fold}"]] = False
         if args.fraction < 1:                                          # the same patients for every version and seed
@@ -384,10 +390,7 @@ def main():
                 got.setdefault(k, []).append(v)
         got = {k: np.concatenate(v) for k, v in got.items()}
         got["swapped"][[i * net.S + s for i, a in enumerate(arms) if a[0] == "none" for s in range(net.S)]] = np.nan
-        tag = "" if args.fraction == 1 else f"-p{round(100 * args.fraction)}"
-        tag += "" if args.width == 64 else f"-w{args.width}"
-        tag += "" if args.seeds == [0, 1, 2] else "-s" + "".join(map(str, args.seeds))
-        np.savez(out / f"{args.base}-{args.group}{tag}-{name}-f{fold}.npz", arms=np.array([":".join(a).strip(":") for a in arms for _ in args.seeds]),
+        np.savez(path, arms=np.array([":".join(a).strip(":") for a in arms for _ in args.seeds]),
                  seeds=np.array(args.seeds * len(arms)), rows=held, params=sum(p[0, 0].numel() for p in net.w.values()),
                  **got)
         k = kappa(torch.from_numpy(got["oof"]).cuda(), data.y[rows]).view(len(arms), -1).mean(1).cpu().numpy()
