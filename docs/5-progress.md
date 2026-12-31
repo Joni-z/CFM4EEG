@@ -34,7 +34,7 @@
 | 新分词器：TUEV 测试 | 完成 | 高于 REVE；拆对、拆错、不拆三者分不开 | [L13](3-experiments.md#l13) |
 | 旧底子加耦合，换数据集认放电 | 完成 | 真耦合在两个方向、五个 seed 上全部更高；IIIC → TUEV 涨得多，TUEV → IIIC 涨得少 | [L14](3-experiments.md#l14) |
 | 评测分能不能预测下游涨幅 | 完成 | 不能。四个数据集的次序对了 5/6 对，ISRUC 和 TUSZ 排反，换别的分法只对 1–3 对。类别层面，IIIC 旧模型上大体对得上，新底子上 862 位训练患者不支持。新底子自己的涨幅都不到 0.01，没有高低可排 | [L15](3-experiments.md#l15) |
-| 耦合在没见过的患者上学 | 完成 | 没过。两库库内不涨，TUEV → IIIC +0.034，IIIC → TUEV +0.011；左右对应的写法也没过 | [L18](3-experiments.md#l18) |
+| 耦合在没见过的患者上学 | 完成 | 没过。两库库内不涨，TUEV → IIIC +0.034，IIIC → TUEV +0.011；左右对应的写法也没过；单频带对照说明这点涨幅不能算在耦合头上 | [L18](3-experiments.md#l18) |
 | 冻结的预训练编码器加耦合 | 完成 | 按规则没过，八格对七格；单频带统计量涨得一样多；整套单频带之上，耦合在放电两库再多 0.02 到 0.04，在 IIIC 落在偏侧周期放电上 | [L16](3-experiments.md#l16) |
 | 新底子在 IIIC、ISRUC、TUSZ 上 | 完成，验证 | IIIC 0.566、ISRUC 0.764，都高于旋转；TUSZ 0.342，和旋转 0.344 分不开 | [L19](3-experiments.md#l19) |
 | 整段耦合接到新底子上 | 完成 | 未达预设标准。IIIC → TUEV 不加 0.794、加耦合 0.775；同库也不涨 | [L20](3-experiments.md#l20) |
@@ -54,7 +54,6 @@
 | **主要的一项：** 从头训练时就把频带错开，比一起平移差多少。TUEV 四折已在 145 开跑，IIIC 和 TUEV 全量在 Torch | 36，约 34 GPU 小时 | [方案](../experiments/audits/couplet-alignment-20261231/plan.md) |
 | REVE 进同一个换数据集场景，TUEV、IIIC | 6，Torch，排队中 | [方案](../experiments/audits/cross-baselines-20261231/plan.md) |
 | 底子先学预测末秒脑电再分类，TUEV、ISRUC | 6，Torch，在跑 | [方案](../experiments/audits/couplet-forecast-20261231/plan.md) |
-| 单频带对照的 IIIC → TUEV | 不训练 | [方案](../experiments/audits/couplet-singleband-20261231/plan.md) |
 
 **接下来看主要一项的结果。**
 

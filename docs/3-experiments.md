@@ -1746,9 +1746,9 @@ Torch CPU。ISRUC 训练集 69,420 个 epoch 确定 MI 门限。测试集 10 人
 <a id="l18"></a>
 #### L18. 耦合在底子没见过的患者上学，2026-12-31
 
-折外学耦合：[方案](../experiments/audits/couplet-heldout-20261231/plan.md)、[TUEV 报告](../experiments/audits/couplet-heldout-20261231/report-tuev.md)、[汇总](../experiments/audits/couplet-heldout-20261231/results-tuev.json) · 单频带对照：[方案](../experiments/audits/couplet-singleband-20261231/plan.md)、[TUEV 报告](../experiments/audits/couplet-singleband-20261231/report-tuev.md)、[汇总](../experiments/audits/couplet-singleband-20261231/results-tuev.json) · 左右对应：[方案](../experiments/audits/coupling-leftright-20261231/plan.md)、[报告](../experiments/audits/coupling-leftright-20261231/report.md)、汇总 [TUEV](../experiments/audits/coupling-leftright-20261231/results-tuev.json)、[IIIC](../experiments/audits/coupling-leftright-20261231/results-iiic.json) · 评测分排序：[方案](../experiments/audits/coupling-evaluation-20261231/plan-2.md)、报告 [TUEV](../experiments/audits/coupling-evaluation-20261231/tuev-training.md)、[IIIC](../experiments/audits/coupling-evaluation-20261231/iiic-training.md) · 145，GPU 6、7，Torch
+折外学耦合：[方案](../experiments/audits/couplet-heldout-20261231/plan.md)、[总报告](../experiments/audits/couplet-heldout-20261231/report.md)、[TUEV](../experiments/audits/couplet-heldout-20261231/report-tuev.md)、[IIIC](../experiments/audits/couplet-heldout-20261231/report-iiic.md)、[汇总](../experiments/audits/couplet-heldout-20261231/results.json) · 单频带对照：[方案](../experiments/audits/couplet-singleband-20261231/plan.md)、报告 [TUEV](../experiments/audits/couplet-singleband-20261231/report-tuev.md)、[IIIC](../experiments/audits/couplet-singleband-20261231/report-iiic.md)，汇总 [TUEV](../experiments/audits/couplet-singleband-20261231/results-tuev.json)、[IIIC](../experiments/audits/couplet-singleband-20261231/results-iiic.json) · 左右对应：[方案](../experiments/audits/coupling-leftright-20261231/plan.md)、[报告](../experiments/audits/coupling-leftright-20261231/report.md)、汇总 [TUEV](../experiments/audits/coupling-leftright-20261231/results-tuev.json)、[IIIC](../experiments/audits/coupling-leftright-20261231/results-iiic.json) · 评测分排序：[方案](../experiments/audits/coupling-evaluation-20261231/plan-2.md)、报告 [TUEV](../experiments/audits/coupling-evaluation-20261231/tuev-training.md)、[IIIC](../experiments/audits/coupling-evaluation-20261231/iiic-training.md) · 145，GPU 6、7，Torch
 
-**六个场景都没过。两个库的库内没有增益，换库两个方向略涨，都没到 0.05。** 训练患者分四折（TUEV 232 人，IIIC 862 人），底子只见过另外三折，耦合的线性层在留出折的分数上学，再接回全量底子。三个种子。IIIC 的报告在写，数字由协调者从逐窗预测复算。
+**六个场景都没过。两个库的库内没有增益，换库两个方向略涨，都没到 0.05。** 训练患者分四折（TUEV 232 人，IIIC 862 人），底子只见过另外三折，耦合的线性层在留出折的分数上学，再接回全量底子。三个种子。
 
 | 场景 | 不加 | 真耦合 | 打乱 | 真减不加 | 真减打乱 |
 |---|---:|---:|---:|---|---|
@@ -1759,9 +1759,9 @@ Torch CPU。ISRUC 训练集 69,420 个 epoch 确定 MI 门限。测试集 10 人
 | TUEV → IIIC，三类，859 人 | 0.404 | 0.437 | 0.404 | +0.034 [+0.008, +0.059] | +0.033 [+0.008, +0.058] |
 | IIIC → TUEV，三类，254 人 | 0.794 | 0.806 | 0.790 | +0.011 [−0.006, +0.026] | +0.016 [−0.008, +0.038] |
 
-- **换库两个方向，三个种子都为正。** 类内患者同权的真减不加为 +0.023 和 +0.016。同样的层改在底子见过的训练窗上学，两个方向是 +0.002 和 −0.003，涨幅来自在没见过的患者上学。
-- **TUEV → IIIC 的涨幅，不受幅度影响的单频带占不了。** 换库减不加：不受幅度影响的 Minv +0.002，带幅度的 M +0.030（几乎全在一个种子上），真耦合 +0.034。耦合叠在 Minv 上再多 +0.035 [+0.012, +0.058]，叠在 M 上再多 +0.028 [−0.001, +0.057]。后一个区间跨零，按规则记“没有证据”。M 加真减不加为 +0.059 [+0.016, +0.104]，是事后数字，不在规则里。涨在其他和全面放电的召回，偏侧放电从 0.671 降到 0.600。IIIC → TUEV 的单频带对照还在算。
-- **IIIC 库内，单频带也不涨。** 验证上 M +0.002、Minv +0.001、真耦合 +0.004，叠起来 0.570。
+- **换库两个方向，三个种子都为正。** 类内患者同权的真减不加为 +0.023 和 +0.016。同样的层改在底子见过的训练窗上学，两个方向是 +0.002 和 −0.003，涨幅来自在没见过的患者上学。和主干一起训练的整段耦合（[L20](#l20)）比，换库高 0.012 和 0.031，区间都跨零。
+- **TUEV → IIIC 的涨幅，不受幅度影响的单频带占不了。** 换库减不加：不受幅度影响的 Minv +0.002，带幅度的 M +0.030（几乎全在一个种子上），真耦合 +0.034。耦合叠在 Minv 上再多 +0.035 [+0.012, +0.058]，叠在 M 上再多 +0.028 [−0.001, +0.057]。后一个区间跨零，按规则记“没有证据”。M 加真减不加为 +0.059 [+0.016, +0.104]，是事后数字，不在规则里。涨在其他和全面放电的召回，偏侧放电从 0.671 降到 0.600。
+- **IIIC 作来源，单频带和耦合都分不出涨幅。** 换到 TUEV，M +0.006、Minv +0.009、真耦合 +0.011，区间都跨零；M 加真也只有 +0.012。IIIC 库内验证 M +0.002、Minv +0.001、真耦合 +0.004。按规则，两个方向都不能写“换库的涨幅来自耦合”。
 - **左右对应的导联摘要只比现版好一点，没过。** TUEV → IIIC 0.452，减不加 +0.049 [+0.021, +0.077]，减打乱 +0.041 [+0.015, +0.067]。IIIC → TUEV 0.811，减不加 +0.017 [−0.018, +0.045]，减打乱 +0.058 [−0.001, +0.108]。规则要求两个方向、两种对照都到 0.05。去掉疑似替代的导联后结论不变。保留现版。
 - **评测分排不出下游增益。** TUEV 232 人上，六类 ρ +0.14 [−0.83, +0.77]，15 个类对 +0.23 [−0.32, +0.60]，患者 +0.10 [−0.04, +0.23]。IIIC 见 [L15](#l15)。
 
