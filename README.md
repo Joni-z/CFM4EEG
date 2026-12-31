@@ -13,7 +13,7 @@
 3. **How to measure them.** Coupling has to be measured on the whole window, keep its strength, and combine PAC with AAC. At 0.25 s, shuffled coupling [works as well as real coupling](experiments/audits/coupling-method-20261222/screens.md).
 4. **Why the encoder changes.** Our five-band model with a two-axis encoder is strong (TUEV test κ 0.713 over three runs, 0.685 for our REVE reproduction), but real, wrong and no coupling [score the same in it](docs/3-experiments.md#l13). We now use a plain Transformer without separate axes and put the coupling in the tokenizer.
 
-The [coupling token](docs/2-method-data.md#a10) is a draft. No model has been trained with it yet. The rotation model remains the one in the paper draft.
+The first [coupling-token trainings](docs/3-experiments.md#l23) are done. The tokenizer helps a plain Transformer within and across TUEV and IIIC, but most of the gain comes from the fluctuation of single bands. Once that is in the token, real and shuffled coupling cannot be told apart. The rotation model remains the one in the paper draft.
 
 [Progress and next steps](docs/5-progress.md) · [研究主线](docs/1-motivation.md#story) · [决策 D-099](docs/4-decisions.md#d099)
 

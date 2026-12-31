@@ -28,7 +28,7 @@
 1. **图谱。** 21 个队列上，四种跨频关系里只有 PAC 和 AAC 有用，用处最大的是周期放电（[L3](3-experiments.md#l3)）。
 2. **预训练编码器没读出来。** 冻结的 CBraMod、LaBraM 补上耦合都有增益（[L3](3-experiments.md#l3)、[L16](3-experiments.md#l16)）。
 3. **外加到强主干上没有用。** 五频带加两轴编码器的底子，拆对、拆错、不拆分不开，外加耦合也不涨（[L13](3-experiments.md#l13)、[L18](3-experiments.md#l18)）。主干太强，看不出分词器的作用。
-4. **换主干。** 改用最普通的 Transformer，CFC 只放在分词器里，前面评测的每条结论对应算子的一处写法（[D-099](4-decisions.md#d099)、[A10](2-method-data.md#a10)）。还没有训练。论文的一句话和主张等结果，由用户定，上文暂不改。
+4. **换主干。** 改用最普通的 Transformer，CFC 只放在分词器里，前面评测的每条结论对应算子的一处写法（[D-099](4-decisions.md#d099)、[A10](2-method-data.md#a10)）。第一轮训练完成：分词器有用，但涨幅主要来自单频带起伏，耦合自己的贡献没有到 0.05（[L23](3-experiments.md#l23)）。论文的一句话和主张由用户定，上文暂不改。
 
 标签仅用于定义任务和评估，模型推理只使用 EEG。[实验和下一步](5-progress.md#next-research) · [判断依据](4-decisions.md#d092)
 
