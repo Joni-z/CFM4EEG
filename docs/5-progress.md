@@ -38,7 +38,7 @@
 | 内容 | 次数 | 规则 |
 |---|---:|---|
 | 耦合在编码器没见过的训练患者上学；TUEV 完成（[L18](3-experiments.md#l18)），IIIC 在跑 | 24 | [方案](../experiments/audits/couplet-heldout-20261231/plan.md) |
-| 底子不靠验证集挑轮次，平均权重；TUEV 完成，没到 0.05（[L17](3-experiments.md#l17)），IIIC 在跑 | 30 以内，Torch | [方案](../experiments/audits/couplet-trunk-20261231/plan.md) |
+| 底子能不能不靠验证集挑轮次；平均权重两库都没到 0.05（[L17](3-experiments.md#l17)），换不换做法等 IIIC 四折 | 只剩汇总，Torch | [方案](../experiments/audits/couplet-trunk-20261231/plan.md) |
 | 底子先学预测末秒脑电再分类，TUEV、ISRUC | 6，Torch，排在平均权重之后 | [方案](../experiments/audits/couplet-forecast-20261231/plan.md) |
 | 左右对应的耦合特征换库是否更好；TUEV 完成，比现版好，没到门槛，IIIC 等分数 | 不训练主干 | [方案](../experiments/audits/coupling-leftright-20261231/plan.md) |
 | REVE 进同一个换数据集场景，TUEV、IIIC | 6，Torch，低优先级 | [方案](../experiments/audits/cross-baselines-20261231/plan.md) |
