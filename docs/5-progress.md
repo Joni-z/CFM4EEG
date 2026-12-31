@@ -6,20 +6,19 @@
 
 ## 现状
 
-**一句话（12-31）：** 现在的底子按五个频带切词，自己学到了跨频带的时间关系，并且很依赖它；外加的耦合模块在它上面没有用。正在用从头训练检验这种关系有没有用。
+**一句话（12-31）：** 换主干。五频带加两轴编码器的底子停用，改用最普通的 Transformer，CFC 只放在分词器里（[D-099](4-decisions.md#d099)）。算子有[初稿](2-method-data.md#a10)，还没有训练，等用户定。
 
-**做成的**
+**整个项目的逻辑**
 
-- **底子强。** TUEV 测试三次平均 0.713，REVE 0.685；只按验证集挑一个种子时是 0.707 对 0.719（[L13](3-experiments.md#l13)）。IIIC、ISRUC 验证高于旋转模型，TUSZ 持平（[L19](3-experiments.md#l19)）。
-- **换库强，来自按频带切。** IIIC → TUEV 三类 κ 0.794，线性切块 0.639（[L21](3-experiments.md#l21)）。
-- **在用跨频带的时间对应。** 把频带在时间上错开，四个场景掉 0.08 到 0.18，几乎全掉在周期放电上（[L22](3-experiments.md#l22)）。
+1. **评测。** 21 个队列上比较四种跨频关系，只有 PAC 和 AAC 有用，用处最大的是周期放电（[L3](3-experiments.md#l3)）。
+2. **缺口。** 冻结的 CBraMod、LaBraM 没有把耦合读出来，补上有增益，但大半是单频带强弱。扣掉它，耦合在放电两库再多 0.02 到 0.04 κ（[L16](3-experiments.md#l16)）。
+3. **方法。** 按评测结论写一个耦合 token：整窗上测、保留强度、PAC 加 AAC（[A10](2-method-data.md#a10)）。
+4. **验证。** 同一个普通 Transformer，只换分词器；我们自己再比真耦合、打乱、不加；同库和换库都看。
 
-**没做成的**
+**旧底子留下的结果**
 
-- **外加耦合。** 直接训练、在没见过的患者上学、改成左右对应，都没到 0.05（[L18](3-experiments.md#l18)、[L20](3-experiments.md#l20)）。旧底子上换库的大涨幅（[L14](3-experiments.md#l14)）在新底子上没有重现。不再当主方法（[D-098](4-decisions.md#d098)）。
-- **用评测分预测下游涨幅。** 四个数据集的次序没全排对，换分法也不稳（[L15](3-experiments.md#l15)）。
-
-**还没有的：** IIIC、ISRUC、TUSZ 的测试分，REVE 的换库对比，以及“跨频关系有用”的证据。论文主张等用户定。
+- TUEV 测试三次平均 0.713，REVE 0.685（[L13](3-experiments.md#l13)）；IIIC 验证 0.566（[L19](3-experiments.md#l19)）；IIIC → TUEV 0.794（[L21](3-experiments.md#l21)）。作参照，不再往上加东西。
+- 外加耦合都没到 0.05（[L18](3-experiments.md#l18)、[L20](3-experiments.md#l20)）。评测分排不出四个库的下游涨幅（[L15](3-experiments.md#l15)）。
 
 | 步骤 | 状态 | 结论 | 出处 |
 |---|---|---|---|
@@ -39,7 +38,7 @@
 | 新底子在 IIIC、ISRUC、TUSZ 上 | 完成，验证 | IIIC 0.566、ISRUC 0.764，都高于旋转；TUSZ 0.342，和旋转 0.344 分不开 | [L19](3-experiments.md#l19) |
 | 整段耦合接到新底子上 | 完成 | 未达预设标准。IIIC → TUEV 不加 0.794、加耦合 0.775；同库也不涨 | [L20](3-experiments.md#l20) |
 | 底子能不能不靠验证集挑轮次 | 完成 | 不换。固定第 3 轮的平均权重，折外 TUEV 高 0.022，IIIC 低 0.031 | [L17](3-experiments.md#l17) |
-| 新底子用不用跨频带的时间对应 | 完成 | 在用。把频带互相错开，四个场景 κ 掉 0.08 到 0.18，几乎全掉在周期放电上 | [L22](3-experiments.md#l22) |
+| 旧底子用不用跨频带的时间对应 | 完成，对照在跑 | 在用，别的模型是否也这样还不知道。把频带互相错开，四个场景 κ 掉 0.08 到 0.18，几乎全掉在周期放电上 | [L22](3-experiments.md#l22) |
 | 新底子换库为什么强 | 完成 | IIIC → TUEV 来自按频带切的分词器，比线性切块高 0.155；旧的多频带模型也强。反方向不成立 | [L21](3-experiments.md#l21) |
 | 代码与配置 | 完成 | 部件默认关闭，全套测试通过 | `configs/couplet/`，旧写法在 `configs/coupling/`、`configs/host/` |
 | 训练 | 第一阶段完成 | 真耦合减不加：IIIC +0.017，五个 seed 全部更高；TUEV −0.001。验证 κ，测试集未开 | [L7](3-experiments.md#l7) · [L8](3-experiments.md#l8) · [L9](3-experiments.md#l9) · [L10](3-experiments.md#l10) |
@@ -47,18 +46,16 @@
 <a id="next-research"></a>
 ## 下一步
 
-**正在跑（12-31）。**
+**等用户定。** 主干尺寸和算子写法（[A10](2-method-data.md#a10)）。定了以后：写代码和测试，提交规则，再训练。第一批只比真耦合、打乱、不加，TUEV 和 IIIC，同库和换库一起看。
 
-| 内容 | 次数 | 规则 |
-|---|---:|---|
-| **主要的一项：** 从头训练时就把频带错开，比一起平移差多少。TUEV 四折已在 145 开跑，IIIC 和 TUEV 全量在 Torch | 36，约 34 GPU 小时 | [方案](../experiments/audits/couplet-alignment-20261231/plan.md) |
-| REVE 进同一个换数据集场景，TUEV、IIIC | 6，Torch，排队中 | [方案](../experiments/audits/cross-baselines-20261231/plan.md) |
-| 底子先学预测末秒脑电再分类，TUEV、ISRUC | 6，Torch，在跑 | [方案](../experiments/audits/couplet-forecast-20261231/plan.md) |
+**还在跑的（12-31），都是换主干之前开始的。**
 
-**接下来看主要一项的结果。**
-
-- 错开版低 0.05 以上：跨频关系有用。建议论文主张改为“按频带切，让模型自己学跨频带关系”，错开就是干净的消融，请用户定。然后问用户能不能打开 IIIC、ISRUC、TUSZ 的测试集，和基线比。
-- 差不到 0.05：模型依赖它，但拿掉也能学到差不多。主张只能写“按频带切”，跨频带的部分改用评测和图谱来讲。
+| 内容 | 状态 | 为什么留着 |
+|---|---|---|
+| 从头训练时就把频带错开，TUEV 四折（145）、IIIC（Torch） | 在跑 | 回答任务需不需要频带之间的时间对应。训练时错开也不掉分，CFC 就很难涨分。[规则](../experiments/audits/couplet-alignment-20261231/plan.md) |
+| 别的模型错开频带会不会也掉 | 在跑，145 | 决定 [L22](3-experiments.md#l22) 是我们底子的特点，还是任务本身的性质。[规则](../experiments/audits/couplet-alignment-20261231/plan-control.md) |
+| REVE 换数据集，TUEV、IIIC | Torch 排队 | 换库的基线。[规则](../experiments/audits/cross-baselines-20261231/plan.md) |
+| 旧底子先学预测末秒脑电再分类 | Torch 在跑 | 已经开跑，跑完入账，不再延伸。[规则](../experiments/audits/couplet-forecast-20261231/plan.md) |
 
 此前几轮训练安排都已停，结果见 [L7–L10](3-experiments.md#l7)，取舍见 [D-095](4-decisions.md#d095)。
 

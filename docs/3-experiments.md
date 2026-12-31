@@ -929,6 +929,7 @@ CHB-MIT 自然网格（PR-AUC，不能与 enriched 的 0.60 比较）：CFC refe
 **结论：** 从头训练的 CBraMod 前端接同一个双轴编码器，在 TUEV 上高于 CfFT 前端（0.7381 对 0.6846，同 seed）。CfFT 前端换进 BIOT 在 TUEV、IIIC 上高于 BIOT 原生前端，换进 CBraMod 在 TUEV 上高、IIIC 上低；在 CHB-MIT 上 measured 明显低于 identity（BIOT −0.1645）。TUEV 的高分不能只归因于 CfFT 前端。
 
 **注意：**
+- **12-31 补查：B 里 measured 和 identity 的差不能算作耦合的作用。** 接 BIOT、CBraMod 的适配器把连续四个 0.25 秒的向量取平均。不旋转时，1 到 3 Hz 的波形平均后能量只剩 0.2%，4 Hz 剩 99%；旋转后 1 到 4 Hz 剩 36% 到 77%（[脚本](../scripts/experiments/coupling_token_check.py)，合成正弦，投影随机初始化）。所以 identity 低有一部分是接法丢了慢波。measured 比 BIOT 原生和 TFM 高不受这一条影响。
 - A 只有 TUEV seed 0 一次结果。两个模型的 token 网格（5,120 对 80）、前端容量和 CUDA 随机状态不同，不能隔离出“前端”一个因素。
 - 2026-11 的幻灯片（`presentations/pac.pptx` 第 15 页）里有 5 个格没有对应的最终测试结果（三个 CBraMod–TFM 格、BIOT TUSZ–TFM、CBraMod TUSZ–measured），BIOT TUSZ–measured 的 ± 没有依据。18 格中 12 格完整复现。引用宿主迁移数字时以上表和 CSV 为准，不用幻灯片。
 - BIOT 的 TUEV 缓存和划分（67,515 / 16,417 / 29,421，逐窗口 Q95）与 CBraMod、CfFT（68,445 / 15,487 / 29,421）不同，测试窗口数相同不等于训练 / 验证划分相同。LaBraM TUEV 用 23 导联队列（26,067 测试窗口）。
@@ -1839,6 +1840,7 @@ Torch CPU。ISRUC 训练集 69,420 个 epoch 确定 MI 门限。测试集 10 人
 - **掉的几乎全是周期放电。** IIIC 的全面放电召回从 0.786 到 0.441，偏侧从 0.752 到 0.541；TUEV 的全面从 0.784 到 0.525，偏侧从 0.787 到 0.620。节律性慢波、发作、伪迹基本不动。和图谱里耦合集中在周期放电上（[L3](#l3)）一致。
 - 只错开慢频带和快频带，掉分约为三分之一。
 - **冻结表征的线性读出。** 去掉单频带能解释的部分后，新底子读得出 AAC（R² 0.14），PAC 只有 0.05；CBraMod、LaBraM 两样都读不出。随机初始化的新底子 AAC 也有 0.16，所以这份可读性来自按频带切的分词方式。
+- **只测了我们自己的模型，不能写成它的特点。** 线性切块和旋转模型的同样测试在跑（[规则](../experiments/audits/couplet-alignment-20261231/plan-control.md)），别的模型错开后可能一样掉。
 - 这一步说明输出依赖频带间的同时发生，包括放电这类宽带瞬态。这种依赖有没有用，由第二步的训练回答：从头训练时就错开，看差多少。
 
 ## 3. 一个数字出现在多处时用哪个

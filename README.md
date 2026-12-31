@@ -6,16 +6,16 @@
 
 ## Current work
 
-*Updated 2026-12-31.* **Cutting EEG into frequency bands lets a small two-axis encoder learn cross-frequency timing by itself.** We measured which cross-frequency relations matter, tested whether current models expose them, and are now testing how a model should use them.
+*Updated 2026-12-31.* **We measure which cross-frequency relations carry task information, then build a tokenizer from the answers and test it in a plain Transformer.**
 
 1. **Which relations matter.** The [cross-frequency atlas](experiments/audits/cfc-atlas-20261221/analysis-report.md) compares four relations on 21 cohorts. PAC and amplitude–amplitude coupling (AAC) carry task information beyond single-band features, most of all for periodic discharges.
 2. **Pretrained encoders do not expose them.** Adding coupling to frozen CBraMod and LaBraM features [improves the readout](docs/3-experiments.md#l3) in all eight tests across four datasets.
-3. **The present base.** [Five-band tokens](docs/2-method-data.md#a66-五频带分词器当前底子2026-12-30) of 0.25 s with a two-axis encoder, 1.28M parameters, no pretraining. On the TUEV test set the mean κ of three runs is 0.713, against 0.685 for our REVE reproduction. Trained on IIIC and scored on TUEV, it reaches 0.794 on three shared classes, [0.155 above linear patches](experiments/audits/couplet-transfer-20261231/report.md).
-4. **It relies on cross-band timing.** Shifting the bands against each other in time [costs 0.08 to 0.18 κ](experiments/audits/couplet-alignment-20261231/report.md) in all four settings, almost entirely in periodic discharges. Adding measured coupling on top [does not help further](docs/3-experiments.md#l18).
+3. **How to measure them.** Coupling has to be measured on the whole window, keep its strength, and combine PAC with AAC. At 0.25 s, shuffled coupling [works as well as real coupling](experiments/audits/coupling-method-20261222/screens.md).
+4. **Why the encoder changes.** Our five-band model with a two-axis encoder is strong (TUEV test κ 0.713 over three runs, 0.685 for our REVE reproduction), but real, wrong and no coupling [score the same in it](docs/3-experiments.md#l13). We now use a plain Transformer without separate axes and put the coupling in the tokenizer.
 
-Running now: training from scratch with misaligned bands, to test whether this timing is useful and not only used. The test sets of IIIC, ISRUC and TUSZ are still closed for the present base. The rotation model remains the one in the paper draft.
+The [coupling token](docs/2-method-data.md#a10) is a draft. No model has been trained with it yet. The rotation model remains the one in the paper draft.
 
-[Progress and next steps](docs/5-progress.md) · [研究主线](docs/1-motivation.md#story) · [决策 D-098](docs/4-decisions.md#d098)
+[Progress and next steps](docs/5-progress.md) · [研究主线](docs/1-motivation.md#story) · [决策 D-099](docs/4-decisions.md#d099)
 
 ## Five core documents
 
