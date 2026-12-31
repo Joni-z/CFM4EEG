@@ -8,6 +8,7 @@ Models come from the inventory of the transfer comparison (trunk-transfer). Infe
 windows only.
 """
 import json
+import os
 import sys
 import time
 from pathlib import Path
@@ -87,6 +88,7 @@ def run(net, x, rows, key, columns=None, batch=256):
 
 def score(source, code, seed):
     sys.path[:0] = [str(RUNS), str(RUNS / "src")]
+    os.chdir(RUNS)                                                         # its paths are relative
     import run as rr                                                       # the transfer comparison's own loader
     from sklearn.metrics import cohen_kappa_score
     cd, start = rr.cd, time.time()
