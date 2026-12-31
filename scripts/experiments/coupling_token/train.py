@@ -48,9 +48,9 @@ def _cut(job):
 
 
 class Cohort:
-    """Training then validation windows of one cohort as token content on the GPU."""
+    """Training then validation windows of one cohort as token content. The cohort only scored at the end stays in main memory."""
 
-    def __init__(self, root, name, base, wanted, only=None):
+    def __init__(self, root, name, base, wanted, only=None, home="cuda"):
         x = [np.load(root / FOLDER[name] / f"{s}_signals.npy", mmap_mode="r") for s in ("train", "val")]
         y = np.concatenate([np.load(root / FOLDER[name] / f"{s}_labels.npy").reshape(-1) for s in ("train", "val")]).astype(int)
         self.train, T = len(x[0]), x[0].shape[-1]
@@ -60,6 +60,7 @@ class Cohort:
             self.any = torch.from_numpy(np.flatnonzero(np.isin(rows, np.random.default_rng(0).choice(self.train, 8192, replace=False)))).cuda()
             self.shared = torch.from_numpy(np.flatnonzero(np.isin(y[rows], only))).cuda()
         self.rows, self.y, self.P = rows, torch.from_numpy(y[rows]).cuda(), T // ft.FS
+        self.home = home
         cache = root / "token-20261231" / f"cut-{name}.npy"
         if not cache.exists():
             with Pool(8) as pool:
@@ -68,8 +69,8 @@ class Cohort:
             cache.with_suffix(f".{base}.tmp.npy").rename(cache)
         index = np.load(cache, mmap_mode="r")
         self.store, self.base, need = {}, None, sorted({v for v, _ in wanted if v != "none"})
-        for i in range(0, len(rows), 512):
-            r = rows[i:i + 512]
+        for i in range(0, len(rows), 256):
+            r = rows[i:i + 256]
             a, b = r[r < self.train], r[r >= self.train] - self.train
             w = np.concatenate([np.asarray(x[0][a]), np.asarray(x[1][b])]).reshape(-1, LEADS, T)
             w = torch.from_numpy(w.astype("f4")).cuda()
@@ -91,20 +92,20 @@ class Cohort:
         """Column means and SDs from these windows. The base only standardizes its log-strength columns."""
         self.scale = {}
         for k, v in self.store.items():
-            n = rows.numel() * v.shape[1] * v.shape[2]
-            m = sum(v[r].double().sum((0, 1, 2)) for r in rows.split(4096)) / n
-            d = (sum((v[r].double() - m).square().sum((0, 1, 2)) for r in rows.split(4096)) / n).sqrt().clamp_min(1e-6)
+            n, parts = rows.numel() * v.shape[1] * v.shape[2], rows.to(self.home).split(4096)
+            m = sum(v[r].cuda().double().sum((0, 1, 2)) for r in parts) / n
+            d = (sum((v[r].cuda().double() - m).square().sum((0, 1, 2)) for r in parts) / n).sqrt().clamp_min(1e-6)
             if k == "base":
                 m, d = torch.where(self.mask, m, 0), torch.where(self.mask, d, 1)
             self.scale[k] = m.float(), d.float()
 
     def get(self, k, at):
         m, d = self.scale[k]
-        return ((self.store[k][at].float() - m) / d).clamp(-12, 12).half()
+        return ((self.store[k][at.to(self.home)].cuda().float() - m) / d).clamp(-12, 12).half()
 
     def put(self, k, i, v):
         if k not in self.store:
-            self.store[k] = torch.empty(len(self.rows), *v.shape[1:], dtype=torch.half, device="cuda")
+            self.store[k] = torch.empty(len(self.rows), *v.shape[1:], dtype=torch.half, device=self.home)
         self.store[k][i:i + len(v)] = v.half()
 
 
@@ -297,6 +298,8 @@ def main():
     ap.add_argument("--width", type=int, default=64)
     ap.add_argument("--epochs", type=int)
     ap.add_argument("--chunk", type=int, default=9, help="versions trained at once")
+    ap.add_argument("--home", default="cuda", choices=("cuda", "cpu"), help="where the token content waits")
+    ap.add_argument("--limit", type=float, default=99, help="GB this process may take; 2.5 GB of what is free always stays free")
     ap.add_argument("--tune", action="store_true")
     ap.add_argument("--smoke", type=int, default=0, help="keep every n-th row")
     args = ap.parse_args()
@@ -304,12 +307,16 @@ def main():
     out = work / ("smoke" if args.smoke else "runs")
     out.mkdir(parents=True, exist_ok=True)
     torch.backends.cuda.matmul.allow_tf32 = True
+    free, total = torch.cuda.mem_get_info()
+    torch.cuda.set_per_process_memory_fraction(min(args.limit * 1e9, free - 2.5e9) / total)
     began, name = time.time(), args.dataset
     epochs, looks = args.epochs or EPOCHS[args.dataset], LOOKS[args.dataset]
     extra, arms = GROUPS[args.group]
     if args.tune:
+        if (work / f"tune-{args.base}-{name}-e{epochs}.json").exists():
+            return
         extra, arms = "token", [("none", str(lr)) for lr in (3e-4, 1e-3, 3e-3)]
-    data = Cohort(args.root, name, args.base, set(arms))
+    data = Cohort(args.root, name, args.base, set(arms), home=args.home)
     dc = WINDOW if extra != "token" else max([v.shape[-1] for k, v in data.store.items() if k != "base"], default=1)
     folds = dict(np.load(args.root / TABLE[name] / "folds.npz"))
     gone = dict(np.load(args.root / TABLE[name] / "removed.npz"))
@@ -318,7 +325,7 @@ def main():
     print(f"{name} {args.base} {args.group}: {len(arms)} versions x {len(args.seeds)} seeds, {time.time() - began:.0f} s to load, "
           f"{torch.cuda.memory_allocated() / 1e9:.1f} GB", flush=True)
     other = None if args.tune else "iiic" if name == "tuev" else "tuev"
-    target = Cohort(args.root, other, args.base, set(arms), SHARED[other]) if other else None
+    target = Cohort(args.root, other, args.base, set(arms), SHARED[other], "cpu") if other else None
     if target:
         target.fit(target.any)
 

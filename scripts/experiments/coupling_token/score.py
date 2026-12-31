@@ -81,13 +81,25 @@ def counts(pred, y, g, n):
 
 
 def measure(p, y, g, w):
+    """Window kappa, and the patient-equal one of cross_dataset.direction: every patient weighs the same within a
+    class, class totals kept. Both with the same draws, and with each patient left out in turn."""
     n = p.shape[2]
     c = counts(p.argmax(2), y, g, n)
+    K, P = c.shape[:2]
+    w = w[:, :P]
     m = c.sum(1).reshape(-1, n, n)
     hit = np.diagonal(m, axis1=1, axis2=2)
     recall = hit / m.sum(2)
-    return dict(kappa=kap(c.sum(1), n), boot=kap(w[:, :c.shape[1]] @ c, n), balanced_acc=recall.mean(1), auroc=auroc(p, y, n),
-                recall=recall, f1=2 * hit / (m.sum(2) + m.sum(1)), windows=len(y))
+    held = c[0].reshape(P, n, n).sum(2)
+    there = (held > 0).astype(float)
+    each = c / np.maximum(held, 1).repeat(n, 1)
+
+    def level(e, total, share):
+        return kap(e * (total / np.maximum(share, 1)).repeat(n, -1), n)
+    return dict(kappa=kap(c.sum(1), n), boot=kap(w @ c, n), loo=kap(c.sum(1, keepdims=True) - c, n),
+                equal=level(each.sum(1), held.sum(0), there.sum(0)), boot_equal=level(w @ each, w @ held, w @ there),
+                loo_equal=level(each.sum(1, keepdims=True) - each, held.sum(0) - held, there.sum(0) - there),
+                balanced_acc=recall.mean(1), auroc=auroc(p, y, n), recall=recall, f1=2 * hit / (m.sum(2) + m.sum(1)), windows=len(y))
 
 
 def group(files, d):
@@ -119,9 +131,13 @@ def pair(a, b):
     if a is None or b is None:
         return None
     (ra, ia), (rb, ib) = a, b
-    d = ra["kappa"][ia] - rb["kappa"][ib]
-    ci = np.quantile((ra["boot"][ia] - rb["boot"][ib]).mean(0), [.025, .975])
-    return dict(mean=float(d.mean()), by_seed=d.tolist(), ci=ci.tolist())
+    out = {}
+    for k, boot, loo in (("kappa", "boot", "loo"), ("equal", "boot_equal", "loo_equal")):
+        d = ra[k][ia] - rb[k][ib]
+        ci = np.quantile((ra[boot][ia] - rb[boot][ib]).mean(0), [.025, .975])
+        # the difference left after removing the one patient whose removal lowers it most
+        out[k] = dict(mean=float(d.mean()), by_seed=d.tolist(), ci=ci.tolist(), without_best=float((ra[loo][ia] - rb[loo][ib]).mean(0).min()))
+    return dict(out["kappa"], equal=out["equal"])
 
 
 def version(r, v):
@@ -130,14 +146,14 @@ def version(r, v):
     if real is None:
         return None
     i = real[1]
-    out = {k: r[k][i].mean(0).tolist() for k in ("kappa", "balanced_acc", "auroc", "recall", "f1")}
-    out.update(seeds=np.unique(r["seeds"]).tolist(), kappa_by_seed=r["kappa"][i].tolist(),
+    out = {k: r[k][i].mean(0).tolist() for k in ("kappa", "equal", "balanced_acc", "auroc", "recall", "f1")}
+    out.update(seeds=np.unique(r["seeds"]).tolist(), kappa_by_seed=r["kappa"][i].tolist(), equal_by_seed=r["equal"][i].tolist(),
                swapped=dict(mean=float(r["swapped"][i].mean()), by_seed=r["swapped"][i].tolist()))
     for key, other in (("none", none), ("perm", perm)):
         out[f"real-{key}"] = pair(real, other)
         if other is not None:
             j = other[1]
-            out[f"kappa_{key}"] = float(r["kappa"][j].mean())
+            out[f"kappa_{key}"], out[f"equal_{key}"] = float(r["kappa"][j].mean()), float(r["equal"][j].mean())
             out[f"gain_{key}"] = {k: (r[k][i].mean(0) - r[k][j].mean(0)).tolist() for k in ("recall", "f1")}
     return out
 
@@ -188,17 +204,22 @@ def report(root, out):
 
 
 def show(result):
-    def d(p, ci=True, seeds=True):
+    def d(p, ci=True, seeds=True, gone=False):
+        """Window kappa difference, then the patient-equal one after ‖."""
         if p is None:
             return "缺"
-        return (f"{p['mean']:+.3f}" + (f" [{p['ci'][0]:+.3f},{p['ci'][1]:+.3f}]" if ci else "")
-                + (" (" + " ".join(f"{v:+.3f}" for v in p["by_seed"]) + ")" if seeds else ""))
+        return " ‖ ".join(f"{q['mean']:+.3f}" + (f" [{q['ci'][0]:+.3f},{q['ci'][1]:+.3f}]" if ci else "")
+                          + (" (" + " ".join(f"{v:+.3f}" for v in q["by_seed"]) + ")" if seeds else "")
+                          + (f" 去一人 {q['without_best']:+.3f}" if gone else "") for q in (p, p["equal"]))
+
+    def k3(v, order):
+        return " ‖ ".join("/".join(f"{v.get(f'{m}_{a}' if a else m, np.nan):.3f}" for a in order) for m in ("kappa", "equal"))
 
     V = result["versions"]
     print(f"四折齐全 {len(result['complete'])} 组；不齐、未计入：", result["partial"] or "无")
     for m in result["missing"]:
         print("   种子不全：", m)
-    print("\n== 总表    同库 κ 不加/真/打乱，真−不加 [95%]，真−打乱 [95%]；换库 κ 真，真−不加，真−打乱")
+    print("\n== 总表    每个数先按窗、‖ 后按患者均等。同库 κ 不加/真/打乱，真−不加 [95%]，真−打乱 [95%]；换库 κ 真，真−不加，真−打乱")
     for base, k in sorted({(key.split()[0], k) for key, rows in V.items() for k in rows}):
         line = f"{base:8s} {k:22s}"
         for cell in CELLS:
@@ -206,18 +227,17 @@ def show(result):
             if v is None:
                 line += f" | {cell} 缺"
                 continue
-            kap_ = (f"{v.get('kappa_none', np.nan):.3f}/{v['kappa']:.3f}/{v.get('kappa_perm', np.nan):.3f}" if ">" not in cell else f"{v['kappa']:.3f}")
-            line += f" | {cell} {kap_} {d(v['real-none'], seeds=False)} {d(v['real-perm'], seeds=False)}"
+            line += f" | {cell} {k3(v, ('none', '', 'perm') if '>' not in cell else ('',))}  {d(v['real-none'], seeds=False)}  {d(v['real-perm'], seeds=False)}"
         print(line)
     for key, rows in V.items():
-        print(f"\n== {key}    κ 真/打乱/不加 | 平衡准确率 AUROC | 真−不加 | 真−打乱 [95%] (各种子) | 测试时换打乱 | 名次")
+        print(f"\n== {key}    κ 真/打乱/不加（窗 ‖ 患者均等）| 平衡准确率 AUROC | 测试时换打乱 | 名次；下两行：差值 [95%] (各种子) 去掉最有利的一名患者后")
         for k, v in rows.items():
-            print(f"{k:22s} {v['kappa']:.3f}/{v.get('kappa_perm', np.nan):.3f}/{v.get('kappa_none', np.nan):.3f} | {v['balanced_acc']:.3f} {v['auroc']:.3f}"
-                  f" | {d(v['real-none'])} | {d(v['real-perm'])} | {v['swapped']['mean']:+.3f} | {v['rank']}".replace("+nan", "—"))
-    print("\n== 主判定（bands，add 组的 phase；未舍入）")
+            print(f"{k:22s} {k3(v, ('', 'perm', 'none'))} | {v['balanced_acc']:.3f} {v['auroc']:.3f} | {v['swapped']['mean']:+.3f} | {v['rank']}".replace("+nan", "—"))
+            print(f"    真−不加 {d(v['real-none'], gone=True)}\n    真−打乱 {d(v['real-perm'], gone=True)}")
+    print("\n== 主判定（bands，add 组的 phase；未舍入；只按窗 κ 判，‖ 后的患者均等仅供对照）")
     for cell, v in result["verdict"].items():
         word = {True: "成", False: "不成", None: "未完成"}[v["passed"]]
-        print(f"{cell:11s} {word}  真−不加 {d(v.get('real-none'), False)}  真−打乱 {d(v.get('real-perm'))}")
+        print(f"{cell:11s} {word}\n    真−不加 {d(v.get('real-none'), gone=True)}\n    真−打乱 {d(v.get('real-perm'), gone=True)}")
     print("\n== 照着写 vs 反着写（同一文件里 phase 真 减 反着写的真，大于零记一致；后面是反着写的真−打乱）")
     for key, rows in result["guide"].items():
         base, cell, name = key.split()
@@ -255,7 +275,7 @@ def selftest():
             np.save(root / DATA[d] / f"{s}_labels.npy", a)
             np.save(root / PATIENT[d] / f"{s}_patient.npy", b)
         cross_dataset.WINDOWS[d] = int(np.isin(np.concatenate([y, yv]), SHARED[d]).sum())
-        T[d] = dict(y=y, outer=unit % 4, y3=shared(root / DATA[d], d)[1])
+        T[d] = dict(y=y, g=unit, outer=unit % 4, y3=shared(root / DATA[d], d)[1])
 
     def logits(y, n, strength, side):
         z = rng.normal(size=(len(y), n)) + strength * np.eye(n)[y]
@@ -291,6 +311,18 @@ def selftest():
                 recall=[recall_score(y, a, average=None) for a in q], f1=[f1_score(y, a, average=None) for a in q])
     for k, w in want.items():
         assert np.allclose(v[k], np.mean(w, 0), atol=1e-6), (k, v[k], np.mean(w, 0))
+
+    def brute(a, drop=None):
+        m, keep = np.zeros((6, 6)), T["tuev"]["g"] != drop
+        for c in range(6):
+            for u in np.unique(T["tuev"]["g"][keep & (y == c)]):
+                rows = (T["tuev"]["g"] == u) & (y == c)
+                m[c] += np.bincount(a[rows], minlength=6) / rows.sum() * (keep & (y == c)).sum() / len(np.unique(T["tuev"]["g"][keep & (y == c)]))
+        return kap(m.reshape(36), 6), cohen_kappa_score(y[keep], a[keep])
+    none = full[[i for i, k in enumerate(keys) if k[0] == "none"]].argmax(2)
+    assert np.allclose(v["equal_by_seed"], [brute(a)[0] for a in q])
+    gone = np.array([np.mean([np.subtract(brute(a, u), brute(b, u)) for a, b in zip(q, none)], 0) for u in np.unique(T["tuev"]["g"])]).min(0)
+    assert np.allclose(gone, [v["real-none"]["equal"]["without_best"], v["real-none"]["without_best"]]), gone
     w = r["versions"]["bands tuev->iiic"]["add/phase"]
     assert np.allclose(w["kappa_by_seed"], [cohen_kappa_score(y3, a.argmax(1)) for a in cross[:3]])
     assert np.allclose(w["auroc"], np.mean([roc_auc_score(y3, a.astype(float) / a.sum(1, keepdims=True, dtype=float), multi_class="ovo") for a in cross[:3]]), atol=1e-6)
@@ -298,17 +330,17 @@ def selftest():
     null = []
     for c in CELLS:
         raw, g, tag = r["versions"][f"raw {c}"]["add/phase"], r["guide"][f"bands {c} against"], r["versions"][f"bands {c}"]["add-s345/phase"]
-        null += [raw["real-none"], raw["real-perm"], g["ratio"]]
+        null += [raw["real-none"], raw["real-perm"], g["ratio"], raw["real-none"]["equal"], raw["real-perm"]["equal"], g["ratio"]["equal"]]
         assert tag["seeds"] == [3, 4, 5] and abs(tag["real-none"]["mean"]) < .03 and tag["rank"] is None, (c, tag)
         assert r["versions"][f"bands {c}"]["against/ratio"]["real-perm"]["ci"][0] > 0
         assert judge(raw) is False and g["adjacent"]["ci"][0] > 0 and g["local1"] is None, (c, raw, g)
         gain = r["versions"][f"bands {c}"]["add/phase"]["gain_none"]
         assert np.argmax(gain["f1"]) == np.argmax(gain["recall"]) == (1 if ">" in c else 2)
     cover = sum(p["ci"][0] < 0 < p["ci"][1] for p in null)
-    assert cover >= 10 and max(abs(p["mean"]) for p in null) < .02, cover   # twelve true nulls at 95%
+    assert cover >= 20 and max(abs(p["mean"]) for p in null) < .02, cover   # twelve true nulls at 95%, window and patient-equal
     assert r["versions"]["bands tuev"]["add/phase"]["swapped"]["mean"] < -.05
     assert sorted(r["partial"]) == ["spectrum-add-iiic", "spectrum-add-tuev"] and not any(k.startswith("spectrum") for k in r["versions"])
-    print(f"\nselftest passed: sklearn 一致（κ、平衡准确率、OvO AUROC、召回、F1），埋的增益判成，{cover}/12 个无差别的区间跨零，缺折的不计入")
+    print(f"\nselftest passed: sklearn 一致（κ、平衡准确率、OvO AUROC、召回、F1），埋的增益判成，患者均等 κ 和去一人与逐个重算一致，{cover}/24 个无差别的区间跨零，缺折的不计入")
 
 
 if __name__ == "__main__":
