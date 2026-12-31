@@ -26,6 +26,7 @@
 | 冻结的预训练编码器加耦合 | 完成 | 按规则没过，八格对七格；单频带统计量涨得一样多；整套单频带之上，耦合在放电两库再多 0.02 到 0.04，在 IIIC 落在偏侧周期放电上 | [L16](3-experiments.md#l16) |
 | 新底子在 IIIC、ISRUC、TUSZ 上 | 完成，验证 | IIIC 0.566、ISRUC 0.764，都高于旋转；TUSZ 0.342，和旋转 0.344 分不开 | [L19](3-experiments.md#l19) |
 | 整段耦合接到新底子上 | 完成 | 未达预设标准。IIIC → TUEV 不加 0.794、加耦合 0.775；同库也不涨 | [L20](3-experiments.md#l20) |
+| 新底子换库为什么强 | 完成 | IIIC → TUEV 来自按频带切的分词器，比线性切块高 0.155；旧的多频带模型也强。反方向不成立 | [L21](3-experiments.md#l21) |
 | 代码与配置 | 完成 | 部件默认关闭，全套测试通过 | `configs/couplet/`，旧写法在 `configs/coupling/`、`configs/host/` |
 | 训练 | 第一阶段完成 | 真耦合减不加：IIIC +0.017，五个 seed 全部更高；TUEV −0.001。验证 κ，测试集未开 | [L7](3-experiments.md#l7) · [L8](3-experiments.md#l8) · [L9](3-experiments.md#l9) · [L10](3-experiments.md#l10) |
 
@@ -43,7 +44,6 @@
 | REVE 进同一个换数据集场景，TUEV、IIIC | 6，Torch，低优先级 | [方案](../experiments/audits/cross-baselines-20261231/plan.md) |
 | 换库的涨幅是不是耦合带来的：和单频带特征比；TUEV 完成，IIIC 等分数 | 不训练主干 | [方案](../experiments/audits/couplet-singleband-20261231/plan.md) |
 | 评测分在训练患者上能否预测纠错；TUEV 完成，证据不足，IIIC 等分数 | 不训练 | [方案](../experiments/audits/coupling-evaluation-20261231/plan-2.md) |
-| 新底子换数据集为什么强：分词器还是训练长度，用现成的 25 个模型打分 | 不训练 | [方案](../experiments/audits/couplet-transfer-20261231/plan.md) |
 | 新底子自己在不在用跨频的时间对应：把频带互相错开，看掉不掉分 | 不训练 | [方案](../experiments/audits/couplet-alignment-20261231/plan.md) |
 | 四个库的评测分能否排对下游增益 | 不训练主干 | [方案](../experiments/audits/coupling-evaluation-20261231/plan-3.md) |
 
