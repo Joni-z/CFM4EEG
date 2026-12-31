@@ -6,23 +6,35 @@
 
 ## 现状
 
-**两条线同时在推（12-31 用户定，[D-097](4-decisions.md#d097)）。** 评测线：查评测分能不能预测下游的涨幅。下游线：新底子在 TUEV 测试集上已高于最强基线（平均 0.715 对 0.685），换数据集也很强，IIIC → TUEV 三类 κ 0.794。耦合这边，主判定没过：把整段耦合加到这个底子的分类分数上，同库和 IIIC → TUEV 都不涨（[L20](3-experiments.md#l20)）。旧底子上换库的大涨幅（[L14](3-experiments.md#l14)）没有在新底子上重现。
+**一句话（12-31）：** 现在的底子按五个频带切词，自己学到了跨频带的时间关系，并且很依赖它；外加的耦合模块在它上面没有用。正在用从头训练检验这种关系有没有用。
 
-**12-31 早上的结论。** TUEV 库内加耦合没有增益，直接训练和在留出患者上学都是（[L18](3-experiments.md#l18)）。在留出患者上学好的耦合，从 TUEV 换到 IIIC 三个种子都涨，0.03 到 0.05，没到门槛。单频带对照：在冻结的 CBraMod、LaBraM 上，单频带涨得和耦合一样多，耦合在其上再多 0.02 到 0.04（[L16](3-experiments.md#l16)）；在我们自己的底子上换库，不受幅度影响的单频带不涨，带幅度的涨得和耦合一样多，两样叠起来最高。
+**做成的**
+
+- **底子强。** TUEV 测试三次平均 0.713，REVE 0.685；只按验证集挑一个种子时是 0.707 对 0.719（[L13](3-experiments.md#l13)）。IIIC、ISRUC 验证高于旋转模型，TUSZ 持平（[L19](3-experiments.md#l19)）。
+- **换库强，来自按频带切。** IIIC → TUEV 三类 κ 0.794，线性切块 0.639（[L21](3-experiments.md#l21)）。
+- **在用跨频带的时间对应。** 把频带在时间上错开，四个场景掉 0.08 到 0.18，几乎全掉在周期放电上（[L22](3-experiments.md#l22)）。
+
+**没做成的**
+
+- **外加耦合。** 直接训练、在没见过的患者上学、改成左右对应，都没到 0.05（[L18](3-experiments.md#l18)、[L20](3-experiments.md#l20)）。旧底子上换库的大涨幅（[L14](3-experiments.md#l14)）在新底子上没有重现。不再当主方法（[D-098](4-decisions.md#d098)）。
+- **用评测分预测下游涨幅。** 四个数据集的次序没全排对，换分法也不稳（[L15](3-experiments.md#l15)）。
+
+**还没有的：** IIIC、ISRUC、TUSZ 的测试分，REVE 的换库对比，以及“跨频关系有用”的证据。论文主张等用户定。
 
 | 步骤 | 状态 | 结论 | 出处 |
 |---|---|---|---|
 | 哪些跨频关系有用 | 完成 | 21 个队列上只留 PAC 和 AAC。用处最大的是偏侧周期放电，睡眠里 AAC 有小幅增量。TUEV 上训练的读出，搬到 IIIC 仍有增益 | [L3](3-experiments.md#l3) · [报告](../experiments/audits/cfc-atlas-20261221/analysis-report.md) · [D-094](4-decisions.md#d094) |
 | 预训练模型有没有学到 | 完成 | 没有。冻结的 CBraMod 与 LaBraM 补上耦合后，四个库、八项比较都有增益 | [L3](3-experiments.md#l3) |
-| 我们自己的模型有没有学到 | 完成 | 没有。Couplet 的旋转和旧的直接加训完后，补上耦合仍能提高读出 | [L4](3-experiments.md#l4) · [筛查](../experiments/audits/coupling-method-20261222/screens.md) |
+| 旧模型有没有学到 | 完成 | 没有。Couplet 的旋转和旧的直接加训完后，补上耦合仍能提高读出 | [L4](3-experiments.md#l4) · [筛查](../experiments/audits/coupling-method-20261222/screens.md) |
 | 耦合怎么写进网络 | 设计完成 | 六种写法，主方案是直接加（A）和接大模型（B）。系数在整窗上算，保留强度，PAC 加 AAC 一起用 | [写法](../experiments/audits/coupling-method-20261222/designs.md) · [D-095](4-decisions.md#d095) |
 | 换位置：补到分类分数 | 检查完成 | 不训练网络，四个旧模型补上真耦合后 κ 都是最高 | [L5](3-experiments.md#l5) |
 | 主干强了还有没有用 | 检查完成 | 13 个模型里 8 个明确有用，含三轴和最强的主干；最强的主干上两种算法不一致 | [L6](3-experiments.md#l6) |
 | 新分词器：训练前的检查 | 完成 | TUEV 290 位患者，拆对比拆错 +46，在整窗耦合之上仍有 +21 毫比特，区间都大于零 | [L11](3-experiments.md#l11) · [D-096](4-decisions.md#d096) |
 | 新分词器：TUEV 训练 | 完成 | 拆对比拆错高 0.044，五个 seed 里四个更高；和不拆分不开。验证集 | [L12](3-experiments.md#l12) |
 | 新分词器：TUEV 测试 | 完成 | 高于 REVE；拆对、拆错、不拆三者分不开 | [L13](3-experiments.md#l13) |
-| 换数据集认放电 | 完成 | 真耦合在两个方向、五个 seed 上全部更高；IIIC → TUEV 涨得多，TUEV → IIIC 涨得少 | [L14](3-experiments.md#l14) |
+| 旧底子加耦合，换数据集认放电 | 完成 | 真耦合在两个方向、五个 seed 上全部更高；IIIC → TUEV 涨得多，TUEV → IIIC 涨得少 | [L14](3-experiments.md#l14) |
 | 评测分能不能预测下游涨幅 | 完成 | 不能。四个数据集的次序对了 5/6 对，ISRUC 和 TUSZ 排反，换别的分法只对 1–3 对。类别层面，IIIC 旧模型上大体对得上，新底子上 862 位训练患者不支持。新底子自己的涨幅都不到 0.01，没有高低可排 | [L15](3-experiments.md#l15) |
+| 耦合在没见过的患者上学 | 完成 | 没过。两库库内不涨，TUEV → IIIC +0.034，IIIC → TUEV +0.011；左右对应的写法也没过 | [L18](3-experiments.md#l18) |
 | 冻结的预训练编码器加耦合 | 完成 | 按规则没过，八格对七格；单频带统计量涨得一样多；整套单频带之上，耦合在放电两库再多 0.02 到 0.04，在 IIIC 落在偏侧周期放电上 | [L16](3-experiments.md#l16) |
 | 新底子在 IIIC、ISRUC、TUSZ 上 | 完成，验证 | IIIC 0.566、ISRUC 0.764，都高于旋转；TUSZ 0.342，和旋转 0.344 分不开 | [L19](3-experiments.md#l19) |
 | 整段耦合接到新底子上 | 完成 | 未达预设标准。IIIC → TUEV 不加 0.794、加耦合 0.775；同库也不涨 | [L20](3-experiments.md#l20) |
@@ -39,34 +51,21 @@
 
 | 内容 | 次数 | 规则 |
 |---|---:|---|
-| 耦合在编码器没见过的训练患者上学；TUEV 完成（[L18](3-experiments.md#l18)），IIIC 在跑 | 24 | [方案](../experiments/audits/couplet-heldout-20261231/plan.md) |
-| 底子先学预测末秒脑电再分类，TUEV、ISRUC | 6，Torch，排在平均权重之后 | [方案](../experiments/audits/couplet-forecast-20261231/plan.md) |
-| 左右对应的耦合特征换库是否更好；TUEV 完成，比现版好，没到门槛，IIIC 等分数 | 不训练主干 | [方案](../experiments/audits/coupling-leftright-20261231/plan.md) |
-| REVE 进同一个换数据集场景，TUEV、IIIC | 6，Torch，低优先级 | [方案](../experiments/audits/cross-baselines-20261231/plan.md) |
-| 换库的涨幅是不是耦合带来的：和单频带特征比；TUEV 完成，IIIC 等分数 | 不训练主干 | [方案](../experiments/audits/couplet-singleband-20261231/plan.md) |
-| 从头训练时就把频带错开，比一起平移差多少；第一步已确认新底子在用跨频对应（[L22](3-experiments.md#l22)） | 36，Torch 和 145，约 34 GPU 小时 | [方案](../experiments/audits/couplet-alignment-20261231/plan.md) |
+| **主要的一项：** 从头训练时就把频带错开，比一起平移差多少。TUEV 四折已在 145 开跑，IIIC 和 TUEV 全量在 Torch | 36，约 34 GPU 小时 | [方案](../experiments/audits/couplet-alignment-20261231/plan.md) |
+| REVE 进同一个换数据集场景，TUEV、IIIC | 6，Torch，排队中 | [方案](../experiments/audits/cross-baselines-20261231/plan.md) |
+| 底子先学预测末秒脑电再分类，TUEV、ISRUC | 6，Torch，在跑 | [方案](../experiments/audits/couplet-forecast-20261231/plan.md) |
+| 单频带对照的 IIIC → TUEV | 不训练 | [方案](../experiments/audits/couplet-singleband-20261231/plan.md) |
 
-下面是上一轮的安排，已停。
+**接下来看主要一项的结果。**
 
-**主干用最基础的分词器（12-29 用户定）。** 每个导联每 0.25 s 一段，过一个线性层，接我们的两轴编码器。除了耦合都是标准部件，涨了就能归到耦合上。单次比较不作数：同一个 TUEV 模型重训的 κ 相差可到 0.08，见 [L6](3-experiments.md#l6)。
+- 错开版低 0.05 以上：跨频关系有用。建议论文主张改为“按频带切，让模型自己学跨频带关系”，错开就是干净的消融，请用户定。然后问用户能不能打开 IIIC、ISRUC、TUSZ 的测试集，和基线比。
+- 差不到 0.05：模型依赖它，但拿掉也能学到差不多。主张只能写“按频带切”，跨频带的部分改用评测和图谱来讲。
 
-| 步骤 | 次数 | 得到什么 |
-|---|---:|---|
-| 1a. TUEV：不加、真耦合、打乱，各三次 | 9，完成 | 按规则通过 |
-| 1b. IIIC：同样三个版本，各三次 | 9，完成 | 按规则通过，幅度小 |
-| 1c. 解决过拟合：先用“不加”版挑训练长度，再用新 seed 比最后一轮 | 18 次短训练，再加 30 次短训练，完成 | IIIC 过，TUEV 没过，见 [L9](3-experiments.md#l9) |
-| 1d. 主干和耦合各学各的，新 seed 8–12，最后一次改动 | 30 次短训练，完成 | IIIC 过，增益升到 0.017；TUEV 没过。已停，见 [L10](3-experiments.md#l10) |
-| 2. 把同一个部件接到 CBraMod，并补 ISRUC、TUSZ、CHB-MIT、TUAB | 等用户定 | 证明能接强模型，补齐六个数据集 |
-
-耦合的写法不变：72 列整窗 PAC 和 AAC 经零初始化的线性层加到分类分数，在增强之前的波形上测，见 [L5](3-experiments.md#l5)。判断规则在开跑前写定，见[方案](../experiments/audits/coupling-method-20261222/basic-trunk-plan.md)。
-
-`configs/couplet/wave-tuev-*.yaml` 是这一轮的配置。同目录其余 11 个是旧主干的，暂不使用。
-
-不再训练的：其他写法的比较、LaBraM，以及 HMC、Sleep-EDF、CAP、vEpiSet。新库的图谱结果照用。
+此前几轮训练安排都已停，结果见 [L7–L10](3-experiments.md#l7)，取舍见 [D-095](4-decisions.md#d095)。
 
 ## 论文
 
-[Couplet v8.3](../papers/icml2027/README.md) 正文 8 页，全文 38 页，主模型和数字没有变。L1–L4 的结果都还没写进论文。
+[Couplet v8.3](../papers/icml2027/README.md) 正文 8 页，全文 38 页，主模型和数字没有变。L1–L22 的结果都还没写进论文。
 
 2026-12-28 用户定：不必赶 1 月 14 日，研究按正常节奏推进。下表只作参考，会议日期不变。
 
@@ -82,8 +81,8 @@
 ## 运行约束
 
 - Torch 沿用 Slurm 调度，按需申请。原始数组和逐窗输出留在非公开目录。
-- 145 只用空闲的 GPU 4–7，不终止任何任务，数据总量不超过 200 GB（[D-080](4-decisions.md)）。
-- [台账](../experiments/README.md)为 1,798 条。12 月 29 日与 AMD 上的原始文件[对账](../experiments/audits/amd-recovery-20261229.md)：完成的结果没有遗漏，补录了 10 个中断训练（只有验证曲线）。12 月 15 日以后没有正式训练，探针和筛查结果单列在 [experiments/audits](../experiments/audits/README.md)。
+- 145 只用空闲的 GPU 4–7，不终止任何任务。我们的数据总量不超过 150 GB（用户，12-31），今天实测 125 GB（[D-080](4-decisions.md)）。
+- [台账](../experiments/README.md)为 1,798 条。12 月 29 日与 AMD 上的原始文件[对账](../experiments/audits/amd-recovery-20261229.md)：完成的结果没有遗漏，补录了 10 个中断训练（只有验证曲线）。12 月 29 日以后的训练只看验证集，还没进台账，结果单列在 [experiments/audits](../experiments/audits/README.md)。
 
 ## 更早的结果在哪
 

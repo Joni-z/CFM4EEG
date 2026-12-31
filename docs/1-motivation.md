@@ -2,7 +2,7 @@
 
 > 五个核心文档之一：[1 背景与目标](1-motivation.md) · [2 方法与数据](2-method-data.md) · [3 实验](3-experiments.md) · [4 决策](4-decisions.md) · [5 进度](5-progress.md)
 >
-> 研究主线更新于 2026-12-20。查模型实现见 [2 方法与数据](2-method-data.md)，查数字见 [3 实验](3-experiments.md)，查取舍见 [4 决策](4-decisions.md)，查下一步见 [5 进度](5-progress.md#next-research)。
+> 研究主线更新于 2026-12-31。查模型实现见 [2 方法与数据](2-method-data.md)，查数字见 [3 实验](3-experiments.md)，查取舍见 [4 决策](4-decisions.md)，查下一步见 [5 进度](5-progress.md#next-research)。
 >
 > 论文沿用 [D-079](4-decisions.md) 的五个环节。框架之外的想法先记录，做出新决定后再更新论文。
 
@@ -22,6 +22,13 @@
 | ② 内部结构 | [P、B、H、R](2-method-data.md#structure-metrics)分别描述贡献分散、宽频对齐、载波相位集中和滞后相似性。[两个合成构造](3-experiments.md#pbhr-geometry)证明四项可分别变化，四项都相同仍能遗漏特定间隔的差异。连续增强也会给出高 R | 把各个间隔的相似度与最大值分开检验，保留包络对照 |
 | ③ 下游任务 | [六库与 Siena](../experiments/audits/cfc-structure-20261219/analysis-report.md)中，TUSZ 与 Siena 的 PR-AUC 增量超过同维细分功率。相对同维单带包络的区间都跨零 | TUSZ 研究时间间隔，Siena 查跨中心迁移，IIIC、TUEV 解释放电波形 |
 | ④ 方法 | [原手工重复算子](3-experiments.md#h3)未在冻结表示上取得明确增益。TUSZ 中七个间隔保留顺序比乱序更好，单独加峰值没有稳定增量 | 下一次先与同维纯包络曲线及冻结表示比较，Couplet 暂时不变 |
+
+**2026-12-31 更新。** 上表是旧模型时的记录。之后的进展改变了方法的重点：
+
+1. **图谱。** 21 个队列上，四种跨频关系里只有 PAC 和 AAC 有用，用处最大的是周期放电（[L3](3-experiments.md#l3)）。
+2. **预训练编码器没读出来。** 冻结的 CBraMod、LaBraM 补上耦合都有增益（[L3](3-experiments.md#l3)、[L16](3-experiments.md#l16)）。
+3. **按五个频带切词的底子自己学到了。** 把频带在时间上错开，四个场景 κ 掉 0.08 到 0.18，几乎全掉在周期放电上，和图谱指向同一类事件（[L22](3-experiments.md#l22)）。外加耦合在它上面没有用（[L18](3-experiments.md#l18)）。
+4. **还差一步。** 从头训练时就错开，看会不会掉分（[5 进度](5-progress.md#next-research)）。论文的一句话和主张等这个结果，由用户定，上文暂不改。
 
 标签仅用于定义任务和评估，模型推理只使用 EEG。[实验和下一步](5-progress.md#next-research) · [判断依据](4-decisions.md#d092)
 

@@ -2,7 +2,7 @@
 
 > 五个核心文档之一：[1 背景与目标](1-motivation.md) · [2 方法与数据](2-method-data.md) · [3 实验](3-experiments.md) · [4 决策](4-decisions.md) · [5 进度](5-progress.md)
 >
-> 本页写“模型是什么、它看到什么数据”。结果数字在 [3 实验](3-experiments.md)，为什么这样设计、哪些方案被放弃在 [4 决策](4-decisions.md)。模型说明对应代码提交 `51a9635`。2026-12-19 复核 [PAC 结构指标](#structure-metrics)与[选库依据](#cohort-selection)，模型未改。
+> 本页写“模型是什么、它看到什么数据”。结果数字在 [3 实验](3-experiments.md)，为什么这样设计、哪些方案被放弃在 [4 决策](4-decisions.md)。模型说明对应代码提交 `51a9635`。2026-12-19 复核 [PAC 结构指标](#structure-metrics)与[选库依据](#cohort-selection)，模型未改。2026-12-31 补上当前底子，见 [A6.6](#a66-五频带分词器当前底子2026-12-30)。
 
 本页的每个数字都抄自所标出处。标“本次核对”的是 2026-12-14 用当前代码实例化模型得到的，脚本没有入库，做法写在对应小节。
 
@@ -183,6 +183,7 @@ TUEV 6 分类主模型共 **1,224,486** 个可训练参数。分项与论文附�
 | `pair_gate: learned` | 1,224,742 | + 256（本次核对） |
 | `pair_gate: source` | 1,233,577 | + 表 768 + 小网络 8,323（本次核对） |
 | 两个窗口 + `broadband_alignment: add` | 1,259,430 | + 投影 32,896 + 对齐向量 2,048（本次核对） |
+| 五频带分词器（A6.6），TUEV、IIIC | 1,279,238 | 分词器 65,920，频段嵌入 640（2026-12-31 核对） |
 | 先验研究的小编码器（`d_model: 64`，`depth: 2`） | 111,782 | 不含先验投影（本次核对） |
 
 本次核对的做法：用 `.local/workspace/venv` 里的 Python，按各配置的 `model_kwargs` 调 `build_model()`，按顶层模块统计 `numel()`。
@@ -279,6 +280,20 @@ TUEV 6 分类主模型共 **1,224,486** 个可训练参数。分项与论文附�
 ### A6.5 其他前端（不是主模型）
 
 `tokenizer_mode` 还有 `raw`、`hybrid`、`fused`、`duplex`（早期把原始 patch token 和耦合 token 并排或融合的方案），以及独立前端 `cfc`（[frontend/cfc.py](../paclock_bench/models/paclock/frontend/cfc.py)，用双谐波 `CFCOperator` 的整段测量替换参考相位，见 [CFC_OPERATOR.md](CFC_OPERATOR.md) 和 [MODEL.md](MODEL.md)）、`cfc_direct`、`measured_pac`、`copula`、`factorized`。对照模型 WavePatch 用原始波形 patch 加同一个编码器（[wave_patch.py](../paclock_bench/models/wave_patch.py)）。这些方案的取舍见 [4 决策](4-decisions.md)。
+
+### A6.6 五频带分词器，当前底子（2026-12-30）
+
+`tokenizer_mode: split`、`split: {arm: unsplit}`、`n_bands: 5`、`patch_len: 50`、`band_pe: index`。代码 [frontend/split.py](../paclock_bench/models/paclock/frontend/split.py)，配置 [TUEV](../configs/couplet/split/tuev-unsplit.yaml)、[IIIC、ISRUC、TUSZ](../configs/couplet/base/)。论文稿的主模型仍是 A2，这一版是 [D-097](4-decisions.md#d097) 起下游实验用的底子，不含旋转，也不含外加耦合。
+
+- **切法。** 每个导联切成五个固定频带（0.5、4、8、13、30、45 Hz；上限在 IIIC 是 40 Hz，ISRUC 是 35 Hz），再按 0.25 s 切段。一个 token 是一个导联、一个频带、一段时间，排成（导联，频带，时间，128 维）。
+- **token 里有什么。** 这一段的频带波形（50 点）、标准化的包络（25 点），加上包络在整窗上的对数均值和对数标准差。各过一个按频带分开的线性层，相加。
+- **编码器。** 与 A3 相同：先在每个导联、每个频带内沿时间做注意力，再在同一时间片内对全部导联 × 频带做注意力。频带之间只在第二步、同一时间片上见面，跨频带关系在这里学到（[3 实验 L22](3-experiments.md#l22)）。
+- **参数。** TUEV、IIIC 1,279,238，其中分词器 65,920；TUSZ 1,278,722；ISRUC 1,262,469。训练配方同 A5。
+- **`arm` 的另外两个取值。** `real` 把包络拆成跟着慢波走的和不跟的，`wrong` 用打乱的慢波来拆。三者测试分不开（[L13](3-experiments.md#l13)），所以用最简单的 `unsplit`。
+
+**外加整段耦合。** `model_kwargs.couplet`：增强之前在整窗上测 72 列 PAC、AAC，过线性层加到分类分数，代码 [models/couplet.py](../paclock_bench/models/couplet.py)。默认关闭，已停用（[D-098](4-decisions.md#d098)）。
+
+**错开频带。** 训练入口 [couplet_alignment/train.py](../scripts/experiments/couplet_alignment/train.py) 在编码器前平移 token，有“一起平移”和“错开”两个版本，用来检验跨频带的时间对应，不改模型代码。
 
 ## A7 论文与代码的差异
 
