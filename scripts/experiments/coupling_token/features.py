@@ -169,6 +169,15 @@ def coupling(z, pick=None, names=("share", "phase", "excess", "both"), zf=None):
     return {k: out[k] for k in names}
 
 
+def single(z):
+    """[N, lead, 1, 25]: each band's strength on its own over the window: CV, skewness and autocorrelation at 0.25, 0.5 and 1 s."""
+    amp = z.abs()
+    a, _ = standard(amp, polar(z))
+    cv = amp.std(-1, unbiased=False) / amp.mean(-1).clamp_min(1e-12)
+    lags = [(a[..., n:] * a[..., :-n]).mean(-1) for n in (FS // 4, FS // 2, FS)]
+    return torch.cat([cv, a.pow(3).mean(-1), *lags], 2)[:, :, None]
+
+
 def content(x, z, base):
     """[N, lead, second, D] of one base, and a mask of the columns that are standardized over the cohort."""
     scale = torch.quantile(x[..., ::2].abs().float(), .95, dim=-1, keepdim=True).clamp_min(1e-4)

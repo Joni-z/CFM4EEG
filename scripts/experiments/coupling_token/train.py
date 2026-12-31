@@ -37,6 +37,7 @@ GROUPS = dict(                                                          # where 
     extra=("token", [("none", "")] + [(v, a) for v in EXTRA for a in BOTH]),
     against2=("token", [("none", ""), ("share", "real"), ("share", "perm")] + [("s_" + v, a) for a in BOTH for v in REVERSED]),
     lean=("token", [("none", "")] + [(v, a) for v in ("lean", "size") for a in BOTH]),
+    marg=("token", [("none", ""), ("single", "real")] + [(v, a) for v in ("m_share", "m_excess", "m_lean") for a in BOTH]),
     lead=("lead", [("none", ""), ("window", "real"), ("window", "perm")]),
     pair=("pair", [("none", ""), ("window", "real"), ("window", "perm")]))
 WINDOW = 36                                                             # |Z| 6, Re 6, Im 6, AAC 6, excess 12
@@ -71,12 +72,13 @@ class Cohort:
             cache.with_suffix(f".{base}.tmp.npy").rename(cache)
         index = np.load(cache, mmap_mode="r")
         self.store, self.base, need = {}, None, sorted({v for v, _ in wanted if v != "none"})
-        for i in range(0, len(rows), 256):
-            r = rows[i:i + 256]
+        for i in range(0, len(rows), 128):
+            r = rows[i:i + 128]
             a, b = r[r < self.train], r[r >= self.train] - self.train
             w = np.concatenate([np.asarray(x[0][a]), np.asarray(x[1][b])]).reshape(-1, LEADS, T)
             w = torch.from_numpy(w.astype("f4")).cuda()
-            z, zf = ft.bands(w, True)
+            lock = any("ppcpfc" in n for n in need)
+            z, zf = ft.bands(w, True) if lock else (ft.bands(w), None)
             v, mask = ft.content(w, z, base)
             self.put("base", i, v)
             if need:
@@ -84,17 +86,22 @@ class Cohort:
                 for arm, p in (("real", None), ("perm", pick)):
                     keep = [n for n in need if (n, arm) in wanted]
                     if keep:
-                        got = ft.coupling(z, p, [n for n in keep if n not in EXTRA], zf)
+                        plain = [n for n in keep if n not in EXTRA and n != "single" and n[:2] != "m_"]
+                        got = ft.coupling(z, p, [*plain, *(n[2:] for n in keep if n[:2] == "m_")], zf)
+                        if any(n == "single" or n[:2] == "m_" for n in keep):       # single-band statistics, never shuffled
+                            alone = ft.single(z)
+                            got = {n: got[n] for n in plain} | {n: torch.cat([got[n[2:]], alone.expand(-1, -1, got[n[2:]].shape[2], -1)], -1)
+                                                                for n in keep if n[:2] == "m_"} | {"single": alone for n in keep if n == "single"}
                         got.update({n: getattr(ex, n)(z, p) for n in keep if n in EXTRA})
                         for n, c in got.items():
-                            self.put(f"{n}:{arm}", i, c[:, :, :1] if n in ("window", "excess", "size") else c)
+                            self.put(f"{n}:{arm}", i, c[:, :, :1] if n in ("window", "excess", "size", "m_excess") else c)
         self.mask = mask.cuda()
 
     def fit(self, rows):
         """Column means and SDs from these windows. The base only standardizes its log-strength columns."""
         self.scale = {}
         for k, v in self.store.items():
-            n, parts = rows.numel() * v.shape[1] * v.shape[2], rows.to(self.home).split(4096)
+            n, parts = rows.numel() * v.shape[1] * v.shape[2], rows.to(self.home).split(1024)
             m = sum(v[r].cuda().double().sum((0, 1, 2)) for r in parts) / n
             d = (sum((v[r].cuda().double() - m).square().sum((0, 1, 2)) for r in parts) / n).sqrt().clamp_min(1e-6)
             if k == "base":
@@ -313,6 +320,9 @@ def main():
     torch.cuda.set_per_process_memory_fraction(min(args.limit * 1e9, free - 2.5e9) / total)
     began, name = time.time(), args.dataset
     epochs, looks = args.epochs or EPOCHS[args.dataset], LOOKS[args.dataset]
+    skip = work / "skip.txt"                                           # queued runs that were postponed, one "dataset base group" per line
+    if skip.exists() and f"{name} {args.base} {args.group}" in skip.read_text().split("\n"):
+        return
     extra, arms = GROUPS[args.group]
     if args.tune:
         if (work / f"tune-{args.base}-{name}-e{epochs}.json").exists():
@@ -366,7 +376,7 @@ def main():
             part = arms[i:i + args.chunk]
             net = model(recipe["dropout"], part)
             lr = torch.full((net.A, net.S), recipe["lr"], device="cuda")
-            epoch, curve = fit(net, data, part, dc, take, val, lr, epochs, looks)
+            epoch, curve = fit(net, data, part, dc, take, val, lr, args.epochs or recipe.get("epochs", epochs), looks)
             one = dict(val=predict(net, data, part, dc, val), oof=predict(net, data, part, dc, rows), swapped=predict(net, data, part, dc, rows, swap=True),
                        cross=predict(net, target, part, dc, target.shared)[..., list(SHARED[name])])
             one = {k: v.half().cpu().numpy() for k, v in one.items()} | dict(epoch=epoch, curve=curve)

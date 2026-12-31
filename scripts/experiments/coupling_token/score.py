@@ -180,7 +180,7 @@ def report(root, out):
     R = defaultdict(dict)
     for (base, name, d), (own, cross) in zip(full, done):
         R[base, d][name], R[base, f"{d}->{OTHER[d]}"][name] = own, cross
-    result = dict(partial=partial, complete=sorted("-".join(k) for k in full), versions={}, guide={}, verdict={}, missing=[])
+    result = dict(partial=partial, complete=sorted("-".join(k) for k in full), versions={}, guide={}, beyond={}, verdict={}, missing=[])
     for (base, cell), groups in sorted(R.items()):
         rows = {}
         for name, r in sorted(groups.items()):
@@ -189,6 +189,9 @@ def report(root, out):
             kind = dict(against=("phase", ""), against2=("share", "s_")).get(name.split("-")[0])
             if kind:                              # the version written as concluded and its reversed ones come from this one file
                 result["guide"][f"{base} {cell} {name}"] = {v: pair(pick(r, f"{kind[0]}:real"), pick(r, f"{kind[1]}{v}:real")) for v in REVERSED}
+            if name.split("-")[0] == "marg":      # what coupling adds once the single-band statistics are in
+                result["beyond"][f"{base} {cell} {name}"] = {f"{v}:{a}": pair(pick(r, f"{v}:{a}"), pick(r, "single:real"))
+                                                            for v in ("m_share", "m_excess", "m_lean") for a in ("real", "perm")}
         result["missing"] += [f"{base} {cell} {k}" for k, v in rows.items() if v is None]
         rows = {k: v for k, v in rows.items() if v is not None}
         # ranked among the untagged sets only
@@ -247,6 +250,12 @@ def show(result):
         for v, p in rows.items():
             if p:
                 print(f"  {v:9s} {d(p)}  {'一致' if p['mean'] > 0 else '不一致'}   真−打乱 {d(V[f'{base} {cell}'][f'{name}/{v}']['real-perm'], seeds=False)}")
+    print("\n== 底子先加单频带起伏统计（single），再加耦合：减 single")
+    for key, rows in result["beyond"].items():
+        print(key)
+        for v, q in rows.items():
+            if q:
+                print(f"  {v:14s} {d(q, gone=True)}")
     print("\n== 每类增益（add 组 phase 真−不加；召回 / F1；预期最大的是偏侧放电）")
     for key, rows in V.items():
         v = rows.get("add/phase")
