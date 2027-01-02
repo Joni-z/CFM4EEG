@@ -1,0 +1,25 @@
+{
+  "sources": {
+    "check_pipeline.py": "3a746a52e63219b249adb80452e94c1699756e14fae644da14d79c4e157d93db",
+    "check_rotation.py": "aa8d2a496a2ebd9f99d6850c5d66ecb10eb7e48993626b626316bba54c7b9b45",
+    "cross_dataset.py": "63dc8b244cc87ac651e241f028cc7edafdf1bef00efa1bbc039b5842f0b472f4",
+    "extra.py": "4f533525f2aa533f2ddb4f0cec01eb8a8f9dc05dfd3af8f60c80b761f7ccd34c",
+    "features.py": "0bef9575e7d573c73fdd789109307a0c1063ef91b082305174eafcf64ee2bdd6",
+    "readout.py": "30ceddec9a9b816e39514a6665cd3a9a7c4bd5b3a4a5b7651e5f4f78627d9b58",
+    "rotation.py": "5db0850bca8da8b1970a75a61089244efab3899a0f7b6929f3701954bf2dec0a",
+    "run_rotation.py": "4a0de1c74d0ed38771356be398d49ee451e4751f8e8dac2dadaf85df8fb0ed3e",
+    "score.py": "5434cacfe0ce92e4466f59074698c502f4e39c537a2a78459c3260b929440abe",
+    "score_rotation.py": "9b796669e9ddacbe6ad4b5985633f5d3337217451d4cd4918cd8a56822178044",
+    "train.py": "ddb0a9f28172c9f23d6ea09a3c3d6973cd5b9db6296decfd100d45fa6a8f075e",
+    "recipe.json": "49b80dd22fa4a5355cb768018730a1ce4bec080ac87ab00717f76c355b6c9399"
+  },
+  "torch": "2.8.0+cu128",
+  "numpy": "1.26.4",
+  "gpu": "NVIDIA RTX 6000 Ada Generation",
+  "home": "cpu",
+  "folds": {
+    "tuev": "e8e08f7ab19dab4ddc268684cfdbdd50df6f58e66f92cb64ebfc8200e6460f31",
+    "iiic": "940d121415842436bfb67a1a5cd169c0f1316ab6e9926aa4ed67bc18ff3b9a36"
+  },
+  "removed": "df39830a99fe815892219c211c017103afdde05b7ae7d28521b84d3f0a948f7b"
+}
