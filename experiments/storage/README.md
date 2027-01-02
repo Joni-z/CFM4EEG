@@ -58,6 +58,21 @@ or rerunning preprocessing.
 The complete protected-file inventory and execution log remain locally at
 `/Users/mr.z/Projects/CFM4EEG/.local/workspace/maintenance/storage-cleanup-20261110/`.
 
+## No datasets on the Mac mini (2027-01-02)
+
+Training does not run on the Mac mini, so datasets are kept on 145 and Torch only.
+Removed about 44.6 GB with the user's approval:
+
+- FACED, raw and processed. It is no longer used for model selection. The processed
+  arrays used by the early runs in the ledger (2.6 GB) are on Torch under
+  `/archive/zz5070/CFM4EEG-faced-processed-20270102/`, verified by SHA256. The raw
+  recordings have no copy of ours and can be downloaded again from Synapse, syn50614194.
+- A TUEV test array and a TUEV archive, identical to the copies on 145.
+- TUEV features, identical to the copies on Torch, and a small CHB-MIT sample that
+  its script can extract again.
+
+Results, predictions, checkpoints and papers were not touched.
+
 ## 145 checkpoint archive (2026-11-21)
 
 The [private Hugging Face archive](https://huggingface.co/JoniZz/CFM4EEG-checkpoint-archive/tree/cdb6374ac043679d8005e7f69f6d0c811f2b622d)
