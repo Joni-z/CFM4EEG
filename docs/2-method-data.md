@@ -408,7 +408,7 @@ r^(p)(τ) = ⟨ v^(p), v^(p+τ) ⟩ / ( ‖v^(p)‖ · ‖v^(p+τ)‖ + ε )    
 
 ## A10 耦合 token（初稿，2026-12-31，已训练）
 
-[D-099](4-decisions.md#d099) 的方案：普通 Transformer，CFC 只在分词器里。本节写的是第一版，训练时叫 share，频带上限改为 40 Hz。结果见 [L23](3-experiments.md#l23)：分词器有用，但涨幅主要来自单频带起伏，方法怎么改等用户定。
+[D-099](4-decisions.md#d099) 的方案：普通 Transformer，CFC 只在分词器里。本节写的是第一版，训练时叫 share，频带上限改为 40 Hz。结果见 [L23](3-experiments.md#l23)：分词器有用，但涨幅主要来自单频带起伏。同一个普通 Transformer 上还试过旋转（[L25](3-experiments.md#l25)）和 MOSAIC 式 token（[L26](3-experiments.md#l26)），都没过。最终方法还没定，论文稿里的模型仍是 A1–A8 的旋转模型。
 
 **一个 token 是一个导联的一秒。** 五个频带的内容和这一秒的耦合都在里面，没有单独的频带轴。TUEV 每窗 16 × 5 = 80 个，IIIC 16 × 10 = 160 个。
 
