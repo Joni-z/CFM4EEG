@@ -2,7 +2,7 @@
 
 > 五个核心文档之一：[1 背景与目标](1-motivation.md) · [2 方法与数据](2-method-data.md) · [3 实验](3-experiments.md) · [4 决策](4-decisions.md) · [5 进度](5-progress.md)
 >
-> 研究主线更新于 2026-12-31。查模型实现见 [2 方法与数据](2-method-data.md)，查数字见 [3 实验](3-experiments.md)，查取舍见 [4 决策](4-decisions.md)，查下一步见 [5 进度](5-progress.md#next-research)。
+> 研究主线更新于 2027-01-02。查模型实现见 [2 方法与数据](2-method-data.md)，查数字见 [3 实验](3-experiments.md)，查取舍见 [4 决策](4-decisions.md)，查下一步见 [5 进度](5-progress.md#next-research)。
 >
 > 论文沿用 [D-079](4-decisions.md) 的五个环节。框架之外的想法先记录，做出新决定后再更新论文。
 
@@ -26,9 +26,10 @@
 **2026-12-31 更新。** 上表是旧模型时的记录。之后的进展改变了方法的重点：
 
 1. **图谱。** 21 个队列上，四种跨频关系里只有 PAC 和 AAC 有用，用处最大的是周期放电（[L3](3-experiments.md#l3)）。
-2. **预训练编码器没读出来。** 冻结的 CBraMod、LaBraM 补上耦合都有增益（[L3](3-experiments.md#l3)、[L16](3-experiments.md#l16)）。
+2. **预训练编码器里有缺口，耦合占一小部分。** 冻结的 CBraMod、LaBraM 补上耦合都有增益，但单频带统计量涨得一样多；整套单频带之上，耦合在放电两库再多 0.02 到 0.04 κ（[L3](3-experiments.md#l3)、[L16](3-experiments.md#l16)）。
 3. **外加到强主干上没有用。** 五频带加两轴编码器的底子，拆对、拆错、不拆分不开，外加耦合也不涨（[L13](3-experiments.md#l13)、[L18](3-experiments.md#l18)）。主干太强，看不出分词器的作用。
-4. **换主干。** 改用最普通的 Transformer，CFC 只放在分词器里，前面评测的每条结论对应算子的一处写法（[D-099](4-decisions.md#d099)、[A10](2-method-data.md#a10)）。第一轮训练完成：分词器有用，但涨幅主要来自单频带起伏，耦合自己的贡献没有到 0.05（[L23](3-experiments.md#l23)）。论文的一句话和主张由用户定，上文暂不改。
+4. **换主干。** 改用最普通的 Transformer，CFC 只放在分词器里，前面评测的每条结论对应算子的一处写法（[D-099](4-decisions.md#d099)、[A10](2-method-data.md#a10)）。第一轮训练完成：分词器有用，但涨幅主要来自单频带起伏，耦合自己的贡献没有到 0.05（[L23](3-experiments.md#l23)）。
+5. **立住位置（01-02）。** 论文要回答的是：头皮脑电里的跨频耦合，有多少是耦合自己的？先在 21 个队列上测清楚，再按结论做分词器（[D-100](4-decisions.md#d100)）。TUEV 偏侧放电的耦合，波形形状解释约三成，剩下的仍为正；IIIC 换一批患者没有复现（[L24](3-experiments.md#l24)）。旋转和 MOSAIC 式 token 正在普通 Transformer 上训练（[D-101](4-decisions.md#d101)）。本页“一句话”和论文稿等这两个结果出来再改。
 
 标签仅用于定义任务和评估，模型推理只使用 EEG。[实验和下一步](5-progress.md#next-research) · [判断依据](4-decisions.md#d092)
 

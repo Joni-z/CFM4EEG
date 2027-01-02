@@ -2,15 +2,15 @@
 
 > 五个核心文档之一：[1 背景与目标](1-motivation.md) · [2 方法与数据](2-method-data.md) · [3 实验](3-experiments.md) · [4 决策](4-decisions.md) · [5 进度](5-progress.md)
 >
-> 本页只写“现在”：做到哪、在跑什么、卡在哪、下一步。每次有新结果或新决定就更新，旧内容移到 [4 决策](4-decisions.md) 或 [3 实验](3-experiments.md)。最后更新：2026-12-31。
+> 本页只写“现在”：做到哪、在跑什么、卡在哪、下一步。每次有新结果或新决定就更新，旧内容移到 [4 决策](4-decisions.md) 或 [3 实验](3-experiments.md)。最后更新：2027-01-02。
 
 ## 现状
 
-**一句话（12-31）：** 换主干。五频带加两轴编码器的底子停用，改用最普通的 Transformer，CFC 只放在分词器里（[D-099](4-decisions.md#d099)）。第一轮训练完成：分词器有用，换库涨 0.16 到 0.23，但涨幅主要来自单频带起伏，耦合自己的贡献没有到 0.05（[L23](3-experiments.md#l23)）。下一步等用户定。
+**一句话（01-02）：** 定下论文的位置：头皮脑电里的跨频耦合，有多少是耦合自己的，先测清楚，再按结论做分词器（[D-100](4-decisions.md#d100)）。两个训练在跑：旋转接普通 Transformer，MOSAIC 式 token 放到我们的数据（[D-101](4-decisions.md#d101)）。
 
 **整个项目的逻辑**
 
-1. **评测。** 21 个队列上比较四种跨频关系，只有 PAC 和 AAC 有用，用处最大的是周期放电（[L3](3-experiments.md#l3)）。
+1. **评测。** 21 个队列上比较四种跨频关系，只有 PAC 和 AAC 有用，用处最大的是周期放电（[L3](3-experiments.md#l3)）。TUEV 偏侧放电上，波形形状解释约三成，剩下的仍为正；IIIC 换一批患者没有复现（[L24](3-experiments.md#l24)）。
 2. **缺口。** 冻结的 CBraMod、LaBraM 没有把耦合读出来，补上有增益，但大半是单频带强弱。扣掉它，耦合在放电两库再多 0.02 到 0.04 κ（[L16](3-experiments.md#l16)）。
 3. **方法。** 按评测结论写一个耦合 token：整窗上测、保留强度、PAC 加 AAC（[A10](2-method-data.md#a10)）。
 4. **验证。** 同一个普通 Transformer，只换分词器；我们自己再比真耦合、打乱、不加；同库和换库都看。
@@ -23,7 +23,7 @@
 | 步骤 | 状态 | 结论 | 出处 |
 |---|---|---|---|
 | 哪些跨频关系有用 | 完成 | 21 个队列上只留 PAC 和 AAC。用处最大的是偏侧周期放电，睡眠里 AAC 有小幅增量。TUEV 上训练的读出，搬到 IIIC 仍有增益 | [L3](3-experiments.md#l3) · [报告](../experiments/audits/cfc-atlas-20261221/analysis-report.md) · [D-094](4-decisions.md#d094) |
-| 预训练模型有没有学到 | 完成 | 没有。冻结的 CBraMod 与 LaBraM 补上耦合后，四个库、八项比较都有增益 | [L3](3-experiments.md#l3) |
+| 预训练模型有没有学到 | 完成 | 学得不全。冻结的 CBraMod 与 LaBraM 补上耦合后，四个库、八项比较都有增益；单频带统计量涨得一样多，扣掉它耦合再多 0.02 到 0.04 κ（放电两库） | [L3](3-experiments.md#l3) · [L16](3-experiments.md#l16) |
 | 旧模型有没有学到 | 完成 | 没有。Couplet 的旋转和旧的直接加训完后，补上耦合仍能提高读出 | [L4](3-experiments.md#l4) · [筛查](../experiments/audits/coupling-method-20261222/screens.md) |
 | 耦合怎么写进网络 | 设计完成 | 六种写法，主方案是直接加（A）和接大模型（B）。系数在整窗上算，保留强度，PAC 加 AAC 一起用 | [写法](../experiments/audits/coupling-method-20261222/designs.md) · [D-095](4-decisions.md#d095) |
 | 换位置：补到分类分数 | 检查完成 | 不训练网络，四个旧模型补上真耦合后 κ 都是最高 | [L5](3-experiments.md#l5) |
@@ -40,6 +40,7 @@
 | 底子能不能不靠验证集挑轮次 | 完成 | 不换。固定第 3 轮的平均权重，折外 TUEV 高 0.022，IIIC 低 0.031 | [L17](3-experiments.md#l17) |
 | 旧底子用不用跨频带的时间对应 | 完成，对照在跑 | 在用，别的模型是否也这样还不知道。把频带互相错开，四个场景 κ 掉 0.08 到 0.18，几乎全掉在周期放电上 | [L22](3-experiments.md#l22) |
 | 耦合 token 接普通 Transformer | 主要部分完成 | 四个场景都比不加高 0.05 以上；先放单频带起伏后，真耦合和打乱分不开。选 PAC 和 AAC 这一条得到训练证实 | [L23](3-experiments.md#l23) |
+| 剩下的耦合是不是波形形状 | 完成 | TUEV 偏侧放电上约三成是，剩下的仍为正；IIIC 训练患者上看不出增量 | [L24](3-experiments.md#l24) |
 | 新底子换库为什么强 | 完成 | IIIC → TUEV 来自按频带切的分词器，比线性切块高 0.155；旧的多频带模型也强。反方向不成立 | [L21](3-experiments.md#l21) |
 | 代码与配置 | 完成 | 部件默认关闭，全套测试通过 | `configs/couplet/`，旧写法在 `configs/coupling/`、`configs/host/` |
 | 训练 | 第一阶段完成 | 真耦合减不加：IIIC +0.017，五个 seed 全部更高；TUEV −0.001。验证 κ，测试集未开 | [L7](3-experiments.md#l7) · [L8](3-experiments.md#l8) · [L9](3-experiments.md#l9) · [L10](3-experiments.md#l10) |
@@ -47,23 +48,30 @@
 <a id="next-research"></a>
 ## 下一步
 
-**等用户定。** 方法的重点放在哪里：耦合单独撑不起涨幅（[L23](3-experiments.md#l23)），分词器里真正起作用的是各频带自己的起伏。
+**在跑（01-02，145 一张卡，依次）。** 规则都在训练前提交。
 
-**还在跑的（12-31）。** 第一行补全 L23 的表，不改变判定；其余是换主干之前开始的。
+| 训练 | 比什么 | 过线 | 预计 |
+|---|---|---|---|
+| [旋转接普通 Transformer](../experiments/audits/coupling-rotation-20270102/plan.md) | 真旋转、乱相旋转、不旋转，都带单频带起伏；TUEV、IIIC，同库和换库 | 真旋转比另外两组都高 0.05 κ；另看 PAC 读出 | 1 到 2 个多小时 |
+| [MOSAIC 式 token，第一步](../experiments/audits/mosaic-token-20270102/plan.md) | 真耦合、打乱、只用幅度；只在 TUEV 训练 | 同一格里两项差都到 0.05，才补单频带起伏和 IIIC | 约 3 小时 |
+
+**之后。** 按这两个结果决定分词器怎么写、论文的一句话怎么改。
+
+**换主干之前开始、还没收完的**
 
 | 内容 | 状态 | 为什么留着 |
 |---|---|---|
-| 耦合 token：spectrum、raw 底子在 IIIC 上不放单频带起伏的一组 | 在跑，Torch；145 的部分已完成 | 补全 L23 的表。[规则](../experiments/audits/coupling-token-20261231/plan.md) |
-| 从头训练时就把频带错开，TUEV 四折（145）、IIIC（Torch） | TUEV 因 7 号卡故障停下，缺第 1 折的错开版和第 3 折；IIIC 在跑 | 回答任务需不需要频带之间的时间对应。训练时错开也不掉分，CFC 就很难涨分。[规则](../experiments/audits/couplet-alignment-20261231/plan.md) |
-| 别的模型错开频带会不会也掉 | 在跑，145 | 决定 [L22](3-experiments.md#l22) 是我们底子的特点，还是任务本身的性质。[规则](../experiments/audits/couplet-alignment-20261231/plan-control.md) |
+| 耦合 token：spectrum、raw 底子在 IIIC 上不放单频带起伏的一组 | 已投 Torch，登录过期，结果待取；145 的部分已完成 | 补全 L23 的表。[规则](../experiments/audits/coupling-token-20261231/plan.md) |
+| 从头训练时就把频带错开，TUEV 四折（145）、IIIC（Torch） | TUEV 因 7 号卡故障停下，缺第 1 折的错开版和第 3 折；IIIC 在 Torch，结果待取 | 回答任务需不需要频带之间的时间对应。训练时错开也不掉分，CFC 就很难涨分。[规则](../experiments/audits/couplet-alignment-20261231/plan.md) |
+| 别的模型错开频带会不会也掉 | 停下，没有收完 | 决定 [L22](3-experiments.md#l22) 是我们底子的特点，还是任务本身的性质。[规则](../experiments/audits/couplet-alignment-20261231/plan-control.md) |
 | REVE 换数据集，TUEV、IIIC | 没有跑，已撤下 | 用户 12-31 定：不做 REVE 对比。[规则](../experiments/audits/cross-baselines-20261231/plan.md) |
-| 旧底子先学预测末秒脑电再分类 | Torch 在跑 | 已经开跑，跑完入账，不再延伸。[规则](../experiments/audits/couplet-forecast-20261231/plan.md) |
+| 旧底子先学预测末秒脑电再分类 | 已投 Torch，结果待取 | 已经开跑，跑完入账，不再延伸。[规则](../experiments/audits/couplet-forecast-20261231/plan.md) |
 
 此前几轮训练安排都已停，结果见 [L7–L10](3-experiments.md#l7)，取舍见 [D-095](4-decisions.md#d095)。
 
 ## 论文
 
-[Couplet v8.3](../papers/icml2027/README.md) 正文 8 页，全文 38 页，主模型和数字没有变。L1–L23 的结果都还没写进论文。
+[Couplet v8.3](../papers/icml2027/README.md) 正文 8 页，全文 38 页，主模型和数字没有变。L1–L24 的结果都还没写进论文。
 
 2026-12-28 用户定：不必赶 1 月 14 日，研究按正常节奏推进。下表只作参考，会议日期不变。
 

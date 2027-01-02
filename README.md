@@ -6,16 +6,16 @@
 
 ## Current work
 
-*Updated 2026-12-31.* **We measure which cross-frequency relations carry task information, then build a tokenizer from the answers and test it in a plain Transformer.**
+*Updated 2027-01-02.* **How much of cross-frequency coupling in scalp EEG belongs to the coupling itself? We measure it on 21 cohorts, then build a tokenizer from the answers and test it in a plain Transformer.**
 
-1. **Which relations matter.** The [cross-frequency atlas](experiments/audits/cfc-atlas-20261221/analysis-report.md) compares four relations on 21 cohorts. PAC and amplitude–amplitude coupling (AAC) carry task information beyond single-band features, most of all for periodic discharges.
-2. **Pretrained encoders do not expose them.** Adding coupling to frozen CBraMod and LaBraM features [improves the readout](docs/3-experiments.md#l3) in all eight tests across four datasets.
+1. **Which relations matter.** The [cross-frequency atlas](experiments/audits/cfc-atlas-20261221/analysis-report.md) compares four relations on 21 cohorts. PAC and amplitude–amplitude coupling (AAC) carry task information beyond single-band features, most of all for periodic discharges. On lateralized discharges in TUEV, [waveform shape explains about 30%](docs/3-experiments.md#l24) of the gain and the rest stays positive. On IIIC the gain held in validation patients but not in training patients.
+2. **Pretrained encoders leave a gap, and coupling fills a small part of it.** Adding coupling to frozen CBraMod and LaBraM [improves the readout](docs/3-experiments.md#l3) in all eight tests. Single-band statistics [gain as much](docs/3-experiments.md#l16); on top of them coupling adds 0.02 to 0.04 κ on TUEV and IIIC.
 3. **How to measure them.** Coupling has to be measured on the whole window, keep its strength, and combine PAC with AAC. At 0.25 s, shuffled coupling [works as well as real coupling](experiments/audits/coupling-method-20261222/screens.md).
 4. **Why the encoder changes.** Our five-band model with a two-axis encoder is strong (TUEV test κ 0.713 over three runs, 0.685 for our REVE reproduction), but real, wrong and no coupling [score the same in it](docs/3-experiments.md#l13). We now use a plain Transformer without separate axes and put the coupling in the tokenizer.
 
-The first [coupling-token trainings](docs/3-experiments.md#l23) are done. The tokenizer helps a plain Transformer within and across TUEV and IIIC, but most of the gain comes from the fluctuation of single bands. Once that is in the token, real and shuffled coupling cannot be told apart. The rotation model remains the one in the paper draft.
+The first [coupling-token trainings](docs/3-experiments.md#l23) are done. The tokenizer helps a plain Transformer within and across TUEV and IIIC, but most of the gain comes from the fluctuation of single bands. Once that is in the token, real and shuffled coupling cannot be told apart. Two trainings are running under rules fixed in advance: [rotation in the plain Transformer](experiments/audits/coupling-rotation-20270102/plan.md) and [MOSAIC-style coupling tokens on our cohorts](experiments/audits/mosaic-token-20270102/plan.md). The rotation model remains the one in the paper draft.
 
-[Progress and next steps](docs/5-progress.md) · [研究主线](docs/1-motivation.md#story) · [决策 D-099](docs/4-decisions.md#d099)
+[Progress and next steps](docs/5-progress.md) · [研究主线](docs/1-motivation.md#story) · [决策 D-100](docs/4-decisions.md#d100)
 
 ## Five core documents
 
